@@ -12,6 +12,88 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)]
 const sgn = (n) => (n >= 0 ? `+${n}` : `${n}`)
 const rollStat = () => d(6) + d(6) + d(6)
 
+function generarAzar(nivel = 1) {
+  // 3d6 en orden (re-tira automáticamente si ningún valor supera 14, como el manual)
+  let stats
+  do { stats = Object.fromEntries(STATS.map(([k]) => [k, rollStat()])) } while (Math.max(...Object.values(stats)) <= 14)
+  const m = Object.fromEntries(STATS.map(([k]) => [k, mod(stats[k])]))
+
+  // Tabla d12 de linaje del manual (1-4 Humano, 5-6 Elfo, 7-8 Enano, 9-10 Mediano, 11 Semiorco, 12 Goblin)
+  const rLin = d(12)
+  const linaje = rLin <= 4 ? 'humano' : rLin <= 6 ? 'elfo' : rLin <= 8 ? 'enano' : rLin <= 10 ? 'mediano' : rLin === 11 ? 'semiorco' : 'goblin'
+  const clase = pick(['guerrero', 'ladron', 'mago', 'sacerdote'])
+  const cl = clases.find((c) => c.id === clase)
+  const alineamiento = pick(alineamientos).nombre
+  const deiPool = clase === 'sacerdote' ? deidades.filter((x) => x.al === alineamiento) : deidades
+  const deidad = clase === 'sacerdote' || Math.random() < 0.6 ? pick(deiPool).nombre : ''
+  const nombre = pick(nombres[linaje])
+  const trasfondo = pick(trasfondos).nombre
+
+  // PG por nivel (enano: ventaja + 2)
+  const dv = dadoVida[clase]
+  const enano = linaje === 'enano'
+  let pg = enano ? 2 : 0
+  const log = []
+  for (let n = 1; n <= nivel; n++) {
+    const a = d(dv), b = enano ? d(dv) : null
+    const base = enano ? Math.max(a, b) : a
+    const g = Math.max(1, base + m.con)
+    pg += g
+    log.push(`N${n}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} ${sgn(m.con)} = ${g}`)
+  }
+
+  // Talentos 2d6
+  const nTal = Math.ceil(nivel / 2) + (linaje === 'humano' ? 1 : 0)
+  const talentos = []
+  for (let i = 0; i < nTal; i++) {
+    const r = d(6) + d(6)
+    const fila = cl.talentos.find(([rg]) => { const [a, b] = rg.split('-').map(Number); return r >= a && r <= (b ?? a) })
+    talentos.push({ tirada: r, texto: fila[1] })
+  }
+
+  // Idiomas adicionales sin repetidos
+  const ya = new Set(idiomasBase[linaje] || [])
+  const idiomas = slotsIdioma({ linaje, clase }).map((s) => {
+    const pool = s.op.filter((o) => !ya.has(o))
+    const elegido = pool.length ? pick(pool) : ''
+    if (elegido) ya.add(elegido)
+    return elegido
+  })
+
+  // Equipo rápido (regla de PJ aleatorio del manual: kit + arma + gambesón si puede + 5 mo)
+  const pAr = armasPermitidas[clase], pAm = armadurasPermitidas[clase]
+  const armasOk = armas.filter((a) => !pAr || pAr.includes(a.id))
+  const puedeCuero = !pAm || pAm.includes('gambeson')
+  const items = [
+    { k: 'kit', id: 'kit', cant: 1, gratis: true },
+    { k: 'arma', id: pick(armasOk).id, cant: 1, gratis: true },
+    ...(puedeCuero ? [{ k: 'armadura', id: 'gambeson', cant: 1, eq: true, gratis: true }] : []),
+  ]
+
+  // Conjuros al azar para mago / sacerdote
+  let conjuros = []
+  if (cl.conjuros) {
+    const conocidos = cl.conjuros.filas[nivel - 1].slice(1).map((x) => (x === '-' ? 0 : x))
+    const deClase = spells.filter((s) => s.circulos[clase] && !(clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
+    for (let c = 1; c <= 5; c++) {
+      if (!conocidos[c - 1]) continue
+      const pool = deClase.filter((s) => s.circulos[clase] === c).sort(() => Math.random() - 0.5)
+      conjuros = conjuros.concat(pool.slice(0, conocidos[c - 1]).map((s) => s.id))
+    }
+  }
+
+  const ultimoPaso = cl.conjuros ? 7 : 6
+  return {
+    ...nuevo(),
+    paso: ultimoPaso,
+    modo: 'dados',
+    stats, tirados: true,
+    linaje, clase, nombre, trasfondo, alineamiento, deidad,
+    nivel, pg, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${pg}`,
+    talentos, idiomas, oro0: 500, items, conjuros,
+  }
+}
+
 const nuevo = () => ({
   paso: 0, modo: 'dados', nombre: '',
   stats: { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, tirados: false,
@@ -87,7 +169,20 @@ export default function Creator() {
   return (
     <div className="creator" onClickCapture={(e) => { const b = e.target.closest?.('button'); if (b && b.textContent.includes('🎲')) { b.classList.remove('rolling'); void b.offsetWidth; b.classList.add('rolling') } }}>
       <div className="noprint">
-        <h1 className="ctitle">Creador de personaje</h1>
+        <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+          <h1 className="ctitle" style={{ margin: 0 }}>Creador de personaje</h1>
+          <div className="row">
+            <select
+              aria-label="Nivel para generación aleatoria"
+              value={D.nivel}
+              onChange={(e) => set({ nivel: +e.target.value })}
+              style={{ width: 88 }}
+            >
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>Nv. {n}</option>)}
+            </select>
+            <button className="btn" onClick={() => setPj(generarAzar(D.nivel))}>⚡ Generar PJ al azar</button>
+          </div>
+        </div>
         <ol className="steps">
           {pasos.map((p, i) => (
             <li key={p} className={i === paso ? 'on' : i < paso ? 'done' : ''}>
