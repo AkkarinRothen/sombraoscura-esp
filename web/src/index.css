@@ -691,3 +691,27 @@ tr.hl td{background:#c9a24a26;border-color:var(--accent);color:#fff}
   .sd-p2-spell p{margin:.8mm 0 0;white-space:pre-line}
   .sd-p2-notes{margin-top:3mm!important;padding-top:2mm;border-top:1px dashed #000;white-space:pre-line}
 }
+
+/* ficha jugable en mesa (tirador, suerte y conjuros gastados) */
+.roll-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.roll-toolbar .seg{margin:0}.roll-toolbar .seg button{padding:4px 10px;font-size:.82rem;min-height:32px}
+button.stat-btn{cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,transform .15s,background .15s}
+button.stat-btn:hover{border-color:var(--accent);background:#1b1820;transform:translateY(-2px)}
+button.stat-btn:active{transform:scale(.96)}
+.roll-log{background:#0d0b10;border:1px solid var(--accent);padding:10px 14px;margin-bottom:14px;animation:rise .2s both}
+.roll-latest{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1rem}
+.roll-latest.crit .roll-total{color:var(--accent);text-shadow:0 0 12px #c9a24a88}
+.roll-latest.fumble .roll-total{color:#ff6b6b}
+.roll-total{font-family:'UnifrakturCook',serif;font-size:2rem;line-height:1;color:var(--text)}
+.roll-prev{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px solid #26212b;font-size:.82rem;color:var(--muted)}
+.roll-prev b{color:var(--text)}
+.modal-vitals.tri{grid-template-columns:1.4fr .8fr 1fr}
+button.luck-box{cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,background .2s}
+button.luck-box.on{border-color:var(--accent);background:#251e10}
+button.luck-box.on .val{color:var(--accent)}
+.play-spells{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.pspell{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#110f15;border:1px solid var(--line);color:var(--text);padding:7px 10px;font:inherit;font-size:.92rem;cursor:pointer;transition:border-color .15s,opacity .15s}
+.pspell:hover{border-color:var(--accent)}
+.pspell small{margin:0;color:var(--muted);font-size:.78rem}
+.pspell.lost{opacity:.5;text-decoration:line-through;border-color:#6e2727;background:#1c0e11}
+@media(max-width:700px){.modal-vitals.tri{grid-template-columns:1fr}}

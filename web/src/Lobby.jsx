@@ -9,6 +9,7 @@ const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
 const DEMO_KEY = 'sombraoscura_lobby_demo_v1'
 const HP_KEY = 'sombraoscura_lobby_hp_v1'
+const PLAY_KEY = 'sombraoscura_lobby_play_v1'
 const IMGS = new Set(['guerrero', 'ladron', 'mago', 'sacerdote', 'enano', 'elfo', 'goblin', 'humano', 'mediano', 'semiorco'])
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 
@@ -550,6 +551,61 @@ export default function Lobby() {
 function FichaModal({ p, partida, hp, setHp, cerrar }) {
   const maxPg = parseInt(p.pg, 10) || 1
   const jug = String(p.jugador || '').trim()
+  const [modoTirada, setModoTirada] = useState('norm') // 'norm' | 'vent' | 'desv'
+  const [rolls, setRolls] = useState([])
+  const [play, setPlay] = useState(() => {
+    try {
+      const all = JSON.parse(localStorage.getItem(PLAY_KEY)) || {}
+      return all[p.nombre] || { suerte: false, gastados: [] }
+    } catch { return { suerte: false, gastados: [] } }
+  })
+
+  const savePlay = (next) => {
+    setPlay(next)
+    try {
+      const all = JSON.parse(localStorage.getItem(PLAY_KEY)) || {}
+      all[p.nombre] = next
+      localStorage.setItem(PLAY_KEY, JSON.stringify(all))
+    } catch {}
+  }
+
+  const tirarStat = (label, modStr) => {
+    const mod = parseInt(String(modStr || '0').replace(/\s+/g, ''), 10) || 0
+    const d1 = 1 + Math.floor(Math.random() * 20)
+    const d2 = modoTirada === 'norm' ? null : 1 + Math.floor(Math.random() * 20)
+    const usado = modoTirada === 'vent' ? Math.max(d1, d2) : modoTirada === 'desv' ? Math.min(d1, d2) : d1
+    const total = usado + mod
+    const sMod = mod >= 0 ? `+${mod}` : `${mod}`
+    const detalle = d2 == null ? `d20 (${d1}) ${sMod}` : `2d20 (${d1}, ${d2} → ${usado}) ${sMod}`
+    setRolls((r) => [{
+      id: Date.now() + Math.random(),
+      label,
+      modStr,
+      total,
+      detalle,
+      crit: usado === 20,
+      fumble: usado === 1,
+    }, ...r].slice(0, 5))
+  }
+
+  const usarSuerte = () => {
+    if (!play.suerte || !rolls.length) return
+    const last = rolls[0]
+    savePlay({ ...play, suerte: false })
+    tirarStat(`${last.label} (🍀 Suerte)`, last.modStr)
+  }
+
+  const toggleConjuro = (nombre) => {
+    const g = play.gastados || []
+    const next = g.includes(nombre) ? g.filter((x) => x !== nombre) : [...g, nombre]
+    savePlay({ ...play, gastados: next })
+  }
+
+  const descanso = () => {
+    setHp(maxPg)
+    savePlay({ ...play, gastados: [] })
+  }
+
   const eqRaw = String(p.equipo || '').split(/\s*,\s*/).map((s) => s.trim()).filter(Boolean)
   const gratisRe = /^(mochila|s[ií]mbolo sagrado|ganz[uú]as|herramientas)/i
   const gratis = eqRaw.filter((x) => gratisRe.test(x))
@@ -619,23 +675,69 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
           />
         </div>
 
+        <div className="roll-toolbar noprint">
+          <span className="hint">🎲 Tocá una característica para tirar 1d20 + mod:</span>
+          <div className="seg">
+            <button type="button" className={modoTirada === 'norm' ? 'on' : ''} onClick={() => setModoTirada('norm')}>Normal</button>
+            <button type="button" className={modoTirada === 'vent' ? 'on' : ''} onClick={() => setModoTirada('vent')}>Ventaja</button>
+            <button type="button" className={modoTirada === 'desv' ? 'on' : ''} onClick={() => setModoTirada('desv')}>Desventaja</button>
+          </div>
+        </div>
+
         <div className="stats">
           {[['FUE', p.fue], ['DES', p.des], ['CON', p.con], ['INT', p.int], ['SAB', p.sab], ['CAR', p.car]].map(([k, v]) => (
-            <div key={k} className="stat"><label>{k}</label><div className="val">{v || '+0'}</div></div>
+            <button key={k} type="button" className="stat stat-btn" onClick={() => tirarStat(k, v)} title={`Tirar prueba de ${k}`}>
+              <label>{k}</label>
+              <div className="val">{v || '+0'}</div>
+            </button>
           ))}
         </div>
 
-        <div className="modal-vitals">
+        {rolls.length > 0 && (
+          <div className="roll-log noprint">
+            <div className={`roll-latest ${rolls[0].crit ? 'crit' : rolls[0].fumble ? 'fumble' : ''}`}>
+              <span><b>{rolls[0].label}:</b> {rolls[0].detalle} = </span>
+              <strong className="roll-total">{rolls[0].total}</strong>
+              {rolls[0].crit && <span className="tag">¡20 NATURAL!</span>}
+              {rolls[0].fumble && <span className="mstatus taken">¡1 NATURAL!</span>}
+              {play.suerte && (
+                <button type="button" className="btn ghost sm" onClick={usarSuerte} style={{ marginLeft: 'auto' }}>
+                  🍀 Repetir con Suerte
+                </button>
+              )}
+            </div>
+            {rolls.length > 1 && (
+              <div className="roll-prev">
+                {rolls.slice(1).map((r) => (
+                  <span key={r.id}>{r.label}: <b>{r.total}</b></span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="modal-vitals tri">
           <div className="stat hp-box">
             <label>Puntos de Golpe (máx. {p.pg || '—'})</label>
             <div className="hp-ctrl">
               <button type="button" className="btn ghost sm noprint" onClick={() => setHp(hp - 1)}>−1</button>
               <span className="val">{hp}/{p.pg || '—'}</span>
               <button type="button" className="btn ghost sm noprint" onClick={() => setHp(hp + 1)}>+1</button>
-              {hp !== maxPg && <button type="button" className="btn ghost sm noprint" onClick={() => setHp(maxPg)} title="Descanso completo">↻</button>}
+              {(hp !== maxPg || (play.gastados || []).length > 0) && (
+                <button type="button" className="btn ghost sm noprint" onClick={descanso} title="Descanso completo (recupera PG y conjuros)">🏕</button>
+              )}
             </div>
           </div>
           <div className="stat"><label>Clase de Armadura</label><div className="val">{p.ca || '—'}</div></div>
+          <button
+            type="button"
+            className={`stat luck-box noprint${play.suerte ? ' on' : ''}`}
+            onClick={() => savePlay({ ...play, suerte: !play.suerte })}
+            title="Activar o gastar Ficha de Suerte"
+          >
+            <label>Ficha de Suerte</label>
+            <div className="val">{play.suerte ? '🍀 Sí' : '—'}</div>
+          </button>
         </div>
 
         <div className="cols">
@@ -643,7 +745,28 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
             <h3>Rasgos y Talentos</h3>
             <p>{p.rasgo || '—'}</p>
             {p.ataques && <><h3>Ataques</h3><p>{p.ataques}</p></>}
-            {p.conjuros && <><h3>Conjuros</h3><p>{p.conjuros}</p></>}
+            {conjurosDetalle.length > 0 && (
+              <>
+                <h3>Conjuros <span className="hint">(tocá para marcar perdido hasta descanso)</span></h3>
+                <div className="play-spells">
+                  {conjurosDetalle.map((sp) => {
+                    const lost = (play.gastados || []).includes(sp.nombre)
+                    return (
+                      <button
+                        key={sp.nombre}
+                        type="button"
+                        className={`pspell${lost ? ' lost' : ''}`}
+                        onClick={() => toggleConjuro(sp.nombre)}
+                        title={sp.desc || 'Marcar como perdido o disponible'}
+                      >
+                        <span>{lost ? '✕' : '✦'} <b>{sp.nombre}</b></span>
+                        {sp.meta && <small>{sp.meta}</small>}
+                      </button>
+                    )
+                  })}
+                </div>
+              </>
+            )}
           </div>
           <div>
             <h3>Equipo</h3>
