@@ -349,6 +349,25 @@ export default function Lobby() {
         />
       )}
 
+      {(partida.briefing || partida.tono || partida.duracion) && (
+        <details className="briefing" open>
+          <summary>
+            <b>📜 Briefing y reglas de la mesa</b>
+            <span className="briefing-tags">
+              {partida.tono && <span className="tag">{partida.tono}</span>}
+              {partida.duracion && <span className="tag mon-al">⏱ {partida.duracion}</span>}
+            </span>
+          </summary>
+          {partida.briefing && (
+            <ul>
+              {String(partida.briefing).split(/\s*\|\s*|\n+/).map((item) => item.trim()).filter(Boolean).map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </details>
+      )}
+
       <div className="mj-card">
         <img src={mjImgUrl} alt={partida.mj} className="mj-avatar" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${BASE}img/mago.png` }} />
         <div className="mj-card-info">
@@ -662,6 +681,17 @@ function SetupMJ({ cfg, guardarCfg, copiar, copiado, cerrar, resetDemo }) {
         </div>
         <label className="f">Descripción / Gancho de aventura
           <textarea className="notas" rows="2" value={partida.descripcion} onChange={(e) => setPartida({ ...partida, descripcion: e.target.value })} />
+        </label>
+        <div className="mj-cols">
+          <label className="f">Tono / Estilo
+            <input value={partida.tono || ''} onChange={(e) => setPartida({ ...partida, tono: e.target.value })} placeholder="Fantasía oscura · Exploración letal" />
+          </label>
+          <label className="f">Duración estimada
+            <input value={partida.duracion || ''} onChange={(e) => setPartida({ ...partida, duracion: e.target.value })} placeholder="1 sesión (~3–4 horas)" />
+          </label>
+        </div>
+        <label className="f">Briefing / Reglas de la mesa (separá cada punto con « | » o salto de línea)
+          <textarea className="notas" rows="2" value={partida.briefing || ''} onChange={(e) => setPartida({ ...partida, briefing: e.target.value })} />
         </label>
         <div className="row">
           <button type="submit" className="btn">Guardar configuración</button>

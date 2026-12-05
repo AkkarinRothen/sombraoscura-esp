@@ -15,6 +15,9 @@ export const LOBBY_CONFIG = {
     fecha: 'Por definir',
     cupo: '4',
     clave_mj: '',
+    tono: 'Fantasía oscura · Exploración letal · OSR',
+    duracion: '1 sesión (~3–4 horas)',
+    briefing: 'Las antorchas duran 1 hora en tiempo real | Pensá fuera de la hoja: el ingenio vale más que tus números | La oscuridad es mortal: cuidá la luz y el ruido | No hace falta saber las reglas de memoria',
     descripcion:
       'Las antorchas parpadean en los túneles bajo la montaña. Los goblins exigen tributo y solo un grupo de incursores desesperados se atreve a cruzar la puerta del Rey Goblin. Elegí tu personaje para reservar tu lugar en la mesa.',
     portada: '',
@@ -146,6 +149,9 @@ mj_imagen,
 fecha,Por definir
 cupo,4
 clave_mj,
+tono,Fantasía oscura · Exploración letal · OSR
+duracion,1 sesión (~3–4 horas)
+briefing,"Las antorchas duran 1 hora en tiempo real | Pensá fuera de la hoja: el ingenio vale más que tus números | La oscuridad es mortal: cuidá la luz y el ruido"
 descripcion,"Las antorchas parpadean en los túneles bajo la montaña. Los goblins exigen tributo y solo un grupo de incursores desesperados se atreve a cruzar la puerta del Rey Goblin."
 portada,
 link,
