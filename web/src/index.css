@@ -575,3 +575,20 @@ tr.hl td{background:#c9a24a26;border-color:var(--accent);color:#fff}
 .briefing-tags{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .briefing ul{margin:10px 0 2px;padding-left:20px;color:var(--text)}
 .briefing li{margin:4px 0}
+
+/* pulido QA visual y móvil */
+.mcard-top{flex:1}
+.party-bar-head{flex-wrap:wrap;row-gap:4px}
+.live-dot{white-space:nowrap;flex-shrink:0}
+.modal-bg{z-index:200;align-items:flex-start;padding:24px 16px}
+.modal-sheet{margin:auto;max-height:none}
+.modal-sheet .stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:700px){
+  .party-bar-head h2{font-size:1.3rem}
+  .modal-bg{padding:12px 10px}
+  .modal-sheet .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media print{
+  body.modal-open #root{display:none!important}
+  body.modal-open .modal-bg{position:static;background:#fff;padding:0;display:block}
+}

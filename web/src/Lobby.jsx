@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 
@@ -295,10 +296,14 @@ export default function Lobby() {
   }
 
   useEffect(() => {
+    document.body.classList.toggle('modal-open', !!ficha)
     if (!ficha) return
     const onKey = (e) => { if (e.key === 'Escape') setFicha(null) }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      document.body.classList.remove('modal-open')
+      window.removeEventListener('keydown', onKey)
+    }
   }, [ficha])
 
   return (
@@ -543,7 +548,7 @@ export default function Lobby() {
 function FichaModal({ p, partida, hp, setHp, cerrar }) {
   const maxPg = parseInt(p.pg, 10) || 1
   const jug = String(p.jugador || '').trim()
-  return (
+  return createPortal(
     <div className="modal-bg" onClick={cerrar} role="dialog" aria-modal="true" aria-label={`Ficha de ${p.nombre}`}>
       <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="modal-bar noprint">
@@ -603,7 +608,8 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
 
