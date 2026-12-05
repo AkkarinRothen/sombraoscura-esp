@@ -5,6 +5,7 @@ import { Conjuros, Equipo } from './Library'
 import Rules from './Rules'
 import Bestiary from './Bestiary'
 import TorchTimer from './TorchTimer'
+import Lobby from './Lobby'
 
 function Layout({ children }) {
   return (
@@ -12,6 +13,7 @@ function Layout({ children }) {
       <header className="top">
         <Link to="/" className="logo">Sombraoscura</Link>
         <nav>
+          <NavLink to="/" end>Mesa</NavLink>
           <NavLink to="/clases">Clases</NavLink>
           <NavLink to="/linajes">Linajes</NavLink>
           <NavLink to="/conjuros">Conjuros</NavLink>
@@ -155,7 +157,7 @@ export default function App() {
     <HashRouter>
       <Layout>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Lobby />} />
           <Route path="/clases" element={<Gallery titulo="Clases" items={clases} base="clases" />} />
           <Route path="/clases/:id" element={<Clase />} />
           <Route path="/linajes" element={<Gallery titulo="Linajes" items={linajes} base="linajes" />} />

@@ -1,0 +1,393 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { APPS_SCRIPT_CODE, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
+
+const BASE = import.meta.env.BASE_URL
+const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
+const DEMO_KEY = 'sombraoscura_lobby_demo_v1'
+const IMGS = new Set(['guerrero', 'ladron', 'mago', 'sacerdote', 'enano', 'elfo', 'goblin', 'humano', 'mediano', 'semiorco'])
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+
+function resolverImagen(p) {
+  const raw = String(p.imagen || '').trim()
+  if (/^https?:\/\//i.test(raw)) return raw
+  const k = norm(raw)
+  if (IMGS.has(k)) return `${BASE}img/${k}.png`
+  const cl = norm(p.clase)
+  if (IMGS.has(cl)) return `${BASE}img/${cl}.png`
+  const ln = norm(p.linaje)
+  if (IMGS.has(ln)) return `${BASE}img/${ln}.png`
+  return `${BASE}img/guerrero.png`
+}
+
+function parseCSV(text) {
+  const rows = []
+  let row = [], cur = '', inQ = false
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (inQ) {
+      if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++ }
+      else if (ch === '"') inQ = false
+      else cur += ch
+    } else if (ch === '"') inQ = true
+    else if (ch === ',') { row.push(cur); cur = '' }
+    else if (ch === '\r') continue
+    else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = '' }
+    else cur += ch
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row) }
+  if (rows.length < 2) return []
+  const headers = rows[0].map((h) => norm(h))
+  return rows.slice(1).filter((r) => r[0] && r[0].trim()).map((r, idx) => {
+    const p = { id: idx + 2 }
+    headers.forEach((h, j) => { p[h] = (r[j] || '').trim() })
+    return p
+  })
+}
+
+function leerCfg() {
+  const params = new URLSearchParams(window.location.search || window.location.hash.split('?')[1] || '')
+  const apiParam = params.get('api')
+  let saved = {}
+  try { saved = JSON.parse(localStorage.getItem(CFG_KEY)) || {} } catch {}
+  return {
+    sheetId: saved.sheetId ?? LOBBY_CONFIG.sheetId ?? '',
+    sheetUrl: saved.sheetUrl ?? LOBBY_CONFIG.sheetUrl ?? '',
+    scriptUrl: apiParam || saved.scriptUrl || LOBBY_CONFIG.scriptUrl || '',
+    partida: { ...LOBBY_CONFIG.partida, ...(saved.partida || {}) },
+  }
+}
+
+function leerDemo() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DEMO_KEY))
+    if (Array.isArray(d) && d.length) return d
+  } catch {}
+  return DEMO_PERSONAJES
+}
+
+const ACCESOS = [
+  ['/creador', 'Creador de personajes', 'Asistente nv. 1–10, equipo, conjuros y PDF', true],
+  ['/clases', 'Clases', 'Guerrero, Ladrón, Mago y Sacerdote'],
+  ['/linajes', 'Linajes', 'Enano, Elfo, Goblin, Humano, Mediano, Semiorco'],
+  ['/conjuros', 'Conjuros', '85 conjuros por clase y círculo'],
+  ['/equipo', 'Equipo', 'Armas, armaduras, escudos y kit'],
+  ['/reglas', 'Reglas de juego', 'Guía de mesa, Incidentes y Juerga'],
+  ['/bestiario', 'Bestiario', '232 criaturas y encuentro al azar'],
+]
+
+export default function Lobby() {
+  const [cfg, setCfg] = useState(leerCfg)
+  const [personajes, setPersonajes] = useState(leerDemo)
+  const [loading, setLoading] = useState(false)
+  const [busyId, setBusyId] = useState(null)
+  const [err, setErr] = useState('')
+  const [abierto, setAbierto] = useState(null)
+  const [nombreJug, setNombreJug] = useState('')
+  const [showSetup, setShowSetup] = useState(false)
+  const [copiado, setCopiado] = useState('')
+
+  const modo = cfg.scriptUrl ? 'script' : cfg.sheetId ? 'sheet' : 'demo'
+  const conectado = modo !== 'demo'
+
+  const cargarSheet = useCallback(async (c) => {
+    setLoading(true)
+    setErr('')
+    try {
+      if (c.scriptUrl) {
+        const res = await fetch(c.scriptUrl)
+        const data = await res.json()
+        if (!data.ok) throw new Error(data.error || 'Respuesta inválida del Sheet')
+        setPersonajes(data.personajes || [])
+      } else if (c.sheetId) {
+        const res = await fetch(`https://docs.google.com/spreadsheets/d/${c.sheetId}/gviz/tq?tqx=out:csv`)
+        const text = await res.text()
+        if (!res.ok || /^\s*<!doctype|^\s*<html/i.test(text)) {
+          throw new Error('El Google Sheet todavía es privado. Compartilo como «Cualquier persona con el enlace (Lector)» o conectá el Apps Script.')
+        }
+        const parsed = parseCSV(text)
+        if (parsed.length) setPersonajes(parsed)
+      }
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (cfg.scriptUrl || cfg.sheetId) cargarSheet(cfg)
+    else setPersonajes(leerDemo())
+  }, [cfg.scriptUrl, cfg.sheetId, cargarSheet])
+
+  const guardarCfg = (next) => {
+    setCfg(next)
+    localStorage.setItem(CFG_KEY, JSON.stringify(next))
+  }
+
+  const reservar = async (p) => {
+    const jug = nombreJug.trim()
+    if (!jug) return
+    setErr('')
+    if (modo !== 'script') {
+      const next = personajes.map((x) => (x.id === p.id ? { ...x, jugador: jug } : x))
+      setPersonajes(next)
+      localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+      setAbierto(null)
+      setNombreJug('')
+      return
+    }
+    setBusyId(p.id)
+    try {
+      const res = await fetch(cfg.scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'reservar', id: p.id, jugador: jug }),
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error || 'No se pudo reservar')
+      setAbierto(null)
+      setNombreJug('')
+      await cargarSheet(cfg)
+    } catch (e) {
+      setErr(e.message)
+      await cargarSheet(cfg)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const liberar = async (p) => {
+    if (!confirm(`¿Liberar a ${p.nombre} (reservado por ${p.jugador})?`)) return
+    setErr('')
+    if (modo !== 'script') {
+      const next = personajes.map((x) => (x.id === p.id ? { ...x, jugador: '' } : x))
+      setPersonajes(next)
+      localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+      return
+    }
+    setBusyId(p.id)
+    try {
+      const res = await fetch(cfg.scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'liberar', id: p.id }),
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error || 'No se pudo liberar')
+      await cargarSheet(cfg)
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const copiar = (id, texto) => {
+    navigator.clipboard?.writeText(texto)
+    setCopiado(id)
+    setTimeout(() => setCopiado(''), 2000)
+  }
+
+  const disponibles = personajes.filter((p) => !String(p.jugador || '').trim()).length
+
+  return (
+    <div className="lobby">
+      <section className="lobby-hero">
+        <span className="lobby-kicker">{cfg.partida.subtitulo}</span>
+        <h1>{cfg.partida.titulo}</h1>
+        <p className="lobby-desc">{cfg.partida.descripcion}</p>
+        <div className="lobby-meta">
+          <span className="meta-pill">⚔ MJ: <b>{cfg.partida.mj}</b></span>
+          <span className="meta-pill">🗓 {cfg.partida.fecha}</span>
+          <span className={`meta-pill ${disponibles > 0 ? 'ok' : 'full'}`}>
+            🕯 {disponibles} de {personajes.length} disponibles
+          </span>
+          {conectado
+            ? <button className="btn ghost sm" onClick={() => cargarSheet(cfg)} disabled={loading}>{loading ? 'Actualizando…' : '↻ Actualizar mesa'}</button>
+            : <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
+          {cfg.sheetUrl && <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">📊 Abrir Google Sheet ↗</a>}
+          <button className="btn ghost sm" onClick={() => setShowSetup((v) => !v)}>⚙ Configurar mesa (MJ)</button>
+        </div>
+        <p className="lobby-legend">
+          <span className="dot ok" /> Verde = disponible · <span className="dot taken" /> Rojo = ya elegido (no disponible)
+        </p>
+      </section>
+
+      {err && <div className="lobby-err">{err}</div>}
+
+      {showSetup && (
+        <SetupMJ
+          cfg={cfg}
+          guardarCfg={guardarCfg}
+          copiar={copiar}
+          copiado={copiado}
+          cerrar={() => setShowSetup(false)}
+          resetDemo={() => { localStorage.removeItem(DEMO_KEY); setPersonajes(DEMO_PERSONAJES) }}
+        />
+      )}
+
+      <section className="mesa-grid" aria-label="Personajes pregenerados">
+        {personajes.map((p, idx) => {
+          const tomado = !!String(p.jugador || '').trim()
+          const pidiendo = abierto === p.id
+          return (
+            <article key={p.id || idx} className={`mcard ${tomado ? 'taken' : 'avail'}`} style={{ '--i': idx }}>
+              <div className="mcard-top">
+                <img src={resolverImagen(p)} alt={p.nombre} loading="lazy" />
+                <div className="mcard-info">
+                  <span className={`mstatus ${tomado ? 'taken' : 'avail'}`}>
+                    {tomado ? 'NO DISPONIBLE' : 'DISPONIBLE'}
+                  </span>
+                  <h3>{p.nombre}</h3>
+                  <p className="msub">
+                    {[p.linaje, p.clase, p.nivel && `Nv. ${p.nivel}`, p.trasfondo].filter(Boolean).join(' · ')}
+                  </p>
+                  {p.rasgo && <p className="mrasgo">{p.rasgo}</p>}
+                </div>
+              </div>
+
+              <div className="mstats">
+                {[['FUE', p.fue], ['DES', p.des], ['CON', p.con], ['INT', p.int], ['SAB', p.sab], ['CAR', p.car]].map(([k, v]) => (
+                  <span key={k}><b>{k}</b> {v || '+0'}</span>
+                ))}
+              </div>
+
+              <div className="mvitals">
+                <span><b>PG</b> {p.pg || '—'}</span>
+                <span><b>CA</b> {p.ca || '—'}</span>
+              </div>
+
+              {p.equipo && (
+                <details className="mequip">
+                  <summary>Equipo inicial</summary>
+                  <p>{p.equipo}</p>
+                </details>
+              )}
+
+              <div className="mcard-foot">
+                {tomado ? (
+                  <div className="mplayer">
+                    <span>Jugador: <b>{p.jugador}</b></span>
+                    {modo === 'sheet' && cfg.sheetUrl
+                      ? <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">Ver Sheet ↗</a>
+                      : <button className="btn ghost sm" disabled={busyId === p.id} onClick={() => liberar(p)}>{busyId === p.id ? '…' : 'Liberar'}</button>}
+                  </div>
+                ) : modo === 'sheet' && cfg.sheetUrl ? (
+                  <a className="btn mreserve" href={cfg.sheetUrl} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center' }}>
+                    Reservar en Google Sheet ↗
+                  </a>
+                ) : pidiendo ? (
+                  <form className="mform" onSubmit={(e) => { e.preventDefault(); reservar(p) }}>
+                    <input
+                      autoFocus
+                      placeholder="Tu nombre o apodo…"
+                      value={nombreJug}
+                      onChange={(e) => setNombreJug(e.target.value)}
+                      maxLength={32}
+                      aria-label={`Nombre del jugador para ${p.nombre}`}
+                    />
+                    <button type="submit" className="btn sm" disabled={!nombreJug.trim() || busyId === p.id}>
+                      {busyId === p.id ? '…' : 'Confirmar'}
+                    </button>
+                    <button type="button" className="btn ghost sm" onClick={() => { setAbierto(null); setNombreJug('') }}>✕</button>
+                  </form>
+                ) : (
+                  <button className="btn mreserve" onClick={() => { setAbierto(p.id); setNombreJug('') }}>
+                    Reservar este personaje
+                  </button>
+                )}
+              </div>
+            </article>
+          )
+        })}
+      </section>
+
+      <section className="lobby-divider">
+        <h2>Compendio de Sombraoscura</h2>
+        <div className="quick-links" aria-label="Accesos rápidos">
+          {ACCESOS.map(([to, titulo, sub, pri], i) => (
+            <Link key={to} to={to} className={`qcard${pri ? ' pri' : ''}`} style={{ '--i': i }}>
+              <h3>{titulo}</h3>
+              <p>{sub}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function SetupMJ({ cfg, guardarCfg, copiar, copiado, cerrar, resetDemo }) {
+  const [url, setUrl] = useState(cfg.scriptUrl)
+  const [partida, setPartida] = useState(cfg.partida)
+
+  const guardar = (e) => {
+    e.preventDefault()
+    guardarCfg({ ...cfg, scriptUrl: url.trim(), partida })
+  }
+
+  const shareUrl = url.trim()
+    ? `${window.location.origin}${window.location.pathname}#/?api=${encodeURIComponent(url.trim())}`
+    : ''
+
+  return (
+    <section className="panel mj-setup">
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <h2 style={{ margin: 0 }}>Configuración de la mesa (MJ)</h2>
+        <button className="btn ghost sm" onClick={cerrar}>✕ Cerrar</button>
+      </div>
+      <p className="hint">
+        Conectá tu Google Sheet en 3 pasos para que tus jugadores elijan personaje desde esta página y las reservas se guarden en vivo:
+      </p>
+
+      <ol className="mj-steps">
+        <li>
+          Creá un Google Sheet nuevo e importá o pegá la plantilla de columnas:{' '}
+          <button type="button" className="btn ghost sm" onClick={() => copiar('csv', CSV_PLANTILLA)}>
+            {copiado === 'csv' ? '✓ Plantilla CSV copiada' : '📋 Copiar plantilla CSV'}
+          </button>
+        </li>
+        <li>
+          En tu Google Sheet andá a <b>Extensiones → Apps Script</b>, pegá este código y tocá <b>Implementar → Nueva implementación → Aplicación web</b> (<i>Ejecutar como: Yo</i> · <i>Acceso: Cualquier persona</i>):{' '}
+          <button type="button" className="btn ghost sm" onClick={() => copiar('gs', APPS_SCRIPT_CODE)}>
+            {copiado === 'gs' ? '✓ Código copiado' : '📋 Copiar Apps Script'}
+          </button>
+        </li>
+        <li>Pegá la URL de la Aplicación Web acá abajo (y para dejarla fija para todos, pegala también en <code>web/src/lobbyConfig.js</code>):</li>
+      </ol>
+
+      <form onSubmit={guardar} className="mj-form">
+        <label className="f">URL del Google Apps Script (termina en <code>/exec</code>)
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <div className="mj-cols">
+          <label className="f">Título de la aventura
+            <input value={partida.titulo} onChange={(e) => setPartida({ ...partida, titulo: e.target.value })} />
+          </label>
+          <label className="f">Subtítulo
+            <input value={partida.subtitulo} onChange={(e) => setPartida({ ...partida, subtitulo: e.target.value })} />
+          </label>
+          <label className="f">Maestro de Juego
+            <input value={partida.mj} onChange={(e) => setPartida({ ...partida, mj: e.target.value })} />
+          </label>
+          <label className="f">Fecha / Horario
+            <input value={partida.fecha} onChange={(e) => setPartida({ ...partida, fecha: e.target.value })} />
+          </label>
+        </div>
+        <label className="f">Descripción / Gancho de aventura
+          <textarea className="notas" rows="2" value={partida.descripcion} onChange={(e) => setPartida({ ...partida, descripcion: e.target.value })} />
+        </label>
+        <div className="row">
+          <button type="submit" className="btn">Guardar configuración</button>
+          {shareUrl && (
+            <button type="button" className="btn ghost" onClick={() => copiar('link', shareUrl)}>
+              {copiado === 'link' ? '✓ Link copiado' : '🔗 Copiar link para jugadores'}
+            </button>
+          )}
+          {!url.trim() && <button type="button" className="btn ghost" onClick={resetDemo}>Reiniciar demo</button>}
+        </div>
+      </form>
+    </section>
+  )
+}
