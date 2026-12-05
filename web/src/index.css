@@ -419,3 +419,41 @@ tr.hl td{background:#c9a24a26;border-color:var(--accent);color:#fff}
 .mon-trait b{color:var(--accent)}
 .tag.mon-al{color:#b8b0c4}
 .mon-pick{border-color:var(--accent);margin:14px 0}
+
+/* accesos rápidos portada */
+.quick-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:6px 0 18px}
+.qcard{background:var(--panel);border:1px solid var(--line);padding:14px 16px;transition:transform .2s,border-color .2s,box-shadow .2s;animation:rise .45s both;animation-delay:calc(var(--i,0)*55ms)}
+.qcard:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 6px 20px #0008}
+.qcard.pri{border-color:#c9a24a88;background:linear-gradient(135deg,#1d1921,#16141a)}
+.qcard h3{font-size:1.35rem;color:var(--accent)}
+.qcard p{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.35}
+@media(max-width:700px){.quick-links{grid-template-columns:repeat(2,1fr);gap:10px}.qcard.pri{grid-column:1/-1}.qcard{padding:12px}.qcard h3{font-size:1.2rem}}
+
+/* temporizador de antorcha */
+.torch-wrap{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.torch-pill{display:inline-flex;align-items:center;gap:8px;background:#16141aee;color:var(--text);border:1px solid var(--line);padding:8px 14px;font:700 1rem/1 'Crimson Text',Georgia,serif;cursor:pointer;box-shadow:0 6px 22px #000c;backdrop-filter:blur(6px);transition:border-color .2s,transform .2s}
+.torch-pill:hover{border-color:var(--accent);transform:translateY(-2px)}
+.torch-num{font-variant-numeric:tabular-nums;letter-spacing:1px}
+.torch-wrap.lit .torch-pill{border-color:var(--accent);box-shadow:0 0 18px #c9a24a44}
+.torch-wrap.lit .torch-flame{animation:flicker 1.8s infinite}
+.torch-wrap.low .torch-pill{border-color:#e07a32;color:#ffd0a1;box-shadow:0 0 20px #e07a3266}
+.torch-wrap.out .torch-pill{border-color:#b03a3a;background:#240e12ee;color:#ff9e9e}
+.torch-pop{width:264px;background:#16141af5;border:1px solid var(--accent);padding:14px;box-shadow:0 12px 34px #000e;backdrop-filter:blur(8px);animation:rise .2s both}
+.torch-head{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-weight:700;font-size:.95rem}
+.torch-head-btns{display:flex;gap:4px}
+.t-icon{background:transparent;border:1px solid var(--line);color:var(--muted);padding:2px 7px;cursor:pointer;font:inherit;font-size:.85rem}
+.t-icon:hover{border-color:var(--accent);color:var(--accent)}
+.torch-time{font-family:'UnifrakturCook',serif;font-size:2.8rem;text-align:center;color:var(--text);font-variant-numeric:tabular-nums;margin:4px 0}
+.torch-wrap.low .torch-time{color:#f2994a}
+.torch-wrap.out .torch-time{color:#e05656}
+.torch-bar{height:5px;background:#0a090c;border:1px solid var(--line);overflow:hidden;margin:4px 0 8px}
+.torch-bar>div{height:100%;background:var(--accent);transition:width .25s linear}
+.torch-wrap.low .torch-bar>div{background:#e07a32}
+.torch-wrap.out .torch-bar>div{background:#b03a3a}
+.torch-status{text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+.torch-wrap.out .torch-status{color:#ff9e9e;font-weight:700}
+.torch-actions{display:flex;gap:6px;margin-bottom:6px}
+.torch-actions .btn:first-child{flex:1}
+.torch-sub{display:flex;gap:6px}
+.torch-sub .btn{flex:1;padding:4px 6px;font-size:.82rem;min-height:34px}
+@media(max-width:700px){.torch-wrap{right:10px;bottom:74px}.torch-pop{width:248px}}

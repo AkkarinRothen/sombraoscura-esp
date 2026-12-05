@@ -4,6 +4,7 @@ import Creator from './Creator'
 import { Conjuros, Equipo } from './Library'
 import Rules from './Rules'
 import Bestiary from './Bestiary'
+import TorchTimer from './TorchTimer'
 
 function Layout({ children }) {
   return (
@@ -22,9 +23,18 @@ function Layout({ children }) {
       </header>
       <main>{children}</main>
       <footer>Proyecto de fans basado en el manual «Sombraoscura 0.6b». Ilustraciones © sus autores.</footer>
+      <TorchTimer />
     </>
   )
 }
+
+const ACCESOS = [
+  ['/creador', 'Creador de personajes', 'Asistente nv. 1–10, equipo, conjuros y PDF', true],
+  ['/conjuros', 'Conjuros', '85 conjuros por clase y círculo'],
+  ['/equipo', 'Equipo', 'Armas, armaduras, escudos y kit'],
+  ['/reglas', 'Reglas de juego', 'Guía de mesa, Incidentes y Juerga'],
+  ['/bestiario', 'Bestiario', '232 criaturas y encuentro al azar'],
+]
 
 function Home() {
   return (
@@ -32,6 +42,14 @@ function Home() {
       <section className="hero">
         <h1>Sombraoscura</h1>
         <p>Elige tu linaje y tu clase. Las sombras esperan.</p>
+      </section>
+      <section className="quick-links" aria-label="Accesos rápidos">
+        {ACCESOS.map(([to, titulo, sub, pri], i) => (
+          <Link key={to} to={to} className={`qcard${pri ? ' pri' : ''}`} style={{ '--i': i }}>
+            <h3>{titulo}</h3>
+            <p>{sub}</p>
+          </Link>
+        ))}
       </section>
       <Gallery titulo="Clases" items={clases} base="clases" />
       <Gallery titulo="Linajes" items={linajes} base="linajes" />
