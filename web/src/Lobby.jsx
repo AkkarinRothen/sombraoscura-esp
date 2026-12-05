@@ -112,6 +112,7 @@ export default function Lobby() {
   const [personajes, setPersonajes] = useState(leerDemo)
   const [loading, setLoading] = useState(false)
   const [busyId, setBusyId] = useState(null)
+  const [lastSync, setLastSync] = useState('')
   const [err, setErr] = useState('')
   const [abierto, setAbierto] = useState(null)
   const [nombreJug, setNombreJug] = useState('')
@@ -126,8 +127,8 @@ export default function Lobby() {
   const modo = cfg.scriptUrl ? 'script' : cfg.sheetId ? 'sheet' : 'demo'
   const conectado = modo !== 'demo'
 
-  const cargarSheet = useCallback(async (c) => {
-    setLoading(true)
+  const cargarSheet = useCallback(async (c, silent = false) => {
+    if (!silent) setLoading(true)
     setErr('')
     try {
       if (c.scriptUrl) {
@@ -136,6 +137,7 @@ export default function Lobby() {
         if (!data.ok) throw new Error(data.error || 'Respuesta inválida del Sheet')
         setPersonajes(data.personajes || [])
         if (data.partida && Object.keys(data.partida).length) setPartidaSheet(data.partida)
+        setLastSync(new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }))
       } else if (c.sheetId) {
         const [resP, resM] = await Promise.all([
           fetch(`https://docs.google.com/spreadsheets/d/${c.sheetId}/gviz/tq?tqx=out:csv`),
@@ -154,11 +156,12 @@ export default function Lobby() {
             if (pObj) setPartidaSheet(pObj)
           }
         }
+        setLastSync(new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }))
       }
     } catch (e) {
-      setErr(e.message)
+      if (!silent) setErr(e.message)
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
     }
   }, [])
 
@@ -166,6 +169,14 @@ export default function Lobby() {
     if (cfg.scriptUrl || cfg.sheetId) cargarSheet(cfg)
     else setPersonajes(leerDemo())
   }, [cfg.scriptUrl, cfg.sheetId, cargarSheet])
+
+  useEffect(() => {
+    if (!conectado) return
+    const id = setInterval(() => {
+      if (!document.hidden && abierto === null) cargarSheet(cfg, true)
+    }, 30000)
+    return () => clearInterval(id)
+  }, [conectado, cfg, abierto, cargarSheet])
 
   const guardarCfg = (next) => {
     setCfg(next)
@@ -236,13 +247,16 @@ export default function Lobby() {
     setTimeout(() => setCopiado(''), 2000)
   }
 
-  const tomados = personajes.filter((p) => !!String(p.jugador || '').trim()).length
+  const confirmados = personajes.filter((p) => !!String(p.jugador || '').trim())
+  const tomados = confirmados.length
   const disponibles = personajes.length - tomados
   const lista = soloDisp ? personajes.filter((p) => !String(p.jugador || '').trim()) : personajes
   const partida = { ...cfg.partida, ...(partidaSheet || {}) }
   const cupoMax = parseInt(partida.cupo, 10) || 0
   const mesaLlena = cupoMax > 0 ? tomados >= cupoMax : disponibles === 0
   const lugaresLibres = cupoMax > 0 ? Math.max(0, cupoMax - tomados) : disponibles
+  const totalSlots = cupoMax > 0 ? Math.max(cupoMax, tomados) : Math.max(4, tomados)
+  const slotsGrupo = Array.from({ length: totalSlots }, (_, i) => confirmados[i] || null)
   const portadaUrl = driveImg(partida.portada, 'w1400')
   const mjImgUrl = resolverMjImagen(partida.mj_imagen)
 
@@ -340,6 +354,37 @@ export default function Lobby() {
           </button>
         </div>
       </div>
+
+      <section className="party-bar" aria-label="Grupo confirmado">
+        <div className="party-bar-head">
+          <h2>Grupo confirmado ({tomados}/{cupoMax || personajes.length})</h2>
+          {conectado && (
+            <span className="live-dot" title="Se actualiza automáticamente cada 30 segundos">
+              <span className="pulse" /> En vivo{lastSync && ` · ${lastSync}`}
+            </span>
+          )}
+        </div>
+        <div className="party-slots">
+          {slotsGrupo.map((p, i) => p ? (
+            <button key={p.id || i} type="button" className="pslot filled" onClick={() => setFicha(p)} title={`Ver ficha de ${p.nombre}`}>
+              <img src={resolverImagen(p)} alt={p.nombre} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackImagen(p) }} />
+              <div>
+                <span className="pslot-jug">{p.jugador}</span>
+                <b>{p.nombre}</b>
+                <small>{[p.linaje, p.clase].filter(Boolean).join(' · ')}</small>
+              </div>
+            </button>
+          ) : (
+            <div key={`empty-${i}`} className="pslot empty">
+              <span className="pslot-icon">🕯</span>
+              <div>
+                <b>Lugar libre</b>
+                <small>Elegí un personaje abajo</small>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="mesa-grid" aria-label="Personajes pregenerados">
         {lista.map((p, idx) => {
