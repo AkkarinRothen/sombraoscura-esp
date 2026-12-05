@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
+import PrintSheet from './PrintSheet'
 
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
@@ -548,9 +549,39 @@ export default function Lobby() {
 function FichaModal({ p, partida, hp, setHp, cerrar }) {
   const maxPg = parseInt(p.pg, 10) || 1
   const jug = String(p.jugador || '').trim()
+  const eqRaw = String(p.equipo || '').split(/\s*,\s*/).map((s) => s.trim()).filter(Boolean)
+  const gratisRe = /^(mochila|s[ií]mbolo sagrado|ganz[uú]as|herramientas)/i
+  const gratis = eqRaw.filter((x) => gratisRe.test(x))
+  const equipo = eqRaw.filter((x) => !gratisRe.test(x))
+  const printData = {
+    nombre: p.nombre,
+    linaje: p.linaje,
+    clase: p.clase,
+    nivel: p.nivel || 1,
+    titulo: p.titulo || p.clase || '',
+    alineamiento: p.alineamiento || '',
+    trasfondo: p.trasfondo || '',
+    deidad: p.deidad || '',
+    stats: {
+      fue: ['', p.fue || '+0'], des: ['', p.des || '+0'], con: ['', p.con || '+0'],
+      int: ['', p.int || '+0'], sab: ['', p.sab || '+0'], car: ['', p.car || '+0'],
+    },
+    pg: p.pg || '',
+    ca: p.ca || '',
+    ataques: String(p.ataques || '').split(/\s*[·\n]\s*/).filter(Boolean),
+    talentos: [
+      ...(p.rasgo ? String(p.rasgo).split(/\s*·\s*/).filter(Boolean) : []),
+      p.conjuros ? `Conjuros. ${p.conjuros}` : '',
+      p.historia ? `Historia. ${p.historia}` : '',
+    ],
+    equipo,
+    gratis,
+    espaciosMax: Math.max(10, equipo.length),
+    oro: {},
+  }
   return createPortal(
     <div className="modal-bg" onClick={cerrar} role="dialog" aria-modal="true" aria-label={`Ficha de ${p.nombre}`}>
-      <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-sheet noprint-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="modal-bar noprint">
           <span className="hint">{partida.titulo}</span>
           <div className="row">
@@ -608,6 +639,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
           </div>
         </div>
       </div>
+      <PrintSheet data={printData} />
     </div>,
     document.body
   )

@@ -1,0 +1,170 @@
+export default function PrintSheet({ data }) {
+  const {
+    nombre = '',
+    linaje = '',
+    clase = '',
+    nivel = 1,
+    titulo = '',
+    alineamiento = '',
+    trasfondo = '',
+    deidad = '',
+    stats = {},
+    pg = '',
+    ca = '',
+    ataques = [],
+    talentos = [],
+    equipo = [],
+    gratis = [],
+    espaciosMax = 10,
+    oro = {},
+  } = data
+
+  const pxMax = (parseInt(nivel, 10) || 1) * 10
+  const maxSlots = Math.max(10, Math.min(20, parseInt(espaciosMax, 10) || 10))
+  const slots = Array.from({ length: 20 }, (_, i) => {
+    if (i < equipo.length) return { n: i + 1, txt: equipo[i], locked: false }
+    if (i >= maxSlots) return { n: i + 1, txt: '—', locked: true }
+    return { n: i + 1, txt: '', locked: false }
+  })
+
+  const statBox = (label, key) => {
+    const pair = stats[key] || ['', '']
+    const val = Array.isArray(pair) ? pair[0] : ''
+    const m = Array.isArray(pair) ? pair[1] : pair
+    return (
+      <div className="sd-box sd-stat">
+        <span className="sd-lbl">{label}</span>
+        <div className="sd-stat-vals">
+          <span className="sd-line">{val}</span>
+          <span className="sd-slash">/</span>
+          <span className="sd-line">{m}</span>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="sd-print" aria-hidden="true">
+      {/* COLUMNA IZQUIERDA: Logo + Stats + PG/CA + Ataques */}
+      <div className="sd-col-left">
+        <div className="sd-logo">Sombraoscura</div>
+
+        <div className="sd-stats-grid">
+          {statBox('FUE', 'fue')}
+          {statBox('INT', 'int')}
+          {statBox('DES', 'des')}
+          {statBox('SAB', 'sab')}
+          {statBox('CON', 'con')}
+          {statBox('CAR', 'car')}
+        </div>
+
+        <div className="sd-vitals-grid">
+          <div className="sd-box sd-dark-box">
+            <div className="sd-bar">PG</div>
+            <div className="sd-big">{pg || ''}</div>
+          </div>
+          <div className="sd-box sd-dark-box">
+            <div className="sd-bar">CA</div>
+            <div className="sd-big">{ca || ''}</div>
+          </div>
+        </div>
+
+        <div className="sd-box sd-dark-box sd-attacks">
+          <div className="sd-bar">ATAQUES</div>
+          <div className="sd-box-body">
+            {ataques.map((a, i) => <p key={i}>{a}</p>)}
+          </div>
+        </div>
+      </div>
+
+      {/* COLUMNA CENTRAL: Identidad */}
+      <div className="sd-col-mid">
+        <div className="sd-box sd-field sd-name">
+          <span className="sd-lbl">NOMBRE</span>
+          <div className="sd-val-lg">{nombre}</div>
+        </div>
+        <div className="sd-box sd-field">
+          <span className="sd-lbl">LINAJE</span>
+          <div className="sd-val">{linaje}</div>
+        </div>
+        <div className="sd-box sd-field">
+          <span className="sd-lbl">CLASE</span>
+          <div className="sd-val">{clase}</div>
+        </div>
+        <div className="sd-lvl-row">
+          <div className="sd-box sd-field sd-lvl">
+            <span className="sd-lbl">NIVEL</span>
+            <div className="sd-val">{nivel}</div>
+          </div>
+          <div className="sd-box sd-field sd-xp">
+            <span className="sd-lbl">PX</span>
+            <div className="sd-stat-vals">
+              <span className="sd-line" />
+              <span className="sd-slash">/</span>
+              <span className="sd-line">{pxMax}</span>
+            </div>
+          </div>
+        </div>
+        <div className="sd-box sd-field">
+          <span className="sd-lbl">TÍTULO</span>
+          <div className="sd-val">{titulo}</div>
+        </div>
+        <div className="sd-box sd-field">
+          <span className="sd-lbl">ALINEAMIENTO</span>
+          <div className="sd-val">{alineamiento}</div>
+        </div>
+        <div className="sd-box sd-field">
+          <span className="sd-lbl">TRASFONDO</span>
+          <div className="sd-val">{trasfondo}</div>
+        </div>
+        <div className="sd-box sd-field">
+          <span className="sd-lbl">DEIDAD</span>
+          <div className="sd-val">{deidad}</div>
+        </div>
+      </div>
+
+      {/* COLUMNA DERECHA: Talentos/Conjuros + Equipo */}
+      <div className="sd-col-right">
+        <div className="sd-box sd-dark-box sd-talents">
+          <div className="sd-bar">TALENTOS / CONJUROS</div>
+          <div className="sd-box-body sd-tal-body">
+            {talentos.filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}
+          </div>
+        </div>
+
+        <div className="sd-box sd-dark-box sd-gear">
+          <div className="sd-gear-head">
+            <div className="sd-bar">EQUIPO</div>
+            <div className="sd-coins">
+              <span>MO <b>{oro.mo ?? ''}</b></span>
+              <span>MP <b>{oro.mp ?? ''}</b></span>
+              <span>MC <b>{oro.mc ?? ''}</b></span>
+            </div>
+          </div>
+          <div className="sd-gear-grid">
+            <ol className="sd-gear-col">
+              {slots.slice(0, 10).map((s) => (
+                <li key={s.n} className={s.locked ? 'locked' : ''}>
+                  <span>{s.n}.</span><div>{s.txt}</div>
+                </li>
+              ))}
+            </ol>
+            <ol className="sd-gear-col" start={11}>
+              {slots.slice(10, 20).map((s) => (
+                <li key={s.n} className={s.locked ? 'locked' : ''}>
+                  <span>{s.n}.</span><div>{s.txt}</div>
+                </li>
+              ))}
+            </ol>
+            <div className="sd-free">
+              <div className="sd-free-bar">SIN ESPACIO</div>
+              <div className="sd-free-body">
+                {gratis.map((g, i) => <p key={i}>{g}</p>)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

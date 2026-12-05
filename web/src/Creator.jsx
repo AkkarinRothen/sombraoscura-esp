@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { clases, linajes, trasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas, armadurasPermitidas, fmtPrecio, fmtOro, tituloDe } from './data'
 import spells from './spells.json'
+import PrintSheet from './PrintSheet'
 
 const STATS = [['fue', 'Fuerza'], ['des', 'Destreza'], ['con', 'Constitución'], ['int', 'Inteligencia'], ['sab', 'Sabiduría'], ['car', 'Carisma']]
 const KEY = 'sombraoscura_pj_v1'
@@ -316,8 +317,61 @@ function Hoja({ pj, set, D }) {
   if (!pj.pg) falta.push('PG')
   if (pj.talentos.length < D.nTal) falta.push('talentos')
   if (D.atributoConj && (pj.conjuros || []).length < totalConj) falta.push('conjuros')
+
+  const oroRest = pj.oro0 == null ? null : Math.max(0, pj.oro0 - D.gastado)
+  const equipoSlots = []
+  const equipoGratis = []
+  if (pj.clase === 'ladron') equipoGratis.push('Herramientas de ladrón')
+  if (pj.clase === 'sacerdote') equipoGratis.push('Símbolo sagrado')
+  for (const it of pj.items || []) {
+    const inf = itemInfo(it)
+    if (!inf) continue
+    if (it.k === 'kit') {
+      for (let k = 0; k < it.cant; k++) {
+        equipoSlots.push('Antorcha', 'Antorcha', 'Clavos de hierro (10)', 'Cuerda 20 m', 'Gancho de escalada', 'Pedernal y acero', 'Raciones (3)')
+        if (!equipoGratis.includes('Mochila')) equipoGratis.push('Mochila')
+        else equipoSlots.push('Mochila')
+      }
+    } else if (it.k === 'basico' && inf.gratis && !equipoGratis.includes(inf.nombre)) {
+      equipoGratis.push(inf.nombre)
+      for (let k = 1; k < it.cant; k++) equipoSlots.push(inf.nombre)
+    } else {
+      const esp = espaciosItem(it)
+      const label = `${inf.nombre}${it.cant > 1 ? ` ×${it.cant}` : ''}${it.eq ? ' (eq.)' : ''}`
+      equipoSlots.push(label)
+      for (let k = 1; k < esp; k++) equipoSlots.push('↳ (ocupa 2º esp.)')
+    }
+  }
+  const printData = {
+    nombre: pj.nombre || 'Sin nombre',
+    linaje: D.lin?.nombre || '',
+    clase: D.cl?.nombre || '',
+    nivel: D.nivel,
+    titulo: D.titulo,
+    alineamiento: pj.alineamiento,
+    trasfondo: pj.trasfondo,
+    deidad: pj.deidad || '—',
+    stats: Object.fromEntries(STATS.map(([k]) => [k, [pj.stats[k], sgn(D.m[k])]])),
+    pg: pj.pg || '',
+    ca: D.ca,
+    ataques: armasEquipo(pj, D).map((a) => `${a.nombre}, ${a.atq}, ${a.dado}${a.dmg}`),
+    talentos: [
+      D.lin && `${D.lin.rasgo[0]}. ${D.lin.rasgo[1]}`,
+      ...(D.cl?.habilidades || []).map(([k, v]) => `${k}. ${v.split('.')[0]}.`),
+      ...pj.talentos.map((t) => `Talento. ${t.texto}`),
+      ...(D.atributoConj ? [`Conjuros (d20 ${sgn(D.m[D.atributoConj] + (pj.linaje === 'elfo' ? 1 : 0))}): ${conjurosDe(pj).map((s) => s.nombre).join(', ') || '—'}`] : []),
+      idiomas.length ? `Idiomas. ${idiomas.join(', ')}.` : '',
+      pj.notas ? `Notas. ${pj.notas}` : '',
+    ],
+    equipo: equipoSlots,
+    gratis: equipoGratis,
+    espaciosMax: D.espacios,
+    oro: oroRest == null ? {} : { mo: Math.floor(oroRest / 100), mp: Math.floor((oroRest % 100) / 10) || '', mc: (oroRest % 10) || '' },
+  }
+
   return (
-    <section className="sheet">
+    <>
+    <section className="sheet noprint-sheet">
       <div className="noprint sheet-actions">
         <button className="btn" onClick={() => window.print()}>🖨 Imprimir / guardar PDF</button>
         {falta.length > 0 && <span className="hint">Faltan: {falta.join(', ')}.</span>}
@@ -366,6 +420,8 @@ function Hoja({ pj, set, D }) {
         </div>
       </div>
     </section>
+    <PrintSheet data={printData} />
+    </>
   )
 }
 
