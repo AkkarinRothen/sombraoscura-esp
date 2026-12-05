@@ -517,3 +517,7 @@ tr.hl td{background:#c9a24a26;border-color:var(--accent);color:#fff}
   .mcard-top{grid-template-columns:80px 1fr;gap:10px}
   .mcard-top img{width:80px;height:100px}
 }
+
+/* portada atmosférica del lobby */
+.lobby-hero.has-cover{position:relative;overflow:hidden;border:1px solid var(--line);padding:46px 18px 26px;background:linear-gradient(180deg,#0c0b0dcc 0%,#0c0b0de8 70%,#0c0b0df5 100%),var(--cover) center/cover no-repeat}
+.lobby-hero.has-cover .lobby-desc{color:#dfd7c6}

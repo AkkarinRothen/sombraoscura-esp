@@ -13,6 +13,9 @@ export const LOBBY_CONFIG = {
     fecha: 'Por definir',
     descripcion:
       'Las antorchas parpadean en los túneles bajo la montaña. Los goblins exigen tributo y solo un grupo de incursores desesperados se atreve a cruzar la puerta del Rey Goblin. Elegí tu personaje para reservar tu lugar en la mesa.',
+    portada: '',
+    link: '',
+    link_texto: 'Unirse a la partida',
   },
 }
 
@@ -112,6 +115,16 @@ Clara de Terragnis,Humano,Sacerdote,1,Acólito,"Expulsar No Muertos, Curar Herid
 Gralk Colmilloferoz,Semiorco,Guerrero,1,Mercenario,"Poderoso (+1 ataque/daño CC) · Audacia (FUE)",+3,+1,+2,-1,+0,-1,9,14,"Cota de malla, espada montante, jabalinas",semiorco,
 Willow Piesligeros,Mediano,Ladrón,1,Explorador,"Sigiloso (invisible 3 rondas 1/día) · Latrocinio",-1,+3,+1,+0,+2,+1,5,14,"Gambesón, espada corta, ballesta, cuerda",mediano,`
 
+export const CSV_PARTIDA = `Campo,Valor
+titulo,Kneel Before the Goblin King
+subtitulo,Oneshot · Nivel 1 · Sombraoscura
+mj,Akkarin
+fecha,Por definir
+descripcion,"Las antorchas parpadean en los túneles bajo la montaña. Los goblins exigen tributo y solo un grupo de incursores desesperados se atreve a cruzar la puerta del Rey Goblin."
+portada,
+link,
+link_texto,Unirse a la partida`
+
 export const APPS_SCRIPT_CODE = `// Pegá este código en tu Google Sheet: Extensiones → Apps Script
 // Luego: Implementar → Nueva implementación → Aplicación web
 // Ejecutar como: Yo | Quién tiene acceso: Cualquier persona
@@ -124,14 +137,23 @@ function doGet() {
   var personajes = [];
   for (var i = 1; i < rows.length; i++) {
     if (!rows[i][0]) continue;
-    var p = { id: i + 1 }; // número de fila en el Sheet
+    var p = { id: i + 1 };
     for (var j = 0; j < headers.length; j++) {
       p[headers[j]] = rows[i][j] === undefined ? '' : String(rows[i][j]).trim();
     }
     personajes.push(p);
   }
+  var partida = {};
+  var shP = ss.getSheetByName('Partida');
+  if (shP) {
+    var pr = shP.getDataRange().getValues();
+    for (var k = 1; k < pr.length; k++) {
+      var key = String(pr[k][0] || '').trim().toLowerCase();
+      if (key) partida[key] = String(pr[k][1] || '').trim();
+    }
+  }
   return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, personajes: personajes }))
+    .createTextOutput(JSON.stringify({ ok: true, partida: partida, personajes: personajes }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 

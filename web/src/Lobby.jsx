@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { APPS_SCRIPT_CODE, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
+import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
@@ -8,16 +8,38 @@ const DEMO_KEY = 'sombraoscura_lobby_demo_v1'
 const IMGS = new Set(['guerrero', 'ladron', 'mago', 'sacerdote', 'enano', 'elfo', 'goblin', 'humano', 'mediano', 'semiorco'])
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 
-function resolverImagen(p) {
-  const raw = String(p.imagen || '').trim()
-  if (/^https?:\/\//i.test(raw)) return raw
-  const k = norm(raw)
-  if (IMGS.has(k)) return `${BASE}img/${k}.png`
+function fallbackImagen(p) {
   const cl = norm(p.clase)
   if (IMGS.has(cl)) return `${BASE}img/${cl}.png`
   const ln = norm(p.linaje)
   if (IMGS.has(ln)) return `${BASE}img/${ln}.png`
   return `${BASE}img/guerrero.png`
+}
+
+function driveImg(raw, sz = 'w600') {
+  const s = String(raw || '').trim()
+  if (!/^https?:\/\//i.test(s)) return ''
+  const gd = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([a-zA-Z0-9_-]+)/i)
+  return gd ? `https://drive.google.com/thumbnail?id=${gd[1]}&sz=${sz}` : s
+}
+
+function resolverImagen(p) {
+  const url = driveImg(p.imagen, 'w600')
+  if (url) return url
+  const k = norm(p.imagen)
+  if (IMGS.has(k)) return `${BASE}img/${k}.png`
+  return fallbackImagen(p)
+}
+
+function parsePartidaCSV(text) {
+  const rows = parseCSV(text)
+  if (!rows.length || !('campo' in rows[0] && 'valor' in rows[0])) return null
+  const out = {}
+  for (const r of rows) {
+    const k = norm(r.campo).replace(/\s+/g, '_')
+    if (k && r.valor) out[k] = r.valor
+  }
+  return Object.keys(out).length ? out : null
 }
 
 function parseCSV(text) {
@@ -78,6 +100,7 @@ const ACCESOS = [
 
 export default function Lobby() {
   const [cfg, setCfg] = useState(leerCfg)
+  const [partidaSheet, setPartidaSheet] = useState(null)
   const [personajes, setPersonajes] = useState(leerDemo)
   const [loading, setLoading] = useState(false)
   const [busyId, setBusyId] = useState(null)
@@ -99,14 +122,25 @@ export default function Lobby() {
         const data = await res.json()
         if (!data.ok) throw new Error(data.error || 'Respuesta inválida del Sheet')
         setPersonajes(data.personajes || [])
+        if (data.partida && Object.keys(data.partida).length) setPartidaSheet(data.partida)
       } else if (c.sheetId) {
-        const res = await fetch(`https://docs.google.com/spreadsheets/d/${c.sheetId}/gviz/tq?tqx=out:csv`)
-        const text = await res.text()
-        if (!res.ok || /^\s*<!doctype|^\s*<html/i.test(text)) {
+        const [resP, resM] = await Promise.all([
+          fetch(`https://docs.google.com/spreadsheets/d/${c.sheetId}/gviz/tq?tqx=out:csv`),
+          fetch(`https://docs.google.com/spreadsheets/d/${c.sheetId}/gviz/tq?tqx=out:csv&sheet=Partida`).catch(() => null),
+        ])
+        const text = await resP.text()
+        if (!resP.ok || /^\s*<!doctype|^\s*<html/i.test(text)) {
           throw new Error('El Google Sheet todavía es privado. Compartilo como «Cualquier persona con el enlace (Lector)» o conectá el Apps Script.')
         }
         const parsed = parseCSV(text)
         if (parsed.length) setPersonajes(parsed)
+        if (resM && resM.ok) {
+          const pText = await resM.text()
+          if (!/^\s*<!doctype|^\s*<html/i.test(pText)) {
+            const pObj = parsePartidaCSV(pText)
+            if (pObj) setPartidaSheet(pObj)
+          }
+        }
       }
     } catch (e) {
       setErr(e.message)
@@ -190,19 +224,29 @@ export default function Lobby() {
   }
 
   const disponibles = personajes.filter((p) => !String(p.jugador || '').trim()).length
+  const partida = { ...cfg.partida, ...(partidaSheet || {}) }
+  const portadaUrl = driveImg(partida.portada, 'w1400')
 
   return (
     <div className="lobby">
-      <section className="lobby-hero">
-        <span className="lobby-kicker">{cfg.partida.subtitulo}</span>
-        <h1>{cfg.partida.titulo}</h1>
-        <p className="lobby-desc">{cfg.partida.descripcion}</p>
+      <section
+        className={`lobby-hero${portadaUrl ? ' has-cover' : ''}`}
+        style={portadaUrl ? { '--cover': `url("${portadaUrl}")` } : undefined}
+      >
+        <span className="lobby-kicker">{partida.subtitulo}</span>
+        <h1>{partida.titulo}</h1>
+        <p className="lobby-desc">{partida.descripcion}</p>
         <div className="lobby-meta">
-          <span className="meta-pill">⚔ MJ: <b>{cfg.partida.mj}</b></span>
-          <span className="meta-pill">🗓 {cfg.partida.fecha}</span>
+          <span className="meta-pill">⚔ MJ: <b>{partida.mj}</b></span>
+          <span className="meta-pill">🗓 {partida.fecha}</span>
           <span className={`meta-pill ${disponibles > 0 ? 'ok' : 'full'}`}>
             🕯 {disponibles} de {personajes.length} disponibles
           </span>
+          {partida.link && /^https?:\/\//i.test(partida.link) && (
+            <a className="btn sm" href={partida.link} target="_blank" rel="noreferrer">
+              🎲 {partida.link_texto || 'Unirse a la partida'} ↗
+            </a>
+          )}
           {conectado
             ? <button className="btn ghost sm" onClick={() => cargarSheet(cfg)} disabled={loading}>{loading ? 'Actualizando…' : '↻ Actualizar mesa'}</button>
             : <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
@@ -234,7 +278,7 @@ export default function Lobby() {
           return (
             <article key={p.id || idx} className={`mcard ${tomado ? 'taken' : 'avail'}`} style={{ '--i': idx }}>
               <div className="mcard-top">
-                <img src={resolverImagen(p)} alt={p.nombre} loading="lazy" />
+                <img src={resolverImagen(p)} alt={p.nombre} loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackImagen(p) }} />
                 <div className="mcard-info">
                   <span className={`mstatus ${tomado ? 'taken' : 'avail'}`}>
                     {tomado ? 'NO DISPONIBLE' : 'DISPONIBLE'}
@@ -343,9 +387,12 @@ function SetupMJ({ cfg, guardarCfg, copiar, copiado, cerrar, resetDemo }) {
 
       <ol className="mj-steps">
         <li>
-          Creá un Google Sheet nuevo e importá o pegá la plantilla de columnas:{' '}
+          Creá (o usá) tu Google Sheet con la plantilla de personajes y, opcionalmente, una segunda pestaña llamada <b>Partida</b> (para editar título, fecha, portada y link de Discord/VTT directo desde el Sheet):{' '}
           <button type="button" className="btn ghost sm" onClick={() => copiar('csv', CSV_PLANTILLA)}>
-            {copiado === 'csv' ? '✓ Plantilla CSV copiada' : '📋 Copiar plantilla CSV'}
+            {copiado === 'csv' ? '✓ Personajes copiado' : '📋 Copiar CSV Personajes'}
+          </button>{' '}
+          <button type="button" className="btn ghost sm" onClick={() => copiar('csvp', CSV_PARTIDA)}>
+            {copiado === 'csvp' ? '✓ Partida copiada' : '📋 Copiar CSV Partida'}
           </button>
         </li>
         <li>
