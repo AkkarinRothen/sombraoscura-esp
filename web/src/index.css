@@ -725,3 +725,16 @@ button.luck-box.on .val{color:var(--accent)}
 .edit-stats-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .edit-stats-row input{text-align:center;padding:6px 4px}
 @media(max-width:700px){.edit-stats-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* lista de personajes guardados y retrato personalizado en Creador */
+.roster-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.file-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.roster-panel{margin-bottom:14px;padding:12px 14px}
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.rcard{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);padding:6px 8px}
+.rcard.on{border-color:var(--accent)}
+.rcard img{width:38px;height:38px;object-fit:cover;object-position:top;background:#fff;border:1px solid var(--line);flex-shrink:0}
+.rcard-info{flex:1;min-width:0;cursor:pointer}
+.rcard-info b{display:block;color:var(--accent);font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard-info small{margin:0;font-size:.78rem}
+.sheet-img-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0}

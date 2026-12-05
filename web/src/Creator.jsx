@@ -7,10 +7,45 @@ import { LOBBY_CONFIG } from './lobbyConfig'
 
 const STATS = [['fue', 'Fuerza'], ['des', 'Destreza'], ['con', 'Constitución'], ['int', 'Inteligencia'], ['sab', 'Sabiduría'], ['car', 'Carisma']]
 const KEY = 'sombraoscura_pj_v1'
+const ROSTER_KEY = 'sombraoscura_pjs_v1'
 const d = (n) => 1 + Math.floor(Math.random() * n)
 const pick = (a) => a[Math.floor(Math.random() * a.length)]
 const sgn = (n) => (n >= 0 ? `+${n}` : `${n}`)
 const rollStat = () => d(6) + d(6) + d(6)
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+
+function resolverRetrato(raw, fallback) {
+  const s = String(raw || '').trim()
+  if (!s) return fallback || ''
+  if (/^data:image\//i.test(s)) return s
+  if (/^https?:\/\//i.test(s)) {
+    const gd = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([a-zA-Z0-9_-]+)/i)
+    return gd ? `https://drive.google.com/thumbnail?id=${gd[1]}&sz=w600` : s
+  }
+  return fallback || ''
+}
+
+function leerImagenArchivo(file, cb) {
+  const reader = new FileReader()
+  reader.onload = () => {
+    const img = new Image()
+    img.onload = () => {
+      const max = 560
+      const scale = Math.min(1, max / Math.max(img.width, img.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(img.width * scale)
+      canvas.height = Math.round(img.height * scale)
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+      cb(canvas.toDataURL('image/jpeg', 0.82))
+    }
+    img.src = reader.result
+  }
+  reader.readAsDataURL(file)
+}
+
+function cargarLista() {
+  try { const a = JSON.parse(localStorage.getItem(ROSTER_KEY)); return Array.isArray(a) ? a : [] } catch { return [] }
+}
 
 function generarAzar(nivel = 1) {
   // 3d6 en orden (re-tira automáticamente si ningún valor supera 14, como el manual)
@@ -95,7 +130,8 @@ function generarAzar(nivel = 1) {
 }
 
 const nuevo = () => ({
-  paso: 0, modo: 'dados', nombre: '',
+  uid: uid(),
+  paso: 0, modo: 'dados', nombre: '', imagen: '',
   stats: { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, tirados: false,
   linaje: '', clase: '', trasfondo: '', alineamiento: '', deidad: '',
   idiomas: [], talentos: [], pg: 0, pgLog: '', notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
@@ -150,9 +186,58 @@ export function derivados(pj) {
 
 export default function Creator() {
   const [pj, setPj] = useState(cargar)
+  const [lista, setLista] = useState(cargarLista)
+  const [verLista, setVerLista] = useState(false)
+  const [aviso, setAviso] = useState('')
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(pj)) }, [pj])
   const set = (p) => setPj((x) => ({ ...x, ...p }))
   const D = derivados(pj)
+
+  const flash = (msg) => { setAviso(msg); setTimeout(() => setAviso(''), 2400) }
+
+  const guardarEnLista = () => {
+    const id = pj.uid || uid()
+    const copia = { ...pj, uid: id, guardadoEn: Date.now() }
+    const next = [copia, ...lista.filter((x) => x.uid !== id)]
+    setPj(copia)
+    setLista(next)
+    localStorage.setItem(ROSTER_KEY, JSON.stringify(next))
+    flash(`✓ "${copia.nombre || 'Sin nombre'}" guardado en tu lista`)
+  }
+
+  const borrarDeLista = (id) => {
+    const next = lista.filter((x) => x.uid !== id)
+    setLista(next)
+    localStorage.setItem(ROSTER_KEY, JSON.stringify(next))
+  }
+
+  const exportarJson = () => {
+    const blob = new Blob([JSON.stringify(pj, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    const slug = (pj.nombre || 'personaje').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
+    a.download = `${slug}.shadowdark.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  const importarJson = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result)
+        if (!parsed || typeof parsed !== 'object' || !parsed.stats) throw new Error('Archivo inválido')
+        setPj({ ...nuevo(), ...parsed, uid: parsed.uid || uid() })
+        flash(`✓ Importado: ${parsed.nombre || 'Personaje'}`)
+      } catch {
+        flash('⚠ El archivo JSON no parece un personaje de Sombraoscura')
+      }
+    }
+    reader.readAsText(file)
+    e.target.value = ''
+  }
 
   const caster = !!D.atributoConj
   const pasos = ['Características', 'Linaje', 'Clase', 'Identidad', 'Talentos y PG', 'Equipo', ...(caster ? ['Conjuros'] : []), 'Hoja']
@@ -183,6 +268,44 @@ export default function Creator() {
             <button className="btn" onClick={() => setPj(generarAzar(D.nivel))}>⚡ Generar PJ al azar</button>
           </div>
         </div>
+        <div className="roster-bar">
+          <button type="button" className="btn ghost sm" onClick={guardarEnLista}>💾 Guardar PJ</button>
+          <button type="button" className="btn ghost sm" onClick={() => setVerLista((v) => !v)}>
+            📚 Mis personajes ({lista.length})
+          </button>
+          <button type="button" className="btn ghost sm" onClick={exportarJson}>⬇ Exportar JSON</button>
+          <label className="btn ghost sm file-btn">
+            ⬆ Importar JSON
+            <input type="file" accept="application/json,.json" onChange={importarJson} hidden />
+          </label>
+          {aviso && <span className="hint" style={{ color: '#8ee6ae' }}>{aviso}</span>}
+        </div>
+        {verLista && (
+          <div className="panel roster-panel">
+            {lista.length === 0 ? (
+              <p className="hint" style={{ margin: 0 }}>Todavía no guardaste personajes. Tocá <b>💾 Guardar PJ</b> para conservar el actual y poder crear otros sin perderlo.</p>
+            ) : (
+              <div className="roster-grid">
+                {lista.map((x) => {
+                  const cl = clases.find((c) => c.id === x.clase)
+                  const ln = linajes.find((l) => l.id === x.linaje)
+                  const active = x.uid === pj.uid
+                  return (
+                    <div key={x.uid} className={`rcard${active ? ' on' : ''}`}>
+                      <img src={resolverRetrato(x.imagen, cl?.imagen)} alt="" />
+                      <div className="rcard-info" onClick={() => { setPj({ ...nuevo(), ...x }); setVerLista(false) }}>
+                        <b>{x.nombre || 'Sin nombre'}</b>
+                        <small>{[ln?.nombre, cl?.nombre, `Nv. ${x.nivel || 1}`].filter(Boolean).join(' · ')}</small>
+                      </div>
+                      <button type="button" className="t-icon" title="Duplicar" onClick={() => { setPj({ ...nuevo(), ...x, uid: uid(), nombre: `${x.nombre || 'PJ'} (copia)` }); setVerLista(false) }}>⧉</button>
+                      <button type="button" className="t-icon" title="Borrar de mi lista" onClick={() => borrarDeLista(x.uid)}>🗑</button>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
         <ol className="steps">
           {pasos.map((p, i) => (
             <li key={p} className={i === paso ? 'on' : i < paso ? 'done' : ''}>
@@ -297,6 +420,27 @@ function Identidad({ pj, set }) {
           <button className="btn ghost" disabled={!pj.linaje} onClick={() => set({ nombre: pick(nombres[pj.linaje]) })}>🎲 Aleatorio</button>
         </span>
       </label>
+      <div className="f">Retrato personalizado (opcional: URL, link de Drive o subir foto)
+        <div className="row" style={{ marginTop: 6 }}>
+          <img
+            src={resolverRetrato(pj.imagen, clases.find((c) => c.id === pj.clase)?.imagen)}
+            alt=""
+            className="mj-avatar"
+            style={{ width: 56, height: 56 }}
+          />
+          <input
+            value={/^data:image\//i.test(pj.imagen || '') ? '' : (pj.imagen || '')}
+            onChange={(e) => set({ imagen: e.target.value })}
+            placeholder={/^data:image\//i.test(pj.imagen || '') ? 'Imagen subida desde tu dispositivo ✓' : 'https://drive.google.com/... o URL directa'}
+            style={{ flex: 1, minWidth: 200 }}
+          />
+          <label className="btn ghost sm file-btn">
+            📷 Subir foto
+            <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) leerImagenArchivo(f, (dataUrl) => set({ imagen: dataUrl })); e.target.value = '' }} hidden />
+          </label>
+          {pj.imagen && <button type="button" className="btn ghost sm" onClick={() => set({ imagen: '' })}>✕ Arte de clase</button>}
+        </div>
+      </div>
       <label className="f">Trasfondo (d20)
         <span className="row">
           <select value={pj.trasfondo} onChange={(e) => set({ trasfondo: e.target.value })}>
@@ -439,6 +583,7 @@ function Hoja({ pj, set, D }) {
       for (let k = 1; k < esp; k++) equipoSlots.push('↳ (ocupa 2º esp.)')
     }
   }
+  const retratoUrl = resolverRetrato(pj.imagen, D.cl?.imagen)
   const printData = {
     nombre: pj.nombre || 'Sin nombre',
     linaje: D.lin?.nombre || '',
@@ -464,7 +609,7 @@ function Hoja({ pj, set, D }) {
     gratis: equipoGratis,
     espaciosMax: D.espacios,
     oro: oroRest == null ? {} : { mo: Math.floor(oroRest / 100), mp: Math.floor((oroRest % 100) / 10) || '', mc: (oroRest % 10) || '' },
-    imagen: D.cl?.imagen || '',
+    imagen: retratoUrl,
     conjurosDetalle: D.atributoConj
       ? conjurosDe(pj).map((s) => ({ nombre: s.nombre, meta: `${s.circulo}º · ${s.alcance} · ${s.duracion}`, desc: s.desc }))
       : [],
@@ -513,7 +658,7 @@ function Hoja({ pj, set, D }) {
       conjuros: D.atributoConj ? conjurosDe(pj).map((s) => s.nombre).join(', ') : '',
       equipo: equipoTxt,
       historia: pj.notas || '',
-      imagen: pj.clase || pj.linaje || 'guerrero',
+      imagen: /^https?:\/\//i.test(pj.imagen || '') ? pj.imagen.trim() : (pj.clase || pj.linaje || 'guerrero'),
       jugador: '',
     }
     try {
@@ -569,7 +714,15 @@ function Hoja({ pj, set, D }) {
           <p className="lead">{D.lin?.nombre} {D.cl?.nombre}{D.titulo && ` · ${D.titulo}`} · Nivel {D.nivel} · {pj.alineamiento}{pj.deidad && ` · ${pj.deidad}`}</p>
           <p><b>Trasfondo:</b> {pj.trasfondo} — {trasfondos.find((t) => t.nombre === pj.trasfondo)?.detalle}</p>
         </div>
-        {D.cl && <img src={D.cl.imagen} alt="" className="sheet-img" />}
+        {retratoUrl && (
+          <div className="sheet-img-wrap">
+            <img src={retratoUrl} alt="" className="sheet-img" onError={(e) => { if (D.cl?.imagen) e.currentTarget.src = D.cl.imagen }} />
+            <label className="btn ghost sm file-btn noprint" style={{ width: '100%', textAlign: 'center', marginTop: 4 }}>
+              📷 Cambiar retrato
+              <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) leerImagenArchivo(f, (dataUrl) => set({ imagen: dataUrl })); e.target.value = '' }} hidden />
+            </label>
+          </div>
+        )}
       </div>
       <div className="stats">
         {STATS.map(([k, n]) => <div key={k} className="stat"><label>{n}</label><div className="val">{pj.stats[k]}</div><div className="mod">{sgn(D.m[k])}</div></div>)}
