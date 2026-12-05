@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { clases, linajes, trasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas, armadurasPermitidas, fmtPrecio, fmtOro, tituloDe } from './data'
 import spells from './spells.json'
 import PrintSheet from './PrintSheet'
+import { LOBBY_CONFIG } from './lobbyConfig'
 
 const STATS = [['fue', 'Fuerza'], ['des', 'Destreza'], ['con', 'Constitución'], ['int', 'Inteligencia'], ['sab', 'Sabiduría'], ['car', 'Carisma']]
 const KEY = 'sombraoscura_pj_v1'
@@ -374,14 +376,98 @@ function Hoja({ pj, set, D }) {
     notas: pj.notas || '',
   }
 
+  const [askPass, setAskPass] = useState(false)
+  const [pass, setPass] = useState('')
+  const [pubState, setPubState] = useState({ busy: false, ok: false, err: '' })
+
+  const scriptUrl = (() => {
+    try { return JSON.parse(localStorage.getItem('sombraoscura_lobby_cfg_v1'))?.scriptUrl || LOBBY_CONFIG.scriptUrl } catch { return LOBBY_CONFIG.scriptUrl }
+  })()
+
+  const mandarMesa = async (claveUsar) => {
+    if (!scriptUrl) {
+      setPubState({ busy: false, ok: false, err: 'No hay Apps Script configurado para la mesa.' })
+      return
+    }
+    const clave = claveUsar || sessionStorage.getItem('sombraoscura_mj_key') || ''
+    if (!clave) {
+      setAskPass(true)
+      return
+    }
+    setPubState({ busy: true, ok: false, err: '' })
+    const rasgosTxt = [
+      D.lin && `${D.lin.rasgo[0]} (${D.lin.rasgo[1]})`,
+      ...pj.talentos.map((t) => t.texto),
+    ].filter(Boolean).join(' · ')
+    const equipoTxt = (pj.items || []).map((it) => {
+      const inf = itemInfo(it)
+      return inf ? `${inf.nombre}${it.cant > 1 ? ` ×${it.cant}` : ''}` : ''
+    }).filter(Boolean).join(', ')
+    const personaje = {
+      nombre: pj.nombre || `${D.lin?.nombre || 'Aventurero'} ${D.cl?.nombre || ''}`.trim(),
+      linaje: D.lin?.nombre || '',
+      clase: D.cl?.nombre || '',
+      nivel: String(D.nivel),
+      trasfondo: pj.trasfondo || '',
+      rasgo: rasgosTxt,
+      fue: sgn(D.m.fue), des: sgn(D.m.des), con: sgn(D.m.con),
+      int: sgn(D.m.int), sab: sgn(D.m.sab), car: sgn(D.m.car),
+      pg: String(pj.pg || 1),
+      ca: String(D.ca),
+      ataques: armasEquipo(pj, D).map((a) => `${a.nombre} ${a.atq} (${a.dado}${a.dmg})`).join(' · '),
+      conjuros: D.atributoConj ? conjurosDe(pj).map((s) => s.nombre).join(', ') : '',
+      equipo: equipoTxt,
+      historia: pj.notas || '',
+      imagen: pj.clase || pj.linaje || 'guerrero',
+      jugador: '',
+    }
+    try {
+      const res = await fetch(scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'guardar_personaje', clave, id: null, personaje }),
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error || 'No se pudo subir a la mesa')
+      sessionStorage.setItem('sombraoscura_mj_key', clave)
+      setAskPass(false)
+      setPass('')
+      setPubState({ busy: false, ok: true, err: '' })
+    } catch (ex) {
+      setPubState({ busy: false, ok: false, err: ex.message })
+    }
+  }
+
   return (
     <>
     <section className="sheet noprint-sheet">
       <div className="noprint sheet-actions">
         <button className="btn" onClick={() => window.print()}>🖨 Imprimir / guardar PDF</button>
+        {scriptUrl && (
+          <button className="btn ghost" disabled={pubState.busy} onClick={() => mandarMesa()}>
+            {pubState.busy ? 'Subiendo…' : '➕ Mandar a la mesa (MJ)'}
+          </button>
+        )}
         {falta.length > 0 && <span className="hint">Faltan: {falta.join(', ')}.</span>}
         <span className="hint">Se guarda automáticamente en este navegador.</span>
       </div>
+      {askPass && (
+        <form className="panel admin-login noprint" onSubmit={(e) => { e.preventDefault(); if (pass.trim()) mandarMesa(pass.trim()) }}>
+          <div className="row">
+            <b>🔒 Clave de MJ para subir a la mesa:</b>
+            <input autoFocus type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Clave de MJ…" />
+            <button type="submit" className="btn sm" disabled={!pass.trim() || pubState.busy}>Subir</button>
+            <button type="button" className="btn ghost sm" onClick={() => setAskPass(false)}>✕</button>
+          </div>
+        </form>
+      )}
+      {pubState.err && <div className="lobby-err noprint">{pubState.err}</div>}
+      {pubState.ok && (
+        <div className="panel noprint" style={{ borderColor: '#34a862', marginBottom: 14 }}>
+          <span style={{ color: '#8ee6ae' }}>✓ ¡<b>{pj.nombre || 'Personaje'}</b> subido a tu Google Sheet!</span>{' '}
+          <Link to="/" className="btn ghost sm" style={{ marginLeft: 8 }}>Ver en la Mesa →</Link>
+        </div>
+      )}
       <div className="sheet-head">
         <div>
           <h1>{pj.nombre || 'Sin nombre'}</h1>
