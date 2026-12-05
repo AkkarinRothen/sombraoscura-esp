@@ -14,6 +14,7 @@ export const LOBBY_CONFIG = {
     mj_imagen: '',
     fecha: 'Por definir',
     cupo: '4',
+    clave_mj: '',
     descripcion:
       'Las antorchas parpadean en los túneles bajo la montaña. Los goblins exigen tributo y solo un grupo de incursores desesperados se atreve a cruzar la puerta del Rey Goblin. Elegí tu personaje para reservar tu lugar en la mesa.',
     portada: '',
@@ -144,6 +145,7 @@ mj_nota,Maestro de Juego · Árbitro de la oscuridad
 mj_imagen,
 fecha,Por definir
 cupo,4
+clave_mj,
 descripcion,"Las antorchas parpadean en los túneles bajo la montaña. Los goblins exigen tributo y solo un grupo de incursores desesperados se atreve a cruzar la puerta del Rey Goblin."
 portada,
 link,

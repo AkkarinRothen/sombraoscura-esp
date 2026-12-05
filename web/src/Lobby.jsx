@@ -116,6 +116,8 @@ export default function Lobby() {
   const [err, setErr] = useState('')
   const [abierto, setAbierto] = useState(null)
   const [nombreJug, setNombreJug] = useState('')
+  const [liberando, setLiberando] = useState(null)
+  const [confirmTxt, setConfirmTxt] = useState('')
   const [showSetup, setShowSetup] = useState(false)
   const [copiado, setCopiado] = useState('')
   const [soloDisp, setSoloDisp] = useState(false)
@@ -173,10 +175,10 @@ export default function Lobby() {
   useEffect(() => {
     if (!conectado) return
     const id = setInterval(() => {
-      if (!document.hidden && abierto === null) cargarSheet(cfg, true)
+      if (!document.hidden && abierto === null && liberando === null) cargarSheet(cfg, true)
     }, 30000)
     return () => clearInterval(id)
-  }, [conectado, cfg, abierto, cargarSheet])
+  }, [conectado, cfg, abierto, liberando, cargarSheet])
 
   const guardarCfg = (next) => {
     setCfg(next)
@@ -215,13 +217,21 @@ export default function Lobby() {
     }
   }
 
-  const liberar = async (p) => {
-    if (!confirm(`¿Liberar a ${p.nombre} (reservado por ${p.jugador})?`)) return
+  const liberar = async (p, claveMj) => {
+    const inp = confirmTxt.trim()
+    const okJug = norm(inp) === norm(p.jugador)
+    const okMj = !!claveMj && inp === String(claveMj).trim()
+    if (!okJug && !okMj) {
+      setErr(`Para liberar a ${p.nombre}, escribí exactamente "${p.jugador}"${claveMj ? ' o la clave del MJ' : ''}.`)
+      return
+    }
     setErr('')
     if (modo !== 'script') {
       const next = personajes.map((x) => (x.id === p.id ? { ...x, jugador: '' } : x))
       setPersonajes(next)
       localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+      setLiberando(null)
+      setConfirmTxt('')
       return
     }
     setBusyId(p.id)
@@ -233,6 +243,8 @@ export default function Lobby() {
       })
       const data = await res.json()
       if (!data.ok) throw new Error(data.error || 'No se pudo liberar')
+      setLiberando(null)
+      setConfirmTxt('')
       await cargarSheet(cfg)
     } catch (e) {
       setErr(e.message)
@@ -427,12 +439,28 @@ export default function Lobby() {
 
               <div className="mcard-foot">
                 {tomado ? (
-                  <div className="mplayer">
-                    <span>Jugador: <b>{p.jugador}</b></span>
-                    {modo === 'sheet' && cfg.sheetUrl
-                      ? <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">Ver Sheet ↗</a>
-                      : <button className="btn ghost sm" disabled={busyId === p.id} onClick={() => liberar(p)}>{busyId === p.id ? '…' : 'Liberar'}</button>}
-                  </div>
+                  liberando === p.id ? (
+                    <form className="mform" onSubmit={(e) => { e.preventDefault(); liberar(p, partida.clave_mj) }}>
+                      <input
+                        autoFocus
+                        placeholder={`Escribí "${p.jugador}"${partida.clave_mj ? ' o clave MJ' : ''}…`}
+                        value={confirmTxt}
+                        onChange={(e) => setConfirmTxt(e.target.value)}
+                        aria-label={`Confirmar liberación de ${p.nombre}`}
+                      />
+                      <button type="submit" className="btn sm" disabled={!confirmTxt.trim() || busyId === p.id}>
+                        {busyId === p.id ? '…' : 'Liberar'}
+                      </button>
+                      <button type="button" className="btn ghost sm" onClick={() => { setLiberando(null); setConfirmTxt(''); setErr('') }}>✕</button>
+                    </form>
+                  ) : (
+                    <div className="mplayer">
+                      <span>Jugador: <b>{p.jugador}</b></span>
+                      {modo === 'sheet' && cfg.sheetUrl
+                        ? <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">Ver Sheet ↗</a>
+                        : <button className="btn ghost sm" disabled={busyId === p.id} onClick={() => { setLiberando(p.id); setConfirmTxt(''); setAbierto(null); setErr('') }}>Liberar</button>}
+                    </div>
+                  )
                 ) : mesaLlena ? (
                   <button className="btn ghost mreserve-full" disabled>
                     Mesa completa ({tomados}/{cupoMax || personajes.length})
