@@ -4,6 +4,7 @@ import Creator from './Creator'
 import { Conjuros, Equipo } from './Library'
 import Rules from './Rules'
 import Bestiary from './Bestiary'
+import Treasures from './Treasures'
 import TorchTimer from './TorchTimer'
 import Lobby from './Lobby'
 
@@ -20,6 +21,7 @@ function Layout({ children }) {
           <NavLink to="/equipo">Equipo</NavLink>
           <NavLink to="/reglas">Reglas</NavLink>
           <NavLink to="/bestiario">Bestiario</NavLink>
+          <NavLink to="/tesoros">Tesoros</NavLink>
           <NavLink to="/creador">Creador</NavLink>
         </nav>
       </header>
@@ -166,6 +168,7 @@ export default function App() {
           <Route path="/equipo" element={<Equipo />} />
           <Route path="/reglas" element={<Rules />} />
           <Route path="/bestiario" element={<Bestiary />} />
+          <Route path="/tesoros" element={<Treasures />} />
           <Route path="/creador" element={<Creator />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

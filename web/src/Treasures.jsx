@@ -1,0 +1,187 @@
+import { useMemo, useState } from 'react'
+import data from './treasures.json'
+
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const d100 = () => 1 + Math.floor(Math.random() * 100)
+const TIERS = ['0-3', '4-6', '7-9', '10+']
+
+function buscarEnTabla(tier, roll) {
+  return data.tablas[tier].find((r) => roll >= r.min && roll <= r.max) || data.tablas[tier][0]
+}
+
+export default function Treasures() {
+  const [vista, setVista] = useState('botin') // 'botin' | 'magicos'
+  const [tier, setTier] = useState('0-3')
+  const [botin, setBotin] = useState([]) // [{ roll, fila }]
+  const [q, setQ] = useState('')
+  const [filtro, setFiltro] = useState('todos')
+  const [azarMag, setAzarMag] = useState(null)
+
+  const tirarBotin = (cant = 1) => {
+    const res = []
+    for (let i = 0; i < cant; i++) {
+      const r = d100()
+      res.push({ roll: r, fila: buscarEnTabla(tier, r) })
+    }
+    setBotin(res)
+  }
+
+  const magicos = useMemo(() => {
+    const nq = norm(q)
+    return data.magic.filter((m) => {
+      const joined = m.rasgos.join(' ')
+      if (filtro === 'maldicion' && !/Maldición/i.test(joined)) return false
+      if (filtro === 'personalidad' && !/Personalidad/i.test(joined)) return false
+      if (filtro === 'equipo' && !/Bonificación/i.test(joined)) return false
+      if (!nq) return true
+      return norm(`${m.nombre} ${m.desc} ${joined}`).includes(nq)
+    })
+  }, [q, filtro])
+
+  const ultimoRoll = botin.length === 1 ? botin[0].roll : null
+
+  return (
+    <section className="lib">
+      <h1 className="ctitle">Tesoros y Objetos Mágicos</h1>
+      <p className="hint">Tablas de botín por nivel y los {data.magic.length} objetos mágicos de «Sombraoscura 0.6b».</p>
+
+      <div className="seg" style={{ marginBottom: 16 }}>
+        <button className={vista === 'botin' ? 'on' : ''} onClick={() => setVista('botin')}>🪙 Tablas de Tesoro (d100)</button>
+        <button className={vista === 'magicos' ? 'on' : ''} onClick={() => setVista('magicos')}>✨ Objetos Mágicos ({data.magic.length})</button>
+      </div>
+
+      {vista === 'botin' && (
+        <div>
+          <div className="filters">
+            <div className="seg">
+              {TIERS.map((t) => (
+                <button key={t} className={tier === t ? 'on' : ''} onClick={() => { setTier(t); setBotin([]) }}>
+                  NV {t}
+                </button>
+              ))}
+            </div>
+            <button className="btn" onClick={() => tirarBotin(1)}>🎲 Tirar botín (d100)</button>
+            <button className="btn ghost" onClick={() => tirarBotin(3)}>🎲 Cofre (×3)</button>
+          </div>
+
+          {botin.length > 0 && (
+            <div className="panel mon-pick">
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <h3 style={{ margin: 0 }}>Botín hallado (Tabla NV {tier})</h3>
+                <button className="btn ghost sm" onClick={() => setBotin([])}>✕</button>
+              </div>
+              <ul style={{ margin: '10px 0 2px', paddingLeft: 20 }}>
+                {botin.map((b, i) => (
+                  <li key={i} style={{ margin: '5px 0' }}>
+                    <span className="tag">d100: {String(b.roll === 100 ? '00' : b.roll).padStart(2, '0')}</span>{' '}
+                    <b>{b.fila.texto}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <p className="hint">Usá la tabla que coincida con el nivel del monstruo derrotado o del personaje que descubre un tesoro sin vigilancia. Los monstruos errantes solo tienen un 50% de llevar tesoro.</p>
+
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th style={{ width: 80 }}>d100</th><th>Tesoro (NV {tier})</th></tr></thead>
+              <tbody>
+                {data.tablas[tier].map((r) => {
+                  const hit = ultimoRoll !== null && ultimoRoll >= r.min && ultimoRoll <= r.max
+                  return (
+                    <tr key={r.rango} className={hit ? 'hl' : ''}>
+                      <td><b>{r.rango}</b></td>
+                      <td>{r.texto}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {vista === 'magicos' && (
+        <div>
+          <div className="filters">
+            <input
+              id="buscador-magicos"
+              name="buscador-magicos"
+              type="search"
+              placeholder="Buscar objeto mágico, facultad o maldición (ej. anillo, espada, volar)…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              aria-label="Buscar objetos mágicos"
+            />
+            <button
+              className="btn ghost"
+              disabled={!magicos.length}
+              onClick={() => setAzarMag(magicos[Math.floor(Math.random() * magicos.length)])}
+            >
+              🎲 Al azar
+            </button>
+          </div>
+
+          <div className="filters">
+            <div className="seg">
+              {[
+                ['todos', 'Todos'],
+                ['equipo', 'Armas / Armaduras'],
+                ['maldicion', 'Con maldición'],
+                ['personalidad', 'Con personalidad'],
+              ].map(([k, lbl]) => (
+                <button key={k} className={filtro === k ? 'on' : ''} onClick={() => setFiltro(k)}>{lbl}</button>
+              ))}
+            </div>
+          </div>
+
+          {azarMag && (
+            <div className="panel mon-pick">
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <h3 style={{ margin: 0 }}>Objeto mágico al azar: {azarMag.nombre}</h3>
+                <button className="btn ghost sm" onClick={() => setAzarMag(null)}>✕</button>
+              </div>
+              <MagicBody m={azarMag} />
+            </div>
+          )}
+
+          <p className="hint">{magicos.length} objetos mágicos</p>
+          <div className="spell-grid">
+            {magicos.map((m) => {
+              const joined = m.rasgos.join(' ')
+              return (
+                <details key={m.id} className="spell mon">
+                  <summary>
+                    <b>{m.nombre}</b>{' '}
+                    {/Bonificación/i.test(joined) && <span className="tag">+Bonif.</span>}
+                    {/Maldición/i.test(joined) && <span className="mstatus taken" style={{ marginRight: 4 }}>Maldición</span>}
+                    {/Personalidad/i.test(joined) && <span className="tag mon-al">Personalidad</span>}
+                  </summary>
+                  <MagicBody m={m} />
+                </details>
+              )
+            })}
+            {!magicos.length && <p className="hint">Sin resultados.</p>}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function MagicBody({ m }) {
+  return (
+    <div className="mon-body">
+      {m.desc && <p className="mon-desc">{m.desc}</p>}
+      {m.rasgos.map((r, i) => {
+        const match = r.match(/^(Bonificación\.?|Facultad\.?|Maldición\.?|Personalidad\.?)\s*(.*)$/i)
+        return (
+          <p key={i} className="mon-trait">
+            {match ? <><b>{match[1].replace(/\.?$/, '.')}</b> {match[2]}</> : r}
+          </p>
+        )
+      })}
+    </div>
+  )
+}

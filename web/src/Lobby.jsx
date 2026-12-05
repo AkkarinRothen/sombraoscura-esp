@@ -109,6 +109,7 @@ const ACCESOS = [
   ['/equipo', 'Equipo', 'Armas, armaduras, escudos y kit'],
   ['/reglas', 'Reglas de juego', 'Guía de mesa, Incidentes y Juerga'],
   ['/bestiario', 'Bestiario', '232 criaturas y encuentro al azar'],
+  ['/tesoros', 'Tesoros', 'Botín d100 (0–10+) y 97 objetos mágicos'],
 ]
 
 export default function Lobby() {

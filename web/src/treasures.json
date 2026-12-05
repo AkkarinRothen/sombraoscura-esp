@@ -1,0 +1,2066 @@
+{
+ "tablas": {
+  "0-3": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Tenedor de estaño doblado (1 mc)"
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Antorcha embarrada (2 mc)"
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Bolsa de guijarros lisos (2 mc)"
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "10 mc en una bolsa grasienta"
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Linterna oxidada con el cristal hecho añicos (1 mo)"
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Diente de plata (1 mo)"
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Daga desafilada (1 mo)"
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Dos viales de vidrio vacíos (6 mo)"
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "60 pp en una bota podrida"
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Espejo de mano agrietado (8 mo)"
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Gran hacha mellada (9 mo)"
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "10 po en una caja de madera mohosa"
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Esquirla de una esmeralda (10 mo)"
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Arco largo y fardo de 40 flechas (10 mo)"
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Armadura de cuero polvorienta teñida de negro (10 mo)"
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Escudo pesado rozado (10 mo)"
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Espada bastarda sencilla y bien fabricada (10 mo)"
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "12 po en el bolsillo de una capa rasgada"
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Espadón de hoja ondulada (12 mo)"
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Pareja de espadas cortas forjadas por elfos (14 mo)"
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Cuenco de oro (15 mo)"
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Estatuilla de obsidiana de Shune la Vil (15 mo)"
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Perla de tamaño reducido (20 mo)"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Alfiler de escarabajo de jade y oro (20 mo)"
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Bolsa con 10 estacas de plata (2 mp cada una)"
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Relicario de mithril con la pintura de un mediano (20 mo)"
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Dos escudos enanos finamente forjados (20 mo)"
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Par de dagas plateadas (10 mo cada una)"
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Jarra de hidromiel de cobre y oro (20 mo)"
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Fardo de cinco escamas de dragón rojo (5 mo cada una)"
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Capa ligera y cálida tejida con seda de araña (25 mo)"
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Juego refinado de piezas de juego de marfil (25 mo)"
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Camisote de malla a medio terminar (30 mo)"
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Trío de martillos de guerra a juego (10 mo cada uno)"
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Fragmento de un zafiro (30 mo)"
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Juego de zapatillas de seda y una túnica (35 mo)"
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Diadema de plata y oro (40 mo)"
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Perla radiante y pulida (40 mo)"
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Escudo de mithril grabado con dragones ascendentes (40 mo)"
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Ídolo de mono de oro con un rubí entre los dientes (60 mo)"
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Camisote de malla de buena calidad (60 mo)"
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Esmeralda agrietada (60 mo)"
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Dos perlas lustrosas (40 mo cada una)"
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Pergamino de conjuro de 1.er círculo (80 mo)"
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Poción de invisibilidad (80 mo)"
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Varita mágica, conjuro de 2.º círculo (100 mo)"
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Huevo de el basilisco (100 mo)"
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "Armadura +1 (facultad, maldición) (150 mo)"
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Bolsa de contención (virtud, defecto) (150 mo)"
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "1 arma mágica (facultad) (200 mo)"
+   }
+  ],
+  "4-6": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Un puñado de 3 mc repartidas"
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Anillo de madera tallado con un patrón de nudos (5 mc)"
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Llave de hierro pesada (1 mp)"
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Escudo de madera reforzado con bandas de acero (10 mo)"
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Collar con un ancla de oro (10 mo)"
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Bolsa de 20 canicas de vidrio (5 mp cada una)"
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Espadón dentado (12 mo)"
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Tres jabalinas con punta de plata (4 mo cada una)"
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Bolsa de especias raras (15 mo)"
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Pipa de caoba con incrustaciones de marfil (25 mo)"
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Juego de dados de hueso pulido (25 mo)"
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Frasco de cobre grabado con un búho (30 mo)"
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Parche para el ojo hecho de cuero de ala de murciélago (30 mo)"
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Bandolera de cuero con 10 botellas azules (3 mo cada una)"
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Óleo pequeño de una mujer elfa (35 mo)"
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Perla opalescente (40 mo)"
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Martillo de guerra ceremonial con remates de oro (40 mo)"
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Anillo de plata con una esmeralda miniatura (40 mo)"
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Tapiz de un unicornio en un claro del bosque (45 mo)"
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Muñeco dragón de relojería fabricado por trasgos (45 mo)"
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Camisote de malla a medio terminar (50 mo)"
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Maza con incrustaciones de símbolos sagrados de oro (50 mo)"
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Jarrón antiguo y delicado de factura myrkhosiana (50 mo)"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Incienso raro que resulta repulsivo para los no muertos (50 mo)"
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Pezuña de minotauro con una herradura de oro (50 mo)"
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Espada larga con una perla de fuego engastada en el pomo (50 mo)"
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Estatuilla de cristal verde de Memnón (50 mo)"
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Símbolo sagrado carmesí de Ramlaat con un rubí pequeño (55 mo)"
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Seis velas negras con runas de oro grabadas (10 mo cada una)"
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Camisote de malla de factura enana (60 mo)"
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Ballesta de hueso de dragón tallada como un dragón rugiente (60 mo)"
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Armadura de placas a medio terminar (65 mo)"
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Fragmento de meteorito magnético e iridiscente (70 mo)"
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Espejo de cuerpo entero montado en un marco de oro (70 mo)"
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Escarabajo verde grande encerrado en ámbar (75 mo)"
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Laúd tallado en madera de hierro con herrajes de oro (75 mo)"
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Colmillo de marfil tallado con ángeles luchando contra demonios (80 mo)"
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Escudo de mithril con incrustaciones de pequeñas perlas azules (80 mo)"
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Dos huevos de grifo intactos (40 mo cada uno)"
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Armadura de placas de acero ennegrecido (130 mo)"
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Pergamino de conjuro de 2.º círculo (140 mo)"
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Poción de sanación (sana 2d6 puntos de golpe) (150 mo)"
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Pergamino de conjuro de 3.er círculo (200 mo)"
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Poción de vuelo (200 mo)"
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Poción de fuerza de gigante (200 mo)"
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Varita mágica, conjuro de 3.er círculo (maldición) (250 mo)"
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Anillo de caída de pluma (250 mo)"
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "Armadura mágica +2 (facultad, maldición) (300 mo)"
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Engranaje Kytheriano (300 mo)"
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Arma mágica +2 (facultad, maldición) (500 mo)"
+   }
+  ],
+  "7-9": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Fragmentos de vidrio roto (2 mc)"
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Par de botas embarradas (5 mp)"
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Bolsa de cuero podrida con 12 mp"
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Espada montante hecha de acero pavonado (15 mo)"
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Espejo alto y delgado en un marco de bronce (20 mo)"
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Par de espadas bastardas con pomos de grifo (20 mo)"
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Estatuilla de plata y oro de un arquero elfo (25 mo)"
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Esmilodonte disecado (30 mo)"
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Collar con camafeo del perfil de un humano (30 mo)"
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Jarra de cuerno de marfil tallada con enanos bebiendo (35 mo)"
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Arco largo de madera de hierro grabado con hojas de plata (35 mo)"
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Tablero de ajedrez de caoba con piezas de plata (40 mo)"
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Escudo de mithril pulido como un espejo (45 mo)"
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Cuerno de unicornio en espiral e iridiscente (50 mo)"
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Huevo de basilisco en una bolsa de seda (55 mo)"
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Símbolo sagrado de oro de Madeera con una perla grande (60 mo)"
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Máscara de dragón rojo con filigrana de oro (65 mo)"
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Incensario de oro con figuras esqueléticas encapuchadas (70 mo)"
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Estatua de mármol grande de un ángel acorazado (70 mo)"
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Cota de malla con varias filas de eslabones de oro (75 mo)"
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Nidada de tres huevos verdes de el basilisco (25 mo cada uno)"
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Caja fuerte de roble llena hasta el borde con 80 mo"
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Túnica de seda azul bordada con lunas de plata (80 mo)"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Perla radiante gigante (80 mo)"
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Linterna hecha de intrincadas vidrieras de colores (80 mo)"
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Pitón articulada de tamaño real en oro pulido (80 mo)"
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Óleo de un bardo famoso (85 mo)"
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Fragmento de meteorito esculpido como un ídolo con tentáculos (85 mo)"
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Sobretodo de seda negra bordado con un león de oro (90 mo)"
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Par de perlas lustrosas en una cajita de plata (90 mo)"
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Yelmo dorado con penacho de plumas de roc (95 mo)"
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Bestiario dibujado a mano de criaturas raras (95 mo)"
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Cría de wyvern encerrada en ámbar (110 mo)"
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Colgante con tres perlas relucientes (120 mo)"
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Estatua de obsidiana a tamaño real de un caballo al galope (120 mo)"
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Esmeralda tallada y centelleante (120 mo)"
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Poción de sanación (sana 3d8 de daño) (200 mo)"
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Poción de polimorfia (200 mo)"
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Varita mágica, conjuro de 3.er círculo (250 mo)"
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Pergamino de conjuro de 4.º círculo (260 mo)"
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Bola de cristal (260 mo)"
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Varita mágica, conjuro de 4.º círculo (defecto) (300 mo)"
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Vara inamovible (300 mo)"
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Armadura mágica +2 (facultad) (300 mo)"
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Armadura mágica de mithril +2 (facultad, virtud) (320 mo)"
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Ídolo de escorpión, una bendición de Aguijón de la Muerte (320 mo)"
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Círculo nigromancia, una bendición de Caminar como Fantasma (350 mo)"
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "Estatua de búho, una bendición de Ojo Arcano (350 mo)"
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Arma mágica +2 (facultad, defecto) (500 mo)"
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Arma mágica +3 (facultad, virtud) (900 mo)"
+   }
+  ],
+  "10+": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Tres platos de plata deslustrados (5 mp cada uno)"
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Estatuilla de esteatita de Gede con la cabeza desmoronada (3 mo)"
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Barril medio vacío de hidromiel de miel enana (5 mo)"
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Cota de malla dañada que necesita reparación (50 mo)"
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Cinco espadones ceremoniales a juego (12 mo cada uno)"
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Esmeralda mellada que vale la mitad de su valor (60 mo)"
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Anillo de oro con una gran perla negra (65 mo)"
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Armadura de cota de malla carmesí con escudo a juego (70 mo)"
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Perla gigante en la boca de un murciélago bañado en oro (100 mo)"
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Vidriera de Santa Terragnis contra un dragón (110 mo)"
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Trono de mármol con una perla gigante en el reposacabezas (115 mo)"
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Daga con una esmeralda en el pomo (120 mo)"
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Un trío de perlas con tonalidades azules y violetas (40 mo cada una)"
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Armadura de placas con forma de minotauro (130 mo)"
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Armadura de placas azul con motivos de olas rompiendo (130 mo)"
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Escultura de jade de un hombre-elefante meditando (140 mo)"
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Laúd de maestro obra del lutier más famoso del reino (140 mo)"
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Gran hacha de hueso de dragón con un rubí en el pomo (220 mo)"
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Escarabajo de oro salpicado de esmeraldas miniatura (220 mo)"
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Cofre rebosante con 230 mo"
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Bastón plateado rematado con un rubí sujeto por una garra (220 mo)"
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "El único cuadro existente de un rey antiguo (240 mo)"
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Colgante de oro con un rubí tallado en forma de lágrima (240 mo)"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Esmeralda gigante en forma de huevo (240 mo)"
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Túnica de seda con cuatro perlas como botones (240 mo)"
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Calavera de plata con un rubí en el ojo (240 mo)"
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Camisote de malla élfica de mithril (240 mo)"
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Concha de caracola gigante opalizada con incrustaciones de plata (250 mo)"
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Sarcófago de oro inscrito con un lenguaje perdido (250 mo)"
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Fragmento de meteorito envolviendo un rubí (250 mo)"
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Pergamino de conjuro de 4.º círculo (260 mo)"
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Bolsa de terciopelo que contiene un zafiro lustroso (280 mo)"
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Dragón adulto disecado (360 mo)"
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Torque de plata con un zafiro y dos perlas (360 mo)"
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Diamante deslumbrante y sin defectos (360 mo)"
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Poción de sanación (sana 4d10 de daño) (360 mo)"
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Pergamino de conjuro de 5.º círculo (360 mo)"
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Poción de extirpación (360 mo)"
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Varita mágica, conjuro de 5.º círculo (virtud, defecto) (360 mo)"
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Diamante gigante, lanza deseo una vez sin fallar (720 mo)"
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Agujero portátil (720 mo)"
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Ídolo de oro con ojos de rubí, 3 bendiciones de Piel de Demonio (840 mo)"
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Pergamino de la Alianza, 3 bendiciones de Halo Divino (840 mo)"
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Cubo de Perfección de Brak (840 mo)"
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Alfombra voladora de tejido rico (840 mo)"
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Armadura mágica de mithril +3 (facultad, virtud) (900 mo)"
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Arma mágica +3 (2 facultades) (900 mo)"
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El temible Cuchillo de Bruja de Obsidiana (1.200 mo)"
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "La sagrada Armadura de Santa Terragnis (1.200 mo)"
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "El poderoso Bastón de Ord (1.200 mo)"
+   }
+  ]
+ },
+ "magic": [
+  {
+   "id": "alfombra-voladora",
+   "nombre": "Alfombra Voladora",
+   "desc": "Alfombra roja tejida de forma exquisita, con borlas de oro.",
+   "rasgos": [
+    "Facultad. La alfombra tiene capacidad para dos jinetes (uno la dirige). Puede volar hasta doble cerca en el turno del que la dirige.",
+    "Personalidad. Neutral. Juguetona, traviesa. Le gusta visitar lugares nuevos y se inquieta si no hay un cambio frecuente de ubicación."
+   ]
+  },
+  {
+   "id": "amuleto-de-vitalidad",
+   "nombre": "Amuleto de Vitalidad",
+   "desc": "Amuleto de oro con un rubí rojo en forma de lágrima en el centro.",
+   "rasgos": [
+    "Facultad. Tu característica de Constitución pasa a ser 18 (+4) mientras lleves puesto este amuleto."
+   ]
+  },
+  {
+   "id": "amuleto-del-secretismo",
+   "nombre": "Amuleto del Secretismo",
+   "desc": "Un colgante pesado y plano tallado con un ojo con párpado.",
+   "rasgos": [
+    "Facultad No puedes ser detectado por magia de adivinación, como el conjuro de escudriñamiento o una bola de cristal, mientras vistas este amuleto.",
+    "Maldición. Tienes constantemente la sensación de que te observan."
+   ]
+  },
+  {
+   "id": "anillo-de-bola-de-fuego",
+   "nombre": "Anillo de Bola de Fuego",
+   "desc": "Un anillo de bronce con garras que sostienen una canica roja. Un miasma ígneo se arremolina dentro del cristal.",
+   "rasgos": [
+    "Facultad. Puedes arrancar la canica de cristal del anillo y lanzarla hasta lejos, provocando que un conjuro de bola de fuego (pág. 60) estalle en el lugar del impacto.",
+    "La canica de cristal vuelve a crecer después de que completes con éxito un descanso."
+   ]
+  },
+  {
+   "id": "anillo-de-caida-de-pluma",
+   "nombre": "Anillo de Caída de Pluma",
+   "desc": "Un anillo nacarado tallado con la apariencia de una pluma de búho.",
+   "rasgos": [
+    "Facultad. Una vez al día, el anillo puede lanzar caída de pluma (pág. 60) sobre ti cuando te caes.",
+    "Personalidad. Neutral. Temeroso de las alturas. Ulula mentalmente con una voz parecida a la de un búho para que te mantengas alejado del borde de los acantilados y fosos."
+   ]
+  },
+  {
+   "id": "anillo-de-invisibilidad",
+   "nombre": "Anillo de Invisibilidad",
+   "desc": "Una banda de oro sencilla, pulida con un brillo cálido.",
+   "rasgos": [
+    "Facultad. Una vez al día, el anillo puede lanzar el conjuro de invisibilidad (pág. 63) sobre ti.",
+    "Maldición. Existe una probabilidad acumulativa del 1% cada vez que descansas de que pesadillas apocalípticas arruinen tu sueño y no obtengas ningún beneficio del descanso. Esto se restablece a una probabilidad del 1% cada vez que se activa."
+   ]
+  },
+  {
+   "id": "anillo-de-ramlaat",
+   "nombre": "Anillo de Ramlaat",
+   "desc": "Un anillo tallado en hueso con un cráneo de carnero. Sus cuernos se retuercen hacia adelante y luces rojas brillan en sus cuencas oculares.",
+   "rasgos": [
+    "Facultad. Una vez al día, puedes entrar en un frenesí donde infliges el doble de daño durante 5 rondas. Durante el frenesí, no puedes lanzar conjuros y los enemigos tienen ventaja en los ataques a melee contra ti.",
+    "Personalidad. Caótico. Agresivo, engreído. Busca provocarte a ti y a tus enemigos para que entren en batalla."
+   ]
+  },
+  {
+   "id": "arco-de-los-reyes-elficos",
+   "nombre": "Arco de los Reyes Élficos",
+   "desc": "Un arco largo con una curvatura pronunciada y refuerzos de asta de ciervo.",
+   "rasgos": [
+    "Bonificación. Arco largo +1.",
+    "Facultad. Tienes ventaja en los ATQ con este arco contra aberraciones antinaturales y seres de otros planos.",
+    "Personalidad. Neutral. Orgulloso, eterno. Cree que proteger el orden natural es la vocación más elevada. Exige que todas las aberraciones sean encontradas y aniquiladas."
+   ]
+  },
+  {
+   "id": "armadura-de-manto-nocturno",
+   "nombre": "Armadura de Manto Nocturno",
+   "desc": "Gambesón negro mate con un encantamiento para fundirse en las sombras.",
+   "rasgos": [
+    "Bonificación. Gambesón +1.",
+    "Facultad. Una vez al día, puedes elegir pasar automáticamente una prueba de Destreza para esconderte."
+   ]
+  },
+  {
+   "id": "armadura-de-santa-terragnis",
+   "nombre": "Armadura de Santa Terragnis",
+   "desc": "Armadura de placas dorada tallada de pies a cabeza con ángeles guerreros.",
+   "rasgos": [
+    "Bonificación. Placas metálicas +3. Solo un adorador legal de Santa Terragnis puede vestir esta armadura.",
+    "Facultad. Los conjuros hostiles que te elijan como objetivo requieren una CD 18 para ser lanzados. Una vez al mes, puedes convocar a un avatar de Santa Terragnis (trátalo como un arcángel) para que luche a tu lado durante 10 rondas."
+   ]
+  },
+  {
+   "id": "armadura-del-oni",
+   "nombre": "Armadura del Oni",
+   "desc": "Armadura de placas negra con paneles de madera de hierro lacada. El visor del yelmo es el rostro de un oni gruñendo.",
+   "rasgos": [
+    "Bonificación. Placas metálicas +1.",
+    "Facultad. Puedes hablar y entender el diabólico. Tus ataques con armas cuerpo a cuerpo infligen +1 de daño.",
+    "Maldición. Tienes desventaja en los ATQ y en las pruebas de lanzamiento de conjuros contra demonios."
+   ]
+  },
+  {
+   "id": "armadura-entropica-de-memnon",
+   "nombre": "Armadura Entrópica de Memnon",
+   "desc": "Armadura de placas de color azul profundo decorada con motivos de rayos dorados y gemas rojas dispuestas en forma de llamas.",
+   "rasgos": [
+    "Bonificación. Placas metálicas +1. Solo puede ser vestida por un ser caótico. Si también empuñas la Hoja discordante de Memnon y la Jabalina ardiente de Memnon, se convierte en una armadura de placas metálicas +3.",
+    "Facultad. Una vez al día, puedes pronunciar la palabra de mando de la armadura. Hasta tu próximo turno, todas las armas no mágicas que te golpeen se deshacen instantáneamente, convirtiéndose en polvo. No recibes daño de ellas."
+   ]
+  },
+  {
+   "id": "armadura-ofidia",
+   "nombre": "Armadura Ofidia",
+   "desc": "Cueros suaves y relucientes de escamas de color esmeralda moteado.",
+   "rasgos": [
+    "Bonificación. Gambesón +1.",
+    "Facultad. Tienes ventaja en las pruebas para evitar los efectos del veneno."
+   ]
+  },
+  {
+   "id": "baston-de-la-cobra",
+   "nombre": "Bastón de la Cobra",
+   "desc": "Un cetro curvo rematado con una cabeza de cobra ensanchada y ojos de rubí.",
+   "rasgos": [
+    "Bonificación. Bastón +1.",
+    "Facultad. Las serpientes te tratan con actitud amistosa a menos que hagas algo que las moleste.",
+    "Una vez al día, puedes arrojar el bastón al suelo. Se convierte en una serpiente gigante durante 5 rondas que obedece tus órdenes mentales. Si la serpiente gigante llega a 0 PG, vuelve a su forma de bastón.",
+    "Maldición. Tienes desventaja en los ATQ y al lanzar conjuros hostiles que tengan como objetivo a las serpientes."
+   ]
+  },
+  {
+   "id": "baston-de-ord",
+   "nombre": "Bastón de Ord",
+   "desc": "Un bastón de mithral afilado que resuena con poder arcano. La punta presenta un ojo mirando hacia arriba dentro de un círculo de runas.",
+   "rasgos": [
+    "Bonificación. Bastón +3. Solo puede ser empuñado por un mago.",
+    "Facultad. Funciona como una varita de puerta dimensional (pág. 59), bola de fuego (pág. 60), recado (pág. 70) y telequinesis (pág. 72).",
+    "A diferencia de una varita, el bastón permanece intacto si sacas un 1 en tus pruebas de lanzamiento de conjuros.",
+    "Los conjuros hostiles que te elijan como objetivo requieren una CD 18 para ser lanzados."
+   ]
+  },
+  {
+   "id": "baston-de-sanacion",
+   "nombre": "Bastón de Sanación",
+   "desc": "Una vara de roble nudosa y un gran nudo de madera en un extremo.",
+   "rasgos": [
+    "Bonificación. Bastón +1.",
+    "Facultad. Una vez al día, puedes tocar a una criatura con el bastón para sanarle 1d6 puntos de golpe."
+   ]
+  },
+  {
+   "id": "bola-de-cristal",
+   "nombre": "Bola de Cristal",
+   "desc": "Un orbe de cristal impecable con imágenes turbulentas arremolinándose en su interior.",
+   "rasgos": [
+    "Facultad. Solo los magos pueden usar una bola de cristal. Puedes usarla para lanzar escudriñar (pág. 70). Si al hacerlo fallas la prueba de lanzamiento de conjuros, la bola de cristal deja de funcionar durante un día."
+   ]
+  },
+  {
+   "id": "bolsa-de-fondo-hondo",
+   "nombre": "Bolsa de Fondo Hondo",
+   "desc": "Una bolsa de cuero desgastada con cordones ajustados.",
+   "rasgos": [
+    "Facultad. Esta bolsa tiene un espacio interdimensional en su interior que puede albergar hasta 10 espacios de equipo.",
+    "Maldición. Colocar este objeto dentro de otra bolsa de fondo hondo o de un hoyo portátil destruye ambos objetos y todo lo que contengan en su interior."
+   ]
+  },
+  {
+   "id": "bolsa-de-tejones",
+   "nombre": "Bolsa de Tejones",
+   "desc": "Un saco gris y deshilachado cubierto de pelo blanco y erizado.",
+   "rasgos": [
+    "Facultad. Una vez al día, puedes meter la mano en la bolsa y sacar un tejón enfurecido. Puedes lanzar al tejón hasta cerca. El tejón ataca a la criatura más cercana durante 3 rondas antes de alejarse contoneándose."
+   ]
+  },
+  {
+   "id": "bolsa-devoradora",
+   "nombre": "Bolsa Devoradora",
+   "desc": "Una bolsa de cuero con cordones llenos de dientecillos.",
+   "rasgos": [
+    "Maldición. Esta bolsa devora y destruye cualquier cosa colocada en su interior en 1d6 rondas."
+   ]
+  },
+  {
+   "id": "bomba-goblin",
+   "nombre": "Bomba Goblin",
+   "desc": "Una rata disecada rellena con una carga explosiva y una mecha.",
+   "rasgos": [
+    "Facultad. Puedes encender la mecha de la bomba y lanzarla hasta cerca. Explota en 1d4 rondas, infligiendo 2d8 de daño a todo lo que se encuentre a rango cerca o menos."
+   ]
+  },
+  {
+   "id": "botas-de-baile",
+   "nombre": "Botas de Baile",
+   "desc": "Botas de piel de oveja finas y flexibles.",
+   "rasgos": [
+    "Maldición. Tan pronto como te pones estas botas, comienzas a saltar y bailar de forma incontrolada. Te mueves aleatoriamente cada turno y debes pasar una prueba CD 15 DES para quitarte las botas."
+   ]
+  },
+  {
+   "id": "botas-de-levitacion",
+   "nombre": "Botas de Levitación",
+   "desc": "Botas marrones y resistentes de pulido brillante. Unas pequeñas alas de plata adornan los talones.",
+   "rasgos": [
+    "Facultad. Puedes caminar sobre una superficie insustancial durante 1 turno cada vez. Te hundes a través de la superficie si terminas tu turno sobre ella."
+   ]
+  },
+  {
+   "id": "botas-felinas",
+   "nombre": "Botas Felinas",
+   "desc": "Botas de piel de gamo grises, tan finas y suaves como zapatillas.",
+   "rasgos": [
+    "Facultad. Puedes saltar hasta cerca desde una posición estática. Tus pruebas para moverte silenciosamente son siempre fáciles (CD 9)."
+   ]
+  },
+  {
+   "id": "brazales-de-arqueria",
+   "nombre": "Brazales de Arquería",
+   "desc": "Brazales de cuero repujados con halcones en pleno vuelo.",
+   "rasgos": [
+    "Facultad. Infliges +1 de daño con armas a distancia."
+   ]
+  },
+  {
+   "id": "brazales-de-defensa",
+   "nombre": "Brazales de Defensa",
+   "desc": "Brazales de acero decorados con runas enanas de protección.",
+   "rasgos": [
+    "Facultad. Obtienes una bonificación de +1 a tu CA."
+   ]
+  },
+  {
+   "id": "capa-del-murcielago",
+   "nombre": "Capa del Murciélago",
+   "desc": "Una capa de cuero negro con un dobladillo irregular y una coronilla con orejas picudas.",
+   "rasgos": [
+    "Facultad. Puedes volar una distancia cercana como parte de tu movimiento mientras te encuentres en un área sombría.",
+    "Maldición. Cada vez que uses la capa para volar, lanza un d20. Con un resultado de 1, tú y tu equipo os convertís en un pequeño murciélago durante 3 rondas."
+   ]
+  },
+  {
+   "id": "capa-elfica",
+   "nombre": "Capa Élfica",
+   "desc": "Una capa con capucha y mucho vuelo que cambia de color para adaptarse a su entorno.",
+   "rasgos": [
+    "Facultad. Tus pruebas para esconderte son siempre fáciles (CD 9). Una vez al día, puedes volverte invisible durante 5 rondas. La invisibilidad termina si atacas o lanzas un conjuro."
+   ]
+  },
+  {
+   "id": "catalejo-de-vision-verdadera",
+   "nombre": "Catalejo de Visión Verdadera",
+   "desc": "Una lente telescópica de latón con runas mágicas talladas..",
+   "rasgos": [
+    "Facultad. Cuando miras a través del catalejo, puedes ver objetos y criaturas invisibles.",
+    "Maldición. El portador siente la compulsión de mirarlo todo a través del catalejo."
+   ]
+  },
+  {
+   "id": "cimitarra-de-la-luna-incandescente",
+   "nombre": "Cimitarra de la Luna Incandescente",
+   "desc": "Esta hoja ancha y curva tiene la cabeza de un ifrit gruñendo en el pomo de bronce.",
+   "rasgos": [
+    "Bonificación. Montante +3.",
+    "Facultad. Si sacas un impacto crítico con esta arma, el objetivo es decapitado. Muere instantáneamente si la decapitación es suficiente para matarlo."
+   ]
+  },
+  {
+   "id": "colgante-del-encanto",
+   "nombre": "Colgante del Encanto",
+   "desc": "Una cadena de oro en forma de espina de pez que brilla con una belleza sutil.",
+   "rasgos": [
+    "Facultad. Tu estadística de Carisma pasa a ser 18 (+4) mientras lleves puesto este collar."
+   ]
+  },
+  {
+   "id": "corcel-de-alabastro",
+   "nombre": "Corcel de Alabastro",
+   "desc": "Una estatuilla de alabastro liso de un caballo alado.",
+   "rasgos": [
+    "Facultad. Una vez al día, el portador puede pronunciar la palabra de mando para convertir la estatuilla en un pegaso que acepta jinetes neutrales o legales. La estatuilla permanece en esta forma durante 1 hora."
+   ]
+  },
+  {
+   "id": "corcel-de-onice",
+   "nombre": "Corcel de Ónice",
+   "desc": "Una estatuilla de ónice pulido de un caballo galopando.",
+   "rasgos": [
+    "Facultad. Una vez al día, el portador puede pronunciar la palabra de mando para convertir la estatuilla en una pesadilla que acepta jinetes neutrales o caóticos. La estatuilla permanece en esta forma durante 1 hora."
+   ]
+  },
+  {
+   "id": "cuchillo-de-bruja-de-obsidiana",
+   "nombre": "Cuchillo de Bruja de Obsidiana",
+   "desc": "Una hoja de obsidiana reluciente que deja tras de sí finos hilos de humo negro.",
+   "rasgos": [
+    "Bonificación. Daga +2. No puede ser empuñada por un ser legal.",
+    "Facultad. Cuando lanzas un conjuro mientras sostienes esta daga, puedes herirte a ti mismo con ella. Añade la cantidad de daño que recibas a tu prueba de lanzamiento de conjuros."
+   ]
+  },
+  {
+   "id": "cuenta-de-fuerza",
+   "nombre": "Cuenta de Fuerza",
+   "desc": "Una canica con un anillo de luz azul que brilla suavemente en su interior.",
+   "rasgos": [
+    "Facultad. Puedes lanzar esta cuenta a un objetivo que se encuentre hasta cerca. Si impactas, el objetivo queda atrapado en un conjuro de esfera resiliente (pág. 69)."
+   ]
+  },
+  {
+   "id": "cuerno-de-guerra-de-los-angeles",
+   "nombre": "Cuerno de Guerra de los Ángeles",
+   "desc": "Un cuerno de buey opalescente rematado con una boquilla de oro.",
+   "rasgos": [
+    "Facultad. Solo un ser legal puede emplear el cuerno. Una vez al día, puedes tocar el cuerno para lanzar reprender a los impíos (pág. 69) con una bonif. de +4.",
+    "Un demonio o diablo que escuche el cuerno tiene desventaja en su prueba de CAR contra tu prueba de lanzamiento de conjuros de reprender a los impíos."
+   ]
+  },
+  {
+   "id": "dado-de-la-perfeccion-de-brak",
+   "nombre": "Dado de la Perfección de Brak",
+   "desc": "Un pequeño dado con imágenes de goblins en sus caras, cada una de las cuales representa la trascendencia en un rasgo físico o mental.",
+   "rasgos": [
+    "Facultad. Lanza el cubo tirando un d6. Tu característica correspondiente aumenta permanentemente a 18 (+4). 1. F. 2. D. 3. C. 4. I. 5. S. 6. Ca.",
+    "Después de ser lanzado, el cubo de perfección de Brak se teleporta a una ubicación aleatoria del multiverso."
+   ]
+  },
+  {
+   "id": "daga-del-heroe-goblin",
+   "nombre": "Daga del Héroe Goblin",
+   "desc": "Una daga curva con una muesca en forma de media luna en la base de la hoja.",
+   "rasgos": [
+    "Bonificación. Daga +1.",
+    "Facultad. Puedes hablar goblin. Todas las criaturas trasgoides reaccionan ante ti con una actitud amistosa."
+   ]
+  },
+  {
+   "id": "diadema-de-sabiduria",
+   "nombre": "Diadema de Sabiduría",
+   "desc": "Una fina diadema de plata con una perla azul reluciente engastada.",
+   "rasgos": [
+    "Facultad. Tu estadística de Sabiduría pasa a ser 18 (+4) mientras lleves puesta esta diadema."
+   ]
+  },
+  {
+   "id": "engranaje-kytheriano",
+   "nombre": "Engranaje Kytheriano",
+   "desc": "Una rueda dentada del tamaño de una moneda, pulida hasta obtener un brillo plateado.",
+   "rasgos": [
+    "Facultad. Comienzas cada sesión con una ficha de suerte."
+   ]
+  },
+  {
+   "id": "escarabajo-de-proteccion",
+   "nombre": "Escarabajo de Protección",
+   "desc": "Un broche hecho de un escarabajo cornudo bañado en oro.",
+   "rasgos": [
+    "Facultad. Si mueres, realiza una prueba de C CD 18. Si tienes éxito, quedas inconsciente en lugar de muerto."
+   ]
+  },
+  {
+   "id": "escudo-del-cruzado",
+   "nombre": "Escudo del Cruzado",
+   "desc": "Un pesado escudo de lágrima pintado con una cruz carmesí descolorida",
+   "rasgos": [
+    "Bonificación. Escudo +1. Solo puede ser empuñado por un ser legal.",
+    "Facultad. Una vez al día, puedes rezar para envolver el escudo en llamas sagradas, esto te otorga +2 a tu CA durante 3 rondas."
+   ]
+  },
+  {
+   "id": "escudo-del-leon",
+   "nombre": "Escudo del León",
+   "desc": "Este escudo está tallado con la cara de un león rugiente con su melena fluyendo.",
+   "rasgos": [
+    "Bonificación. Escudo +1.",
+    "Facultad. Una vez al día, puedes ordenar al león que cobre vida y lance un rugido feroz. Todas las criaturas hostiles que se encuentren hasta cerca deben realizar una prueba de moral."
+   ]
+  },
+  {
+   "id": "escudo-del-rey-brujo",
+   "nombre": "Escudo del Rey Brujo",
+   "desc": "Un triángulo dentado de acero negro con placas blindadas y espinosas.",
+   "rasgos": [
+    "Bonificación. Escudo +2. Solo puede ser empuñado por un ser caótico.",
+    "Facultad. Recibes la mitad del daño de las criaturas no muertas.",
+    "Maldición. Si llegas a 0 PG, el espíritu de Ix-Natheer intenta robar tu cuerpo. Él impide que la magia de curación te afecte. Si mueres, Ix-Natheer te posee.",
+    "Personalidad. Caótica. El espíritu del rey brujo Ix-Natheer anima este escudo. Se abalanza sobre cualquier oportunidad de traicionar a su portador para intentar apoderarse de su cuerpo y regresar a la no vida."
+   ]
+  },
+  {
+   "id": "esfera-de-aniquilacion",
+   "nombre": "Esfera de Aniquilación",
+   "desc": "Un vacío esférico de un metro de oscuridad pura que flota sobre el suelo.",
+   "rasgos": [
+    "Facultad. Esta esfera destruye por completo toda la materia que toca.",
+    "Los seres inteligentes pueden mover la esfera flotante hasta cerca superando CD 18 INT. Si varias criaturas compiten por el control de la esfera, se trata en su lugar como una prueba enfrentada de INT. Los magos tienen ventaja en esta prueba. El ganador mueve la esfera hasta cerca.",
+    "Si la esfera se mueve a un espacio ocupado por una criatura, el ser que controla la esfera realiza una tirada de ATQ contra esa criatura con un bonificador de +7. Con un impacto, la criatura es destruida."
+   ]
+  },
+  {
+   "id": "espada-corta-del-ladron",
+   "nombre": "Espada Corta del Ladrón",
+   "desc": "Una hoja corta y gris, plagada de muescas y melladuras.",
+   "rasgos": [
+    "Bonificación. Espada corta +1. +2 si es empuñada por un mediano o un ladrón.",
+    "Facultad. Una vez al día, recuperas un símbolo de suerte que acabes de gastar."
+   ]
+  },
+  {
+   "id": "espada-de-las-tres-gracias",
+   "nombre": "Espada de las Tres Gracias",
+   "desc": "Una hoja de brillo reluciente y empuñadura dorada, ungida con lágrimas benditas, incienso y oraciones.",
+   "rasgos": [
+    "Bonificación. Espada larga +3. Solo un sacerdote legal que haya alcanzado el título de Templario o superior puede empuñar esta espada.",
+    "Facultad. Infliges el doble de daño contra demonios, diablos y no muertos.",
+    "Personalidad. Legal. Virtuosa e ingenua. Se niega a ser empuñada contra adoradores de dioses legales, especialmente contra aquellos que se proclaman conversos. Exige que se le dé a cada enemigo la oportunidad de convertirse antes de ser aniquilado."
+   ]
+  },
+  {
+   "id": "espada-de-los-ancestros",
+   "nombre": "Espada de los Ancestros",
+   "desc": "Una hoja astillada y oxidada con una empuñadura de cuero embetunado.",
+   "rasgos": [
+    "Bonificación. Espada larga +2.",
+    "Facultad. La espada es irrompible y puede cortar cualquier material. El propietario puede convocar la espada a su mano si se encuentra en el mismo plano."
+   ]
+  },
+  {
+   "id": "espejo-del-yo-travieso",
+   "nombre": "Espejo del Yo Travieso",
+   "desc": "Un espejo de cuerpo entero pulido hasta obtener un brillo reluciente. Demonios de plata sonrientes sujetan el espejo, y sus garras forman el marco.",
+   "rasgos": [
+    "Maldición. La primera vez que una criatura humanoide se mira en este espejo, el espejo crea un duplicado malvado y malicioso de ella. El duplicado puede salir del espejo y es una copia exacta del sujeto (excepto por el equipo mágico, que parece idéntico pero es de naturaleza mundana).",
+    "El duplicado malvado puede vivir indefinidamente fuera del espejo e intentará sembrar el caos en la vida de la criatura a la que ha duplicado."
+   ]
+  },
+  {
+   "id": "flauta-de-las-cloacas",
+   "nombre": "Flauta de las Cloacas",
+   "desc": "Flauta de pan hecha con siete cilindros de latón deslustrado.",
+   "rasgos": [
+    "Facultad. Una vez al día, puedes tocar esta flauta para convocar a 2d6 ratas gigantes. Las ratas te obedecen durante d6 rondas, después se dispersan y huyen.",
+    "Maldición. Si dejas de tocar mientras las ratas están presentes, se vuelven contra ti y te atacan."
+   ]
+  },
+  {
+   "id": "gran-hacha-de-la-horda",
+   "nombre": "Gran Hacha de la Horda",
+   "desc": "Un gran hacha dentada tallada a partir de un pesado hueso de dragón.",
+   "rasgos": [
+    "Bonificación. Hacha de guerra +2.",
+    "Facultad. Una vez al día, puedes convertir un impacto normal con este arma en un impacto crítico.",
+    "Maldición. Cada vez que tus puntos de golpe caigan por debajo de la mitad de su máximo, realiza una prueba CD 12 CAR. Si fallas, entras en una furia de batalla durante 1d4 rondas y debes atacar a la criatura más cercana."
+   ]
+  },
+  {
+   "id": "guanteletes-del-forzudo",
+   "nombre": "Guanteletes del Forzudo",
+   "desc": "Pesados guanteletes de bronce con grabados de gigantes hercúleos.",
+   "rasgos": [
+    "Facultad. Tu estadística de FUE pasa a ser 18 (+4) mientras lleves puestos estos guanteletes."
+   ]
+  },
+  {
+   "id": "guantes-de-destreza",
+   "nombre": "Guantes de Destreza",
+   "desc": "Finos guantes de cuero que parecen fundirse con las manos del portador.",
+   "rasgos": [
+    "Facultad. Tu estadística de DES pasa a ser 18 (+4) mientras lleves puestos estos guantes."
+   ]
+  },
+  {
+   "id": "hoja-de-la-venganza",
+   "nombre": "Hoja de la Venganza",
+   "desc": "Espada gris con un rubí de talla diamantina en el pomo. Silba con fuerza en cada tajo.",
+   "rasgos": [
+    "Bonificación. Espada bastarda +2. No puede ser empuñada por no muertos.",
+    "Facultad. Tienes ventaja en los ataques contra criaturas no muertas con esta espada. Puedes usar la espada para lanzar expulsar no muertos una vez al día (bonificador de +4).",
+    "Personalidad. Legal. Sombría, suspicaz. Forjada como una medida de seguridad contra los Reyes Brujos en caso de que cayesen en la oscuridad, cosa que hicieron. Exige que sean aniquilados."
+   ]
+  },
+  {
+   "id": "hoja-discordante-de-memnon",
+   "nombre": "Hoja Discordante de Memnon",
+   "desc": "La hoja roja de esta gran espada de púas deja un rastro de chispas cuando se blande para golpear.",
+   "rasgos": [
+    "Bonificación. Montante +1. Solo puede ser empuñada por un ser caótico. Si también empuñas la Armadura entrópica de Memnon y la Jabalina atronadora de Memnon, se convierte en una espada montante +3.",
+    "Facultad. Una vez al día, puedes aniquilar por completo a una criatura de NV 9 o inferior a la que dañes con esta hoja. La criatura puede superar una prueba CD 18 CON para recibir 3d8 puntos de daño en su lugar.",
+    "Maldición. No puedes renunciar a la propiedad de esta hoja a menos que te sea arrebatada por una criatura que te derrote en combate. Por cada día que no mates a una criatura de NV 2 o superior con esta espada, pierdes 1d6 PG.",
+    "Estos solo se restauran cuando matas a una criatura de NV 2 o superior con la espada."
+   ]
+  },
+  {
+   "id": "hoyo-portatil",
+   "nombre": "Hoyo Portátil",
+   "desc": "Un pañuelo de terciopelo negro que se despliega conformando un agujero.",
+   "rasgos": [
+    "Facultad. El hoyo portátil se abre al desplegarse sobre una superficie plana, formando un agujero de metro y medio de ancho por metro y medio de profundidad. Tiene capacidad para 20 espacios de equipo. El agujero se cierra cuando doblas la tela en un cuadrado pequeño.",
+    "Maldición. Colocar este objeto dentro de una bolsa de contención u otro hoyo portátil destruye ambos objetos y todo lo que contengan en su interior."
+   ]
+  },
+  {
+   "id": "huevo-de-cocatriz",
+   "nombre": "Huevo de Cocatriz",
+   "desc": "Un huevo azul y duro, tan grande como un coco y pesado como una piedra.",
+   "rasgos": [
+    "Facultad. Una vez por semana, puedes pronunciar una palabra de mando que hace que una cocatriz eclosione y siga tus órdenes durante 5 rondas antes de irse volando. El huevo se repara a sí mismo a lo largo de una semana."
+   ]
+  },
+  {
+   "id": "jabalina-atronadora-de-memnon",
+   "nombre": "Jabalina Atronadora de Memnon",
+   "desc": "Esta jabalina de oro parpadea y tintila ocasionalmente, convirtiéndose brevemente en un relámpago.",
+   "rasgos": [
+    "Bonificación. Jabalina +1. Solo puede ser empuñada por un ser caótico. Si también empuñas la Hoja discordante de Memnon y la Armadura entrópica de Memnon, se convierte en una jabalina +3.",
+    "Facultad. La jabalina siempre regresa a tu mano después de ser lanzada. Una vez al día, al lanzar esta jabalina, puedes convertirla en un rayo según el conjuro de relámpago (no es necesario realizar prueba de lanzamiento de conjuros)."
+   ]
+  },
+  {
+   "id": "joya-de-barbalt",
+   "nombre": "Joya de Barbalt",
+   "desc": "Un rubí del tamaño de un coco tallado con mil caras.",
+   "rasgos": [
+    "Facultad. Obtienes un éxito crítico con un resultado de 18-20.",
+    "Maldición. Sufres un fallo crítico con un resultado de 1-3."
+   ]
+  },
+  {
+   "id": "la-maldicion-infernal",
+   "nombre": "la Maldición Infernal",
+   "desc": "Un tomo encuadernado en cuero negro con el rostro de un demonio sonriente grabado en relieve en la portada.",
+   "rasgos": [
+    "Facultad. Un ser caótico que lea este tomo sube un nivel y aprende el idioma diabólico. Un ser que no sea caótico y lea este libro debe superar una prueba de CD 18 SAB o perderá un nivel. Tras ser leído, el tomo se teletransporta a un lugar remoto."
+   ]
+  },
+  {
+   "id": "lampara-del-genio",
+   "nombre": "Lámpara del Genio",
+   "desc": "Una lámpara de aceite de latón deslustrado.",
+   "rasgos": [
+    "Facultad. Al frotar la lámpara, el djinn (50 % de probabilidad) o el ifrit (50 % de probabilidad) que reside en su interior emerge. Un djinn concede a su invocador un conjuro de deseo (pág. 73) antes de desaparecer. Un ifrit hace lo mismo, pero solo tras ser derrotado en combate."
+   ]
+  },
+  {
+   "id": "libro-de-malconjuros-de-brak",
+   "nombre": "Libro de Malconjuros de Brak",
+   "desc": "Un tomo encuadernado en piel de rata que porta una runa dentada y brillante.",
+   "rasgos": [
+    "Maldición. Este libro contiene un pergamino de cada uno de los siguientes conjuros: flecha ácida (pág. 54), bola de fuego (pág. 60) y sueño (pág. 71). Cuando un mago intenta lanzar o aprender un conjuro de estos pergaminos, el conjuro tiene como objetivo al lanzador si la prueba tiene éxito."
+   ]
+  },
+  {
+   "id": "malla-de-forja-lunar",
+   "nombre": "Malla de Forja Lunar",
+   "desc": "Cota de malla luminosa tan ligera como una camisa de seda.",
+   "rasgos": [
+    "Bonificación. Cota de malla de mithral +1.",
+    "Facultad. Una vez al día, puedes pronunciar la palabra de mando de la armadura. Obtienes una bonificación de +1 en tu próxima prueba de lanzamiento de conjuros o ataque a distancia."
+   ]
+  },
+  {
+   "id": "malla-espectral",
+   "nombre": "Malla Espectral",
+   "desc": "Cota de malla de eslabones de mithral negros que arrastra una larga capa de sombras serpenteantes.",
+   "rasgos": [
+    "Bonificación. Cota de malla de mithral +1.",
+    "Facultad. Una vez al día, puedes hacer que un ataque que te haya impactado falle en su lugar."
+   ]
+  },
+  {
+   "id": "martillo-de-los-senores-enanos",
+   "nombre": "Martillo de los Señores Enanos",
+   "desc": "Martillo cuadrado con un mango robusto y una correa de cuero para lanzarlo. Emite una resonancia de barítono cuando se hace girar.",
+   "rasgos": [
+    "Bonificación. Martillo de guerra +1. +2 si es empuñado por un enano.",
+    "Facultad. Esta arma tiene la propiedad arrojadiza (pág. 37) hasta una rango cerca. Siempre regresa a tu mano después de ser lanzada. Tus ataques con este arma infligen el doble de daño a los gigantes."
+   ]
+  },
+  {
+   "id": "maza-de-plata-de-la-ira",
+   "nombre": "Maza de Plata de la Ira",
+   "desc": "Maza de plata deslustrada con siete motivos en forma de lunas crecientes.",
+   "rasgos": [
+    "Bonificación. Maza +1.",
+    "Facultad. Este arma inflige el doble de daño contra licántropos."
+   ]
+  },
+  {
+   "id": "maza-necrotica-del-marchitar",
+   "nombre": "Maza Necrótica del Marchitar",
+   "desc": "Maza de hierro forjado rematada con un pesado cráneo que grita. Un icor negro brota de los ojos del cráneo cuando la maza se usa para canalizar energía necrótica.",
+   "rasgos": [
+    "Bonificación. Maza +1. Solo puede ser empuñada por un clérigo caótico.",
+    "Facultad. Mientras sostienes la maza, puedes convertir los conjuros de curar heridas que lances en magia dañina que, en su lugar, inflige la misma cantidad de daño que debería sanar.",
+    "Maldición. Si usas la maza para lanzar un conjuro de curar heridas invertido, esa noche te acosarán las pesadillas. Debes superar CD 12 SAB durante tu próximo descanso o no obtendrás ningún beneficio de descansar."
+   ]
+  },
+  {
+   "id": "mecanismo-kytheriano",
+   "nombre": "Mecanismo Kytheriano",
+   "desc": "Una imponente plataforma de latón montada con innumerables ruedas dentadas y engranajes moteados por un óxido de color azul verdoso.",
+   "rasgos": [
+    "Facultad. Una manivela hace girar las poderosas ruedas del Mecanismo Kytheriano, pero no funciona hasta que se reponen sus siete Engranajes Kytherianos desaparecidos.",
+    "Una vez operativo, activar el mecanismo permite al operario deshacer un acontecimiento de la historia a su elección. Después, los siete Engranajes Kytherianos se dispersan mágicamente a lugares remotos."
+   ]
+  },
+  {
+   "id": "nombre-verdadero",
+   "nombre": "Nombre Verdadero",
+   "desc": "El nombre secreto y único que posee cada criatura, documentado en El Pacto. Pocas criaturas conocen su propio Nombre verdadero.",
+   "rasgos": [
+    "Facultad. Tienes ventaja en las tiradas de ataque y en las pruebas de lanzamiento de conjuros que tengan como objetivo a una criatura cuyo Nombre Verdadero pronuncies."
+   ]
+  },
+  {
+   "id": "perla-del-poder",
+   "nombre": "Perla del Poder",
+   "desc": "Perla gruesa y opalescente que brilla con una radiancia interior.",
+   "rasgos": [
+    "Facultad. Una vez al día, puedes recuperar la capacidad de lanzar un conjuro que hayas perdido. Esto no puede restaurar un conjuro perdido debido a un fallo crítico en una prueba de lanzamiento de conjuros."
+   ]
+  },
+  {
+   "id": "pipa-de-las-colinas-ondulantes",
+   "nombre": "Pipa de las Colinas Ondulantes",
+   "desc": "Pipa larga y curvada que huele a especias y a resina.",
+   "rasgos": [
+    "Facultad. Hasta tres veces al día, recuperas 1d4 PG cuando fumas en esta pipa."
+   ]
+  },
+  {
+   "id": "pocion-de-erradicacion",
+   "nombre": "Poción de Erradicación",
+   "desc": "Una sustancia acre y alquitranada dentro de un frasco de hierro con tapón de plomo.",
+   "rasgos": [
+    "Facultad. Puedes verter la poción sobre un objeto o criatura hasta cerca. El objetivo es eliminado por completo de la realidad y no puede ser devuelto por nada que no sea un conjuro de deseo.",
+    "Personalidad. Caótica. Protesta ruidosamente mientras se usa y nunca está de acuerdo en que el objetivo sea la elección correcta para la erradicación."
+   ]
+  },
+  {
+   "id": "pocion-de-fuerza-de-gigante",
+   "nombre": "Poción de Fuerza de Gigante",
+   "desc": "Jarra de barro que contiene un guiso de lodo verde y frondoso.",
+   "rasgos": [
+    "Facultad. Tu FUE pasa a ser 18 (+4) e infliges el doble de daño en los ataques cuerpo a cuerpo durante 10 rondas."
+   ]
+  },
+  {
+   "id": "pocion-de-gestas-legendarias",
+   "nombre": "Poción de Gestas Legendarias",
+   "desc": "Un elixir dorado que resuena con un tenue acorde angelical.",
+   "rasgos": [
+    "Facultad. Al beber esta poción, subes un nivel y tu total de PX se restablece a cero."
+   ]
+  },
+  {
+   "id": "pocion-de-invisibilidad",
+   "nombre": "Poción de Invisibilidad",
+   "desc": "Este vial de vidrio parece estar vacío, pero se oye un chapoteo líquido en su interior.",
+   "rasgos": [
+    "Facultad. Al beber esta poción, te vuelves invisible durante 10 rondas o bien hasta que ataques o lances un conjuro."
+   ]
+  },
+  {
+   "id": "pocion-de-polimorfar",
+   "nombre": "Poción de Polimorfar",
+   "desc": "Un tritón en escabeche flota en este frasco lavanda de líquido transparente.",
+   "rasgos": [
+    "Facultad. Cuando bebes esta poción, lanza el conjuro de polimorfar (pág. 67) sobre ti con una duración de 1 hora en lugar de 10 rondas."
+   ]
+  },
+  {
+   "id": "pocion-de-sanacion",
+   "nombre": "Poción de Sanación",
+   "desc": "Una botella de vidrio con un líquido efervescente de limón y vainilla en su interior.",
+   "rasgos": [
+    "Facultad. El consumidor de esta poción recupera puntos de golpe en función de su nivel.",
+    "NV 0-3: 1d6 PG. NV 4-6: 2d8 PG. NV 7-9: 3d10 PG. NV 10+: 4d12 PG."
+   ]
+  },
+  {
+   "id": "pocion-de-vitalidad",
+   "nombre": "Poción de Vitalidad",
+   "desc": "Un elixir carmesí que palpita suavemente con el ritmo de un corazón.",
+   "rasgos": [
+    "Facultad. Cuando bebes esta poción, tira el dado de golpe de tu clase. Ganas esa cantidad de PG de forma permanente.",
+    "Maldición. Si bebes más de una poción de vitalidad a lo largo de tu vida, CD 18 CON cada vez o morirás instantáneamente."
+   ]
+  },
+  {
+   "id": "pocion-de-vuelo",
+   "nombre": "Poción de Vuelo",
+   "desc": "Un líquido con burbujas que centellean y estallan como diminutas estrellas.",
+   "rasgos": [
+    "Facultad. Puedes volar hasta cerca durante 10 rondas cuando bebes esta poción."
+   ]
+  },
+  {
+   "id": "pocion-del-olvido",
+   "nombre": "Poción del Olvido",
+   "desc": "Brebaje rosa que se arremolina en sentido antihorario.",
+   "rasgos": [
+    "Facultad. Si sirves esta poción a un ser inteligente y la bebe, olvidará permanentemente un recuerdo a tu elección."
+   ]
+  },
+  {
+   "id": "pozo-de-muchos-mundos",
+   "nombre": "Pozo de Muchos Mundos",
+   "desc": "Un círculo de tela oscura que parece crear un túnel a través de la superficie sobre la que se coloca.",
+   "rasgos": [
+    "Facultad. El Pozo de Muchos Mundos se despliega sobre una superficie plana formando un agujero de metro y medio de ancho. Las criaturas pueden saltar al interior del agujero una vez al día cada una para ser transportadas a un plano de existencia aleatorio."
+   ]
+  },
+  {
+   "id": "reloj-de-arena-oscura",
+   "nombre": "Reloj de Arena Oscura",
+   "desc": "Un antiguo reloj de arena por el que fluye arena de obsidiana.",
+   "rasgos": [
+    "Facultad. Una vez al día, puedes girar el reloj de arena cuando lances un conjuro. Los efectos del conjuro duran 1d4 rondas más."
+   ]
+  },
+  {
+   "id": "sombrero-de-intelecto",
+   "nombre": "Sombrero de Intelecto",
+   "desc": "Un sombrero flexible y puntiagudo de ala ancha",
+   "rasgos": [
+    "Facultad. Tu puntuación de INT pasa a ser 18 (+4) mientras lleves puesto este sombrero."
+   ]
+  },
+  {
+   "id": "sombrero-del-sabueso",
+   "nombre": "Sombrero del Sabueso",
+   "desc": "Un bombín redondeado y desenfadado.",
+   "rasgos": [
+    "Facultad. Puedes transformarte en un mastín durante un total de hasta 10 rondas por día. Tu ropa y tus pertenencias se transforman contigo."
+   ]
+  },
+  {
+   "id": "tinta-magica",
+   "nombre": "Tinta Mágica",
+   "desc": "Un tintero de tinta negra brillante que desaparece a medida que se seca.",
+   "rasgos": [
+    "Facultad. Lo escrito con la tinta es invisible cuando está frío y solo puede verse cuando se calienta mediante una fuente cercana de calor intenso. Hay suficiente para 1d4 usos."
+   ]
+  },
+  {
+   "id": "tomo-de-gehemna",
+   "nombre": "Tomo de Gehemna",
+   "desc": "Un volumen robusto de color rojizo sujeto por cierres metálicos. Un ojo dorado dentro de un círculo adorna la portada.",
+   "rasgos": [
+    "Facultad. Cada día, un pergamino mágico aleatorio aparece dentro del tomo, reemplazando al pergamino del día anterior.",
+    "Personalidad. Neutral. Instructivo, técnico. Habla monótonamente sobre los puntos oscuros del lanzamiento de conjuros y tiene una opinión sobre la técnica de cada mago."
+   ]
+  },
+  {
+   "id": "tomo-de-hadebe",
+   "nombre": "Tomo de Hadebe",
+   "desc": "Un libro chapado en latón con páginas de láminas de cobre grabadas.",
+   "rasgos": [
+    "Facultad. El tomo contiene cada uno de los siguientes pergaminos: manos ardientes (pág. 56), bola de fuego (pág. 60) y orbe prismático (pág. 67)."
+   ]
+  },
+  {
+   "id": "tomo-mordanticus",
+   "nombre": "Tomo Mordanticus",
+   "desc": "Un bestiario dibujado a mano de las criaturas y personas más notables del multiverso.",
+   "rasgos": [
+    "Beneficio. Cuando lees el tomo, aprendes tres Nombres Verdaderos (pág. 319) de tres seres que elijas. Tu Nombre Verdadero también aparece en el libro después de leerlo.",
+    "Personalidad. Neutral. Pedante, quisquilloso. El libro intenta escapar de su dueño constantemente y puede comunicarse telepáticamente a corta distancia con cualquier criatura."
+   ]
+  },
+  {
+   "id": "tridente-de-los-mares",
+   "nombre": "Tridente de los Mares",
+   "desc": "Un arpón de mithral de tres puntas tachonado con perlas",
+   "rasgos": [
+    "Bonificador. Lanza +2",
+    "Facultad. Puedes respirar bajo el agua, así como hablar y entender a criaturas marinas salvajes.",
+    "Una vez al día, puedes lanzar el conjuro controlar agua (pág. 57) con un bonificador de +4 a la prueba."
+   ]
+  },
+  {
+   "id": "tunica-del-archimago",
+   "nombre": "Túnica del Archimago",
+   "desc": "Una túnica de seda roja con un manto de dobladillo ancho en oro. Ojos y lunas doradas salpican sus mangas.",
+   "rasgos": [
+    "Facultad. Solo un mago con el título de Archimago puede vestir esta túnica.",
+    "Tu CA sin armadura pasa a ser 15 más tu modificador de Destreza.",
+    "Elige tres conjuros que conozcas. Su CD para lanzamiento de conjuros es siempre 11.",
+    "Tienes ventaja al lanzar el conjuro desintegrar."
+   ]
+  },
+  {
+   "id": "tunica-del-druida",
+   "nombre": "Túnica del Druida",
+   "desc": "Túnica de terciopelo verde con una capucha profunda y dobladillos bordados con hojas y enredaderas de plata.",
+   "rasgos": [
+    "Facultad. Solo un mago con el título de Druida puede vestir esta túnica.",
+    "Tu CA sin armadura pasa a ser 15 más tu modificador de Destreza. Dos veces al día, puedes recuperar la capacidad de lanzar un conjuro perdido.",
+    "Tienes ventaja al lanzar el conjuro cambio de forma. Cuando lo lanzas, su duración es de 1 hora en lugar del tiempo de concentración."
+   ]
+  },
+  {
+   "id": "tunica-del-hechicero",
+   "nombre": "Túnica del Hechicero",
+   "desc": "Una túnica de cuero negro con una capucha sombría y cierres de garras en finas cadenas de mithral.",
+   "rasgos": [
+    "Facultad. Solo un mago con el título de Hechicero puede vestir esta túnica.",
+    "Tu CA sin armadura pasa a ser 15 más tu modificador de Destreza. Cuando lanzas un conjuro que inflige daño, añade tu modificador de Inteligencia al daño total.",
+    "Tienes ventaja al lanzar el conjuro palabra de muerte."
+   ]
+  },
+  {
+   "id": "vara-inamovible",
+   "nombre": "Vara Inamovible",
+   "desc": "Una barra corta de hierro con un botón en un extremo.",
+   "rasgos": [
+    "Facultad. Cuando pulsas el botón, la barra queda fija en el espacio (soporta 2000 kg). Pulsar el botón de nuevo termina el efecto."
+   ]
+  },
+  {
+   "id": "varita-de-los-no-muertos",
+   "nombre": "Varita de los No-Muertos",
+   "desc": "El nudoso dedo de hueso de un troll de pantano empapado en un fluido acre.",
+   "rasgos": [
+    "Facultad. Esta varita contiene los conjuros animar a los muertos (pág. 54) y crear no-muerto (pág. 58).",
+    "Maldición. Cada vez que usas la varita para lanzar un conjuro, pierdes temporalmente 1d4 de Constitución hasta completar un descanso. Si llegas a 0 por este efecto, mueres y te conviertes en un zombi."
+   ]
+  },
+  {
+   "id": "varita-de-proteccion",
+   "nombre": "Varita de Protección",
+   "desc": "Una barra fina y pesada de hierro oscuro inscrita con runas en espiral.",
+   "rasgos": [
+    "Facultad. Esta varita contiene los conjuros disipar magia (pág. 59) y proteger de la energía (pág. 68).",
+    "Maldición. Cada vez que fallas una prueba de lanzamiento de conjuros con esta varita, también pierdes la capacidad de lanzar un conjuro aleatorio que conozcas hasta completar un descanso."
+   ]
+  },
+  {
+   "id": "yelmo-astado-de-ramlaat",
+   "nombre": "Yelmo Astado de Ramlaat",
+   "desc": "Casco manchado de sangre hecho con el cráneo de un carnero.",
+   "rasgos": [
+    "Facultad. Este casco te otorga +1 a tu CA. Tienes ventaja en cualquier prueba que realices para derribar criaturas u objetos.",
+    "Maldición. Te sientes obligado a dar cabezazos a objetos delicados."
+   ]
+  },
+  {
+   "id": "yelmo-de-leer-el-pensamiento",
+   "nombre": "Yelmo de Leer el Pensamiento",
+   "desc": "Un casco tallado con lóbulos cerebrales, un protector de cuello y tentáculos similares a los de un pulpo.",
+   "rasgos": [
+    "Facultad. Puedes lanzar el conjuro detectar pensamientos (pág. 58) tres veces al día (bonificador de +4 a la prueba)."
+   ]
+  }
+ ]
+}
