@@ -158,8 +158,10 @@ link,
 link_texto,Unirse a la partida`
 
 export const APPS_SCRIPT_CODE = `// Pegá este código en tu Google Sheet: Extensiones → Apps Script
-// Luego: Implementar → Nueva implementación → Aplicación web
-// Ejecutar como: Yo | Quién tiene acceso: Cualquier persona
+// 1) Cambiá ADMIN_PASS por tu clave secreta de MJ
+// 2) Guardá (Ctrl+S) y actualizá: Implementar → Gestionar implementaciones → ✎ → Nueva versión → Implementar
+
+var ADMIN_PASS = 'cambia-esta-clave';
 
 function doGet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -181,12 +183,10 @@ function doGet() {
     var pr = shP.getDataRange().getValues();
     for (var k = 1; k < pr.length; k++) {
       var key = String(pr[k][0] || '').trim().toLowerCase();
-      if (key) partida[key] = String(pr[k][1] || '').trim();
+      if (key && key !== 'clave_mj') partida[key] = String(pr[k][1] || '').trim();
     }
   }
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, partida: partida, personajes: personajes }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return json({ ok: true, partida: partida, personajes: personajes });
 }
 
 function doPost(e) {
@@ -198,34 +198,84 @@ function doPost(e) {
     var sh = ss.getSheetByName('Personajes') || ss.getSheets()[0];
     var headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
       .map(function (h) { return String(h).trim().toLowerCase(); });
-    var colJug = headers.indexOf('jugador') + 1;
-    if (colJug < 1) throw new Error('Falta la columna "Jugador"');
-    var row = Number(body.id);
-    var cell = sh.getRange(row, colJug);
-    var actual = String(cell.getValue() || '').trim();
 
-    if (body.action === 'reservar') {
-      if (actual) return json({ ok: false, error: 'Ya fue reservado por ' + actual });
-      var shP = ss.getSheetByName('Partida');
-      var cupo = 0;
-      if (shP) {
-        var pr = shP.getDataRange().getValues();
-        for (var k = 1; k < pr.length; k++) {
-          if (String(pr[k][0] || '').trim().toLowerCase() === 'cupo') cupo = Number(pr[k][1]) || 0;
-        }
-      }
-      if (cupo > 0) {
-        var vals = sh.getRange(2, colJug, Math.max(1, sh.getLastRow() - 1), 1).getValues();
-        var ocupados = vals.filter(function (r) { return String(r[0] || '').trim() !== ''; }).length;
-        if (ocupados >= cupo) return json({ ok: false, error: 'Mesa completa (cupo ' + cupo + '/' + cupo + ')' });
-      }
-      cell.setValue(String(body.jugador || '').trim());
+    if (body.action === 'login_admin') {
+      if (String(body.clave || '') !== ADMIN_PASS) return json({ ok: false, error: 'Clave de MJ incorrecta' });
       return json({ ok: true });
     }
-    if (body.action === 'liberar') {
+
+    if (body.action === 'reservar' || body.action === 'liberar') {
+      var colJug = headers.indexOf('jugador') + 1;
+      if (colJug < 1) throw new Error('Falta la columna "Jugador"');
+      var row = Number(body.id);
+      var cell = sh.getRange(row, colJug);
+      var actual = String(cell.getValue() || '').trim();
+      if (body.action === 'reservar') {
+        if (actual) return json({ ok: false, error: 'Ya fue reservado por ' + actual });
+        var shP = ss.getSheetByName('Partida');
+        var cupo = 0;
+        if (shP) {
+          var pr = shP.getDataRange().getValues();
+          for (var k = 1; k < pr.length; k++) {
+            if (String(pr[k][0] || '').trim().toLowerCase() === 'cupo') cupo = Number(pr[k][1]) || 0;
+          }
+        }
+        if (cupo > 0) {
+          var vals = sh.getRange(2, colJug, Math.max(1, sh.getLastRow() - 1), 1).getValues();
+          var ocupados = vals.filter(function (r) { return String(r[0] || '').trim() !== ''; }).length;
+          if (ocupados >= cupo) return json({ ok: false, error: 'Mesa completa (cupo ' + cupo + '/' + cupo + ')' });
+        }
+        cell.setValue(String(body.jugador || '').trim());
+        return json({ ok: true });
+      }
       cell.setValue('');
       return json({ ok: true });
     }
+
+    // Acciones exclusivas de Admin (MJ)
+    if (String(body.clave || '') !== ADMIN_PASS) return json({ ok: false, error: 'No autorizado (clave de MJ incorrecta)' });
+
+    if (body.action === 'guardar_partida') {
+      var shPart = ss.getSheetByName('Partida') || ss.insertSheet('Partida');
+      var pRows = shPart.getDataRange().getValues();
+      if (!pRows.length || !pRows[0][0]) pRows = [['Campo', 'Valor']];
+      var idxByKey = {};
+      for (var r = 1; r < pRows.length; r++) {
+        var kk = String(pRows[r][0] || '').trim().toLowerCase();
+        if (kk) idxByKey[kk] = r + 1;
+      }
+      var data = body.partida || {};
+      Object.keys(data).forEach(function (k) {
+        var kl = k.toLowerCase();
+        if (kl === 'clave_mj') return;
+        if (idxByKey[kl]) shPart.getRange(idxByKey[kl], 2).setValue(String(data[k] || ''));
+        else shPart.appendRow([kl, String(data[k] || '')]);
+      });
+      return json({ ok: true });
+    }
+
+    if (body.action === 'guardar_personaje') {
+      var pj = body.personaje || {};
+      // Asegurar columnas nuevas si no existen todavía
+      Object.keys(pj).forEach(function (k) {
+        var kl = k.toLowerCase();
+        if (kl === 'id' || headers.indexOf(kl) !== -1) return;
+        headers.push(kl);
+        sh.getRange(1, headers.length).setValue(k.charAt(0).toUpperCase() + k.slice(1));
+      });
+      var rowVals = headers.map(function (h) { return pj[h] === undefined ? '' : String(pj[h]); });
+      if (body.id) sh.getRange(Number(body.id), 1, 1, rowVals.length).setValues([rowVals]);
+      else sh.appendRow(rowVals);
+      return json({ ok: true });
+    }
+
+    if (body.action === 'borrar_personaje') {
+      var delRow = Number(body.id);
+      if (delRow < 2) throw new Error('Fila inválida');
+      sh.deleteRow(delRow);
+      return json({ ok: true });
+    }
+
     return json({ ok: false, error: 'Acción desconocida' });
   } catch (err) {
     return json({ ok: false, error: err.message });

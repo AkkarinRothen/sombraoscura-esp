@@ -10,6 +10,7 @@ const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
 const DEMO_KEY = 'sombraoscura_lobby_demo_v1'
 const HP_KEY = 'sombraoscura_lobby_hp_v1'
 const PLAY_KEY = 'sombraoscura_lobby_play_v1'
+const ADMIN_KEY = 'sombraoscura_mj_key'
 const IMGS = new Set(['guerrero', 'ladron', 'mago', 'sacerdote', 'enano', 'elfo', 'goblin', 'humano', 'mediano', 'semiorco'])
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 
@@ -126,9 +127,16 @@ export default function Lobby() {
   const [copiado, setCopiado] = useState('')
   const [soloDisp, setSoloDisp] = useState(false)
   const [ficha, setFicha] = useState(null)
+  const [adminKey, setAdminKey] = useState(() => sessionStorage.getItem(ADMIN_KEY) || '')
+  const [showLogin, setShowLogin] = useState(false)
+  const [passInput, setPassInput] = useState('')
+  const [authBusy, setAuthBusy] = useState(false)
+  const [editPj, setEditPj] = useState(null) // null | {} (nuevo) | personaje existente
+  const [savingAdmin, setSavingAdmin] = useState(false)
   const [hpMap, setHpMap] = useState(() => {
     try { return JSON.parse(localStorage.getItem(HP_KEY)) || {} } catch { return {} }
   })
+  const isAdmin = !!adminKey
 
   const modo = cfg.scriptUrl ? 'script' : cfg.sheetId ? 'sheet' : 'demo'
   const conectado = modo !== 'demo'
@@ -179,10 +187,129 @@ export default function Lobby() {
   useEffect(() => {
     if (!conectado) return
     const id = setInterval(() => {
-      if (!document.hidden && abierto === null && liberando === null) cargarSheet(cfg, true)
+      if (!document.hidden && abierto === null && liberando === null && !showSetup && !editPj) cargarSheet(cfg, true)
     }, 30000)
     return () => clearInterval(id)
-  }, [conectado, cfg, abierto, liberando, cargarSheet])
+  }, [conectado, cfg, abierto, liberando, showSetup, editPj, cargarSheet])
+
+  const loginAdmin = async (e) => {
+    e.preventDefault()
+    if (!passInput.trim()) return
+    setErr('')
+    if (modo !== 'script') {
+      sessionStorage.setItem(ADMIN_KEY, passInput.trim())
+      setAdminKey(passInput.trim())
+      setShowLogin(false)
+      setPassInput('')
+      return
+    }
+    setAuthBusy(true)
+    try {
+      const res = await fetch(cfg.scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'login_admin', clave: passInput.trim() }),
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error || 'Clave incorrecta')
+      sessionStorage.setItem(ADMIN_KEY, passInput.trim())
+      setAdminKey(passInput.trim())
+      setShowLogin(false)
+      setPassInput('')
+    } catch (ex) {
+      setErr(ex.message)
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  const logoutAdmin = () => {
+    sessionStorage.removeItem(ADMIN_KEY)
+    setAdminKey('')
+    setShowSetup(false)
+    setEditPj(null)
+  }
+
+  const guardarPartidaRemote = async (nuevaPartida, nuevaUrl) => {
+    setErr('')
+    const nextCfg = { ...cfg, scriptUrl: nuevaUrl, partida: nuevaPartida }
+    guardarCfg(nextCfg)
+    if (!nuevaUrl) {
+      setShowSetup(false)
+      return
+    }
+    setSavingAdmin(true)
+    try {
+      const res = await fetch(nuevaUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'guardar_partida', clave: adminKey, partida: nuevaPartida }),
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error || 'No se pudo guardar la partida')
+      setShowSetup(false)
+      await cargarSheet(nextCfg)
+    } catch (ex) {
+      setErr(ex.message)
+    } finally {
+      setSavingAdmin(false)
+    }
+  }
+
+  const guardarPersonajeRemote = async (pjForm) => {
+    setErr('')
+    if (modo !== 'script') {
+      const next = pjForm.id
+        ? personajes.map((x) => (x.id === pjForm.id ? pjForm : x))
+        : [...personajes, { ...pjForm, id: Date.now() }]
+      setPersonajes(next)
+      localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+      setEditPj(null)
+      return
+    }
+    setSavingAdmin(true)
+    try {
+      const res = await fetch(cfg.scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'guardar_personaje', clave: adminKey, id: pjForm.id || null, personaje: pjForm }),
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error || 'No se pudo guardar el personaje')
+      setEditPj(null)
+      await cargarSheet(cfg)
+    } catch (ex) {
+      setErr(ex.message)
+    } finally {
+      setSavingAdmin(false)
+    }
+  }
+
+  const borrarPersonajeRemote = async (p) => {
+    if (!confirm(`¿Eliminar permanentemente a "${p.nombre}" de la mesa?`)) return
+    setErr('')
+    if (modo !== 'script') {
+      const next = personajes.filter((x) => x.id !== p.id)
+      setPersonajes(next)
+      localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+      return
+    }
+    setBusyId(p.id)
+    try {
+      const res = await fetch(cfg.scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'borrar_personaje', clave: adminKey, id: p.id }),
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error || 'No se pudo borrar')
+      await cargarSheet(cfg)
+    } catch (ex) {
+      setErr(ex.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   const guardarCfg = (next) => {
     setCfg(next)
@@ -221,13 +348,15 @@ export default function Lobby() {
     }
   }
 
-  const liberar = async (p, claveMj) => {
-    const inp = confirmTxt.trim()
-    const okJug = norm(inp) === norm(p.jugador)
-    const okMj = !!claveMj && inp === String(claveMj).trim()
-    if (!okJug && !okMj) {
-      setErr(`Para liberar a ${p.nombre}, escribí exactamente "${p.jugador}"${claveMj ? ' o la clave del MJ' : ''}.`)
-      return
+  const liberar = async (p, claveMj, forceAdmin = false) => {
+    if (!forceAdmin) {
+      const inp = confirmTxt.trim()
+      const okJug = norm(inp) === norm(p.jugador)
+      const okMj = !!claveMj && inp === String(claveMj).trim()
+      if (!okJug && !okMj) {
+        setErr(`Para liberar a ${p.nombre}, escribí exactamente "${p.jugador}"${claveMj ? ' o la clave del MJ' : ''}.`)
+        return
+      }
     }
     setErr('')
     if (modo !== 'script') {
@@ -336,8 +465,6 @@ export default function Lobby() {
           {conectado
             ? <button className="btn ghost sm" onClick={() => cargarSheet(cfg)} disabled={loading}>{loading ? 'Actualizando…' : '↻ Actualizar mesa'}</button>
             : <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
-          {cfg.sheetUrl && <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">📊 Abrir Google Sheet ↗</a>}
-          <button className="btn ghost sm" onClick={() => setShowSetup((v) => !v)}>⚙ Configurar mesa (MJ)</button>
         </div>
         <p className="lobby-legend">
           <span className="dot ok" /> Verde = disponible · <span className="dot taken" /> Rojo = ya elegido (no disponible) · Tocá un personaje para ver su ficha completa
@@ -346,10 +473,46 @@ export default function Lobby() {
 
       {err && <div className="lobby-err">{err}</div>}
 
-      {showSetup && (
+      {showLogin && !isAdmin && (
+        <form className="panel admin-login" onSubmit={loginAdmin}>
+          <div className="row">
+            <b>🔒 Acceso Maestro de Juego (Admin):</b>
+            <input
+              autoFocus
+              type="password"
+              value={passInput}
+              onChange={(e) => setPassInput(e.target.value)}
+              placeholder="Ingresá tu clave de MJ…"
+              aria-label="Clave de Maestro de Juego"
+            />
+            <button type="submit" className="btn sm" disabled={!passInput.trim() || authBusy}>
+              {authBusy ? 'Verificando…' : 'Entrar'}
+            </button>
+            <button type="button" className="btn ghost sm" onClick={() => { setShowLogin(false); setPassInput(''); setErr('') }}>✕</button>
+          </div>
+        </form>
+      )}
+
+      {isAdmin && (
+        <div className="admin-bar">
+          <span className="mstatus mj">🔓 MODO ADMIN (MJ)</span>
+          <div className="row">
+            <button type="button" className="btn sm" onClick={() => setShowSetup((v) => !v)}>✏ Editar partida</button>
+            <button type="button" className="btn sm" onClick={() => setEditPj({ nombre: '', linaje: 'Humano', clase: 'Guerrero', nivel: '1', trasfondo: '', rasgo: '', fue: '+0', des: '+0', con: '+0', int: '+0', sab: '+0', car: '+0', pg: '6', ca: '12', ataques: '', conjuros: '', equipo: '', historia: '', imagen: '', jugador: '' })}>➕ Nuevo personaje</button>
+            {cfg.sheetUrl && <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">📊 Abrir Sheet ↗</a>}
+            <button type="button" className="btn ghost sm" onClick={() => copiar('gs', APPS_SCRIPT_CODE)}>
+              {copiado === 'gs' ? '✓ Apps Script copiado' : '📋 Apps Script'}
+            </button>
+            <button type="button" className="btn ghost sm" onClick={logoutAdmin}>Salir MJ</button>
+          </div>
+        </div>
+      )}
+
+      {isAdmin && showSetup && (
         <SetupMJ
-          cfg={cfg}
-          guardarCfg={guardarCfg}
+          cfg={{ ...cfg, partida }}
+          guardarPartida={guardarPartidaRemote}
+          saving={savingAdmin}
           copiar={copiar}
           copiado={copiado}
           cerrar={() => setShowSetup(false)}
@@ -391,6 +554,11 @@ export default function Lobby() {
           <button type="button" className="btn ghost sm" onClick={copiarResumen}>
             {copiado === 'discord' ? '✓ Resumen copiado' : '📋 Copiar grupo (Discord)'}
           </button>
+          {!isAdmin && (
+            <button type="button" className="btn ghost sm mj-lock" onClick={() => { setShowLogin((v) => !v); setErr('') }} title="Acceso Administrador / MJ">
+              🔒 MJ
+            </button>
+          )}
         </div>
       </div>
 
@@ -455,6 +623,12 @@ export default function Lobby() {
                 <span><b>PG</b> {p.pg || '—'}</span>
                 <span><b>CA</b> {p.ca || '—'}</span>
                 <button type="button" className="link-ficha" onClick={() => setFicha(p)}>📄 Ver ficha</button>
+                {isAdmin && (
+                  <span className="madmin-btns">
+                    <button type="button" className="t-icon" title="Editar personaje" onClick={() => setEditPj({ ...p })}>✏</button>
+                    <button type="button" className="t-icon" title="Eliminar personaje" disabled={busyId === p.id} onClick={() => borrarPersonajeRemote(p)}>🗑</button>
+                  </span>
+                )}
               </div>
 
               {p.equipo && (
@@ -485,7 +659,9 @@ export default function Lobby() {
                       <span>Jugador: <b>{p.jugador}</b></span>
                       {modo === 'sheet' && cfg.sheetUrl
                         ? <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">Ver Sheet ↗</a>
-                        : <button className="btn ghost sm" disabled={busyId === p.id} onClick={() => { setLiberando(p.id); setConfirmTxt(''); setAbierto(null); setErr('') }}>Liberar</button>}
+                        : isAdmin
+                          ? <button className="btn ghost sm" disabled={busyId === p.id} onClick={() => liberar(p, null, true)}>{busyId === p.id ? '…' : 'Liberar (MJ)'}</button>
+                          : <button className="btn ghost sm" disabled={busyId === p.id} onClick={() => { setLiberando(p.id); setConfirmTxt(''); setAbierto(null); setErr('') }}>Liberar</button>}
                     </div>
                   )
                 ) : mesaLlena ? (
@@ -530,6 +706,15 @@ export default function Lobby() {
           hp={hpMap[ficha.nombre] ?? (parseInt(ficha.pg, 10) || 0)}
           setHp={(v) => setHp(ficha, v)}
           cerrar={() => setFicha(null)}
+        />
+      )}
+
+      {isAdmin && editPj && (
+        <EditorPersonaje
+          inicial={editPj}
+          saving={savingAdmin}
+          guardar={guardarPersonajeRemote}
+          cerrar={() => setEditPj(null)}
         />
       )}
 
@@ -780,13 +965,60 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
   )
 }
 
-function SetupMJ({ cfg, guardarCfg, copiar, copiado, cerrar, resetDemo }) {
+function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
+  const [f, setF] = useState(inicial)
+  const upd = (k, v) => setF((x) => ({ ...x, [k]: v }))
+  const submit = (e) => { e.preventDefault(); if (f.nombre.trim()) guardar(f) }
+  return createPortal(
+    <div className="modal-bg" onClick={cerrar} role="dialog" aria-modal="true" aria-label="Editor de personaje">
+      <form className="modal-sheet" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <div className="modal-bar">
+          <h2 style={{ margin: 0, color: 'var(--accent)' }}>{f.id ? `Editar: ${f.nombre}` : 'Nuevo personaje'}</h2>
+          <button type="button" className="btn ghost sm" onClick={cerrar}>✕ Cerrar</button>
+        </div>
+        <div className="mj-cols">
+          <label className="f">Nombre *<input required value={f.nombre || ''} onChange={(e) => upd('nombre', e.target.value)} /></label>
+          <label className="f">Linaje<input value={f.linaje || ''} onChange={(e) => upd('linaje', e.target.value)} placeholder="Enano, Elfo, Humano…" /></label>
+          <label className="f">Clase<input value={f.clase || ''} onChange={(e) => upd('clase', e.target.value)} placeholder="Guerrero, Ladrón, Mago, Sacerdote" /></label>
+          <label className="f">Nivel<input type="number" min="1" max="10" value={f.nivel || '1'} onChange={(e) => upd('nivel', e.target.value)} /></label>
+          <label className="f">Trasfondo<input value={f.trasfondo || ''} onChange={(e) => upd('trasfondo', e.target.value)} /></label>
+          <label className="f">Jugador (vacío = disponible)<input value={f.jugador || ''} onChange={(e) => upd('jugador', e.target.value)} /></label>
+        </div>
+        <div className="edit-stats-row">
+          {[['fue', 'FUE'], ['des', 'DES'], ['con', 'CON'], ['int', 'INT'], ['sab', 'SAB'], ['car', 'CAR'], ['pg', 'PG'], ['ca', 'CA']].map(([k, lbl]) => (
+            <label key={k} className="f">{lbl}<input value={f[k] || ''} onChange={(e) => upd(k, e.target.value)} /></label>
+          ))}
+        </div>
+        <label className="f">Rasgo / Talentos<input value={f.rasgo || ''} onChange={(e) => upd('rasgo', e.target.value)} /></label>
+        <div className="mj-cols">
+          <label className="f">Ataques<input value={f.ataques || ''} onChange={(e) => upd('ataques', e.target.value)} placeholder="Espada +3 (1d8) · Arco +2 (1d4)" /></label>
+          <label className="f">Conjuros<input value={f.conjuros || ''} onChange={(e) => upd('conjuros', e.target.value)} placeholder="Dormir, Luz, Proyectil Mágico" /></label>
+        </div>
+        <label className="f">Equipo (separado por comas)<input value={f.equipo || ''} onChange={(e) => upd('equipo', e.target.value)} /></label>
+        <label className="f">Historia<textarea className="notas" rows="2" value={f.historia || ''} onChange={(e) => upd('historia', e.target.value)} /></label>
+        <label className="f">Imagen (URL, link de Drive o clase/linaje)
+          <span className="row">
+            <img src={resolverImagen(f)} alt="" className="mj-avatar" style={{ width: 42, height: 42 }} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackImagen(f) }} />
+            <input value={f.imagen || ''} onChange={(e) => upd('imagen', e.target.value)} placeholder="https://drive.google.com/... o guerrero" style={{ flex: 1 }} />
+          </span>
+        </label>
+        <div className="row" style={{ marginTop: 14 }}>
+          <button type="submit" className="btn" disabled={saving}>{saving ? 'Guardando en Google Sheet…' : '💾 Guardar en Google Sheet'}</button>
+          <button type="button" className="btn ghost" onClick={cerrar}>Cancelar</button>
+        </div>
+      </form>
+    </div>,
+    document.body
+  )
+}
+
+function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDemo }) {
   const [url, setUrl] = useState(cfg.scriptUrl)
   const [partida, setPartida] = useState(cfg.partida)
 
   const guardar = (e) => {
     e.preventDefault()
-    guardarCfg({ ...cfg, scriptUrl: url.trim(), partida })
+    guardarPartida(partida, url.trim())
   }
 
   const shareUrl = url.trim()
@@ -856,6 +1088,14 @@ function SetupMJ({ cfg, guardarCfg, copiar, copiado, cerrar, resetDemo }) {
           <textarea className="notas" rows="2" value={partida.descripcion} onChange={(e) => setPartida({ ...partida, descripcion: e.target.value })} />
         </label>
         <div className="mj-cols">
+          <label className="f">Imagen de portada (URL o link de Drive)
+            <input value={partida.portada || ''} onChange={(e) => setPartida({ ...partida, portada: e.target.value })} placeholder="https://drive.google.com/..." />
+          </label>
+          <label className="f">Link de la mesa (Discord / Owlbear / Roll20)
+            <input value={partida.link || ''} onChange={(e) => setPartida({ ...partida, link: e.target.value })} placeholder="https://discord.gg/..." />
+          </label>
+        </div>
+        <div className="mj-cols">
           <label className="f">Tono / Estilo
             <input value={partida.tono || ''} onChange={(e) => setPartida({ ...partida, tono: e.target.value })} placeholder="Fantasía oscura · Exploración letal" />
           </label>
@@ -867,7 +1107,7 @@ function SetupMJ({ cfg, guardarCfg, copiar, copiado, cerrar, resetDemo }) {
           <textarea className="notas" rows="2" value={partida.briefing || ''} onChange={(e) => setPartida({ ...partida, briefing: e.target.value })} />
         </label>
         <div className="row">
-          <button type="submit" className="btn">Guardar configuración</button>
+          <button type="submit" className="btn" disabled={saving}>{saving ? 'Guardando en Google Sheet…' : '💾 Guardar partida en Google Sheet'}</button>
           {shareUrl && (
             <button type="button" className="btn ghost" onClick={() => copiar('link', shareUrl)}>
               {copiado === 'link' ? '✓ Link copiado' : '🔗 Copiar link para jugadores'}

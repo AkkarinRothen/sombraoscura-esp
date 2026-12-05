@@ -715,3 +715,13 @@ button.luck-box.on .val{color:var(--accent)}
 .pspell small{margin:0;color:var(--muted);font-size:.78rem}
 .pspell.lost{opacity:.5;text-decoration:line-through;border-color:#6e2727;background:#1c0e11}
 @media(max-width:700px){.modal-vitals.tri{grid-template-columns:1fr}}
+
+/* modo admin MJ */
+.admin-login{border-color:var(--accent);margin-bottom:16px}
+.admin-login input{min-width:220px}
+.admin-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#221c12;border:1px solid var(--accent);padding:10px 14px;margin-bottom:16px}
+.mj-lock{opacity:.65}.mj-lock:hover{opacity:1}
+.madmin-btns{display:inline-flex;gap:4px;margin-left:6px}
+.edit-stats-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.edit-stats-row input{text-align:center;padding:6px 4px}
+@media(max-width:700px){.edit-stats-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
