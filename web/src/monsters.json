@@ -1,0 +1,3149 @@
+[
+ {
+  "id": "aboleth",
+  "nombre": "Aboleth",
+  "ca": 16,
+  "pg": 39,
+  "al": "C",
+  "nv": 8,
+  "desc": "Enormes bagres antediluvianos, cubiertos de baba y tentáculos. Odian a todos los seres inteligentes.",
+  "stats": "CA 16, PG 39, ATQ 2 tentáculos (cerca) +5 (1d8 + maldición) o 1 cola +5 (3d6), MV cerca (nadar), F +4, D -1, C +3, I +4, S +2, Ca +2, AL C, NV 8",
+  "rasgos": [
+   "Maldición. CD 15 CON o el objetivo obtiene una maldición mágica, transformándose en un Sahuagin durante 2d10 días.",
+   "Esclaviza. En lugar de ataques, una criatura hasta lejos CD 15 SAB o el aboleth la controla durante 1d4 rondas.",
+   "Telepatía. Lee los pensamientos de todas las criaturas en rango lejos."
+  ]
+ },
+ {
+  "id": "acechador-invisible",
+  "nombre": "Acechador Invisible",
+  "ca": 13,
+  "pg": 29,
+  "al": "N",
+  "nv": 6,
+  "desc": "Criaturas inteligentes hechas de aire en movimiento. A menudo atadas a las órdenes de hechiceros malvados por su inigualable capacidad de rastreo.",
+  "stats": "CA 13, PG 29, ATQ 3 golpe +4 (1d6), MV cerca (volar), F +2, D +3, C +2, I +2, S +1, Ca +0, AL N, NV 6",
+  "rasgos": [
+   "Atado. Una contingencia secreta y mundana (como el roce de una pluma) pone fin a la servidumbre mágica del acosador invisible.",
+   "Invisible. Naturalmente invisible.",
+   "Rastreador. Siempre puede intuir la dirección de su presa."
+  ]
+ },
+ {
+  "id": "acolito",
+  "nombre": "Acólito",
+  "ca": 12,
+  "pg": 4,
+  "al": "L",
+  "nv": 1,
+  "desc": "Un aprendiz religioso que conoce ritos y rituales básicos.",
+  "stats": "CA 12, PG 4, ATQ 1 maza +1 (1d6) o 1 conjuro +2, MV cerca, F +1, D -1, C +0, I -1, S +2, Ca +0, AL L, NV 1",
+  "rasgos": [
+   "Toque Sanador (Conjuro SAB). CD 11. Cura a una criatura hasta cerca 1d4 PG."
+  ]
+ },
+ {
+  "id": "ahogador",
+  "nombre": "Ahogador",
+  "ca": 12,
+  "pg": 14,
+  "al": "C",
+  "nv": 3,
+  "desc": "Una criatura demacrada de piel grisácea con cuatro extremidades viscosas rematadas con garras forradas de ventosas.",
+  "stats": "CA 12, PG 14, ATQ 2 garras +2 (1d6), MV cerca (trepar), F -2, D +2, C +1, I -2, S +0, Ca -2, AL C, NV 3.",
+  "rasgos": [
+   "Sigiloso. Ventaja en pruebas de DES para ocultarse y escabullirse.",
+   "Estrangula. Inflige x2 de daño contra criaturas sorprendidas."
+  ]
+ },
+ {
+  "id": "alaguja",
+  "nombre": "Alaguja",
+  "ca": 12,
+  "pg": 4,
+  "al": "N",
+  "nv": 1,
+  "desc": "Suerte de veloz murciélago insectoide de piel anaranjada, con cuatro alas y pico en forma de aguja.",
+  "stats": "CA 12, PG 4, ATQ 1 pico +2 (1d4 + drenaje de sangre), MV cerca (volar), F -2, D +2, C +0, I -2, S +0, Ca -2, AL N, NV 1",
+  "rasgos": [
+   "Chupar sangre. Se adhiere al objetivo mordido; ataca automáticamente en la siguiente ronda. CD 9 FUE en el turno para retirar."
+  ]
+ },
+ {
+  "id": "alce",
+  "nombre": "Alce",
+  "ca": 11,
+  "pg": 19,
+  "al": "N",
+  "nv": 4,
+  "desc": "Un imponente animal herbívoro de pelo castaño, con astas pesadas y planas.",
+  "stats": "CA 11, PG 19, ATQ 2 astas +3 (1d6), MV doble cerca, F +3, D +0, C +1, I -2, S +0, Ca -2, AL N, NV 4",
+  "rasgos": []
+ },
+ {
+  "id": "angel-domini",
+  "nombre": "Ángel, Domini",
+  "ca": 17,
+  "pg": 42,
+  "al": "L",
+  "nv": 9,
+  "desc": "Humanos alados e impecables brillando con la luz del sol bronceada.",
+  "stats": "CA 17 (cota de malla + escudo), PG 42, ATQ 3 espada bastarda +7 (1d8) o 1 cuerno, MV cerca (volar), F +4, D +1, C +2, I +3, S +4, Ca +4, AL L, NV 9",
+  "rasgos": [
+   "Cuerno. Todos los enemigos en CD cerca de 15 CAR o paralizados 1d4 rondas.",
+   "Los Serafines son la esfera más baja de los ángeles y caminan entre mortales. Los Domini son sus señores, gobernados por los Principi. Por encima de todos ellos se yerguen los Arcángeles."
+  ]
+ },
+ {
+  "id": "angel-principi",
+  "nombre": "Ángel, Principi",
+  "ca": 16,
+  "pg": 53,
+  "al": "L",
+  "nv": 11,
+  "desc": "Humanos serenos esculpidos en alabastro. Orbes dorados como ojos.",
+  "stats": "CA 16 (+1 placas), PG 53, ATQ 3 espada bastarda plateada +9 (1d10), MV doble cerca (volar), F +4, D +2, C +4, I +4, S +4, Ca +4, AL L, NV 11",
+  "rasgos": [
+   "Aura de luz lunar. Los conjuros hostiles dirigidos contra los principi tienen CD 15.",
+   "Visión verdadera. Puede ver a las criaturas y objetos invisibles."
+  ]
+ },
+ {
+  "id": "angel-serafin",
+  "nombre": "Ángel, Serafín",
+  "ca": 14,
+  "pg": 14,
+  "al": "L",
+  "nv": 3,
+  "desc": "Hermosos y luminosos humanoides con alas de plumas blancas.",
+  "stats": "CA 14 (cota de malla), PG 14, ATQ 2 Espada larga +3 (1d8), MV cerca (volar), F +3, D +1, C +1, I +2, S +3, Ca +3, AL L, NV 3",
+  "rasgos": [
+   "Bendición. 3 al día, toca un objetivo para otorgarle una ficha de suerte."
+  ]
+ },
+ {
+  "id": "ankheg",
+  "nombre": "Ankheg",
+  "ca": 14,
+  "pg": 14,
+  "al": "N",
+  "nv": 3,
+  "desc": "Insectos del tamaño de un caballo, de color marrón óxido. Excavan vastas madrigueras subterráneas en el lecho rocoso.",
+  "stats": "CA 14, PG 14, ATQ 1 mordisco +4 (1d6) o 1 pulverización ácida (cerca) +4 (2d6), MV cerca (excavar), F +2, D +2, C +1, I -2, S +1, Ca -2, AL N, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "aparicion",
+  "nombre": "Aparición",
+  "ca": 14,
+  "pg": 36,
+  "al": "C",
+  "nv": 8,
+  "desc": "Un espíritu sombrío que hierve de ira y malicia. Su presencia inquieta a los animales.",
+  "stats": "CA 14, PG 36, ATQ 3 toque mortal +6 (1d10 + drenaje de vida), MV cerca (volar), F -4, D +4, C +0, I +0, S +0, Ca +3, AL C, NV 8",
+  "rasgos": [
+   "No Muerto Mayor. Inmune a las pruebas de moral. Solo recibe daño de plata o de fuentes mágicas.",
+   "Incorpóreo. En lugar de atacar, puede volverse corpóreo o incorpóreo.",
+   "Drenaje de vida. 1d4 de daño a CON. Muere si CON se reduce a 0."
+  ]
+ },
+ {
+  "id": "aprendiz-de-mago",
+  "nombre": "Aprendiz de Mago",
+  "ca": 11,
+  "pg": 3,
+  "al": "N",
+  "nv": 1,
+  "desc": "Encapuchado con un libro de conjuros recién encuadernado.",
+  "stats": "CA 11, PG 3, ATQ 1 daga (Inm/cerc) +1 (1d4) o 1 conjuro +2, MV cerca, F -1, D +1, C -1, I +2, S +0, Ca +0, AL N, NV 1",
+  "rasgos": [
+   "Seducir (Conjuro INT). CD 11. Concentración. Un objetivo cerca de NV 2 o menos queda estupefacto mientras dure.",
+   "Rayo Mágico (Conjuro INT). CD 11. 1d4 de daño a un objetivo hasta lejos."
+  ]
+ },
+ {
+  "id": "arana",
+  "nombre": "Araña",
+  "ca": 11,
+  "pg": 1,
+  "al": "N",
+  "nv": 0,
+  "desc": "Tejedoras silenciosas con un veneno necrótico que disuelve la carne.",
+  "stats": "CA 11, PG 1, ATQ 1 mordisco +1 (1 + veneno), MV cerca (trepar), F -4, D +0, C +0, I -4, S +0, Ca -4, AL N, NV 0",
+  "rasgos": [
+   "Veneno. CD 9 CON o recibe 1d4 de daño."
+  ]
+ },
+ {
+  "id": "arana-del-vacio",
+  "nombre": "Araña del Vacío",
+  "ca": 13,
+  "pg": 23,
+  "al": "C",
+  "nv": 5,
+  "desc": "Pálidos arácnidos del tamaño de un caballo que se vuelven fantasmales e intangibles.",
+  "stats": "CA 13, PG 23, ATQ 2 mordisco +4 (1d8 veneno), MV cerca (trepar), F +3, D +3, C +1, I -1, S +1, Ca -2, AL C, NV 5",
+  "rasgos": [
+   "Resistencia. Inmune al frío.",
+   "Fase. Una vez por ronda, se vuelve corpórea o incorpórea.",
+   "Veneno. CD 12 CON o cae a 0 PG en 1d4 rondas.."
+  ]
+ },
+ {
+  "id": "arana-gigante",
+  "nombre": "Araña Gigante",
+  "ca": 13,
+  "pg": 13,
+  "al": "N",
+  "nv": 3,
+  "desc": "Viven en lo alto de árboles o cuevas y emboscan a sus presas, capturándolas para comerlas más tarde.",
+  "stats": "CA 13, PG 13, ATQ 1 mordisco +3 (1d4 + veneno), MV cerca (trepar), F +2, D +3, C +0, I -2, S +1, Ca -2, AL N, NV 3",
+  "rasgos": [
+   "Veneno. CD 12 CON o paraliza durante 1d4 horas."
+  ]
+ },
+ {
+  "id": "arcangel",
+  "nombre": "Arcángel",
+  "ca": 18,
+  "pg": 76,
+  "al": "L",
+  "nv": 16,
+  "desc": "Un ser radiante con una corona de fuego, alas níveas, armadura dorada y un espadón llameante.",
+  "stats": "CA 18 (+3 placas), PG 76, ATQ 3 espadón llameante +10 (2d12), MV doble cerca (volar), F +5, D +2, C +4, I +4, S +5, Ca +5, AL L, NV 16",
+  "rasgos": [
+   "Mando. CD 18 de CAR para resistir la orden de un arcángel.",
+   "Corona de Fuego. Los conjuros hostiles dirigidos contra el arcángel son extremadamente difíciles de lanzar (CD 18)."
+  ]
+ },
+ {
+  "id": "archidiablo",
+  "nombre": "Archidiablo",
+  "ca": 19,
+  "pg": 76,
+  "al": "C",
+  "nv": 16,
+  "desc": "Un humano de impresionante belleza, con cuernos, ardientes ojos rojos y un halo de siete estrellas negras. Dos heridas suturadas supuran sangre de sus omóplatos.",
+  "stats": "CA 19, PG 76, ATQ 4 cetro +10 (3d10) o vínculo de almas, MV lejos (teletransporte), F +5, D +4, C +4, I +5, S +4, Ca +7, AL C, NV 16",
+  "rasgos": [
+   "Resistencia. Inmune al fuego. Solo recibe daño mágico.",
+   "Corona de oscuridad. Todos los conjuros hostiles se reflejan en el lanzador con una prueba de lanzamiento menor a 20.",
+   "Vínculo de almas. Todos los objetivos hasta cerca CD 20 CAR o caen bajo el control del archidiablo durante 1d4 rondas. CD 20 CAR cada turno para finalizar el efecto."
+  ]
+ },
+ {
+  "id": "archimago",
+  "nombre": "Archimago",
+  "ca": 12,
+  "pg": 44,
+  "al": "L",
+  "nv": 10,
+  "desc": "Mago extraordinario que crepita con poder arcano.",
+  "stats": "CA 12, PG 44, ATQ 2 conjuro +7, MV cerca, F -1, D +2, C -1, I +4, S +2, Ca +1, AL L, NV 10",
+  "rasgos": [
+   "Rayo mortal (conjuro INT). CD 15. Un objetivo de NV 9 o menor a rango cerca, CD 15 CON o 0 PG.",
+   "Enervar (conjuro INT). CD 14. Concentración. Un objetivo hasta cerca queda aturdido mientras dure el conjuro.",
+   "Explosión flamígera (conjuro INT). CD 14. 4d6 de daño a todos los que se encuentren en un área de tamaño “cerca”, hasta rango lejos.",
+   "Flotar (conjuro INT). Uno mismo. CD 14. Vuela doble cerca durante 5 rondas.",
+   "Piel de Mithral (conjuro INT). Uno mismo. CD 14. La CA es 18 durante 5 rondas.",
+   "Paso del Vacío (conjuro INT). Uno mismo y hasta 4 objetivos voluntarios. CD 15. Se teletransportan hasta 150 kilómetros."
+  ]
+ },
+ {
+  "id": "armadura-animada",
+  "nombre": "Armadura Animada",
+  "ca": 15,
+  "pg": 11,
+  "al": "C",
+  "nv": 2,
+  "desc": "Una vieja armadura animada mágicamente por un espíritu vengativo.",
+  "stats": "CA 15, PG 11, ATQ 1 espada larga +3 (1d8), MV cerca, F +3, D -1, C +2, I -1, S +1, Ca +0, AL C, NV 2",
+  "rasgos": [
+   "Estatua. Si está quieta parece un simple conjunto de armadura."
+  ]
+ },
+ {
+  "id": "asesino",
+  "nombre": "Asesino",
+  "ca": 15,
+  "pg": 38,
+  "al": "C",
+  "nv": 8,
+  "desc": "Al acecho y vestido de negro.",
+  "stats": "CA 15, PG 38, ATQ 2 daga envenenada (melee/cerca) +6 (2d4), MV cerca (trepar), F +2, D +4, C +2, I +2, S +3, Ca +3, AL C, NV 8",
+  "rasgos": [
+   "Ejecutar. Multiplica el daño x3 contra un objetivo sorprendido."
+  ]
+ },
+ {
+  "id": "avispa-gigante",
+  "nombre": "Avispa Gigante",
+  "ca": 13,
+  "pg": 9,
+  "al": "N",
+  "nv": 2,
+  "desc": "Avispas del tamaño de un hombre, con abdomen brillante y rayas amarillas.",
+  "stats": "CA 13, PG 9, ATQ 1 aguijón +3 (1d6 + veneno), MV cerca (volar), F +1, D +3, C +0, I -3, S +0, Ca -3, AL N, NV 2",
+  "rasgos": [
+   "Veneno. CD 9 CON o baja a 0 PG."
+  ]
+ },
+ {
+  "id": "azer",
+  "nombre": "Azer",
+  "ca": 15,
+  "pg": 15,
+  "al": "L",
+  "nv": 3,
+  "desc": "Enanos de piel bronceada y metálica, llamas por cabello. Magníficos herreros.",
+  "stats": "CA 15, PG 15, ATQ 2 martillo flamígero +3 (1d10, prende materiales inflamables) o 1 ballesta (lejos) +0 (1d6), MV cerca, F +3, D +0, C +2, I +0, S +0, Ca +0, AL L, NV 3",
+  "rasgos": [
+   "Resistencia elemental. Inmune al fuego."
+  ]
+ },
+ {
+  "id": "bandido",
+  "nombre": "Bandido",
+  "ca": 13,
+  "pg": 4,
+  "al": "C",
+  "nv": 1,
+  "desc": "Pícaro curtido con cuero andrajoso y capa con capucha.",
+  "stats": "CA 13 (cuero + escudo), PG 4, ATQ 1 garrote +1 (1d4) o arco corto (lejos) +0 (1d4), MV cerca, F +1, D +0, C +0, I -1, S +0, Ca -1, AL C, NV 1",
+  "rasgos": [
+   "Emboscar. Hace un dado adicional de daño si no es detectado."
+  ]
+ },
+ {
+  "id": "basilisco",
+  "nombre": "Basilisco",
+  "ca": 14,
+  "pg": 25,
+  "al": "N",
+  "nv": 5,
+  "desc": "Lagartos de seis patas enormes y musculosos, con dura piel gris.",
+  "stats": "CA 14, PG 25, ATQ 2 mordisco +4 (2d6 + petrificar), MV cerca, F +3, D +1, C +3, I -3, S +1, Ca -3, AL N, NV 5",
+  "rasgos": [
+   "Petrificar. Cualquier criatura que toque al basilisco o se encuentre con su mirada, CD 15 CON o queda petrificada."
+  ]
+ },
+ {
+  "id": "berserker",
+  "nombre": "Berserker",
+  "ca": 12,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Guerreros que aúllan enfurecidos.",
+  "stats": "CA 12 (pieles), PG 10, ATQ 1 hacha de guerra +2 (1d10) o 1 lanza (melee/cerca) +2 (1d6), MV cerca, F +2, D +1, C +1, I +0, S +1, Ca +0, AL N, NV 2",
+  "rasgos": [
+   "Rabia. 1 vez al día. Es inmune a pruebas de moral y hace +1d4 de daño."
+  ]
+ },
+ {
+  "id": "bocon-barbotante",
+  "nombre": "Bocón Barbotante",
+  "ca": 8,
+  "pg": 21,
+  "al": "N",
+  "nv": 4,
+  "desc": "Masas viscosas que se arrastran con ojos acuosos y docenas de bocas sin labios.",
+  "stats": "CA 8, PG 21, ATQ 2 mordisco +3 (1d8 + apresar), MV cerca (trepar, nadar), F +2, D +-2, C +3, I -3, S +0, Ca -3, AL N, NV 4",
+  "rasgos": [
+   "Barbotar. Las criaturas hasta cerca deben superar CD 12 SAB en su turno o realizarán una acción aleatoria (d8): 1-3. No hacer nada, 4-5. Moverse en una dirección aleatoria, 6-7. Atacar a la criatura más cercana, 8. Huir.",
+   "Apresar. Se adhiere al objetivo mordido; las mordeduras impactan automáticamente en el siguiente ronda. CD 12 FUE en su turno para desprenderse del mordisco."
+  ]
+ },
+ {
+  "id": "braquiosaurio",
+  "nombre": "Braquiosaurio",
+  "ca": 13,
+  "pg": 57,
+  "al": "N",
+  "nv": 12,
+  "desc": "Colosales animales de cuello largo que pastan en los árboles. Lentos y pacíficos.",
+  "stats": "CA 13, PG 57, ATQ 3 pisotón +7 (2d10), MV doble cerca, F +6, D -1, C +3, I -3, S +1, Ca -3, AL N, NV 12",
+  "rasgos": []
+ },
+ {
+  "id": "broza-movediza",
+  "nombre": "Broza Movediza",
+  "ca": 14,
+  "pg": 20,
+  "al": "N",
+  "nv": 4,
+  "desc": "Montones fétidos de vegetación viscosa animados por un relámpago.",
+  "stats": "CA 14, PG 20, ATQ 2 golpe +4 (1d6 + absorber), MV cerca, F +3, D -2, C +2, I -3, S +0, Ca -3, AL N, NV 4",
+  "rasgos": [
+   "Resistencia elemental. Inmune al fuego. La electricidad lo cura.",
+   "Absorber. Si un objetivo es impactado por ambos golpes en el mismo ronda, es arrastrado hacia el cuerpo de la broza movediza y se asfixia en 2d4 rondas. CD 15 FUE en el turno para escapar."
+  ]
+ },
+ {
+  "id": "buitre",
+  "nombre": "Buitre",
+  "ca": 10,
+  "pg": 5,
+  "al": "N",
+  "nv": 1,
+  "desc": "Aves carroñeras con plumas negras, espaldas encorvadas y cabezas calvas.",
+  "stats": "CA 10, PG 5, ATQ 1 desgarrar +1 (1d4), MV cerca (volar), F +1, D +0, C +1, I -3, S +1, Ca -3, AL N, NV 1",
+  "rasgos": [
+   "Rastreador de Carroña. Puede rastrear carne muerta con precisión a un kilómetro y medio."
+  ]
+ },
+ {
+  "id": "bulette",
+  "nombre": "Bulette",
+  "ca": 17,
+  "pg": 40,
+  "al": "N",
+  "nv": 8,
+  "desc": "Un lagarto enorme, del tamaño de un tiburón, con un caparazón de acero en forma de flecha y un esófago enorme.",
+  "stats": "CA 17, PG 40, ATQ 3 mordisco +5 (2d6) o salto, MV cerca (excavar), F +5, D +1, C +4, I -3, S +1, Ca -2, AL N, NV 8",
+  "rasgos": [
+   "Salto. Salta casi su altura hasta rango doble cerca, acto seguido realiza dos ataques de mordisco."
+  ]
+ },
+ {
+  "id": "caballero",
+  "nombre": "Caballero",
+  "ca": 17,
+  "pg": 14,
+  "al": "L",
+  "nv": 3,
+  "desc": "Guerrero con brillante cota de malla y la sobrevesta de una orden de caballería.",
+  "stats": "CA 17 (cota malla y escudo), PG 14, ATQ 2 espada bastarda +3 (1d8), MV cerca, F +3, D +0, C +1, I +0, S +0, Ca +1, AL L, NV 3",
+  "rasgos": [
+   "Juramento. 3 veces al día, tiene ventaja en cualquier tirada al servicio de su órden de caballería."
+  ]
+ },
+ {
+  "id": "caballo",
+  "nombre": "Caballo",
+  "ca": 11,
+  "pg": 11,
+  "al": "N",
+  "nv": 2,
+  "desc": "Poderosos y veloces animales de manada que deambulan por llanuras abiertas.",
+  "stats": "CA 11, PG 11, ATQ 1 coz +3 (1d6), MV doble cerca, F +3, D +1, C +2, I -3, S +1, Ca -2, AL N, NV 2",
+  "rasgos": []
+ },
+ {
+  "id": "camello",
+  "nombre": "Camello",
+  "ca": 10,
+  "pg": 12,
+  "al": "N",
+  "nv": 2,
+  "desc": "Bestias del desierto, de pelaje canela y mal humor.",
+  "stats": "CA 10, PG 12, ATQ 1 pezuñas +3 (1d6) o escupitajo (cerca), MV doble cerca), F +3, D +0, C +3, I -2, S +1, Ca -3, AL N, NV 2",
+  "rasgos": []
+ },
+ {
+  "id": "caminante-de-escarcha",
+  "nombre": "Caminante de Escarcha",
+  "ca": 16,
+  "pg": 43,
+  "al": "C",
+  "nv": 9,
+  "desc": "Seres humanoides formados a partir de hielo cósmico. Sus ojos son dos titilantes luces blancas.",
+  "stats": "CA 16, PG 43, ATQ 4 garra +8 (1d12), MV cerca (vuelo), F +4, D +4, C +3, I +2, S +2, Ca +2, AL C, NV 9",
+  "rasgos": [
+   "Resistencia. Inmune al frío.",
+   "Aura de hielo. Los enemigos hasta cerca del caminante de escarcha CD 12 CON al inicio de su turno o pierden su acción."
+  ]
+ },
+ {
+  "id": "campesino",
+  "nombre": "Campesino",
+  "ca": 10,
+  "pg": 4,
+  "al": "L",
+  "nv": 1,
+  "desc": "Un plebeyo con ropa vieja.",
+  "stats": "CA 10, PG 4, ATQ 1 bastón +0 (1d4), MV cerca, F +0, D +0, C +0, I +0, S +0, Ca +0, AL L, NV 1",
+  "rasgos": []
+ },
+ {
+  "id": "cangrejo-gigante",
+  "nombre": "Cangrejo Gigante",
+  "ca": 15,
+  "pg": 24,
+  "al": "N",
+  "nv": 5,
+  "desc": "Un cangrejo acorazado del tamaño de un carro, con dos pinzas enormes.",
+  "stats": "CA 15, PG 24, ATQ 2 pinzas +4 (1d8 + quebrar), MV cerca, F +3, D +0, C +2, I -3, S +0, Ca -3, AL N, NV 5",
+  "rasgos": [
+   "Quebrar. CD 15 FUE o el objetivo recibe 1d8 de daño."
+  ]
+ },
+ {
+  "id": "carronero-reptante",
+  "nombre": "Carroñero Reptante",
+  "ca": 12,
+  "pg": 18,
+  "al": "N",
+  "nv": 4,
+  "desc": "Ciempiés verdes y chillones del tamaño de caballos. Sus tentáculos prensiles están cubiertos de toxina paralizante.",
+  "stats": "CA 12, PG 18, ATQ 1 mordisco +3 (1d6) y tentáculos +3 (1d8 + toxina), MV cerca (trepar), F +2, D +2, C +0, I -3, S +1, Ca -3, AL N, NV 4",
+  "rasgos": [
+   "Toxina. CD 12 CON o paralizado durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "centauro",
+  "nombre": "Centauro",
+  "ca": 12,
+  "pg": 14,
+  "al": "N",
+  "nv": 3,
+  "desc": "Seres que viven en manadas, tienen el torso de un humano y la parte inferior del cuerpo de un caballo.",
+  "stats": "CA 12 (pieles), PG 14, ATQ 2 lanza (melee/cerca) +2 (1d6) o arco largo (lejos) +1 (1d8), MV doble cerca, F +2, D +1, C +1, I +0, S +2, Ca +1, AL N, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "chaman-goblin",
+  "nombre": "Chamán Goblin",
+  "ca": 12,
+  "pg": 19,
+  "al": "C",
+  "nv": 4,
+  "desc": "Un trasgo que se balancea y entona cánticos, ataviado con collares de dientes y una túnica de pieles de rata resecas.",
+  "stats": "CA 12 (cuero), PG 19, ATQ 1 bastón +0 (1d4) o 1 conjuro +3, MV cerca, F +0, D +1, C +1, I +0, S +2, Ca +1, AL C, NV 4",
+  "rasgos": [
+   "Sentidos agudos. No puede ser sorprendido.",
+   "Bomba fétida (Conjuro de SAB). CD 12. Un objetivo hasta lejos, 2d4 de daño y CD 12 CON o desventaja en su próxima prueba/ataque.",
+   "Cerebro de bicho (Conjuro de SAB). CD 13. Cerca, un objetivo. La INT del objetivo cae a 1 durante 1d4 rondas.",
+   "Escurridizo (Conjuro de SAB). CD 12. Lanzador. Trepa como una araña durante 5 rondas."
+  ]
+ },
+ {
+  "id": "chuul",
+  "nombre": "Chuul",
+  "ca": 15,
+  "pg": 25,
+  "al": "C",
+  "nv": 5,
+  "desc": "Insectos langosta marrones, del tamaño de un caballo, con tentáculos y pinzas.",
+  "stats": "CA 15, PG 25, ATQ 2 pinzas +4 (1d8 + presa), MV cerca (nadar), F +3, D -1, C +3, I -1, S +1, Ca -2, AL C, NV 5",
+  "rasgos": [
+   "Presa. CD 15 FUE o las pinzas inmovilizan. DC 15 FUE en turno para liberarse."
+  ]
+ },
+ {
+  "id": "ciclope",
+  "nombre": "Cíclope",
+  "ca": 11,
+  "pg": 38,
+  "al": "C",
+  "nv": 8,
+  "desc": "Gigantes solitarios de un solo ojo, miden 6 metros de altura. Viven en tierras de cultivo remotas.",
+  "stats": "CA 11 (pieles), PG 38, ATQ 2 gran garrote +7 (2d8) o roca (lejos) +5 (1d12), MV doble cerca, F +5, D +0, C +2, I -1, S -2, Ca +0, AL C, NV 8",
+  "rasgos": []
+ },
+ {
+  "id": "ciempies-gigante",
+  "nombre": "Ciempiés Gigante",
+  "ca": 11,
+  "pg": 4,
+  "al": "N",
+  "nv": 4,
+  "desc": "Ciempiés plumosos de color rojo sangre y el tamaño de un brazo humano. Su mordedura inyecta un veneno abrasador que causa calambres musculares.",
+  "stats": "CA 11, PG 4, ATQ 1 mordisco +1 (1d4 + veneno), MV cerca (trepar), F -3, D +1, C +0, I -4, S -3, Ca -4, AL N, NV 4",
+  "rasgos": [
+   "Veneno. CD 12 CON o paralizado durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "ciempies-enjambre",
+  "nombre": "Ciempiés, Enjambre",
+  "ca": 11,
+  "pg": 18,
+  "al": "N",
+  "nv": 4,
+  "desc": "Una masa reptante de ciempiés sinuosos y ondulantes.",
+  "stats": "CA 11, PG 18, ATQ 3 mordiscos +1 (1d4 + veneno), MV cerca (trepar), F -3, D +1, C +0, I -4, S -3, Ca -4, AL N, NV 4",
+  "rasgos": [
+   "Veneno. CD 12 CON o paralizado durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "cieno-gris",
+  "nombre": "Cieno Gris",
+  "ca": 11,
+  "pg": 9,
+  "al": "N",
+  "nv": 2,
+  "desc": "Masa viscosa que parece piedra derretida.",
+  "stats": "CA 11, PG 9, ATQ 1 pseudópodo +2 (1d6), MV cerca (trepar), F +1, D +1, C +0, I -4, S -3, Ca -4, AL N, NV 2",
+  "rasgos": [
+   "Resistencia elemental. Inmune al daño por ácido, frío o fuego.",
+   "Corrosivo. Cualquier metal no mágico que toque el cieno se disuelve con 1-3 en 1d6."
+  ]
+ },
+ {
+  "id": "cocatriz",
+  "nombre": "Cocatriz",
+  "ca": 11,
+  "pg": 14,
+  "al": "N",
+  "nv": 3,
+  "desc": "Un híbrido a medio camino entre un lagarto y un pollo, con una cresta carmesí afilada.",
+  "stats": "CA 11, PG 14, ATQ 1 mordisco +1 (1d4 + petrificación), MV cerca (volar), F -2, D +1, C +1, I -3, S +1, Ca -3, AL N, NV 3",
+  "rasgos": [
+   "Petrificar. CD 12 CON o petrificado."
+  ]
+ },
+ {
+  "id": "cocodrilo",
+  "nombre": "Cocodrilo",
+  "ca": 14,
+  "pg": 20,
+  "al": "N",
+  "nv": 4,
+  "desc": "Reptiles gordos y escamosos con patas rechonchas y colas largas.",
+  "stats": "CA 14, PG 20, ATQ 2 mordisco +3 (1d8), MV cerca (nadar), F +3, D +1, C +2, I -2, S +1, Ca -2, AL N, NV 4",
+  "rasgos": []
+ },
+ {
+  "id": "couatl",
+  "nombre": "Couatl",
+  "ca": 16,
+  "pg": 42,
+  "al": "L",
+  "nv": 9,
+  "desc": "Sabia serpiente de tamaño humano con escamas hechas de joyas y una corona de plumas iridiscentes.",
+  "stats": "CA 16, PG 42, ATQ 3 mordisco +6 (2d6 + veneno), MV cerca (volar), F +2, D +3, C +2, I +4, S +4, Ca +5, AL L, NV 9",
+  "rasgos": [
+   "Cambiar forma. En lugar de atacar puede transformarse en una criatura de tamaño similar.",
+   "Veneno. CD 15 CON o cae en un profundo sueño natural durante 1d8 horas.",
+   "Restaurar. En lugar de atacar, toca a una criatura para eliminar una maldición, aflicción o sanar 3d8 PG."
+  ]
+ },
+ {
+  "id": "cubo-gelatinoso",
+  "nombre": "Cubo Gelatinoso",
+  "ca": 11,
+  "pg": 9,
+  "al": "N",
+  "nv": 2,
+  "desc": "Masa viscosa que parece piedra derretida.",
+  "stats": "CA 11, PG 9, ATQ 1 pseudópodo +2 (1d6), MV cerca (trepar), F +1, D +1, C +0, I -4, S -3, Ca -4, AL N, NV 2",
+  "rasgos": [
+   "Resistencia elemental. Inmune al daño por ácido, frío o fuego.",
+   "Corrosivo. Cualquier metal no mágico que toque el cieno se disuelve con 1-3 en 1d6."
+  ]
+ },
+ {
+  "id": "cultista",
+  "nombre": "Cultista",
+  "ca": 14,
+  "pg": 9,
+  "al": "C",
+  "nv": 2,
+  "desc": "Un fanático encapuchado, de mirada desorbitada, que canta oraciones guturales a un dios oscuro.",
+  "stats": "CA 14 (malla + escudo), PG 9, ATQ 1 espada larga +1 (1d8), MV cerca, F +1, D -1, C +0, I -1, S +2, Ca +0, AL C, NV 2",
+  "rasgos": [
+   "Sin miedo. Inmune a pruebas de moral.",
+   "Toque mortal (conjuro SAB). CD 12. 2d4 de daño a una criatura hasta rango melee"
+  ]
+ },
+ {
+  "id": "demonio-balor",
+  "nombre": "Demonio, Balor",
+  "ca": 19,
+  "pg": 77,
+  "al": "C",
+  "nv": 16,
+  "desc": "Colosales bestias con cuernos y alas correosas envueltos en las llamas del mismísimo infierno. Sus poderosas espadas y látigos de fuego pueden cortar la piedra.",
+  "stats": "CA 19, PG 77, ATQ 3 montante +10 (2d12 + fuego infernal) y látigo de fuego (cerca) +10 (2d6 + agarre), MV doble cerca (volar), F +6, D +2, C +5, I +4, S +3, Ca +4, AL C, NV 16",
+  "rasgos": [
+   "Resistencia. Inmune al fuego. Solo recibe daño mágico.",
+   "Agarre. CD 18 FUE o el objetivo es apresado. 2d6 de daño por ronda, CD 18 FUE en turno para liberarse. En su turno, el Balor también puede lanzar al objetivo a rango doble cerca.",
+   "Fuego infernal. CD 18 DES o recibe 2d8 de daño por ronda hasta que se apaguen las llamas."
+  ]
+ },
+ {
+  "id": "demonio-dretch",
+  "nombre": "Demonio, Dretch",
+  "ca": 12,
+  "pg": 11,
+  "al": "C",
+  "nv": 2,
+  "desc": "Demonios verdes de rostro porcino, gruesas garras y hedor aceitoso.",
+  "stats": "CA 12, PG 11, ATQ 1 garras +2 (1d6) o gas, MV cerca, F +2, D +0, C +2, I -2, S -1, Ca -3, AL C, NV 2",
+  "rasgos": [
+   "Gas. Cualquiera hasta cerca CD 12 CON o es cegado durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "demonio-glabrezu",
+  "nombre": "Demonio, Glabrezu",
+  "ca": 15,
+  "pg": 40,
+  "al": "C",
+  "nv": 8,
+  "desc": "Cabeza equina con colmillos. Caminan erguidos con cuatro brazos, los superiores terminan en enormes pinzas, los inferiores son más pequeños y humanos.",
+  "stats": "CA 15, PG 40, ATQ 2 pinzas +7 (2d8 + quebrar), MV cerca, F +4, D +1, C +4, I +3, S +2, Ca +2, AL C, NV 8",
+  "rasgos": [
+   "Quebrar. CD 15 FUE o el objetivo recibe 2d8 de daño."
+  ]
+ },
+ {
+  "id": "demonio-marilith",
+  "nombre": "Demonio, Marilith",
+  "ca": 17,
+  "pg": 44,
+  "al": "C",
+  "nv": 9,
+  "desc": "Mujeres siseantes, con armadura, tienen seis extremidades y su cuerpo inferior es de serpiente. Seis espadas giratorias centellean en sus manos.",
+  "stats": "CA 17 (placas), PG 44, ATQ 6 espadas largas +7 (1d8), MV cerca (trepar), F +5, D +4, C +3, I +3, S +3, Ca +4, AL C, NV 9",
+  "rasgos": [
+   "Bloqueo. Intercambia 2 ataques con espada larga en la siguiente ronda para parar un posible ataque cuerpo a cuerpo que impacte."
+  ]
+ },
+ {
+  "id": "demonio-vrock",
+  "nombre": "Demonio, Vrock",
+  "ca": 14,
+  "pg": 24,
+  "al": "C",
+  "nv": 5,
+  "desc": "Buitres inmundos, del tamaño de un carro, cuatro extremidades, piel azul medianoche y una erupción de plumas sarnosas.",
+  "stats": "CA 14 (placas), PG 24, ATQ 2 garras +4 (1d8) o 1 chillido, MV cerca (volar), F +2, D +2, C +2, I -1, S +1, Ca +0, AL C, NV 5",
+  "rasgos": [
+   "Niebla Carroñera. Cada vez que un vrock impacta, hay una probabilidad de 3:6 de que se forme niebla carroñera en un área de tamaño “cerca” centrada en el vrock. Todos los enemigos CD 15 CON o vómitos violentos durante 1d4 rondas.",
+   "Chillido. Todos los enemigos a rango doble cerca CD 12 SAB o tienen desventaja en pruebas y ataques durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "destructor",
+  "nombre": "Destructor",
+  "ca": 17,
+  "pg": 28,
+  "al": "C",
+  "nv": 6,
+  "desc": "Un caballero de negra armadura ornamentada con puntas.",
+  "stats": "CA 17 (placas), PG 28, ATQ 3 espada bastarda +4 (1d8 + 2), MV cerca, F +3, D +0, C +1, I +0, S +0, Ca +2, AL C, NV 6",
+  "rasgos": [
+   "Sed de sangre. +2 al daño con armas cuerpo a cuerpo (incluida)."
+  ]
+ },
+ {
+  "id": "devoramentes",
+  "nombre": "Devoramentes",
+  "ca": 14,
+  "pg": 36,
+  "al": "C",
+  "nv": 8,
+  "desc": "Humanoides violáceos con cabeza de cefalópodo y cuatro tentáculos faciales. Viven en complejas sociedades subterráneas y se alimentan de cerebros humanoides.",
+  "stats": "CA 14 (cuero), PG 36, ATQ 4 tentáculo +5 (1d8 + apresar) o 1 descarga mental o 1 control mental, MV cerca, F +2, D +3, C +0, I +4, S +2, Ca +4, AL C, NV 8",
+  "rasgos": [
+   "Escuchar pensamientos. Puede escuchar los pensamientos superficiales de cualquier criatura inteligente a rango cerca.",
+   "Apresar. Los tentáculos se adhieren al objetivo impactado e impactan automáticamente en la siguiente ronda (Fuerza CD 12 para retirar 1d4 tentáculos). Si los cuatro permanecen enganchados al mismo objetivo humanoide durante 1 ronda, le arrancan el cerebro y lo devoran.",
+   "Descarga mental. Llena un área de tamaño “cerca” que se extiende desde el devoramentes. CD 15 INT o 3d6 de daño y 1d4 rondas paralizados.",
+   "Control mental. Un objetivo a rango cerca CD 15 CAR o el devoramentes lo controlará durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "diablillo",
+  "nombre": "Diablillo",
+  "ca": 13,
+  "pg": 9,
+  "al": "C",
+  "nv": 2,
+  "desc": "Diablos rojos del tamaño de un gato. Tienen alas y cola enormes, pero cuernos diminutos y un comportamiento cobarde.",
+  "stats": "CA 13, PG 9, ATQ 1 aguijón +3 (1d4 + veneno), MV cerca, F -2, D +3, C +0, I +1, S +0, Ca +2, AL C, NV 2",
+  "rasgos": [
+   "Resistencia elemental. Inmune al fuego.",
+   "Contrato. Puede otorgar poderosos beneficios en nombre de un archidiablo y a cambio de un alma jurada. Ventaja en pruebas de Carisma relacionadas.",
+   "Veneno. CD 12 CON o sueño intermitente durante 1d4 horas."
+  ]
+ },
+ {
+  "id": "diablo-astado",
+  "nombre": "Diablo Astado",
+  "ca": 16,
+  "pg": 35,
+  "al": "C",
+  "nv": 7,
+  "desc": "Infernales de escamas de hierro, tan grandes como ogros. Tienen robustos cuernos de carnero, colas azotadoras y alas correosas. Son oportunistas y cobardes en la batalla.",
+  "stats": "CA 16, PG 35, ATQ 2 tridente ardiente (cerca) +7 (2d6) o 1 descarga de fuego (lejos) +4 (2d8), MV doble cerca (volar), F +5, D +2, C +4, I +2, S +1, Ca +2, AL C, NV 7",
+  "rasgos": [
+   "Piel férrea. Recibe la mitad del daño de armas no-mágicas."
+  ]
+ },
+ {
+  "id": "diablo-barbado",
+  "nombre": "Diablo Barbado",
+  "ca": 13,
+  "pg": 14,
+  "al": "C",
+  "nv": 3,
+  "desc": "Diablos flacuchos, con motas verdes y una barba de espinas ganchudas.",
+  "stats": "CA 13, PG 14, ATQ 2 espina (cerca) +3 (1d6 + barba) o 1 descarga de fuego (lejos) +3 (1d8), MV cerca, F +2, D +3, C +1, I +1, S +1, Ca +1, AL C, NV 3",
+  "rasgos": [
+   "Barba. Cada espina se clava e inflige 1d4 de daño por ronda. CD 12 FUE en tu turno para retirarla."
+  ]
+ },
+ {
+  "id": "diablo-erinia",
+  "nombre": "Diablo, Erinia",
+  "ca": 17,
+  "pg": 43,
+  "al": "C",
+  "nv": 9,
+  "desc": "Seres resplandecientes con alas de cuervo, pulidas armaduras negras y yelmos con cuernos curvos.",
+  "stats": "CA 17 (+1 placas), PG 43, ATQ 3 espada montante +8 (1d12) o 2 arco largo (lejos) +8 (1d8 + veneno), MV doble cerca (volar), F +4, D +4, C +3, I +4, S +4, Ca +5, AL C, NV 9",
+  "rasgos": [
+   "Veneno. CD 15 CON o los ojos del objetivo se vuelven negros como el azabache y ataca a sus aliados durante 1d4 rondas. CD 15 SAB en el turno para finalizar el efecto."
+  ]
+ },
+ {
+  "id": "diablo-sucubo",
+  "nombre": "Diablo, Súcubo",
+  "ca": 14,
+  "pg": 29,
+  "al": "C",
+  "nv": 6,
+  "desc": "Humanoides seductores con alas correosas y un encanto diabólico.",
+  "stats": "CA 14, PG 29, ATQ 1 beso +4 (1d6 + drenar) o 1 seducir, MV cerca (volar), F +2, D +4, C +2, I +3, S +2, Ca +5, AL C, NV 6",
+  "rasgos": [
+   "Cambiar aspecto. En lugar de atacar, se transforma en cualquier humanoide de tamaño similar.",
+   "Seducir. Un humanoide a rango cerca CD 15 CAR o queda hechizado por el súcubo durante 1d6 horas.",
+   "Drenar. El objetivo recibe 1d6 de daño temporal a Sabiduría. Un objetivo con Sabiduría reducida a 0 de esta manera jura su alma a un archidiablo."
+  ]
+ },
+ {
+  "id": "dientes-de-sable",
+  "nombre": "Dientes de Sable",
+  "ca": 12,
+  "pg": 14,
+  "al": "C",
+  "nv": 3,
+  "desc": "Tigres prehistóricos con largos colmillos. Cazan en pastizales y campos de hielo.",
+  "stats": "CA 12, PG 14, ATQ 2 mordisco +3 (1d6), MV cerca, F +3, D +2, C +1, I -3, S +1, Ca -3, AL C, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "djinn",
+  "nombre": "Djinn",
+  "ca": 14,
+  "pg": 48,
+  "al": "N",
+  "nv": 10,
+  "desc": "Joviales humanoides, de color celeste hechos de aire y viento agitado. Están imbuidoss con una potente magia.",
+  "stats": "CA 14, PG 48, ATQ 3 cimitarra +7 (1d12) o 1 torbellino, MV doble cerca (volar), F +4, D +4, C +3, I +4, S +3, Ca +3, AL N, NV 10",
+  "rasgos": [
+   "Resistencia. Solo recibe daño mágico.",
+   "Torbellino. Se transforma en un feroz tornado. Todos los enemigos hasta cerca CD 18 DES o son lanzados 3d20 metros en una dirección aleatoria.",
+   "Deseo. Lanza deseo (pág. 73) una vez por semana sobre un mortal sin hacer tirada de lanzamiento de conjuros."
+  ]
+ },
+ {
+  "id": "doppelganger",
+  "nombre": "Doppelganger",
+  "ca": 12,
+  "pg": 20,
+  "al": "C",
+  "nv": 4,
+  "desc": "Humanoides grises, sin rasgos, que se deleitan sembrando el caos.",
+  "stats": "CA 12, PG 20, ATQ 1 daga (corto/cerca) +2 (1d4), MV cerca, F +1, D +2, C +2, I +1, S +0, Ca +4, AL C, NV 4",
+  "rasgos": [
+   "Cambiar aspecto. En lugar de atacar, se transforma en cualquier humanoide de tamaño similar.",
+   "Telepatía. Lee los pensamientos superficiales de todas las criaturas hasta cerca."
+  ]
+ },
+ {
+  "id": "dragon-de-fuego",
+  "nombre": "Dragón de Fuego",
+  "ca": 18,
+  "pg": 80,
+  "al": "C",
+  "nv": 17,
+  "desc": "Escamas rojo sangre cubren la piel de esta poderosa criatura. Llamas ígneas brillan en el fondo de su garganta.",
+  "stats": "CA 18, PG 80, ATQ 4 desgarrar +11 (2d12) o 1 aliento de fuego, MV doble cerca (volar), F +6, D +5, C +4, I +4, S +4, Ca +5, AL C, NV 17",
+  "rasgos": [
+   "Sangrefuego. Inmune al fuego.",
+   "Aliento de fuego. Llena un área de tamaño “doble cerca” que se extiende desde el dragón. CD 15 DES o 6d10 de daño."
+  ]
+ },
+ {
+  "id": "dragon-de-hielo",
+  "nombre": "Dragón de Hielo",
+  "ca": 17,
+  "pg": 68,
+  "al": "N",
+  "nv": 14,
+  "desc": "El hielo prismático bordea los cuernos, las espinas y las alas de este dragón perlado. Nubes de vapor sisean desde sus fauces escarchadas.",
+  "stats": "CA 17, PG 68, ATQ 4 desgarrar +9 (2d10) o 1 aliento de hielo, MV doble cerca (volar), F +4, D +3, C +5, I +3, S +4, Ca +3, AL N, NV 14",
+  "rasgos": [
+   "Sangrehielo. Inmune al frío.",
+   "Aliento de hielo. Llena un área de tamaño “doble cerca” que se extiende desde el dragón. CD 15 DES o 4d8 de daño y congelado durante 1 ronda."
+  ]
+ },
+ {
+  "id": "dragon-del-bosque",
+  "nombre": "Dragón del Bosque",
+  "ca": 16,
+  "pg": 58,
+  "al": "N",
+  "nv": 12,
+  "desc": "El olor a tierra húmeda sigue a este dragón. Sus escamas de jade se entremezclan con espinas y púas.",
+  "stats": "CA 16, PG 58, ATQ 3 desgarrar +8 (2d8) o 1 aliento de veneno, MV doble cerca (volar), F +4, D +3, C +4, I +3, S +3, Ca +4, AL N, NV 12",
+  "rasgos": [
+   "Animar plantas. 1/día, en lugar de atacar. Enredaderas agarran a todos los enemigos a doble cerca del dragón. CD 15 DES o incapaz de moverse 1d4 rondas.",
+   "Aliento de veneno. Llena un área de tamaño “cerca” que se extiende desde el dragón. CD 15 CON o 3d8 de daño.\""
+  ]
+ },
+ {
+  "id": "dragon-del-desierto",
+  "nombre": "Dragón del Desierto",
+  "ca": 17,
+  "pg": 61,
+  "al": "L",
+  "nv": 13,
+  "desc": "Un olor a ozono precede a este dragón que habita en el desierto. Sus deslumbrantes escamas de latón y lapislázuli brillan bajo el calor abrasador.",
+  "stats": "CA 17, PG 61, ATQ 3 desgarrar +9 (2d10) o 1 aliento de relámpago, MV doble cerca (volar), F +5, D +3, C +3, I +4, S +5, Ca +5, AL L, NV 13",
+  "rasgos": [
+   "Sangretrueno. Inmune a la electricidad.",
+   "Aliento de relámpago. Una línea recta (1m de ancho) que se extiende a doble cerca del dragón. CD 15 DES o 4d8 de daño (DESVENTAJA si se lleva armadura de metal).",
+   "Espejismo. 1/día, en lugar de atacar. Crea 3 duplicados ilusorios que desaparecen al ser golpeados. Determina al azar si un ataque golpea al dragón o a las ilusiones."
+  ]
+ },
+ {
+  "id": "dragon-del-pantano",
+  "nombre": "Dragón del Pantano",
+  "ca": 16,
+  "pg": 58,
+  "al": "C",
+  "nv": 12,
+  "desc": "Es un dragón de color azabache y sin alas que se desliza por pantanos húmedos.",
+  "stats": "CA 16, PG 58, ATQ 3 desgarrar +8 (2d10) o 1 aliento tóxico, MV doble cerca (excavar, nadar), F +5, D +3, C +4, I +4, S +3, Ca +3, AL C, NV 12",
+  "rasgos": [
+   "Aliento tóxico. Llena un área de tamaño “cerca” que se extiende desde el dragón. CD 15 CON o 2d10 de daño y cegado durante 1 ronda."
+  ]
+ },
+ {
+  "id": "dragon-marino",
+  "nombre": "Dragón Marino",
+  "ca": 17,
+  "pg": 76,
+  "al": "L",
+  "nv": 16,
+  "desc": "Una cálida brisa marina sopla alrededor de este dragón anfibio de escamas doradas. Una barba de zarcillos cubre su hocico, y una melena azul ondea a lo largo de su cuello.",
+  "stats": "CA 17, PG 76, ATQ 4 desgarrar +10 (2d10) o 1 aliento de vapor o 1 chorro de agua, MV doble cerca (volar, nadar), F +5, D +6, C +4, I +4, S +5, Ca +5, AL L, NV 16",
+  "rasgos": [
+   "Aliento de vapor. Llena un área de tamaño “doble cerca” que se extiende desde el dragón. CD 15 DES o 4d12 de daño.",
+   "Chorro de agua. Dentro de rango lejos, llena un área de tamaño “cerca”. CD 15 FUE o las criaturas en su interior son lanzadas 3d20 metros en una dirección aleatoria."
+  ]
+ },
+ {
+  "id": "drana",
+  "nombre": "Draña",
+  "ca": 16,
+  "pg": 29,
+  "al": "C",
+  "nv": 6,
+  "desc": "Cuerpo de araña y torso de drow.",
+  "stats": "CA 16 (cota de malla de mithral), PG 29, ATQ 3 espada larga +3 (1d8) o 2 arco largo (lejos) +3 (1d8 + veneno), MV cerca (trepar), F +3, D +3, C +2, I +2, S +2, Ca +0, AL C, NV 6",
+  "rasgos": [
+   "Veneno. CD 15 CON o paralizado durante 1d4 rondas..",
+   "Cegado por el sol. Cegado bajo luz brillante."
+  ]
+ },
+ {
+  "id": "driada",
+  "nombre": "Dríada",
+  "ca": 13,
+  "pg": 19,
+  "al": "N",
+  "nv": 4,
+  "desc": "Una feérica esquiva de piel esmeralda cubierta de hojas. Se vincula con un árbol al cual protege.",
+  "stats": "CA 13, PG 19, ATQ 1 bastón -1 (1d4) o 1 encantamiento, MV cerca, F -1, D +2, C +1, I +1, S +3, Ca +4, AL N, NV 4",
+  "rasgos": [
+   "Encantamiento. cerca, una criatura, CD 14 CA o amistad durante 1d8 días.",
+   "Fundirse. Entra dentro del árbol vinculado."
+  ]
+ },
+ {
+  "id": "drow",
+  "nombre": "Drow",
+  "ca": 16,
+  "pg": 9,
+  "al": "C",
+  "nv": 2,
+  "desc": "Un ágil y sombrío elfo oscuro que se abalanza cual araña.",
+  "stats": "CA 16 (cota de malla de mithral), PG 9, ATQ 1 dardo de veneno (cerca) +3 (1d4 veneno) o 1 espada larga +1 (1d8), MV cerca, F +0, D +3, C +0, I +1, S +1, Ca +1, AL C, NV 2",
+  "rasgos": [
+   "Veneno. CD 15 CON o sueño.",
+   "Cegado por el sol. Cegado bajo luz brillante."
+  ]
+ },
+ {
+  "id": "druida",
+  "nombre": "Druida",
+  "ca": 11,
+  "pg": 31,
+  "al": "N",
+  "nv": 7,
+  "desc": "Un hechicero de las tierras salvajes. Usa un bastón nudoso y viste una capa musgosa de color verde profundo.",
+  "stats": "CA 11, PG 31, ATQ 1 bastón +0 (1d4) o 2 conjuro +5, MV cerca, F +0, D +1, C +0, I +4, S +3, Ca +0, AL N, NV 7",
+  "rasgos": [
+   "Atronar (Conjuro INT). CD 13. Sacude un área de tamaño “cerca” que se extiende desde el druida. Las criaturas dentro son lanzadas 2d6 metros en una dirección aleatoria.",
+   "Conjurar llamas (Conjuro INT). CD 12. Un objetivo hasta lejos recibe 2d6 de daño.",
+   "Imbuir (Conjuro INT). Personal. CD 13. El bastón se convierte en un arma mágica +3 durante 10 rondas.",
+   "Invocar oso (Conjuro INT). CD 14. Invoca un oso pardo leal que aparece hasta rango cerca. Permanece durante 5 rondas.",
+   "Piel de corteza (Conjuro INT). Personal. CD 13. La CA es 15 durante 5 rondas."
+  ]
+ },
+ {
+  "id": "duergar",
+  "nombre": "Duergar",
+  "ca": 15,
+  "pg": 12,
+  "al": "C",
+  "nv": 2,
+  "desc": "Enanos codiciosos de piel gris con coronillas calvas y barbas blancas. Habitan en sombrías fortalezas en lo profundo de la tierra, llenos de tesoros robados y prisioneros esclavizados.",
+  "stats": "CA 15 (cota de malla + escudo), PG 12, ATQ 1 pico de guerra +2 (1d6), MV cerca, F +2, D +0, C +3, I +0, S -1, Ca -1, AL C, NV 2",
+  "rasgos": [
+   "Agrandar. 1/día, +1d6 de daño en ataques cuerpo a cuerpo y ventaja en controles de FUE durante 3 rondas.",
+   "Invisibilidad. 1/día, se vuelve invisible durante 3 rondas. Termina si el duergar ataca.",
+   "Cegado por el sol. Cegado bajo luz brillante."
+  ]
+ },
+ {
+  "id": "el-mercader-errante",
+  "nombre": "el Mercader Errante",
+  "ca": 16,
+  "pg": 71,
+  "al": "L",
+  "nv": 15,
+  "desc": "Un alegre mercader que asemeja un humano varón sano de mediana edad con un bigote manillar. Viste una camisa blanca, calzones y un delantal de cuero, arrastra una mochila imponente que revienta por las costuras. Pocos conocen la verdadera naturaleza y los orígenes del mercader, aunque algunos teorizan que es un ser inmortal o un dios (no están del todo equivocados). El Mercader Errante siempre tiene algo útil, remoto o increíble para vender a un precio razonable y no se sabe cuándo ni dónde aparecerá la próxima vez…",
+  "stats": "CA 16 (cota de malla de mithral), PG 71, ATQ 4 espada bastarda vorpalina +3 +9 (1d10 + cercenar), MV cerca, F +3, D +3, C +4, I +3, S +4, Ca +5, AL L, NV 15",
+  "rasgos": [
+   "Legendario. Solo recibe daño mágico. Los conjuros hostiles dirigidos al Mercader Errante deben lanzarse con CD 18.",
+   "Ajuste de cuentas. Cualquier criatura que robe al Mercader Errante desarrolla una maldición. Durante los siguientes 2d8 días, esa criatura se convierte en una cocatriz. Esta maldición solo puede ser eliminada por un conjuro de deseo o al devolver los bienes robados.",
+   "Amuleto de Rahm-Hotep. En lugar de atacar, se teletransporta a una ubicación aleatoria en el multiverso.",
+   "Bolsa sin fondo. Contiene 200 espacios de equipo en sub-bolsillos mágicos. Pesa lo mismo que una mochila normal. El Mercader Errante puede convocarla hacia sí mismo desde cualquier lugar chasqueando los dedos.",
+   "Cercenar. En una tirada de ataque, con un 18, 19 o 20 natural, decapita al objetivo.",
+   "Dados de la verdad. Un juego de tres dados de seis caras cuyas tiradas no pueden ser alteradas de ninguna forma mágica o mundana.",
+   "Tierras extrañas. El Mercader Errante no sufre ningún efecto adverso del entorno natural en contra de su voluntad."
+  ]
+ },
+ {
+  "id": "el-oraculo-de-los-diez-ojos",
+  "nombre": "el Oráculo de los Diez Ojos",
+  "ca": 17,
+  "pg": 85,
+  "al": "C",
+  "nv": 18,
+  "desc": "Una masa flotante de piel correosa plagada de cirrípedos. Sus diez pedúnculos oculares se retuercen como serpientes, y una cicatriz circular y profunda resalta sobre su cuerpo central, cegando lo que una vez fue un gran ojo sobre unas fauces sin labios. El Oráculo de los Diez Ojos acecha en la Sombraoscura, balbuceando profecías dementes y, de alguna manera, moviéndose libremente entre las profundidades sin luz del mundo. Los guardianes del saber profundo sospechan que el Oráculo de los Diez Ojos fue una vez un aliado benévolo de la humanidad, pero una calamidad desconocida lo llevó a la locura y al odio desenfrenado.",
+  "stats": "CA 17, PG 85, ATQ 2d4 rayo de pedúnculo ocular, MV cerca (volar), F +4, D +5, C +4, I +5, S +4, Ca +4, AL C, NV 18",
+  "rasgos": [
+   "Legendario. Solo recibe daño mágico. Los conjuros hostiles dirigidos al Oráculo de los Diez Ojos deben lanzarse con CD 18.",
+   "Rayo de pedúnculo ocular. Cada rayo puede dispararse una vez por ronda y fijar como objetivo a una criatura o un objeto de hasta media tonelada (hasta cuatro rayos sobre el mismo objetivo).",
+   "1. Encantamiento. CD 15 CAR o se convierte en aliado durante 1d4 rondas.",
+   "2. Inmovilizar. CD 15 FUE o paralizado 1d4 rondas.",
+   "3. Sueño. CD 15 SAB o dormido 1d4 rondas.",
+   "4. Polimorfar. CD 15 INT o convertido en alimaña durante 1d4 rondas.",
+   "5. Cancelar. CD 15 DES o todos los efectos mágicos sobre el objetivo terminan.",
+   "6. Confusión. CD 15 SAB o ataca a un aliado aleatorio que esté cerca.",
+   "7. Telequinesis. CD 15 FUE o hace levitar al objetivo hasta rango doble cerca.",
+   "8. Desintegrar. CD 15 DES o 5d8 de daño (objeto destruido).",
+   "9. Petrificar. CD 15 CON o petrificado."
+  ]
+ },
+ {
+  "id": "elefante",
+  "nombre": "Elefante",
+  "ca": 14,
+  "pg": 34,
+  "al": "N",
+  "nv": 7,
+  "desc": "Poderosos mamíferos con piel dura, orejas colgantes, grandes colmillos y una trompa.",
+  "stats": "CA 14, PG 34, ATQ 2 colmillos +6 (1d8), MV cerca, F +5, D +0, C +3, I -2, S +1, Ca +0, AL N, NV 7",
+  "rasgos": [
+   "Carga. Se mueve hasta doble cerca en línea recta y realiza 1 ATQ de colmillos. x3 de daño."
+  ]
+ },
+ {
+  "id": "elemental-de-agua",
+  "nombre": "Elemental de Agua",
+  "ca": 15,
+  "pg": "*",
+  "al": "N",
+  "nv": "*",
+  "desc": "Un vórtice de agua estruendosa.",
+  "stats": "CA 15, PG *, ATQ 3 golpe +6 (*d6) o 1 remolino, MV doble cerca (nadar), F +4, D +2, C +2, I -2, S +1, Ca -2, AL N, NV *",
+  "rasgos": [
+   "Resistencia. Solo daño mágico.",
+   "Remolino. Todos dentro de rango cerca CD 15 FUE o inmovilizado dentro del elemental de agua. Prueba CD 15 FUE para escapar en tu turno."
+  ]
+ },
+ {
+  "id": "elemental-de-aire",
+  "nombre": "Elemental de Aire",
+  "ca": 16,
+  "pg": "*",
+  "al": "N",
+  "nv": "*",
+  "desc": "Un tornado de viento aullante.",
+  "stats": "CA 16, PG *, ATQ 3 golpe +7 (*d6) o 1 torbellino, MV doble cerca (volar), F +3, D +5, C +2, I -2, S +1, Ca -2, AL N, NV *",
+  "rasgos": [
+   "Resistencia. Solo daño mágico.",
+   "Torbellino. Todos dentro de rango cerca CD 15 DES o son lanzados 2d6 metros aleatoriamente.",
+   "Los elementales menores son NV 6, golpe inflige 2 dados de daño. Los elementales mayores son NV 9, golpe inflige 3 dados de daño."
+  ]
+ },
+ {
+  "id": "elemental-de-fuego",
+  "nombre": "Elemental de Fuego",
+  "ca": 15,
+  "pg": "*",
+  "al": "N",
+  "nv": "*",
+  "desc": "Una figura de llamas rugientes.",
+  "stats": "CA 15, PG *, ATQ 3 golpe +6 (*d10) o 1 infierno, MV cerca (volar), F +4, D +3, C +3, I -2, S +1, Ca -2, AL N, NV *",
+  "rasgos": [
+   "Resistencia. Solo daño mágico. Inmune al fuego.",
+   "Infierno. Todos dentro de rango cerca CD 15 DES o 3d8 de daño."
+  ]
+ },
+ {
+  "id": "elemental-de-tierra",
+  "nombre": "Elemental de Tierra",
+  "ca": 17,
+  "pg": "*",
+  "al": "N",
+  "nv": "*",
+  "desc": "Una vibrante masa de tierra.",
+  "stats": "CA 17, PG *, ATQ 3 golpe +7 (*d8) o 1 avalancha, MV cerca (excavar), F +5, D +0, C +4, I -2, S +1, Ca -2, AL N, NV *",
+  "rasgos": [
+   "Resistencia. Solo daño mágico.",
+   "Avalancha. Todos dentro de rango cerca CD 15 FUE o sepultados durante 1d4 rondas bajo montículos de tierra."
+  ]
+ },
+ {
+  "id": "elfo",
+  "nombre": "Elfo",
+  "ca": 13,
+  "pg": 9,
+  "al": "L",
+  "nv": 2,
+  "desc": "Gráciles y elegantes, los elfos son criaturas feéricas y eternas imbuidas de magia antigua. Aprecian el bosque y las artes.",
+  "stats": "CA 13, PG 9, ATQ 1 arco largo (lejos) +3 (1d8) o 1 espada larga +1 (1d8), MV cerca, F +0, D +3, C +0, I +1, S +1, Ca +1, AL L, NV 2",
+  "rasgos": [
+   "Sangre feérica. Ventaja en pruebas de DES en espesura."
+  ]
+ },
+ {
+  "id": "engendro-del-vacio",
+  "nombre": "Engendro del Vacío",
+  "ca": 13,
+  "pg": 34,
+  "al": "C",
+  "nv": 7,
+  "desc": "Extremidades en forma de guadaña sobresalen de un bulbo púrpura tan grande como un ogro. Su mitad inferior es un nido de tentáculos.",
+  "stats": "CA 13, PG 34, ATQ 2 guadaña +6 (1d10) y 1 tentáculos (1d12 + toxina), MV cerca (vuelo), F +4, D +1, C +3, I +0, S +1, Ca -1, AL C, NV 7",
+  "rasgos": [
+   "Resistencia. Inmune al frío.",
+   "Toxina. CD 12 CON o paralizado durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "ent",
+  "nombre": "Ent",
+  "ca": 14,
+  "pg": 38,
+  "al": "N",
+  "nv": 8,
+  "desc": "Árboles pacíficos de movimiento lento con ojos alegres y voces trémulas. Protegen el bosque.",
+  "stats": "CA 14, PG 38, ATQ 3 golpe +8 (1d10) o 1 roca (lejos) +8 (2d12), MV cerca, F +4, D -1, C +2, I +2, S +3, Ca +1, AL N, NV 8",
+  "rasgos": [
+   "Animar árbol. 2/día. En lugar de atacar, un árbol dentro de rango cerca despierta como un aliado ent sin esta habilidad. Se revierte tras 1 día."
+  ]
+ },
+ {
+  "id": "escarabajo-gigante",
+  "nombre": "Escarabajo Gigante",
+  "ca": 13,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Un escarabajo del tamaño de un barril que avanza pesadamente con un cuerno en forma de T.",
+  "stats": "CA 13, PG 10, ATQ 1 cuerno +1 (1d4 + derribar), MV cerca, F +1, D -1, C +1, I -3, S -1, Ca -3, AL N, NV 2",
+  "rasgos": [
+   "Derribar. CD 9 FUE o es empujado a rango melee y cae al suelo."
+  ]
+ },
+ {
+  "id": "escarabajo-enjambre",
+  "nombre": "Escarabajo, Enjambre",
+  "ca": 13,
+  "pg": 14,
+  "al": "N",
+  "nv": 3,
+  "desc": "Una chirriante masa de escarabajos iridiscentes de forma ovalada",
+  "stats": "CA 13, PG 14, ATQ 2 mordisco +3 (1d6), MV cerca (volar), F -1, D +3, C +1, I -3, S +0, Ca -3, AL N, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "escorpion",
+  "nombre": "Escorpión",
+  "ca": 11,
+  "pg": 1,
+  "al": "N",
+  "nv": 0,
+  "desc": "Arácnidos que habitan en el desierto con pinzas y una cola curva terminada en aguijón.",
+  "stats": "CA 11, PG 1, ATQ 1 aguijón +1 (1 + veneno), MV cerca (trepar), F -4, D +1, C +0, I -4, S +0, Ca -4, AL N, NV 0",
+  "rasgos": [
+   "Veneno. CD 9 CON o cae a 0 PG."
+  ]
+ },
+ {
+  "id": "escorpion-gigante",
+  "nombre": "Escorpión Gigante",
+  "ca": 14,
+  "pg": 13,
+  "al": "N",
+  "nv": 3,
+  "desc": "Escorpion con placas quitinosas tan grande como un camello.",
+  "stats": "CA 14, PG 13, ATQ 1 pinza +2 (1d6 agarre) y 1 aguijón +2 (1d4 + veneno), MV cerca (trepar),F +2, D +2, C +0, I -4, S +0, Ca -4, AL N, NV 3",
+  "rasgos": [
+   "Agarre. CD 12 FUE o el objetivo queda atrapado. Prueba de FUE CD 12 en su turno para liberarse.",
+   "Veneno. CD 9 CON o cae a 0 PG"
+  ]
+ },
+ {
+  "id": "esfinge",
+  "nombre": "Esfinge",
+  "ca": 16,
+  "pg": 42,
+  "al": "L",
+  "nv": 9,
+  "desc": "Un oráculo leonino y alado que puede ver el tiempo y el espacio y a menudo habla con acertijos. Vive en montañas aisladas.",
+  "stats": "CA 16, PG 42, ATQ 3 garras +7 (1d10) o 2 conjuros +5, MV doble cerca (volar), F +4, D +1, C +2, I +4, S +4, Ca +3, AL L, NV 9",
+  "rasgos": [
+   "Rugido. En lugar de atacar, todas las criaturas que puedan oír dentro de rango lejos CD 18 CAR o paralizadas 1d4 rondas.",
+   "Acertijo (Conjuro SAB). CD 12. Un objetivo hasta lejos, CD 15 INT o estupefacto durante 1d4 rondas.",
+   "Augurios (Conjuro S). CD 12. Lanzador. Ventaja en todas las acciones durante 1d4 rondas.",
+   "Deshacer (Conjuro SAB). CD 13. Un objetivo hasta lejos sufre 3d8 de daño.",
+   "Distorsión temporal (Conjuro SAB). CD 14. Un objetivo hasta cerca queda congelado en el tiempo durante 1d4 rondas.",
+   "Portal (Conjuro SAB). CD 14. Abre un portal en un punto dentro de rango cerca hacia otra ubicación en cualquier plano. Dura 1d6 rondas o hasta que sea disipado."
+  ]
+ },
+ {
+  "id": "espantapajaros",
+  "nombre": "Espantapájaros",
+  "ca": 12,
+  "pg": 15,
+  "al": "C",
+  "nv": 3,
+  "desc": "Ropas raídas y una cabeza de arpillera pintada rellena de paja. Poseído por un espíritu maligno.",
+  "stats": "CA 12, PG 15, ATQ 2 garras +2 (1d6) o 1 grito, MV cerca, F +2, D +2, C +2, I +0, S +0, Ca +2, AL C, NV 3",
+  "rasgos": [
+   "Grito. Las criaturas que escuchen dentro de doble cerca CD 12 CAR o quedan paralizadas durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "esqueleto",
+  "nombre": "Esqueleto",
+  "ca": 13,
+  "pg": 11,
+  "al": "C",
+  "nv": 2,
+  "desc": "Un esqueleto de huesos amarillentos con una tenue luz roja en sus ojos.",
+  "stats": "CA 13 (cota de malla), PG 11, ATQ 1 espada corta +1 (1d6) o 1 arco corto (lejos) +0 (1d4), MV cerca, F +1, D +0, C +2, I -2, S +0, Ca -1, AL C, NV 2",
+  "rasgos": [
+   "No muerto. Inmune a las pruebas de moral."
+  ]
+ },
+ {
+  "id": "ettercap",
+  "nombre": "Ettercap",
+  "ca": 12,
+  "pg": 14,
+  "al": "C",
+  "nv": 3,
+  "desc": "Gente-araña bípeda de ocho ojos con patas delgadas y pelaje púrpura",
+  "stats": "CA 12, PG 14, ATQ 2 mordisco +2 (1d6) o 1 telaraña venenosa (cerca) +2, MV cerca (trepar), F +0, D +2, C +1, I +0, S +0, Ca -1, AL C, NV 3",
+  "rasgos": [
+   "Telaraña venenosa. Un objetivo queda atrapado y sufre 1d4 de daño/ronda. CD 12 DES para escapar en su turno.."
+  ]
+ },
+ {
+  "id": "fantasma",
+  "nombre": "Fantasma",
+  "ca": 13,
+  "pg": 27,
+  "al": "C",
+  "nv": 6,
+  "desc": "Un espíritu vacilante con un rostro contorsionado por la rabia y la tristeza.",
+  "stats": "CA 13, PG 27, ATQ 2 toque mortal +5 (1d8 + drenar vida) o 1 poseer, MV cerca (vuelo), F -2, D +3, C +0, I +0, S +0, Ca +4, AL C, NV 6",
+  "rasgos": [
+   "No-muerto mayor. Inmune a las pruebas de moral. Solo recibe daño de plata o fuentes mágicas.",
+   "Drenar vida. 1d4 de daño a CON. Muerte si la CON se reduce a 0.",
+   "Poseer. Un objetivo, cerca. Prueba enfrentada de CAR. Si gana el fantasma, controla al objetivo durante 2d4 rondas."
+  ]
+ },
+ {
+  "id": "fenix",
+  "nombre": "Fénix",
+  "ca": 16,
+  "pg": 60,
+  "al": "L",
+  "nv": 13,
+  "desc": "Enormes aves conformadas por llamas abrasadoras. Inteligentes e imbuidas de magia inmortal.",
+  "stats": "CA 16, PG 60, ATQ 4 desgarrar +8 (2d12), MV doble cerca (volar), F +3, D +4, C +2, I +3, S +3, Ca +3, AL L, NV 13",
+  "rasgos": [
+   "Resistencia. Inmune al fuego. Solo recibe daño mágico.",
+   "Explosión. Al morir, las criaturas hasta doble cerca del fénix CD 18 DES o 10d6 de daño.",
+   "Aura de calor. Las criaturas hasta cerca del fénix al inicio de su turno CD 15 CON o 2d6 de daño.",
+   "Renacimiento. Un huevo al rojo vivo permanece tras la muerte. El fénix eclosiona de él en 1d4 días."
+  ]
+ },
+ {
+  "id": "flor-putrida",
+  "nombre": "Flor Pútrida",
+  "ca": 9,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Flores carnívoras tan grandes como un humano. Apestan a carroña.",
+  "stats": "CA 9, PG 10, ATQ 1 mordisco +1 (1d4 + toxina), MV ninguno, F +1, D -3, C +1, I -4, S -3, Ca -4, AL N, NV 2",
+  "rasgos": [
+   "Toxina. CD 12 CON o inconsciente durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "fuego-fatuo",
+  "nombre": "Fuego Fatuo",
+  "ca": 13,
+  "pg": 10,
+  "al": "C",
+  "nv": 2,
+  "desc": "Oscilante luz de los pantanos animada por un espíritu maligno. Intenta guiar a los vivos hacia el peligro.",
+  "stats": "CA 13, PG 10, ATQ 1 drenar vida +3, MV cerca (vuelo), F -3, D +3, C +1, I -1, S -1, Ca -2, AL C, NV 2",
+  "rasgos": [
+   "Drenar vida. 1d4 de daño a CON. Muerte si la CON se reduce a 0."
+  ]
+ },
+ {
+  "id": "gargola",
+  "nombre": "Gárgola",
+  "ca": 16,
+  "pg": 20,
+  "al": "C",
+  "nv": 4,
+  "desc": "Demonios alados y maliciosos que parecen estatuas de piedra. Pueden mantenerse inmóviles durante largos periodos de tiempo.",
+  "stats": "CA 16, PG 20, ATQ 2 garra +3 (1d6), MV cerca (vuelo), F +3, D +1, C +2, I +0, S +1, Ca -1, AL C, NV 4",
+  "rasgos": [
+   "Resistencia. Solo recibe daño de fuentes mágicas."
+  ]
+ },
+ {
+  "id": "gig-de-las-tormentas",
+  "nombre": "Gig. de las Tormentas",
+  "ca": 15,
+  "pg": 58,
+  "al": "L",
+  "nv": 12,
+  "desc": "Titanes majestuosos de piel verde mar, cabello blanco ondeante y voces atronadoras. Respiran bajo el agua tan fácilmente como fuera de ella.",
+  "stats": "CA 15 (cota de malla de mithral), PG 58, ATQ 3 gran espada +10 (2d12) o 1 rayo, MV doble cerca (nadar), F +6, D +2, C +4, I +3, S +4, Ca +4, AL L, NV 12",
+  "rasgos": [
+   "Sangretrueno. Inmune a la electricidad.",
+   "Rayo. 3/día, Una línea recta (1m de ancho) que se extiende hasta lejos desde el gigante. Todas las criaturas en la línea CD 15 DES o 5d10 de daño. Desventaja en la prueba si están dentro del agua."
+  ]
+ },
+ {
+  "id": "gigante-cabrio",
+  "nombre": "Gigante Cabrío",
+  "ca": 12,
+  "pg": 39,
+  "al": "C",
+  "nv": 8,
+  "desc": "Gigantes bárbaros que habitan en las tierras altas, con patas de cabra, cuernos y pupilas horizontales.",
+  "stats": "CA 12 (cuero), PG 39, ATQ 2 gran garrote +7 (2d8) o 1 roca (lejos) +7 (2d10), MV doble cerca (trepar), F +4, D +1, C +3, I -2, S +0, Ca -2, AL C, NV 8",
+  "rasgos": [
+   "Los gigantes de las colinas y los cabríos se alían con trasgoides como los goblins. Los de fuego construyen enclaves en volcanes. Los de hielo en páramos helados. Los de piedra viven en subterráneos. Los de las nubes ocupan elevados castillos en las montañas. Los de las tormentas moran en majestuosas fortalezas en las profundidades del mar."
+  ]
+ },
+ {
+  "id": "gigante-de-fuego",
+  "nombre": "Gigante de Fuego",
+  "ca": 15,
+  "pg": 44,
+  "al": "C",
+  "nv": 9,
+  "desc": "Gigantes corpulentos y musculosos de piel cobriza y cabello rojo. Fuertemente acorazados con armadura de placas de hierro tachonada con remaches de bronce.",
+  "stats": "CA 15 (armadura de placas), PG 44, ATQ 3 gran espada +9 (2d12), MV doble cerca, F +6, D +0, C +4, I +1, S +2, Ca +1, AL C, NV 9",
+  "rasgos": [
+   "Sangrefuego. Inmune al fuego."
+  ]
+ },
+ {
+  "id": "gigante-de-hielo",
+  "nombre": "Gigante de Hielo",
+  "ca": 14,
+  "pg": 44,
+  "al": "C",
+  "nv": 9,
+  "desc": "Guerreros de piel azul pálido,, hombros anchos y cabello trenzado. Tocan cuernos de guerra durante sus incursiones y saqueos.",
+  "stats": "CA 14 (cota de malla), PG 44, ATQ 3 gran hacha +8 (2d10), MV doble cerca, F +5, D +1, C +4, I +2, S +3, Ca +2, AL C, NV 9",
+  "rasgos": [
+   "Sangrehielo. Inmune al frío."
+  ]
+ },
+ {
+  "id": "gigante-de-las-colinas",
+  "nombre": "Gigante de las Colinas",
+  "ca": 11,
+  "pg": 34,
+  "al": "C",
+  "nv": 7,
+  "desc": "Moles carnosas con piel curtida y frentes anchas e inclinadas. Crueles, groseros y lerdos.",
+  "stats": "CA 11 (cuero), PG 34, ATQ 2 gran garrote +6 (2d8) o 1 roca (lejos) +6 (2d10), MV doble cerca, F +4, D +0, C +3, I -2, S -2, Ca -2, AL C, NV 7",
+  "rasgos": []
+ },
+ {
+  "id": "gigante-de-las-nubes",
+  "nombre": "Gigante de las Nubes",
+  "ca": 15,
+  "pg": 48,
+  "al": "N",
+  "nv": 10,
+  "desc": "Gigantes pálidos y angulosos con cabello gris azulado, ojos claros y túnicas de seda. No permiten la entrada de extraños en sus enclaves.",
+  "stats": "CA 15 (cuero), PG 48, ATQ 3 lucero del alba +9 (2d10), MV doble cerca, F +5, D +4, C +3, I +3, S +3, Ca +3, AL N, NV 10",
+  "rasgos": [
+   "Alerta. Ventaja en las pruebas para detectar criaturas que se mueven con sigilo o que están escondidas."
+  ]
+ },
+ {
+  "id": "gigante-de-piedra",
+  "nombre": "Gigante de Piedra",
+  "ca": 17,
+  "pg": 40,
+  "al": "N",
+  "nv": 8,
+  "desc": "Gigantes esbeltos y fibrosos con piel pétrea y ojos hundidos. Son tranquilos y serenos, y a menudo permanecen sentados e inmóviles durante días seguidos.",
+  "stats": "CA 17, PG 40, ATQ 2 gran garrote +7 (2d8) o 1 roca (lejos) +7 (2d10), MV doble cerca, F +4, D +2, C +4, I +1, S +1, Ca -1, AL N, NV 8",
+  "rasgos": [
+   "Piel de piedra. Sufre la mitad de daño de las armas punzantes y cortantes."
+  ]
+ },
+ {
+  "id": "gladiador",
+  "nombre": "Gladiador",
+  "ca": 16,
+  "pg": 15,
+  "al": "N",
+  "nv": 3,
+  "desc": "Guerreros veteranos curtidos en combates de arena a muerte.",
+  "stats": "CA 16 (cota de malla + escudo), PG 15, ATQ 2 espada larga +3 (1d8) o 1 lanza (cerca) +3 (1d6), MV cerca, F +2, D +1, C +2, I +0, S +0, Ca +1, AL N, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "gnolls",
+  "nombre": "Gnolls",
+  "ca": 12,
+  "pg": 10,
+  "al": "C",
+  "nv": 2,
+  "desc": "Humanoides con aspecto de hiena. Bárbaros y oportunistas que vagan en grandes manadas.",
+  "stats": "CA 12 (cuero), PG 10, ATQ 1 lanza (cerca) +1 (1d6) o 1 arco largo (lejos) +1 (1d8), MV cerca, F +1, D +1, C +1, I -1, S +0, Ca -1, AL C, NV 2",
+  "rasgos": [
+   "Furia. 1/día, inmune a las pruebas de moral, +1d4 de daño (3 rondas)."
+  ]
+ },
+ {
+  "id": "gnomo-subterraneo",
+  "nombre": "Gnomo Subterráneo",
+  "ca": 14,
+  "pg": 14,
+  "al": "L",
+  "nv": 3,
+  "desc": "Feéricos de piel gris y cabello blanco del tamaño de un mediano. Cazan gemas y flora cavernosa poco común",
+  "stats": "CA 14 (cuero + escudo), PG 14, ATQ 1 pico +3 (1d6) o 1 dardo (cerca) +2 (1d4), MV cerca, F +2, D +1, C +1, I +1, S +1, Ca +1, AL L, NV 3",
+  "rasgos": [
+   "Fundirse con la piedra. 2/día, solo bajo tierra. Se vuelve invisible durante 3 rondas."
+  ]
+ },
+ {
+  "id": "goblin",
+  "nombre": "Goblin",
+  "ca": 11,
+  "pg": 5,
+  "al": "C",
+  "nv": 1,
+  "desc": "Humanoides bajos y sin pelo, con la piel verde, colmillos y orejas puntiagudas.",
+  "stats": "CA 11, PG 5, ATQ 1 garrote +0 (1d4) o 1 arco corto (lejos) +1 (1d4), MV cerca, F +0, D +1, C +1, I -1, S -1, Ca -2, AL C, NV 1",
+  "rasgos": [
+   "Sentidos agudos. No puede ser sorprendido."
+  ]
+ },
+ {
+  "id": "golem-de-arcilla",
+  "nombre": "Golem de Arcilla",
+  "ca": 14,
+  "pg": 40,
+  "al": "N",
+  "nv": 8,
+  "desc": "Un humanoide imponente y sin rostro moldeado a partir de barro reluciente.",
+  "stats": "CA 14, PG 40, ATQ 3 golpe +6 (1d8), MV cerca, F +4, D +0, C +4, I -2, S +0, Ca -2, AL N, NV 8",
+  "rasgos": [
+   "Gólem. Inmune al daño por fuego, frío, electricidad o fuentes no mágicas. Se sana con el ácido.",
+   "Maldición. El daño del golpe del golem sólo puede ser sanado por un sacerdote de NV 5 o superior."
+  ]
+ },
+ {
+  "id": "golem-de-carne",
+  "nombre": "Golem de Carne",
+  "ca": 9,
+  "pg": 35,
+  "al": "N",
+  "nv": 7,
+  "desc": "Una monstruosidad espantosa hecha de cadáveres cosidos entre sí.",
+  "stats": "CA 9, PG 35, ATQ 3 golpe +6 (1d8), MV cerca, F +4, D -1, C +4, I -1, S +1, Ca -3, AL N, NV 7",
+  "rasgos": [
+   "Gólem. Inmune al daño por fuego, frío, o fuentes no mágicas. Se sana con la electricidad.",
+   "Frenesí. Cuando tiene 20 PG o menos, obtiene +1 ataque de golpe y éstos inflingen el doble de daño."
+  ]
+ },
+ {
+  "id": "golem-de-hierro",
+  "nombre": "Golem de Hierro",
+  "ca": 19,
+  "pg": 49,
+  "al": "N",
+  "nv": 10,
+  "desc": "Una voluminosa figura de hierro que chirría y suelta chispas a cada paso.",
+  "stats": "CA 19, PG 49, ATQ 3 golpe +8 (2d8) o 1 aliento de veneno, MV cerca, F +5, D -1, C +4, I -2, S +0, Ca -2, AL N, NV 10",
+  "rasgos": [
+   "Gólem. Inmune al daño por frío o fuentes no mágicas. Se sana con el fuego.",
+   "Aliento de veneno. Todos los que estén a rango cerca, CD 15 CON o 8d6 de daño."
+  ]
+ },
+ {
+  "id": "golem-de-piedra",
+  "nombre": "Golem de Piedra",
+  "ca": 18,
+  "pg": 40,
+  "al": "N",
+  "nv": 8,
+  "desc": "Una pesada estatua de extremidades anchas que hace temblar el suelo.",
+  "stats": "CA 18, PG 40, ATQ 3 golpe +6 (1d10) y 1 lentitud, MV cerca, F +4, D -1, C +4, I -2, S +0, Ca -2, AL N, NV 8",
+  "rasgos": [
+   "Gólem. Inmune al daño por fuego, frío, electricidad o fuentes no mágicas.",
+   "Lentitud. Hasta lejos, un objetivo. CD 15 CON o su velocidad se reduce a la mitad durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "gorgon",
+  "nombre": "Gorgón",
+  "ca": 18,
+  "pg": 33,
+  "al": "C",
+  "nv": 7,
+  "desc": "Un toro resoplante compuesto de placas de hierro. Una nube verdosa emana de sus fosas nasales.",
+  "stats": "CA 18, PG 33, ATQ 2 cornada +6 (2d8) o 1 carga o 1 niebla petrificante, MV doble cerca, F +4, D +0, C +2, I -3, S +1, Ca -3, AL C, NV 7",
+  "rasgos": [
+   "Carga. Se mueve hasta doble cerca en línea recta y realiza 1 ATQ de cornada. Si impacta, el daño se triplica.",
+   "Aliento petrificante. Llena un área de tamaño “cerca” que se extiende desde el gorgón. CD 15 CON o petrificado (los gorgones son inmunes)."
+  ]
+ },
+ {
+  "id": "gorila",
+  "nombre": "Gorila",
+  "ca": 12,
+  "pg": 20,
+  "al": "N",
+  "nv": 4,
+  "desc": "Poderosos simios que habitan en la jungla.",
+  "stats": "CA 12, PG 20, ATQ 2 desgarrar +5 (2d6), MV cerca (trepar), F +4, D +2, C +2, I -1, S +1, Ca -1, AL N, NV 4",
+  "rasgos": []
+ },
+ {
+  "id": "grick",
+  "nombre": "Grick",
+  "ca": 14,
+  "pg": 19,
+  "al": "N",
+  "nv": 4,
+  "desc": "Gusano gigante con cuatro tentáculos provistos de ventosas y un poderoso pico.",
+  "stats": "CA 14, PG 19, ATQ 1 pico +3 (1d8) y 1 tentáculo +3 (1d6 + agarre), MV cerca (trepar), F +3, D +2, C +1, I -3, S +1, Ca -3, AL N, NV 4",
+  "rasgos": [
+   "Camuflaje. Difícil de ver en terrenos cavernosos o rocosos.",
+   "Agarre. El objetivo queda inmovilizado. CD 15 FUE en su turno para liberarse."
+  ]
+ },
+ {
+  "id": "grifo",
+  "nombre": "Grifo",
+  "ca": 12,
+  "pg": 19,
+  "al": "N",
+  "nv": 4,
+  "desc": "Cazadores alados con cabeza de águila y cuerpo de león. Su presa favorita son los caballos.",
+  "stats": "CA 12, PG 19, ATQ 2 desgarrar +4 (1d10), MV doble cerca (volar), F +4, D +2, C +1, I -3, S +1, Ca -1, AL N, NV 4",
+  "rasgos": []
+ },
+ {
+  "id": "guardia",
+  "nombre": "Guardia",
+  "ca": 15,
+  "pg": 4,
+  "al": "L",
+  "nv": 1,
+  "desc": "Un centinela equipado con armas y armadura resistentes.",
+  "stats": "CA 15 (cota de malla + escudo), PG 4, ATQ 1 lanza (cerca) +1 (1d6) o 1 espada larga +1 (1d8), MV cerca, F +1, D +0, C +0, I +0, S +1, Ca +0, AL L, NV 1",
+  "rasgos": []
+ },
+ {
+  "id": "guiverno",
+  "nombre": "Guiverno",
+  "ca": 15,
+  "pg": 37,
+  "al": "N",
+  "nv": 8,
+  "desc": "Primos de los dragones, de cuerpo alargado con un gran aguijón en la cola, piel moteada y alas correosas.",
+  "stats": "CA 15, PG 37, ATQ 2 desgarrar +6 (1d8) y 1 aguijón +6 (1d6 + veneno), MV doble cerca (volar), F +4, D +2, C +1, I -3, S +1, Ca -3, AL N, NV 8",
+  "rasgos": [
+   "Veneno. CD 15 CON o sufre 2d10 de daño."
+  ]
+ },
+ {
+  "id": "gul",
+  "nombre": "Gul",
+  "ca": 11,
+  "pg": 11,
+  "al": "C",
+  "nv": 2,
+  "desc": "No muerto de piel gris viscosa, su lengua es como un látigo y su rostro demacrado y reptiliano.",
+  "stats": "CA 11, PG 11, ATQ 1 garra +2 (1d6 + paralizar), MV cerca, F +2, D +1, C +2, I -3, S -1, Ca +0, AL C, NV 2",
+  "rasgos": [
+   "No-muerto. Inmune a las pruebas de moral.",
+   "Paralizar. CD 12 CON o paralizado 1d4 rondas."
+  ]
+ },
+ {
+  "id": "gusano-purpura",
+  "nombre": "Gusano Púrpura",
+  "ca": 18,
+  "pg": 57,
+  "al": "N",
+  "nv": 12,
+  "desc": "Un enorme gusano tan alto como el torreón de un castillo. Posee unas fauces rotatorias y está cubierto por una quitina púrpura.",
+  "stats": "CA 18, PG 57, ATQ 2 mordisco +9 (2d12 + engullir) y 1 aguijón (1d10 + veneno), MV doble cerca (excavar), F +5, D +1, C +3, I -3, S +1, Ca -3, AL N, NV 12",
+  "rasgos": [
+   "Veneno. CD 15 CON o cae a 0 PG.",
+   "Engullir. Con un resultado natural de 18-20 en el dado de ataque, el objetivo es engullido. Oscuridad total en el interior y 2d10 de daño por ronda. El gusano regurgita todo lo engullido si recibe al menos 20 de daño en una sola ronda en el interior de su garganta."
+  ]
+ },
+ {
+  "id": "hada",
+  "nombre": "Hada",
+  "ca": 13,
+  "pg": 4,
+  "al": "N",
+  "nv": 1,
+  "desc": "Criaturilla feérica diminuta, con veloces alas de polilla o mariposa.",
+  "stats": "CA 13, PG 4, ATQ 1 aguja +3 (1 + veneno), MV cerca (volar), F -2, D +3, C +0, I +1, S +0, Ca +1, AL N, NV 1",
+  "rasgos": [
+   "Veneno. CD 12 CON o cae en un sueño profundo durante 1d4 horas."
+  ]
+ },
+ {
+  "id": "harpia",
+  "nombre": "Harpía",
+  "ca": 13,
+  "pg": 14,
+  "al": "C",
+  "nv": 3,
+  "desc": "Mujeres aladas y horripilantes con la parte inferior del cuerpo similar a la de un buitre. Entonan un canto hipnótico",
+  "stats": "CA 13, PG 14, ATQ 2 garra +3 (1d6) o 1 canto, MV cerca (volar), F +1, D +3, C +1, I +0, S +0, Ca +1, AL C, NV 3",
+  "rasgos": [
+   "Canto. Los enemigos que puedan oír hasta doble cerca deben superar CD 12 CAR o quedarán aturdidos y atraídos hacia la harpía durante 1d4 rondas. Serán inmunes durante 1 día si superan la prueba."
+  ]
+ },
+ {
+  "id": "hidra",
+  "nombre": "Hidra",
+  "ca": 15,
+  "pg": "*",
+  "al": "N",
+  "nv": "*",
+  "desc": "Un reptil anfibio imponente con un ramillete de cabezas de serpiente que se retuercen sobre largos cuellos.",
+  "stats": "CA 15, PG *, ATQ 1 mordisco (cerca) +6 (1d8), MV cerca (nadar), F +5, D +1, C +2, I -2, S +1, Ca -2, AL N, NV *",
+  "rasgos": [
+   "Cabezas. Elige cuántas cabezas tiene la hidra. Cada una es NV 2, CA 15, y puede realizar 1 ATQ de mordisco. Una cabeza muerta genera dos cabezas nuevas al inicio del turno de la hidra a menos que sea cauterizada previamente. Trata el NV de la hidra como la suma de todas sus cabezas."
+  ]
+ },
+ {
+  "id": "hipogrifo",
+  "nombre": "Hipogrifo",
+  "ca": 13,
+  "pg": 14,
+  "al": "N",
+  "nv": 3,
+  "desc": "Criaturas aladas feroces con la parte inferior del cuerpo de un caballo y la parte superior de un águila gigante.",
+  "stats": "CA 13, PG 14, ATQ 2 desgarrar +3 (1d8), MV doble cerca (volar), F +3, D +3, C +1, I -3, S +1, Ca -2, AL N, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "hipopotamo",
+  "nombre": "Hipopótamo",
+  "ca": 12,
+  "pg": 24,
+  "al": "N",
+  "nv": 5,
+  "desc": "Bestias de río irascibles tan grandes como vacas, con cuerpos redondos y púrpuras y hocicos bulbosos.",
+  "stats": "CA 12, PG 24, ATQ 2 mordisco +4 (1d10), MV cerca (nadar), F +4, D +0, C +2, I -3, S +0, Ca -3, AL N, NV 5",
+  "rasgos": [
+   "Rechoncho. Ventaja en las pruebas de FUE para “agarrar” o arrastrar a otras criaturas."
+  ]
+ },
+ {
+  "id": "hobgoblin",
+  "nombre": "Hobgoblin",
+  "ca": 15,
+  "pg": 10,
+  "al": "C",
+  "nv": 2,
+  "desc": "Un goblin alto y robusto de piel rojiza. Militante y estratégico.",
+  "stats": "CA 15 (cota de malla + escudo), PG 10, ATQ 1 espada larga +3 (1d8) o 1 arco largo (lejos) +0 (1d8), MV cerca, F +3, D +0, C +1, I +2, S +1, Ca +1, AL C, NV 2",
+  "rasgos": [
+   "Falange. +1 a los ataques y a la CA cuando se encuentra a rango melee de otro hobgoblin aliado."
+  ]
+ },
+ {
+  "id": "hombre-lagarto",
+  "nombre": "Hombre Lagarto",
+  "ca": 14,
+  "pg": 11,
+  "al": "C",
+  "nv": 2,
+  "desc": "Humanoides crocodilianos con rostros escamosos, garras y colas. Habitan en pantanos y ríos.",
+  "stats": "CA 14 (cuero + escudo), PG 11, ATQ 1 lanza (estrecho/cerca) +2 (1d6), MV cerca (nadar), F +1, D +1, C +2, I -1, S +1, Ca -2, AL C, NV 2",
+  "rasgos": []
+ },
+ {
+  "id": "hombre-lobo",
+  "nombre": "Hombre Lobo",
+  "ca": 12,
+  "pg": 20,
+  "al": "C",
+  "nv": 4,
+  "desc": "Un humanoide bípedo con rostro de lobo, garras y cuerpo cubierto de pelaje espeso.",
+  "stats": "CA 12, PG 20, ATQ 2 desgarrar +3 (1d6), MV doble cerca, F +3, D +2, C +2, I +0, S +1, Ca +0, AL C, NV 4",
+  "rasgos": [
+   "Resistencia. Solo recibe daño de plata o de fuentes mágicas.",
+   "Licantropía. Si se reciben 12 o más puntos de daño del mismo hombre lobo, se contrae licantropía."
+  ]
+ },
+ {
+  "id": "hombre-rata",
+  "nombre": "Hombre Rata",
+  "ca": 13,
+  "pg": 14,
+  "al": "C",
+  "nv": 3,
+  "desc": "Un humanoide de movimientos furtivos y rostro de rata, cubierto de un pelaje sarnoso.",
+  "stats": "CA 13 (cuero), PG 14, ATQ 2 mordisco +2 (1d6), MV cerca (trepar), F +1, D +2, C +1, I -1, S +1, Ca -1, AL C, NV 3",
+  "rasgos": [
+   "Resistencia. Solo recibe daño de plata o de fuentes mágicas.",
+   "Licantropía. Si se reciben 12 o más puntos de daño del mismo hombre lobo, se contrae licantropía."
+  ]
+ },
+ {
+  "id": "hongo-violeta",
+  "nombre": "Hongo Violeta",
+  "ca": 7,
+  "pg": 9,
+  "al": "N",
+  "nv": 2,
+  "desc": "Hongos rastreros del tamaño de un niño con sombreros de color púrpura neón. Sus raíces en forma de látigo laceran la carne.",
+  "stats": "CA 7, PG 9, ATQ 2 zarcillo (cerca) +0 (1d4), MV estrecho, F -3, D -2, C +0, I -4, S -3, Ca -4, AL N, NV 2",
+  "rasgos": []
+ },
+ {
+  "id": "huargo",
+  "nombre": "Huargo",
+  "ca": 11,
+  "pg": 14,
+  "al": "C",
+  "nv": 3,
+  "desc": "Lobos con rostro de murciélago que hablan el idioma goblin y a los cuales a menudo sirven como monturas de guerra.",
+  "stats": "CA 11, PG 14, ATQ 1 mordisco +3 (1d6), MV doble cerca, F +2, D +1, C +1, I -2, S +1, Ca -2, AL C, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "ifrit",
+  "nombre": "Ifrit",
+  "ca": 15,
+  "pg": 43,
+  "al": "C",
+  "nv": 9,
+  "desc": "Humanoides imponentes de color rojo sangre formados por lava y ceniza. Cortos cuernos negros y sonrisas macabras.",
+  "stats": "CA 15, PG 43, ATQ 3 cimitarra +8 (2d10) o 2 descarga de fuego (lejos) +5 (2d6), MV cerca (volar), F +5, D +2, C +3, I +3, S +2, Ca +3, AL C, NV 9",
+  "rasgos": [
+   "Resistencia. Solo recibe daño de fuentes mágicas. Inmune al fuego.",
+   "Muro de llamas. 1/día, una cortina de fuego de unos 5 metros alto y una longitud de doble cerca. Tocarlo inflige 4d8 de daño. Dura 2d4 rondas.",
+   "Deseo. Lanza deseo una vez por semana para un mortal, sin prueba de lanzamiento de conjuros."
+  ]
+ },
+ {
+  "id": "jabali",
+  "nombre": "Jabalí",
+  "ca": 12,
+  "pg": 14,
+  "al": "N",
+  "nv": 3,
+  "desc": "Cerdo salvaje irascible con pelo grueso y colmillos amarillentos.",
+  "stats": "CA 12, PG 14, ATQ 2 colmillo +3 (1d6), MV cerca, F +3, D +0, C +1, I -2, S +1, Ca -2, AL N, NV 3",
+  "rasgos": [
+   "Embestida. Inflige un dado de daño adicional si golpea al mismo objetivo con ambos colmillos."
+  ]
+ },
+ {
+  "id": "jefe-goblin",
+  "nombre": "Jefe Goblin",
+  "ca": 14,
+  "pg": 20,
+  "al": "C",
+  "nv": 4,
+  "desc": "Un gran goblin lleno de cicatrices, músculos nudosos y una corona de hierro.",
+  "stats": "CA 14 (cota de malla), PG 20, ATQ 1 lanza (cerca) +3 (1d6), MV cerca, F +2, D +1, C +2, I -1, S +0, Ca +1, AL C, NV 4",
+  "rasgos": [
+   "Sentidos agudos. No puede ser sorprendido."
+  ]
+ },
+ {
+  "id": "kobold-hechicero",
+  "nombre": "Kobold Hechicero",
+  "ca": 13,
+  "pg": 13,
+  "al": "C",
+  "nv": 3,
+  "desc": "Un perro-lagarto escamoso pintado con rayas coloridas y que agita un fémur con cuentas y plumas.",
+  "stats": "CA 13 (cuero), PG 13, ATQ 1 garrote +1 (1d4) o 1 conjuro +2, MV cerca, F -2, D +2, C +0, I -1, S +1, Ca +2, AL C, NV 3",
+  "rasgos": [
+   "Esquiva. 1/día, un ataque recibido que impacta, en su lugar falla.",
+   "Picadura de escorpión (Conjuro CAR). CD 11. Rango cerca, un objetivo. 1d6 de daño y el objetivo tiene desventaja en su próxima tirada de ataque o prueba.",
+   "Enjambre de arañas (Conjuro de CAR). CD 12. Un enjambre de arañas aparece a rango cerca. Permanece 1d4 rondas. Sigue las órdenes del hechicero."
+  ]
+ },
+ {
+  "id": "kraken",
+  "nombre": "Kraken",
+  "ca": 18,
+  "pg": 80,
+  "al": "C",
+  "nv": 17,
+  "desc": "Leviatanes primordiales con tentáculos del tamaño de un navío. Viven en las profundidades sin luz del océano profundo.",
+  "stats": "CA 18, PG 80, ATQ 4 tentáculo (cerca) +9 (2d12) o 1 tormenta o 1d4 descarga eléctrica, MV doble cerca (nadar), F +6, D +3, C +4, I +4, S +3, Ca +4, AL C, NV 17",
+  "rasgos": [
+   "Resistencia. Inmune a la electricidad.",
+   "Destrozar. Los ataques de tentáculo infligen el doble de daño contra objetos.",
+   "Descarga eléctrica. Una línea recta (1mde ancho) que se extiende hasta lejos desde el kraken. CD 15 DES o 6d6 de daño.",
+   "Tormenta. El mar se vuelve turbulento en un radio de casi 2 km alrededor del kraken. Dura 2d4 rondas. Las embarcaciones tienen una probabilidad de 1:6 de zozobrar cada ronda."
+  ]
+ },
+ {
+  "id": "kruthik",
+  "nombre": "Kruthik",
+  "ca": 14,
+  "pg": 9,
+  "al": "N",
+  "nv": 2,
+  "desc": "Insectoides de cuerpo alargado con placas espinosas y extremidades cortantes",
+  "stats": "CA 14, PG 9, ATQ 2 garras +3 (1d4) o 1 mordisco +3 (1d6), MV cerca (trepar/excavar), F +1, D +3, C +1, I -2, S +1, Ca -2, AL N, NV 2",
+  "rasgos": [
+   "Placas Espinosas. Los atacantes que usen agarres o ataques desarmados contra el kruthik reciben 1d4 de daño a FUE."
+  ]
+ },
+ {
+  "id": "la-tarasca",
+  "nombre": "la Tarasca",
+  "ca": 22,
+  "pg": 140,
+  "al": "N",
+  "nv": 30,
+  "desc": "Un colosal reptil de cuatro patas con unas fauces titánicas, escamas color ámbar y un caparazón de púas duro como el diamante. Se alza como una montaña, capaz de engullir aldeas enteras de un solo bocado. Hiberna en las profundidades de la tierra o el mar durante siglos, despertando solo para saciar su vasto vientre en un frenesí indiscriminado de terror y destrucción. Solo existe una Tarasca.",
+  "stats": "CA 22, PG 140, ATQ 4 azotar (cerca) +13 (3d10 + cercenar) y 1 mordisco (cerca) +13 (5d10 + cercenar + engullir), MV triple cerca (excavar, nadar), F +7, D +2, C +5, I -3, S +1, Ca -3, AL N, NV 30",
+  "rasgos": [
+   "Legendario. Solo recibe daño de fuentes mágicas. Los conjuros hostiles lanzados contra La Tarasca requieren una CD 18 para ser lanzados.",
+   "Caparazón reflectante. Inmune a rayos, explosiones o proyectiles de energía. Probabilidad de 1:6 de que estos se reflejen de vuelta hacia quien los originó.",
+   "Cercenar. Con un resultado natural de 18+ en la tirada de ataque, el ataque también corta un miembro al azar. 1d6: 1. Cabeza, 2-4. Brazo, 5-6. Pierna.",
+   "Engullir. CD 18 FUE o el objetivo es engullido entero. Oscuridad total en el interior y 4d10 de daño por ronda. La Tarasca regurgita todo lo engullido si recibe al menos 30 de daño en una sola ronda en el interior de su garganta.",
+   "Frenesí. En lugar de sus ataques, se mueve hasta lejos en línea recta y realiza un ATQ de mordisco. Si impacta, el daño es triple.",
+   "Morador de las profundidades. Inmune al daño por fuego y frío. Anfibio.",
+   "Muerte permanente. No puede ser asesinada permanentemente a menos que se lance un conjuro de deseo sobre ella mientras esté a 0 PG.",
+   "Regeneración. Recupera 4d10 PG perdidos al inicio de su turno."
+  ]
+ },
+ {
+  "id": "lacero",
+  "nombre": "Lacero",
+  "ca": 14,
+  "pg": 31,
+  "al": "N",
+  "nv": 6,
+  "desc": "Monstruosidades voraces que parecen rocas de cueva cuando su único ojo y sus fauces están cerrados.",
+  "stats": "CA 14, PG 31, ATQ 4 zarcillo (doble cerca) +4 (1d6 + agarrar) y 1 mordisco +4 (2d8), MV estrecho (trepar), F +3, D -2, C +4, I -1, S +2, Ca +1, AL N, NV 6",
+  "rasgos": [
+   "Resistencia. Solo recibe daño de fuentes mágicas.",
+   "Agarrar. CD 15 FUE o el objetivo queda atrapado en el zarcillo. El zarcillo impacta automáticamente al objetivo en la siguiente ronda. CD 15 FUE en turno para liberarse.",
+   "Tirar. En lugar de un ataque de zarcillo, tira de un objetivo agarrado una rango cerca.",
+   "Zarcillos. Cuatro en total. CA 18 cada uno. 4+ puntos de daño a uno, lo cercenan."
+  ]
+ },
+ {
+  "id": "ladron",
+  "nombre": "Ladrón",
+  "ca": 13,
+  "pg": 13,
+  "al": "N",
+  "nv": 3,
+  "desc": "Un ladrón de guante blanco con una capa negra.",
+  "stats": "CA 13 (cuero), PG 13, ATQ 1 daga (estrecho/cerca) +2 (1d4) o 1 espada corta +0 (1d6), MV cerca, F +0, D +2, C +0, I +0, S +0, Ca +1, AL N, NV 3",
+  "rasgos": [
+   "Sigiloso. Ventaja en las pruebas de DES para escabullirse y esconderse.",
+   "Ataque furtivo. Inflige x2 de daño contra criaturas sorprendidas."
+  ]
+ },
+ {
+  "id": "leon",
+  "nombre": "León",
+  "ca": 12,
+  "pg": 15,
+  "al": "N",
+  "nv": 3,
+  "desc": "Grandes felinos que cazan en las planicies. Los machos tienen una exhuberante melena.",
+  "stats": "CA 12, PG 15, ATQ 2 desgarrar +4 (1d8), MV cerca, F +4, D +2, C +2, I -3, S +1, Ca -3, AL N, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "leprechaun",
+  "nombre": "Leprechaun",
+  "ca": 13,
+  "pg": 19,
+  "al": "N",
+  "nv": 4,
+  "desc": "Duende travieso que viste de verde y adora engañar a la 'gente alta' con promesas de oro.",
+  "stats": "CA 13, PG 19, ATQ 1 conjuro +4, MV cerca, F +1, D +3, C +1, I +2, S +1, Ca +3, AL N, NV 4",
+  "rasgos": [
+   "Alerta. No puede ser sorprendido.",
+   "Escurridizo. Los conjuros hostiles lanzados contra el leprechaun requieren una CD 15 para ser lanzados.",
+   "Ilusión (Conjuro CAR). CD 11. Crea una ilusión visual y/o auditiva convincente hasta cerca. Dura hasta que se disipa.",
+   "Invisibilidad (Conjuro CAR). CD 12. Uno mismo. Se vuelve invisible durante 2d4 rondas.",
+   "Oro de los tontos (Conjuro CAR). CD 12. Estrecho. Un objeto pequeño o un grupo pequeño de objetos similares. Convierte los objetos en piezas de plata u oro. Dura 1 día."
+  ]
+ },
+ {
+  "id": "liche",
+  "nombre": "Liche",
+  "ca": 16,
+  "pg": 62,
+  "al": "C",
+  "nv": 13,
+  "desc": "Un mago que ha completado un ritual nigromántico para convertirse en un poderoso hechicero no-muerto. Su cuerpo marchito está cubierto por túnicas de seda mohosas y luces fatuas arden en sus ojos.",
+  "stats": "CA 16, PG 62, ATQ 2 toque +6 (2d8 + parálisis) y 2 conjuro +7, MV cerca, F +3, D +1, C +4, I +4, S +3, Ca +3, AL C, NV 13",
+  "rasgos": [
+   "No muerto supremo. Inmune a las pruebas de moral. Solo recibe daño de fuentes mágicas.",
+   "Filacteria. No puede ser asesinado mientras su recipiente espiritual (un objeto) esté intacto.",
+   "Parálisis. CD 15 CON o paralizado 1d4 rondas.",
+   "Anular (Conjuro INT). Uno mismo. CD 14. Los conjuros contra el liche requieren una CD 18 para ser lanzados. Dura 1d4 rondas.",
+   "Marchitar (Conjuro INT). CD 14. 4d8 de daño a los enemigos dentro de un área de tamaño “cerca” centrado en el liche.",
+   "Salto de sombra (Conjuro INT). Uno mismo. CD 14. Se teletransporta hasta 100 km.",
+   "Sigilo de perdición (Conjuro INT). CD 15. Un objetivo de NV 9 o menos hasta cerca, CD 15 CON o cae a 0 PG.",
+   "Volar (Conjuro INT). Uno mismo. CD 13. Vuela hasta doble cerca durante 5 rondas."
+  ]
+ },
+ {
+  "id": "limo-primordial",
+  "nombre": "Limo Primordial",
+  "ca": 9,
+  "pg": 30,
+  "al": "C",
+  "nv": 6,
+  "desc": "Una masa de limo transparente que emite inquietantes pulsos de luz púrpura.",
+  "stats": "CA 9, PG 30, ATQ 2 tentáculo +4 (1d10 + disolver), MV cerca (trepar), F +3, D +2, C +3, I -4, S -3, Ca -4, AL C, NV 6",
+  "rasgos": [
+   "Resistencia. Solo recibe daño por fuego.",
+   "Disolver. Una pieza aleatoria de equipo no mágico que lleve el objetivo es destruida."
+  ]
+ },
+ {
+  "id": "lobo",
+  "nombre": "Lobo",
+  "ca": 12,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Un enorme cánido con pelaje grisáceo, ojos amarillos y fauces chorreantes.",
+  "stats": "CA 12, PG 10, ATQ 1 mordisco +2 (1d6), MV doble cerca, F +2, D +2, C +1, I -2, S +1, Ca +0, AL N, NV 2",
+  "rasgos": [
+   "Cazador en manada. Inflige +1 de daño mientras un aliado esté a rango melee."
+  ]
+ },
+ {
+  "id": "macabril",
+  "nombre": "Macabril",
+  "ca": 12,
+  "pg": 43,
+  "al": "N",
+  "nv": 9,
+  "desc": "Un mamífero alto y de forma ovalada. Una fauce gigante en forma de media luna se oculta en su vientre, bajo su pelaje gris.",
+  "stats": "CA 12, PG 43, ATQ 1 agarrar y 3 mordisco +6 (2d8), MV cerca, F +4, D +2, C +3, I -3, S +1, Ca -2, AL N, NV 9",
+  "rasgos": [
+   "Agarrar. Un objetivo a una distancia cerca, CD 15 FUE o es envuelto por la lengua del macabril y arrastrado hacia su boca. Los ataques de mordisco impactan automáticamente al objetivo. Solo 1 objetivo a la vez. CD 15 FUE en turno para liberarse."
+  ]
+ },
+ {
+  "id": "mago",
+  "nombre": "Mago",
+  "ca": 11,
+  "pg": 27,
+  "al": "L",
+  "nv": 6,
+  "desc": "Magos entrenados que a menudo son miembros de una orden de hechicería.",
+  "stats": "CA 11, PG 27, ATQ 1 conjuro +5, MV cerca, F -1, D +1, C +0, I +3, S +1, Ca +0, AL L, NV 6",
+  "rasgos": [
+   "Armadura arcana (Conjuro INT). Uno mismo. CD 12. CA 16 durante 2d4 rondas.",
+   "Cancelar (Conjuro INT). CD 13. Finaliza un conjuro que afecte a un objetivo hasta cerca.",
+   "Explosión (Conjuro INT). CD 12. Lejos, un objetivo. 2d6 de daño.",
+   "Levitar (Conjuro INT). CD 12. Rango melee. Concentración. Flota hasta cerca durante la duración, solo movimiento vertical.",
+   "Trampa (Conjuro INT). CD 13. Concentración. Un objetivo humanoide hasta cerca queda paralizado durante la duración."
+  ]
+ },
+ {
+  "id": "mamut",
+  "nombre": "Mamut",
+  "ca": 15,
+  "pg": 44,
+  "al": "N",
+  "nv": 9,
+  "desc": "Elefantes macizos y greñudos con colmillos que llegan hasta el suelo.",
+  "stats": "CA 15, PG 44, ATQ 2 colmillos +7 (1d12), MV cerca, F +5, D +0, C +4, I -2, S +1, Ca +0, AL N, NV 9",
+  "rasgos": [
+   "Pelaje espeso. Inmune al frío.",
+   "Carga. Se mueve hasta doble cerca en línea recta y realiza 1 ATQ de colmillos. Si impacta, daño x3."
+  ]
+ },
+ {
+  "id": "mantarraya-gigante",
+  "nombre": "Mantarraya Gigante",
+  "ca": 13,
+  "pg": 37,
+  "al": "N",
+  "nv": 8,
+  "desc": "Mantarrayas planeadoras tan grandes como un bote. Gentiles y lo suficientemente inteligentes como para ser entrenadas.",
+  "stats": "CA 13, PG 37, ATQ 2 aguijón +5 (1d12 + veneno), MV doble cerca (nadar), F +3, D +3, C +1, I -2, S +1, Ca -3, AL N, NV 8",
+  "rasgos": [
+   "Veneno. CD 15 CON o cae a 0 PG en 1d4 rondas."
+  ]
+ },
+ {
+  "id": "manticora",
+  "nombre": "Mantícora",
+  "ca": 14,
+  "pg": 29,
+  "al": "C",
+  "nv": 6,
+  "desc": "Leones con rostro humano, alas de murciélago y colas con púas. Hablan un thaniano vacilante y adoran devorar carne humana.",
+  "stats": "CA 14, PG 29, ATQ 2 desgarrar +6 (2d6) o 2 púa de cola (lejos) +4 (1d8), MV doble cerca (volar), F +4, D +2, C +2, I -2, S +1, Ca -2, AL C, NV 6",
+  "rasgos": [
+   "Púas. Las manticoras tienen 4d6 púas en la cola. Vuelven a crecer cada día."
+  ]
+ },
+ {
+  "id": "manto",
+  "nombre": "Manto",
+  "ca": 13,
+  "pg": 28,
+  "al": "C",
+  "nv": 6,
+  "desc": "Una especie de matarraya de color azul medianoche con una cola ósea y unas fauces en forma de media luna sobre su vientre. Se desliza a través de cavernas profundas y oscuras.",
+  "stats": "CA 13, PG 28, ATQ 3 latigazo +4 (1d8) o 1 chillido, MV cerca (volar), F +2, D +3, C +1, I +1, S +1, Ca +0, AL C, NV 6",
+  "rasgos": [
+   "Chillido. Enemigos a una distancia de doble cerca CD 15 SAB o sufren desventaja en ataques y pruebas durante 1d4 rondas.",
+   "Fantasmas. 1/día, en lugar de atacar. Crea 3 duplicados ilusorios que desaparecen al ser impactados. Determina aleatoriamente si un ataque impacta al manto o a las ilusiones."
+  ]
+ },
+ {
+  "id": "mantoscuro",
+  "nombre": "Mantoscuro",
+  "ca": 13,
+  "pg": 4,
+  "al": "N",
+  "nv": 1,
+  "desc": "Un pulpo negro flotante con hileras de ojos rojos y una falda de tentáculos palmeados.",
+  "stats": "CA 13, PG 4, ATQ 1 mordisco +3 (1d4) o 1 oscuridad, MV cerca (volar), F -2, D +3, C +0, I -3, S +0, Ca -3, AL N, NV 1",
+  "rasgos": [
+   "Oscuridad. Extingue todas las fuentes de luz hasta cerca."
+  ]
+ },
+ {
+  "id": "mastin",
+  "nombre": "Mastín",
+  "ca": 11,
+  "pg": 4,
+  "al": "N",
+  "nv": 1,
+  "desc": "Musculosos perros guardianes con una lealtad feroz hacia su manada o sus dueños.",
+  "stats": "CA 11, PG 4, ATQ 1 mordisco +1 (1d6), MV cerca, F +1, D +1, C +0, I -2, S +1, Ca -2, AL N, NV 1",
+  "rasgos": []
+ },
+ {
+  "id": "maton",
+  "nombre": "Matón",
+  "ca": 13,
+  "pg": 4,
+  "al": "C",
+  "nv": 1,
+  "desc": "Un rufián grosero y lleno de cardenales.",
+  "stats": "CA 13 (cuero + escudo), PG 4, ATQ 1 espada corta +1 (1d6), MV cerca, F +1, D +0, C +0, I -1, S +1, Ca -1, AL C, NV 1",
+  "rasgos": []
+ },
+ {
+  "id": "medusa-marina",
+  "nombre": "Medusa Marina",
+  "ca": 11,
+  "pg": 1,
+  "al": "N",
+  "nv": 0,
+  "desc": "Animales gelatinosos y urticantes que viven en el mar.",
+  "stats": "CA 11, PG 1, ATQ 1 aguijón +1 (1 + toxina), MV estrecho (nadar), F -4, D +1, C +0, I -4, S +1, Ca -4, AL N, NV 0",
+  "rasgos": [
+   "Toxina. CD 9 CON o paralizado 1d4 rondas."
+  ]
+ },
+ {
+  "id": "miconido",
+  "nombre": "Micónido",
+  "ca": 13,
+  "pg": 15,
+  "al": "N",
+  "nv": 3,
+  "desc": "Humanoides con cuerpos esponjosos y setas venenosas sobre sus cabezas.",
+  "stats": "CA 13, PG 15, ATQ 2 golpe +2 (1d6), MV cerca, F +2, D -1, C +2, I +0, S +1, Ca +0, AL N, NV 3",
+  "rasgos": [
+   "Cegado por el sol. Cegado bajo luz brillante.",
+   "Telepático. Habla mentalmente con criaturas a una distancia de doble cerca."
+  ]
+ },
+ {
+  "id": "mimeto",
+  "nombre": "Mimeto",
+  "ca": 12,
+  "pg": 23,
+  "al": "N",
+  "nv": 5,
+  "desc": "Bestias que asemejan objetos cotidianos.",
+  "stats": "CA 12, PG 23, ATQ 2 mordisco +5 (1d8 + adherir), MV cerca, F +2, D +0, C +1, I -2, S +0, Ca -3, AL N, NV 5",
+  "rasgos": [
+   "Adherir. CD 15 FUE o se adhiere al objetivo; impacto automático con el mordisco. CD 15 FUE en turno para retirarlo."
+  ]
+ },
+ {
+  "id": "minotauro",
+  "nombre": "Minotauro",
+  "ca": 14,
+  "pg": 34,
+  "al": "C",
+  "nv": 7,
+  "desc": "Feroces hombres-toro con pezuñas y cuernos curvos. Viven en túneles laberínticos.",
+  "stats": "CA 14 (cota de malla), PG 34, ATQ 2 gran hacha +6 (1d10) y 1 cuernos +6 (1d12), MV cerca, F +4, D +1, C +3, I +1, S +2, Ca +1, AL C, NV 7",
+  "rasgos": [
+   "Carga. En lugar de atacar, mueve hasta doble cerca en línea recta y 1 ATQ de cuernos. Daño x2."
+  ]
+ },
+ {
+  "id": "mole-sombria",
+  "nombre": "Mole Sombría",
+  "ca": 14,
+  "pg": 28,
+  "al": "N",
+  "nv": 6,
+  "desc": "Una bestia insectoide y corpulenta con mandíbulas largas, cuatro ojos y brazos gruesos cubiertos de cerdas.",
+  "stats": "CA 14, PG 28, ATQ 2 garra +5 (1d8) y 1 mandíbula +5 (1d10), MV cerca (excavar), F +4, D +1, C +1, I -3, S +1, Ca -3, AL N, NV 6",
+  "rasgos": [
+   "Desconcertar. Las criaturas hasta cerca que vean los ojos del bruto de las cavernas, CD 12 CAR al inicio de su turno o quedan aturdidas y no pueden realizar acciones."
+  ]
+ },
+ {
+  "id": "momia",
+  "nombre": "Momia",
+  "ca": 13,
+  "pg": 47,
+  "al": "C",
+  "nv": 10,
+  "desc": "Un muerto desecado y envuelto en lino. Fue creado mediante un intrincado ritual de embalsamamiento utilizado únicamente con los guerreros o gobernantes más dignos",
+  "stats": "CA 13, PG 47, ATQ 3 toque de podredumbre +8 (1d10 + necrosis), MV cerca, F +3, D +0, C +2, I +3, S +2, Ca +3, AL C, NV 10",
+  "rasgos": [
+   "No-muerto supremo. Inmune a las pruebas de moral. Solo recibe daño de fuentes mágicas.",
+   "Desecado. Puede recibir daño por fuego. Recibe x2 de daño por él.",
+   "Necrosis. CD 15 CON o cae a 0 PG. Los conjuros de curación requieren una CD 15 para ser lanzados sobre el objetivo mientras esté afectado por la necrosis."
+  ]
+ },
+ {
+  "id": "monstruo-corrosivo",
+  "nombre": "Monstruo Corrosivo",
+  "ca": 13,
+  "pg": 19,
+  "al": "N",
+  "nv": 4,
+  "desc": "Un insecto de color marrón fango tan grande como un lobo con dos antenas plumosas. Consume metal.",
+  "stats": "CA 13, PG 19, ATQ 2 garra +3 (1d6), MV cerca (trepar), F +2, D +3, C +1, I -3, S +1, Ca -3, AL N, NV 4",
+  "rasgos": [
+   "Corrosivo. El metal que toque al monstruo del óxido es destruido con un resultado de 1-3 en 1d6."
+  ]
+ },
+ {
+  "id": "mordanticus-el-descarnado",
+  "nombre": "Mordanticus el Descarnado",
+  "ca": 17,
+  "pg": 89,
+  "al": "N",
+  "nv": 19,
+  "desc": "Una momia-liche sin apenas carne y piel que porta una corona engastada con nueve gemas brillantes. Antaño líder de la antigua orden mágica de Gehemna, Mordanticus ahora vive en secreto dentro del santuario del archimago reinante de Gehemna. Ha servido como asesor e historiador durante siglos, pero un encantamiento perdurable le impide hablar de dos temas: sus orígenes y el Oráculo de los Diez Ojos.",
+  "stats": "CA 17, PG 89, ATQ 1 toque de podredumbre +8 (1d10 + necrosis) y 3 conjuro +8, MV cerca, F +4, D +4, C +4, I +5, S +4, Ca +5, AL N, NV 19",
+  "rasgos": [
+   "No muerto legendario. Inmune a las pruebas de moral. Solo recibe daño de fuentes mágicas. Los conjuros hostiles lanzados contra Mordanticus requieren una CD 18 para ser lanzados.",
+   "Corona de Gehemna. 3/día, hace que un conjuro que esté siendo lanzado hasta lejos falle.",
+   "Filacteria. No puede ser asesinado mientras su recipiente espiritual (un diamante) esté intacto.",
+   "Necrosis. CD 15 CON o cae a 0 PG. Los conjuros de curación requieren una CD 15 para ser lanzados sobre el objetivo mientras esté afectado por la necrosis.",
+   "Absorber (Conjuro INT). CD 13. Cerca, un objetivo. El objetivo pierde la capacidad de lanzar un conjuro (aleatorio) hasta completar un descanso, y Mordanticus recupera un conjuro perdido del mismo nivel o inferior.",
+   "Desterrar (Conjuro INT). CD 14. Todas las criaturas extradimensionales hasta cerca, CD 15 CAR o son enviadas de vuelta a sus planos de origen.",
+   "Explosión (Conjuro INT). CD 14. Una criatura a una distancia cerca recibe 5d8 de daño.",
+   "Fase (Conjuro INT). CD 13. Uno mismo. Se teletransporta hasta una milla.",
+   "Nombre Verdadero (Conjuro INT). CD 15. Cerca. Aprende el Nombre Verdadero del objetivo.",
+   "Vincular (Conjuro INT). CD 12. Un humanoide a una distancia lejos queda paralizado 1d4 rondas."
+  ]
+ },
+ {
+  "id": "murcielago-gigante",
+  "nombre": "Murciélago Gigante",
+  "ca": 12,
+  "pg": 9,
+  "al": "N",
+  "nv": 2,
+  "desc": "Mamífero correoso del tamaño de un águila con gusto por la carne.",
+  "stats": "CA 12, PG 9, ATQ 1 mordisco +2 (1d6), MV cerca (volar), F -1, D +2, C +0, I -3, S +1, Ca -3, AL N, NV 2",
+  "rasgos": []
+ },
+ {
+  "id": "murcielagos-enjambre",
+  "nombre": "Murciélagos, Enjambre",
+  "ca": 12,
+  "pg": 18,
+  "al": "N",
+  "nv": 4,
+  "desc": "Una nube de murciélagos chillones y sedientos de sangre.",
+  "stats": "CA 12, PG 18, ATQ 3 mordisco +2 (1d6), MV cerca (volar), F -3, D +2, C +0, I -3, S +1, Ca -3, AL N, NV 4",
+  "rasgos": []
+ },
+ {
+  "id": "naga",
+  "nombre": "Naga",
+  "ca": 16,
+  "pg": 43,
+  "al": "C",
+  "nv": 9,
+  "desc": "Cobras de 3m de altura que usan magia. Antaño una especie dominante, ahora son raras y solitarias.",
+  "stats": "CA 16, PG 43, ATQ 2 mordisco +7 (2d6 + veneno) y 1 conjuro +7, MV cerca (trepar), F +4, D +1, C +3, I +2, S +2, Ca +4, AL C, NV 9",
+  "rasgos": [
+   "Veneno. CD 15 CON o paralizado 1d4 rondas.",
+   "Agonía (Conjuro CAR). CD 14. Un objetivo hasta cerca recibe 3d8 de daño.",
+   "Hipnotizar (Conjuro CAR). CD 13. Concentración. Un objetivo hasta cerca que pueda ver a la naga queda estupefacto e indefenso durante la duración.",
+   "Susurros (Conjuro de Ca). CD 12. Los conjuros lanzados contra un objetivo hasta cerca tienen una CD 9 durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "naga-osea",
+  "nombre": "Naga Ósea",
+  "ca": 13,
+  "pg": 31,
+  "al": "C",
+  "nv": 6,
+  "desc": "Cáscaras esqueléticas y sin mente de nagas reanimadas mediante hechicería.",
+  "stats": "CA 13, PG 31, ATQ 2 mordisco +5 (2d6), MV cerca (excavar, trepar), F +3, D +2, C +4, I -3, S +0, Ca +4, AL C, NV 6",
+  "rasgos": [
+   "No-muerto mayor. Inmune a las pruebas de moral. Solo recibe daño de plata o fuentes mágicas."
+  ]
+ },
+ {
+  "id": "necrario",
+  "nombre": "Necrario",
+  "ca": 11,
+  "pg": 20,
+  "al": "C",
+  "nv": 4,
+  "desc": "Necrófagos mayores que conservan la inteligencia que tenían en vida.",
+  "stats": "CA 11, PG 20, ATQ 2 garra +4 (1d8 + parálisis), MV cerca, F +3, D +1, C +2, I +0, S +0, Ca +2, AL C, NV 4",
+  "rasgos": [
+   "No muerto. Inmune a las pruebas de moral.",
+   "Hedor a carroña. Las criaturas vivas CD 12 CON la primera vez que estén hasta cerca del necrario o sufren desventaja en ataques y lanzamientos de conjuros durante 5 rondas.",
+   "Parálisis. CD 12 CON o paralizado 1d4 rondas."
+  ]
+ },
+ {
+  "id": "obe-ixx-de-azarumme",
+  "nombre": "Obe-Ixx de Azarumme",
+  "ca": 18,
+  "pg": 76,
+  "al": "C",
+  "nv": 16,
+  "desc": "Una mujer pálida y de rasgos afilados con una armadura de placas translúcida fabricada con quitina de escorpión gigante. Obe-Ixx, hija de Azarumme, surgió de las tribus bárbaras prehistóricas de Tal-Yool para conquistar todo a su paso. Un día, se plantó ante los escalones de un zigurat de obsidiana en lo profundo de la selva sin caminos. Cuarenta noches después, Obe-Ixx emergió como la reina vampiresa, la sed de sangre hecha carne. Su dinastía se levantaría y caería una y otra vez a lo largo de los milenios venideros.",
+  "stats": "CA 18 (+3 armadura de placas), PG 76, ATQ 4 gran espada (cerca) +11 (1d12 + 2 + propiedades de Mordisco Lunar) y 1 mordisco +9 (1d8 + drenaje de sangre) y 1 encantar, MV cerca (trepar, volar), F +5, D +3, C +4, I +3, S +4, Ca +5, AL C, NV 16",
+  "rasgos": [
+   "No muerto legendario. Inmune a las pruebas de moral. Solo recibe daño de fuentes mágicas. Los conjuros hostiles lanzados contra Obe-Ixx requieren una CD 18 para ser lanzados.",
+   "Cambio de forma. En lugar de atacar, se transforma en un murciélago gigante, huargo o regresa a su forma normal.",
+   "Drenaje de sangre. Obe-Ixx sana 2d8 PG, el objetivo pierde 1d6 CON. Al llegar a 0 CON, el objetivo muere y se alza como un vampiro leal o un engendro vampírico (Obe-Ixx elige).",
+   "Encantar. Un objetivo humanoide que pueda ver a Obe-Ixx hasta cerca, CD 15 CAR o queda bajo el control de Obe-Ixx durante 1d4 días.",
+   "Propiedades de Mordisco Lunar. Gran espada +2, arma arrojadiza, regresa tras ser lanzada. Los conjuros para sanar el daño que inflige requieren una CD 15 para ser lanzados.",
+   "Reina Vampiresa. Debe dormir en su sarcófago al menos una vez por ciclo lunar o pierde 2d8 PG por día que no puede sanar hasta que duerma en el sarcófago. Recibe 3d8 de daño cada ronda mientras esté bajo la luz solar directa. No puede ser asesinada a menos que se le atraviese el corazón mientras está a 0 PG con una estaca de madera tallada de un árbol de la selva de Tal-Yool."
+  ]
+ },
+ {
+  "id": "ogro",
+  "nombre": "Ogro",
+  "ca": 9,
+  "pg": 30,
+  "al": "C",
+  "nv": 6,
+  "desc": "Un bruto macizo y simplón con colmillos y complexión pesada. A menudo se impone sobre goblins y orcos.",
+  "stats": "CA 9, PG 30, ATQ 2 gran garrote +6 (2d6), MV cerca, F +4, D -1, C +3, I -2, S -2, Ca -2, AL C, NV 6",
+  "rasgos": []
+ },
+ {
+  "id": "oni",
+  "nombre": "Oni",
+  "ca": 11,
+  "pg": 33,
+  "al": "C",
+  "nv": 7,
+  "desc": "Ogros demonio astutos , son hechiceros con pelo blanco greñudo, piel azul y ojos amarillos.",
+  "stats": "CA 11, PG 33, ATQ 1 guja (cerca) +6 (1d10) o 1 conjuro +5, MV cerca, F +5, D +1, C +2, I +2, S +1, Ca +3, AL C, NV 7",
+  "rasgos": [
+   "Cambio de forma. En lugar de atacar, se transforma en cualquier humanoide o regresa a su forma original.",
+   "Desvanecer (Conjuro CAR). CD 13. Uno mismo. Se vuelve invisible durante 1d4 rondas.",
+   "Escarcha infernal (Conjuro CAR). CD 13. Todos los que estén dentro de un área de tamaño “cerca” que se extienda desde el oni reciben 3d6 de daño.",
+   "Niebla (Conjuro CAR). CD 13. Uno mismo. Se convierte en niebla que puede volar hasta doble cerca. Dura 2d4 rondas."
+  ]
+ },
+ {
+  "id": "orco",
+  "nombre": "Orco",
+  "ca": 15,
+  "pg": 4,
+  "al": "C",
+  "nv": 1,
+  "desc": "Un humanoide alto y robusto, con colmillos, de piel gris y orejas puntiagudas.",
+  "stats": "CA 15 (cota de malla + escudo), PG 4, ATQ 1 gran hacha +2 (1d8), MV cerca, F +2, D +0, C +0, I -1, S +0, Ca -1, AL C, NV 1",
+  "rasgos": [
+   "Furia. 1/día, inmune a las pruebas de moral, +1d4 de daño (3 rondas)."
+  ]
+ },
+ {
+  "id": "orco-caudillo",
+  "nombre": "Orco, Caudillo",
+  "ca": 14,
+  "pg": 19,
+  "al": "C",
+  "nv": 4,
+  "desc": "Un orco imponente con cicatrices que se entrecruzan por todo su cuerpo.",
+  "stats": "CA 14 (cota de malla), PG 19, ATQ 2 gran hacha +4 (1d10), MV cerca, F +2, D +1, C +1, I -1, S +0, Ca -1, AL C, NV 4",
+  "rasgos": [
+   "Furia. 1/día, inmune a las pruebas de moral, +1d4 de daño (3 rondas)."
+  ]
+ },
+ {
+  "id": "osgo",
+  "nombre": "Osgo",
+  "ca": 13,
+  "pg": 14,
+  "al": "C",
+  "nv": 3,
+  "desc": "Goblinoide bruto con orejas de murciélago, cubierto de pelaje marrón.",
+  "stats": "CA 13 (cuero + escudo), PG 14, ATQ 2 maza de púas +3 (1d6), MV cerca, F +3, D +0, C +1, I -1, S +0, Ca -2, AL C, NV 3",
+  "rasgos": [
+   "Sigiloso. Ventaja en las pruebas para escabullirse y esconderse."
+  ]
+ },
+ {
+  "id": "oso-lechuza",
+  "nombre": "Oso Lechuza",
+  "ca": 13,
+  "pg": 30,
+  "al": "N",
+  "nv": 6,
+  "desc": "Osos malhumorados con ojos de lechuza, pico y plumas.",
+  "stats": "CA 13, PG 30, ATQ 2 garra +5 (1d10), MV cerca (trepar), F +4, D +1, C +3, I -2, S +2, Ca -3, AL N, NV 6",
+  "rasgos": [
+   "Destrozar. Inflige un dado de daño adicional si impacta al mismo objetivo con ambas garras."
+  ]
+ },
+ {
+  "id": "oso-pardo",
+  "nombre": "Oso Pardo",
+  "ca": 13,
+  "pg": 25,
+  "al": "N",
+  "nv": 5,
+  "desc": "Mamífero corpulento y peludo con garras tan largas como un dedo.",
+  "stats": "CA 13, PG 25, ATQ 2 garra +4 (1d8), MV cerca (trepar), F +4, D +1, C +3, I -2, S +1, Ca -2, AL N, NV 5",
+  "rasgos": [
+   "Destrozar. Inflige un dado de daño adicional si impacta al mismo objetivo con ambas garras."
+  ]
+ },
+ {
+  "id": "oso-polar",
+  "nombre": "Oso Polar",
+  "ca": 13,
+  "pg": 34,
+  "al": "N",
+  "nv": 7,
+  "desc": "Un feroz oso blanco que prospera en entornos árticos.",
+  "stats": "CA 13, PG 34, ATQ 2 garra +6 (2d6), MV cerca (trepar), F +4, D +1, C +3, I -2, S +1, Ca -2, AL N, NV 7",
+  "rasgos": [
+   "Destrozar. Inflige un dado de daño adicional si impacta al mismo objetivo con ambas garras.",
+   "Pelaje espeso. Inmune al frío."
+  ]
+ },
+ {
+  "id": "otyugh",
+  "nombre": "Otyugh",
+  "ca": 13,
+  "pg": 35,
+  "al": "N",
+  "nv": 7,
+  "desc": "Bestias rechonchas de tres patas con tentáculos punzantes y bocas inmensas. Son atraídas por la podredumbre y la inmundicia.",
+  "stats": "CA 13, PG 35, ATQ 2 tentáculo +5 (1d8) y 1 mordisco +5 (1d10 y enfermedad), MV cerca, F +4, D -1, C +4, I -2, S +0, Ca -3, AL N, NV 7",
+  "rasgos": [
+   "Enfermedad. CD 15 CON o infectado. CD 15 CON cada día o pierde 1d6 PG (no se pueden curar). Termina con un éxito en la prueba."
+  ]
+ },
+ {
+  "id": "pantera",
+  "nombre": "Pantera",
+  "ca": 14,
+  "pg": 14,
+  "al": "N",
+  "nv": 3,
+  "desc": "Felinos grandes y ágiles de pelaje negro. Cazadores sigilosos.",
+  "stats": "CA 14, PG 3 (14), ATQ 2 desgarrar +3 (1d6), MV cerca (trepar), F +3, D +4, C +1, I -2, S +1, Ca -3, AL N, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "pegaso",
+  "nombre": "Pegaso",
+  "ca": 12,
+  "pg": 15,
+  "al": "N",
+  "nv": 3,
+  "desc": "Caballos alados de porte noble y pelaje blanco perlado.",
+  "stats": "CA 12, PG 15, ATQ 2 pezuñas +3 (1d6), MV doble cerca (volar), F +3, D +2, C +2, I -3, S +1, Ca +0, AL N, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "pesadilla",
+  "nombre": "Pesadilla",
+  "ca": 13,
+  "pg": 29,
+  "al": "C",
+  "nv": 6,
+  "desc": "Caballos de guerra negros con crines, pezuñas y ojos llameantes.",
+  "stats": "CA 13, PG 29, ATQ 2 pezuñas +5 (1d8), MV doble cerca (volar), F +3, D +3, C +2, I -1, S +1, Ca -2, AL C, NV 6",
+  "rasgos": [
+   "Resistencia. La pesadilla y su jinete son inmunes al fuego"
+  ]
+ },
+ {
+  "id": "piranas-bancada",
+  "nombre": "Pirañas, Bancada",
+  "ca": 12,
+  "pg": 13,
+  "al": "N",
+  "nv": 3,
+  "desc": "Un banco de peces plateados y planos con colmillos feroces.",
+  "stats": "CA 12, PG 13, ATQ 2 mordisco +2 (1d6), MV cerca (nadar), F -2, D +2, C +0, I -3, S +0, Ca -3, AL N, NV 3",
+  "rasgos": [
+   "Salvaje. Ventaja en los ataques contra criaturas que estén por debajo de la mitad de sus PG."
+  ]
+ },
+ {
+  "id": "pirata",
+  "nombre": "Pirata",
+  "ca": 12,
+  "pg": 4,
+  "al": "C",
+  "nv": 1,
+  "desc": "Canallas marineros que viven para robar y amasar tesoros.",
+  "stats": "CA 12 (cuero), PG 4, ATQ 1 alfanje +1 (1d6) o 1 daga (cerca/lejos) +1 (1d4), MV cerca, F +1, D +1, C +0, I +0, S +0, Ca +0, AL C, NV 1",
+  "rasgos": []
+ },
+ {
+  "id": "plasta-ocre",
+  "nombre": "Plasta Ocre",
+  "ca": 9,
+  "pg": 20,
+  "al": "N",
+  "nv": 4,
+  "desc": "Un charco anaranjado de cieno tembloroso.",
+  "stats": "CA 9, PG 20, ATQ 2 tentáculo +3 (1d6), MV cerca (trepar), F +2, D -1, C +2, I -4, S -3, Ca -4, AL N, NV 4",
+  "rasgos": [
+   "Dividirse. Si es cortado se divide en dos limos más pequeños (divide los PG restantes). Puede dividirse cuatro veces."
+  ]
+ },
+ {
+  "id": "plesiosaurio",
+  "nombre": "Plesiosaurio",
+  "ca": 13,
+  "pg": 30,
+  "al": "N",
+  "nv": 12,
+  "desc": "Reptiles acuáticos del tamaño de un elefante. Cuentan con aletas, un cuello largo y una buena hilera de dientes.",
+  "stats": "CA 13, PG 30, ATQ 2 mordisco +5 (2d8), MV doble cerca (nadar), F +4, D +3, C +3, I -3, S +1, Ca -3, AL N, NV 12",
+  "rasgos": []
+ },
+ {
+  "id": "profundo",
+  "nombre": "Profundo",
+  "ca": 13,
+  "pg": 10,
+  "al": "C",
+  "nv": 2,
+  "desc": "Gente-pez anfibia y sectaria con ojos bulbosos. Acechan en aguas profundas y cavernas sin sol.",
+  "stats": "CA 13, PG 10, ATQ 2 lanza (cerca/lejos) +2 (1d6), MV cerca (nadar), F +2, D +1, C +1, I -2, S +0, Ca -2, AL C, NV 2",
+  "rasgos": [
+   "Ceguera solar. Cegado bajo luz brillante."
+  ]
+ },
+ {
+  "id": "pterodactilo",
+  "nombre": "Pterodáctilo",
+  "ca": 14,
+  "pg": 20,
+  "al": "N",
+  "nv": 4,
+  "desc": "Pico largo y alas anchas. Pueden llevarse a un humano.",
+  "stats": "CA 14, PG 20, ATQ 2 picotazo +4 (1d8 + agarre), MV doble c. (volar), F +2, D +4, C +2, I -2, S +1, Ca -3, AL N, NV 4",
+  "rasgos": [
+   "Agarre. CD 15 FUE o agarrado. CD 15 FUE en el turno para liberarse."
+  ]
+ },
+ {
+  "id": "pudin-negro",
+  "nombre": "Pudin Negro",
+  "ca": 9,
+  "pg": 30,
+  "al": "N",
+  "nv": 6,
+  "desc": "Una masa de lodo negro y gélido como el hielo.",
+  "stats": "CA 9, PG 30, ATQ 3 tentáculo +4 (2d6), MV cerca (trepar), F +2, D -1, C +3, I -4, S -3, Ca -4, AL N, NV 6",
+  "rasgos": [
+   "Resistencia. Solo recibe daño del fuego.",
+   "Corrosivo. La madera o el metal que toque el limo se disuelve con un resultado de 1-3 en un d6."
+  ]
+ },
+ {
+  "id": "pulpo-gigante",
+  "nombre": "Pulpo Gigante",
+  "ca": 13,
+  "pg": 23,
+  "al": "N",
+  "nv": 5,
+  "desc": "Pulpo tan grande como un barco velero.",
+  "stats": "CA 13, PG 23, ATQ 2 tentáculo (cerca) +4 (1d8 + agarrar), MV cerca (nadar), F +3, D +3, C +1, I -2, S +1, Ca -3, AL N, NV 5",
+  "rasgos": [
+   "Agarrar. CD 15 FUE o queda inmovilizado. El tentáculo impacta automáticamente cada ronda. CD 15 FUE en turno para liberarse.",
+   "Tinta. En lugar de atacar, una nube de tinta ciega a todos hasta cerca durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "quimera",
+  "nombre": "Quimera",
+  "ca": 16,
+  "pg": 49,
+  "al": "C",
+  "nv": 10,
+  "desc": "Una bestia monstruosa con cuerpo mitad cabra y mitad león, amplias alas de dragón y las cabezas de una cabra, un león y un dragón.",
+  "stats": "CA 16, PG 49, ATQ 4 desgarrar +7 (2d8) y 1 aliento de fuego, MV doble cerca (volar), F +5, D +4, C +4, I -3, S +2, Ca -1, AL C, NV 10",
+  "rasgos": [
+   "Aliento de fuego. Llena un área de tamaño “cerca” que se extiende desde la quimera. CD 15 DES o 4d6 de daño."
+  ]
+ },
+ {
+  "id": "rakshasa",
+  "nombre": "Rakshasa",
+  "ca": 16,
+  "pg": 39,
+  "al": "C",
+  "nv": 8,
+  "desc": "Ilusionistas demoníacos cuya verdadera forma es la de un gran felino de aspecto humanoide con las manos al revés.",
+  "stats": "CA 16, PG 39, ATQ 2 garra +6 (1d8), MV cerca, F +1, D +3, C +3, I +3, S +3, Ca +4, AL C, NV 8",
+  "rasgos": [
+   "Resistencia. Solo recibe daño de fuentes mágicas. Inmune a conjuros hostiles del círculo 3º o inferior.",
+   "Mesmerismo. Puede leer las mentes de todas las criaturas hasta cerca. Puede adoptar instantáneamente la apariencia ilusoria de cualquier humanoide.",
+   "Debilidad. Un virote de ballesta bajo los efectos del conjuro arma sagrada mata al rakshasa."
+  ]
+ },
+ {
+  "id": "rana-gigante",
+  "nombre": "Rana Gigante",
+  "ca": 12,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Ranas del tamaño de un humano con piel verrugosa y lenguas largas y pegajosas.",
+  "stats": "CA 12, PG 10, ATQ 1 lengua y 1 mordisco +2 (1d6), MV cerca (nadar), F +2, D +2, C +1, I -3, S +0, Ca -3, AL N, NV 2",
+  "rasgos": [
+   "Lengua. 1 criatura a una distancia cerca, CD 12 DES o es arrastrada a una distancia cuerpo a cuerpo."
+  ]
+ },
+ {
+  "id": "rata",
+  "nombre": "Rata",
+  "ca": 10,
+  "pg": 1,
+  "al": "N",
+  "nv": 0,
+  "desc": "Roedores desgarbados que portan la peste e infestan lugares subterráneos.",
+  "stats": "CA 10, PG 1, ATQ 1 mordisco +0 (1 + enfermedad), MV cerca, F -3, D +0, C +1, I -3, S +1, Ca -3, AL N, NV 0",
+  "rasgos": [
+   "Enfermedad. CD 9 CON o 1d4 de daño a CON (no se puede curar mientras se esté enfermo). Repetir la prueba una vez al día; termina con un éxito. Muere al llegar a 0 CON."
+  ]
+ },
+ {
+  "id": "rata-atroz",
+  "nombre": "Rata Atroz",
+  "ca": 12,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Ratas salvajes del tamaño de un niño, erizadas de crestas óseas en la cara y la columna.",
+  "stats": "CA 12, PG 10, ATQ 1 mordisco +2 (1d6 + enfermedad), MV cerca, F +1, D +2, C +1, I -2, S +1, Ca -2, AL N, NV 2",
+  "rasgos": [
+   "Enfermedad. CD 12 CON o 1d4 de daño a CON (no se puede curar mientras se esté enfermo). Repetir la prueba una vez al día; termina con un éxito. Muere al llegar a 0 CON."
+  ]
+ },
+ {
+  "id": "rata-gigante",
+  "nombre": "Rata Gigante",
+  "ca": 11,
+  "pg": 5,
+  "al": "N",
+  "nv": 1,
+  "desc": "Ratas astutas tan grandes como gatos. Pelaje sarnoso y colas como de gusano.",
+  "stats": "CA 11, PG 5, ATQ 1 mordisco +1 (1d4 + enfermedad), MV cerca, F -2, D +1, C +1, I -2, S +1, Ca -2, AL N, NV 1",
+  "rasgos": [
+   "Enfermedad. CD 12 CON o 1d4 de daño a CON (no se puede curar mientras se esté enfermo). Repetir la prueba una vez al día; termina con un éxito. Muere al llegar a 0 CON."
+  ]
+ },
+ {
+  "id": "ratas-enjambre",
+  "nombre": "Ratas, Enjambre",
+  "ca": 10,
+  "pg": 28,
+  "al": "N",
+  "nv": 6,
+  "desc": "Una marea chillona de ratas que muerden y arañan.",
+  "stats": "CA 10, PG 28, ATQ 4 mordisco +0 (1 + enfermedad), MV cerca, F -3, D +0, C +1, I -3, S +1, Ca -3, AL N, NV 6",
+  "rasgos": [
+   "Enfermedad. CD 9 CON o 1d4 de daño a CON (no se puede curar mientras se esté enfermo). Repetir la prueba una vez al día; termina con un éxito. Muere al llegar a 0 CON."
+  ]
+ },
+ {
+  "id": "rathgamnon",
+  "nombre": "Rathgamnon",
+  "ca": 17,
+  "pg": 89,
+  "al": "L",
+  "nv": 19,
+  "desc": "Un león de color blanco perlado con alas emplumadas que mide seis metros de altura. Rathgamnon es el sirviente más poderoso de Madeera, el pacto; sus ojos vacíos ven hasta las profundidades del tiempo y el espacio. Pasa toda la eternidad observando el giro de las estrellas desde la montaña más alta del reino de los mortales, esperando las alineaciones celestiales que profetizan épocas de bienestar y miseria, cambios titánicos en el equilibrio del poder en el cosmos o amenazas a las leyes de la propia realidad.",
+  "stats": "CA 17, PG 89, ATQ 2 desgarrar (cerca) +9 (2d10) y 2 conjuro +8, MV doble cerca (volar), F +5, D +3, C +4, I +5, S +6, Ca +5, AL L, NV 19",
+  "rasgos": [
+   "Legendario. Solo recibe daño de fuentes mágicas. Los conjuros hostiles contra Rathgamnon requieren una CD 18 para lanzarse.",
+   "Rugido. En lugar de atacar, todas las criaturas que puedan oírle hasta lejos deben superar una CD 18 CAR o quedarán ciegas y mudas durante 1d4 días.",
+   "Abjurar (Conjuro SAB). CD 13. Lanzador. Termina cualquier efecto mágico hostil que afecte a Rathgamnon.",
+   "Abolir (Conjuro SAB). CD 13. Un objetivo a una distancia lejos recibe 5d8 de daño.",
+   "Anclar (Conjuro SAB). CD 14. Un objetivo a una distancia lejos debe superar una CD 18 FUE o quedará atado y anclado por cadenas de runas doradas durante 1d4 rondas.",
+   "Detener el tiempo (Conjuro SAB). CD 15. Lanzador. El tiempo se congela para todos excepto para Rathgamnon durante 1d4 rondas. Todo lo que ocurra durante la congelación del tiempo sucede simultáneamente cuando el conjuro termine.",
+   "Portal (Conjuro SAB). CD 14. Abre un portal en un punto a rango cerca hacia otra ubicación en cualquier plano. Dura 1d6 rondas o hasta que sea descartado.",
+   "Portento (Conjuro SAB). CD 14. Dura 2d4 rondas. Un objetivo hasta cerca tiene ventaja o desventaja en todas sus tiradas de ataque y pruebas."
+  ]
+ },
+ {
+  "id": "remorhaz",
+  "nombre": "Remorhaz",
+  "ca": 16,
+  "pg": 47,
+  "al": "N",
+  "nv": 10,
+  "desc": "Ciempiés gigantes de color azul, con capuchones en el cuello y púas incandescentes en el lomo. Habitan en climas árticos.",
+  "stats": "CA 16, PG 47, ATQ 3 mordisco +7 (2d6 + tragar), MV cerca (excavar), F +5, D +1, C +2, I -3, S +1, Ca -3, AL N, NV 10",
+  "rasgos": [
+   "Resistencia. Inmune al frío y al fuego.",
+   "Derretir. Los objetos metálicos no mágicos que toquen al remorhaz se derriten con un resultado de 1-3 en un d6.",
+   "Tragar. Con un resultado natural de 18-20 en la tirada de ataque, el objetivo es tragado. Oscuridad total en el interior y 2d10 de daño por ronda. El remorhaz regurgita a todos los tragados si recibe al menos 20 de daño en una sola ronda en el interior de su garganta."
+  ]
+ },
+ {
+  "id": "rinoceronte",
+  "nombre": "Rinoceronte",
+  "ca": 14,
+  "pg": 25,
+  "al": "N",
+  "nv": 5,
+  "desc": "Mamíferos cuadrúpedos de piel gris con un único cuerno en el hocico. Habitan en las praderas.",
+  "stats": "CA 14, PG 25, ATQ 2 cuerno +4 (1d8), MV cerca, F +4, D -1, C +3, I -3, S +0, Ca -3, AL N, NV 5",
+  "rasgos": [
+   "Carga. Se mueve hasta doble cerca en línea recta y realiza 1 ataque de cuerno. Si impacta, inflige daño x3."
+  ]
+ },
+ {
+  "id": "roc",
+  "nombre": "Roc",
+  "ca": 15,
+  "pg": 69,
+  "al": "N",
+  "nv": 15,
+  "desc": "Halcones del tamaño de un dragón que anidan en montañas remotas.",
+  "stats": "CA 15, PG 69, ATQ 4 desgarrar +9 (2d10 + agarrar), MV doble cerca (volar), F +5, D +3, C +2, I -2, S +2, Ca -2, AL N, NV 15",
+  "rasgos": [
+   "Agarrar. CD 18 FUE o el objetivo queda apresado. CD 18 FUE en su turno para liberarse."
+  ]
+ },
+ {
+  "id": "sabueso-infernal",
+  "nombre": "Sabueso Infernal",
+  "ca": 13,
+  "pg": 19,
+  "al": "C",
+  "nv": 4,
+  "desc": "Lebreles negros con ojos rojos y mandíbulas que gotean llamas.",
+  "stats": "CA 13, PG 19, ATQ 2 mordisco +4 (1d8) o 1 aliento de fuego, MV doble cerca, F +2, D +1, C +1, I -1, S +1, Ca -3, AL C, NV 4",
+  "rasgos": [
+   "Resistencia. Inmune al fuego.",
+   "Aliento de fuego. Llena un cubo de tamaño cerca que se extiende desde el sabueso infernal. CD 15 DES o 3d8 de daño. No puede usarse de nuevo durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "sacerdote",
+  "nombre": "Sacerdote",
+  "ca": 15,
+  "pg": 23,
+  "al": "L",
+  "nv": 5,
+  "desc": "Un respetado miembro del clero que dirige ceremonias y ritos sagrados.",
+  "stats": "CA 15 (cota de malla + escudo), PG 23, ATQ 2 maza +3 (1d6) o 1 conjuro +3, MV cerca, F +1, D +0, C +1, I +0, S +2, Ca +1, AL L, NV 5",
+  "rasgos": [
+   "Llama sagrada (Conjuro SAB). CD 13. Lanzador. Las armas se prenden en llamas mágicas e infligen 1d6 de daño adicional durante 5 rondas.",
+   "Reprender (Conjuro SAB). CD 13. Concentración. Las criaturas caóticas no pueden atacar al sacerdote ni entrar en una distancia cerca mientras dure el efecto.",
+   "Toque de curación (Conjuro SAB). CD 11. Cura a una criatura a una distancia cuerpo a cuerpo 2d4 PG.",
+   "Ungir (Conjuro SAB). CD 12. Cuerpo a cuerpo. Un arma o armadura se convierte en una versión mágica +2 durante 10 rondas."
+  ]
+ },
+ {
+  "id": "sacerdotisa-drow",
+  "nombre": "Sacerdotisa Drow",
+  "ca": 16,
+  "pg": 28,
+  "al": "C",
+  "nv": 6,
+  "desc": "Una drow escultural con una corona de telarañas de metal y una mirada despótica.",
+  "stats": "CA 16 (cota de malla de mithral), PG 28, ATQ 3 látigo de serpiente (cerca) +4 (1d8 veneno) o 1 conjuro +4, MV cerca, F +2, D +3, C +1, I +3, S +4, Ca +3, AL C, NV 6",
+  "rasgos": [
+   "Veneno. CD 15 CON o paralizado durante 1d4 rondas..",
+   "Cegado por el sol. Cegado bajo luz brillante.",
+   "Apagar (Conjuro SAB). CD 12. Extingue todas las fuentes de luz (incluso mágicas, rango cerca.",
+   "Invocar arañas (Conjuro SAB). CD 14. Invoca 2d4 arañas gigantes a rango cerca. Durante 5 rondas.",
+   "Telaraña (Conjuro SAB). CD 13. Llena de telarañas un área de tamaño “cerca” dentro de rango lejos, inmoviliza a todos dentro durante 5 rondas. Prueba CD 15 FUE en tu turno para liberarse."
+  ]
+ },
+ {
+  "id": "saga-forestal",
+  "nombre": "Saga Forestal",
+  "ca": 14,
+  "pg": 28,
+  "al": "C",
+  "nv": 6,
+  "desc": "Ojos oscuros como noches sin luna, piel de madera podrida, cabello de raíces y enredaderas enmarañadas.",
+  "stats": "CA 14, PG 28, ATQ 2 garra +4 (1d8) o 1 beber dolor, MV cerca, F +3, D +2, C +1, I +1, S +2, Ca +3, AL C, NV 6",
+  "rasgos": [
+   "Beber dolor. Distancia cerca. CD 12 CAR para infligir 2d4 de daño a una criatura; recupera esa misma cantidad de PG.",
+   "Cambio de forma. Cambia instantáneamente para parecerse a cualquier otro humanoide.",
+   "Las sagas marinas moran en cuevas oceánicas y grutas húmedas. Las sagas nocturnas se ven atraídas por los lugares de depravación y miseria. Las sagas forestales se pudren en bosques profundos y pantanosos."
+  ]
+ },
+ {
+  "id": "saga-marina",
+  "nombre": "Saga Marina",
+  "ca": 15,
+  "pg": 28,
+  "al": "C",
+  "nv": 6,
+  "desc": "Mujer verdosa de rostro hundido. Cabello de algas y carne supurante.",
+  "stats": "CA 15, PG 28, ATQ 2 garra +4 (1d8), MV cerca (nadar), F +2, D +3, C +1, I +1, S +2, Ca +2, AL C, NV 6",
+  "rasgos": [
+   "Cambio de forma. Cambia instantáneamente para parecerse a cualquier otro humanoide.",
+   "Aterrorizar. Una criatura que vea su verdadera forma por primera vez debe superar una CD 15 CAR o tendrá desventaja en sus ataques durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "saga-nocturna",
+  "nombre": "Saga Nocturna",
+  "ca": 14,
+  "pg": 37,
+  "al": "C",
+  "nv": 8,
+  "desc": "Mujer encorvada de piel púrpura, cabello blanco y una boca llena de dientes de hierro.",
+  "stats": "CA 14, PG 37, ATQ 2 mordisco +6 (1d10) y 1 cegar, MV cerca, F +4, D +2, C +1, I +2, S +3, Ca +3, AL C, NV 8",
+  "rasgos": [
+   "Cambio de forma. Cambia instantáneamente para parecerse a cualquier otro humanoide.",
+   "Cegar. Un objetivo a una distancia cerca, CD 15 CAR o queda cegado durante 1d4 días."
+  ]
+ },
+ {
+  "id": "sahuagin",
+  "nombre": "Sahuagin",
+  "ca": 14,
+  "pg": 9,
+  "al": "C",
+  "nv": 2,
+  "desc": "Humanoides con piel verde mar, extremidades palmeadas y dientes de tiburón. Cazadores muy feroces.",
+  "stats": "CA 14 (cuero + escudo), PG 9, ATQ 2 tridente (cerca) +1 (1d6), MV cerca (nadar), F +1, D +1, C +0, I -1, S +0, Ca -1, AL C, NV 2",
+  "rasgos": [
+   "Semianfibio. Debe sumergirse en agua cada 4 horas o se asfixia."
+  ]
+ },
+ {
+  "id": "salamandra",
+  "nombre": "Salamandra",
+  "ca": 13,
+  "pg": 24,
+  "al": "C",
+  "nv": 5,
+  "desc": "Hombres lagarto color fuego con largas colas. Brasas y llamas recorren sus lomos.",
+  "stats": "CA 13, PG 24, ATQ 2 lanza llameante (cerca/lejos) +4 (1d6, prende objetos inflamables) o 1 arco largo de hierro (lejos) +2 (1d8), MV cerca, F +2, D +0, C +2, I -1, S +1, Ca -1, AL C, NV 5",
+  "rasgos": [
+   "Resistencia. Inmune al fuego.",
+   "Aura de calor. Las criaturas a distancia melee deben superar una CD 12 CON en su turno o reciben 1d8 de daño."
+  ]
+ },
+ {
+  "id": "sanguijuela-gigante",
+  "nombre": "Sanguijuela Gigante",
+  "ca": 9,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Babosa ávida de sangre tan grande como un gato.",
+  "stats": "CA 9, PG 10, ATQ 1 mordisco +1 (1d4 + adherirse), MV cerca (nadar), F +1, D -1, C +1, I -3, S -1, Ca -3, AL N, NV 2",
+  "rasgos": [
+   "Adherirse. Se adhiere al objetivo; mordisco impacta automáticamente en la siguiente ronda. CD 12 FUE en turno para arrancarla."
+  ]
+ },
+ {
+  "id": "serpiente-gigante",
+  "nombre": "Serpiente Gigante",
+  "ca": 12,
+  "pg": 23,
+  "al": "N",
+  "nv": 5,
+  "desc": "Enorme serpiente moteada capaz de engullir una vaca entera.",
+  "stats": "CA 12, PG 23, ATQ 2 mordisco +4 (1d6) y 1 constreñir (cerca), MV cerca (trepar), F +3, D +2, C +1, I -2, S +0, Ca -2, AL N, NV 5",
+  "rasgos": [
+   "Constreñir. Prueba enfrentada de FUE para mantener al objetivo inmóvil durante una ronda."
+  ]
+ },
+ {
+  "id": "serpiente-cobra",
+  "nombre": "Serpiente, Cobra",
+  "ca": 12,
+  "pg": 4,
+  "al": "N",
+  "nv": 1,
+  "desc": "Una serpiente con capuchones en el cuello y veneno letal.",
+  "stats": "CA 12, PG 4, ATQ 1 mordisco +2 (1 + veneno), MV cerca, F -3, D +2, C +0, I -3, S +0, Ca -3, AL N, NV 1",
+  "rasgos": [
+   "Veneno. CD 18 CON o cae a 0 PG con un contador de muerte de 1."
+  ]
+ },
+ {
+  "id": "serpientes-enjambre",
+  "nombre": "Serpientes, Enjambre",
+  "ca": 12,
+  "pg": 19,
+  "al": "N",
+  "nv": 4,
+  "desc": "Una marea agitada de serpientes que fluyen por el suelo.",
+  "stats": "CA 12, PG 19, ATQ 3 mordisco +2 (1d4 + veneno), MV cerca, F -3, D +2, C +1, I -3, S +0, Ca -3, AL N, NV 4",
+  "rasgos": [
+   "Veneno. CD 12 CON o cae a 0 PG en 1d4 rondas."
+  ]
+ },
+ {
+  "id": "simio",
+  "nombre": "Simio",
+  "ca": 12,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Simios omnívoros y chillones que viven en los árboles.",
+  "stats": "CA 12, PG 10, ATQ 1 puñetazo +2 (1d6) o 1 roca (lejos) +2 (1d4), MV cerca (trepar), F +2, D +2, C +1, I -2, S +1, Ca +0, AL N, NV 2",
+  "rasgos": []
+ },
+ {
+  "id": "sirena",
+  "nombre": "Sirena",
+  "ca": 12,
+  "pg": 18,
+  "al": "C",
+  "nv": 4,
+  "desc": "Feéricas funestas con alas de paloma y escamas de pez iridiscentes. Su canto cautiva a quienes lo escuchan.",
+  "stats": "CA 12, PG 18, ATQ 2 garra +2 (1d6) o 1 canción, MV cerca (nadar, volar), F +0, D +2, C +0, I +2, S +2, Ca +4, AL C, NV 4",
+  "rasgos": [
+   "Canto. Los enemigos que puedan oír hasta doble cerca deben superar una CD 15 CAR o quedarán paralizados 1d4 rondas. Inmunidad durante 1 día si se supera la prueba."
+  ]
+ },
+ {
+  "id": "sirenido",
+  "nombre": "Sirénido",
+  "ca": 11,
+  "pg": 9,
+  "al": "L",
+  "nv": 2,
+  "desc": "Habitantes del océano con torso humano y largas colas de pez.",
+  "stats": "CA 11, PG 9, ATQ 1 lanza (contacto/cerca) +2 (1d6), MV cerca (nadar), F +1, D +1, C +0, I +0, S +1, Ca +1, AL L, NV 2",
+  "rasgos": []
+ },
+ {
+  "id": "soldado",
+  "nombre": "Soldado",
+  "ca": 15,
+  "pg": 10,
+  "al": "L",
+  "nv": 2,
+  "desc": "Soldado de infantería armado y entrenado en las artes del combate en el campo de batalla",
+  "stats": "CA 15 (cota de malla + escudo), PG 10, ATQ 1 espada larga +2 (1d8) o 1 ballesta (lejos) +1 (1d6), MV cerca, F +1, D +0, C +1, I +0, S +0, Ca +0, AL L, NV 2",
+  "rasgos": []
+ },
+ {
+  "id": "sombra",
+  "nombre": "Sombra",
+  "ca": 12,
+  "pg": 15,
+  "al": "C",
+  "nv": 3,
+  "desc": "Sombras levitantes y sentientes con una vaga forma humana.",
+  "stats": "CA 12, PG 15, ATQ 2 toque +2 (1d4 + drenaje), MV cerca (volar), F -4, D +2, C +2, I -2, S +0, Ca -1, AL C, NV 3",
+  "rasgos": [
+   "Drenaje. CD 12 CON o la FUE del objetivo se reduce en 1. Con FUE 0, el objetivo muere y se convierte en una sombra."
+  ]
+ },
+ {
+  "id": "tejon",
+  "nombre": "Tejón",
+  "ca": 11,
+  "pg": 5,
+  "al": "N",
+  "nv": 1,
+  "desc": "Excavadores feroces con garras y con la cabeza veteada en blanco y negro.",
+  "stats": "CA 11, PG 5, ATQ 2 garra +2 (1d4), MV cerca (excavar), F +2, D +0, C +1, I -3, S +1, Ca -2, AL N, NV 1",
+  "rasgos": [
+   "Furia. 1/día, inmune a las pruebas de moral, +1d4 de daño (3 rondas)."
+  ]
+ },
+ {
+  "id": "tiburon",
+  "nombre": "Tiburón",
+  "ca": 11,
+  "pg": 15,
+  "al": "N",
+  "nv": 3,
+  "desc": "Depredador marino sediento de sangre. Cuerpo gris con forma de torpedo y una temible mandíbula repleta de colmillos.",
+  "stats": "CA 11, PG 15, ATQ 1 mordisco +3 (1d10), MV cerca (nadar), F +3, D +1, C +2, I -3, S +1, Ca -3, AL N, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "tiranosaurio",
+  "nombre": "Tiranosaurio",
+  "ca": 13,
+  "pg": 44,
+  "al": "N",
+  "nv": 9,
+  "desc": "Imponentes criaturas bípedas con cabeza, mandíbulas y cuello enormes.",
+  "stats": "CA 13, PG 44, ATQ 3 mordisco +8 (2d12), MV doble cerc., F +5, D +1, C +4, I -3, S +1, Ca -3, AL N, NV 9",
+  "rasgos": []
+ },
+ {
+  "id": "triceratops",
+  "nombre": "Triceratops",
+  "ca": 17,
+  "pg": 35,
+  "al": "N",
+  "nv": 7,
+  "desc": "Lentos herbívoros de cráneo ancho, huesudo y tres cuernos.",
+  "stats": "CA 17, PG 35, ATQ 2 cuernos +6 (1d10) o 1 carga, MV cerca, F +4, D -1, C +4, I -3, S +1, Ca -3, AL N, NV 7",
+  "rasgos": [
+   "Carga. Mueve doble cerca en línea recta y realiza un ataque con sus cuernos. Si impacta, daño x3."
+  ]
+ },
+ {
+  "id": "troglodita",
+  "nombre": "Troglodita",
+  "ca": 12,
+  "pg": 5,
+  "al": "C",
+  "nv": 1,
+  "desc": "Un homínido de las cavernas con pelaje desgreñado y una lanza con punta de piedra.",
+  "stats": "CA 12 (cuero), PG 5, ATQ 1 lanza (contacto/cerca) +2 (1d6 + 1), MV cerca, F +2, D +1, C +1, I -2, S +1, Ca -1, AL C, NV 1",
+  "rasgos": [
+   "Brutal. +1 al daño con armas cuerpo a cuerpo (incluido)."
+  ]
+ },
+ {
+  "id": "troll",
+  "nombre": "Troll",
+  "ca": 12,
+  "pg": 24,
+  "al": "C",
+  "nv": 5,
+  "desc": "Gigantes verdes y larguiruchos de piel verrugosa y furia territorial. Anidan en bosques profundos y pantanos.",
+  "stats": "CA 12, PG 24, ATQ 2 garra +4 (1d6) y 1 mordisco +4 (1d10), MV cerca, F +3, D +2, C +2, I -1, S +0, Ca -1, AL C, NV 5",
+  "rasgos": [
+   "Regenerar. Recupera 2d6 PG en su turno a menos que sus heridas sean cauterizadas con fuego o ácido."
+  ]
+ },
+ {
+  "id": "tumulario",
+  "nombre": "Tumulario",
+  "ca": 14,
+  "pg": 15,
+  "al": "C",
+  "nv": 3,
+  "desc": "Un guerrero no muerto pálido y acorazado con una inteligencia siniestra.",
+  "stats": "CA 14 (cota de malla), PG 15, ATQ 1 espada bastarda +3 (1d10) y 1 drenaje de vida +3, MV cerca, F +3, D +1, C +2, I +1, S +0, Ca +3, AL C, NV 3",
+  "rasgos": [
+   "No Muerto Superior. Inmune a las pruebas de moral. Solo recibe daño de plata o fuentes mágicas.",
+   "Drenaje de vida. 1d4 de daño de CON. Muerte si se reduce a 0 CON."
+  ]
+ },
+ {
+  "id": "unicornio",
+  "nombre": "Unicornio",
+  "ca": 12,
+  "pg": 20,
+  "al": "L",
+  "nv": 4,
+  "desc": "Un caballo plateado de melena ondulante y un único cuerno en espiral.",
+  "stats": "CA 12, PG 20, ATQ 1 cascos +3 (1d6), MV doble cerca, F +3, D +2, C +2, I +1, S +2, Ca +3, AL L, NV 4",
+  "rasgos": [
+   "Cuerno curativo. Un toque cura 2d6 PG o pone fin a una maldición o enfermedad."
+  ]
+ },
+ {
+  "id": "vampirico-engendro",
+  "nombre": "Vampírico, Engendro",
+  "ca": 13,
+  "pg": 25,
+  "al": "C",
+  "nv": 5,
+  "desc": "Vampiros ferales nacidos de la mordedura de vampiros superiores. Sedientos de sangre y salvajes, rara vez dejan a una víctima con vida.",
+  "stats": "CA 13 (cuero), PG 25, ATQ 2 mordisco +4 (1d8 + drenaje de sangre), MV cerca (trepar), F +3, D +2, C +3, I -1, S +1, Ca +2, AL C, NV 5",
+  "rasgos": [
+   "No Muerto Superior. Inmune a las pruebas de moral. Solo recibe daño de plata o fuentes mágicas.",
+   "Drenaje de sangre. El vampiro sana 2d6 PG y el objetivo pierde 1d4 CON. A 0 CON, el objetivo muere y se alza como un engendro vampírico aliado.",
+   "Vampiro. Debe dormir en un ataúd diariamente o pierde 2d6 PG cada día que no pueden ser sanados hasta que descanse en un ataúd. Recibe 3d8 de daño cada ronda que esté bajo la luz solar directa. No puede ser destruido a menos que se atraviese su corazón con una estaca de madera al llegar a 0 PG."
+  ]
+ },
+ {
+  "id": "vampiro",
+  "nombre": "Vampiro",
+  "ca": 15,
+  "pg": 52,
+  "al": "C",
+  "nv": 11,
+  "desc": "Pálidos y bellos no-muertos que beben sangre, poseedores de un poder y una maldad supremos. Aborrecen la luz solar y protegen sus ataúdes a toda costa.",
+  "stats": "CA 15, PG 52, ATQ 3 mordisco +7 (1d8 + drenaje de sangre) o 1 encantar, MV cerca (trepar), F +4, D +3, C +3, I +1, S +3, Ca +4, AL C, NV 11",
+  "rasgos": [
+   "No Muerto Supremo. Inmune a las pruebas de moral. Solo recibe daño de fuentes mágicas.",
+   "Cambio de forma. En lugar de atacar, se transforma en un murciélago, un lobo o vuelve a su forma original.",
+   "Drenaje de sangre. El vampiro sana 2d6 PG y el objetivo pierde 1d4 CON. A 0 CON, el objetivo muere y se alza como un vampiro leal o un engendro vampírico (a elección del vampiro).",
+   "Encantar. Un objetivo humanoide que pueda ver al vampiro hasta cerca debe superar una CD 15 CAR o estará bajo el control del vampiro durante 1d4 días.",
+   "Vampiro. Debe dormir en un ataúd diariamente o pierde 2d6 PG cada día que no pueden ser sanados hasta que descanse en un ataúd. Recibe 3d8 de daño cada ronda que esté bajo la luz solar directa. No puede ser asesinado a menos que sea atravesado en el corazón con una estaca de madera al llegar a 0 PG."
+  ]
+ },
+ {
+  "id": "velociraptor",
+  "nombre": "Velociraptor",
+  "ca": 13,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Rápidos, del tamaño de un pavo, con afiladas garras en los dedos. Cazan en manada.",
+  "stats": "CA 13, PG 10, ATQ 1 garra +3 (1d6), MV doble cerca, F -1, D +3, C +1, I -2, S +1, Ca -3, AL N, NV 2",
+  "rasgos": [
+   "Listo. +1d4 al daño si ataca por sorpresa."
+  ]
+ },
+ {
+  "id": "viperiano",
+  "nombre": "Viperiano",
+  "ca": 13,
+  "pg": 13,
+  "al": "C",
+  "nv": 3,
+  "desc": "Gente esbelta con cabeza de serpiente, capuchones de cobra y escamas de color verde esmeralda cubriendo sus cuerpos.",
+  "stats": "CA 13, PG 13, ATQ 2 cimitarra +2 (1d6) o 1 jabalina (contacto/lejos) +2 (1d4), MV cerca, F +1, D +1, C +0, I +0, S +1, Ca +0, AL C, NV 3",
+  "rasgos": []
+ },
+ {
+  "id": "viperiano-hechicero",
+  "nombre": "Viperiano, Hechicero",
+  "ca": 13,
+  "pg": 37,
+  "al": "C",
+  "nv": 8,
+  "desc": "Hombres serpiente delgados con escamas teñidas de negro. Visten túnicas de seda y joyería de plata con formas serpentinas.",
+  "stats": "CA 13, PG 37, ATQ 1 daga (contacto/cerca) +2 (1d4) o 2 conjuro +5, MV cerca, F +0, D +1, C +0, I +3, S +1, Ca +1, AL C, NV 8",
+  "rasgos": [
+   "Siseo (Conjuro INT). CD 12. Finaliza un conjuro a una distancia de hasta lejos.",
+   "Invocar cobra (Conjuro INT). CD 13. Invoca 1d4 cobras leales que aparecen a una distancia de hasta cerca. Se marchan en 1d4 rondas.",
+   "Veneno (Conjuro INT). CD 12. Un objetivo a una distancia de hasta lejos recibe 2d8 de daño.",
+   "Susurros (Conjuro INT). CD 14.",
+   "Enfoque. Todos los enemigos a hasta cerca del mago hombre serpiente tienen desventaja en las pruebas de lanzamiento de conjuros durante la duración."
+  ]
+ },
+ {
+  "id": "viperiano-ofidio",
+  "nombre": "Viperiano, Ofidio",
+  "ca": 14,
+  "pg": 28,
+  "al": "C",
+  "nv": 6,
+  "desc": "El cuerpo de una anaconda gigante se funde con un torso humanoide y una gran cabeza de serpiente. Viste torques de oro y sartas de piedras lunares relucientes.",
+  "stats": "CA 14, PG 28, ATQ 3 falcata +5 (1d10) o 2 arco largo (lejos) +3 (1d8), MV cerca (trepar), F +4, D +2, C +1, I +1, S +1, Ca +1, AL C, NV 6",
+  "rasgos": [
+   "Resistance. Solo puede recibir daño de fuentes mágicas."
+  ]
+ },
+ {
+  "id": "zombi",
+  "nombre": "Zombi",
+  "ca": 8,
+  "pg": 11,
+  "al": "C",
+  "nv": 2,
+  "desc": "No muertos tambaleantes y descompuestos que cazan en hordas.",
+  "stats": "CA 8, PG 11, ATQ 1 porrazo +2 (1d6), MV cerca, F +2, D -2, C +2, I -2, S -2, Ca -3, AL C, NV 2",
+  "rasgos": [
+   "No muerto. Inmune a las pruebas de moral.",
+   "Implacable. Si el zombi queda reducido a 0 PG por una fuente no mágica, debe realizar una CD 15 CON para, en su lugar, quedarse con 1 PG."
+  ]
+ }
+]

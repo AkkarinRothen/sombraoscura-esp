@@ -1,0 +1,857 @@
+[
+ {
+  "id": "abrir",
+  "nombre": "Abrir",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Una puerta, ventana, portón, cofre o portal que puedas ver se abre instantáneamente, venciendo todas las cerraduras y barreras comunes.\n\nEste conjuro produce un fuerte golpe que escuchará cualquiera dentro de su rango auditivo."
+ },
+ {
+  "id": "adivinacion",
+  "nombre": "Adivinación",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Propio",
+  "desc": "Lanzas los huesos adivinatorios o escudriñas la oscuridad entre las estrellas en busca de un presagio.\n\nPuedes hacerle al MJ una pregunta de respuesta binaria. El MJ responde con sinceridad \"sí\" o \"no\".\n\nSi lanzas este conjuro más de una vez en 24 horas, considera una prueba de lanzamiento de conjuros fallida como fallo crítico."
+ },
+ {
+  "id": "alarma",
+  "nombre": "Alarma",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "1 día",
+  "alcance": "Melee",
+  "desc": "Tocas un objeto, como el umbral de una puerta, y activas una alarma mágica. Si alguna criatura que no designaste al lanzar el conjuro toca o cruza el objeto, suena una campana mágica en tu cabeza."
+ },
+ {
+  "id": "alterar-propio-aspecto",
+  "nombre": "Alterar propio Aspecto",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "5 rondas",
+  "alcance": "Propio",
+  "desc": "Cambias mágicamente tu forma física, adquiriendo una característica que modifica tu anatomía.\n\nPor ejemplo, puedes desarrollar branquias funcionales en el cuello o garras de oso en los dedos. Este conjuro no puede hacer crecer alas ni extremidades."
+ },
+ {
+  "id": "animar-a-los-muertos",
+  "nombre": "Animar a los Muertos",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "1 dia",
+  "alcance": "Cerca",
+  "desc": "Tocas los restos de un humanoide y este se alza como un zombi o esqueleto bajo tu control. Los restos deben tener al menos tres extremidades y la cabeza intacta.\n\nLa criatura no muerta actúa en tu turno. Después de un día, la criatura se deshace en cenizas funerarias."
+ },
+ {
+  "id": "arma-purificadora",
+  "nombre": "Arma Purificadora",
+  "circulos": {
+   "sacerdote": 2
+  },
+  "duracion": "5 rondas",
+  "alcance": "Melee",
+  "desc": "Un arma que puedas tocar se envuelve en llamas purificadoras. Inflige 1d4 de daño adicional (1d6 contra no muertos) mientras dure."
+ },
+ {
+  "id": "arma-sagrada",
+  "nombre": "Arma Sagrada",
+  "circulos": {
+   "sacerdote": 1
+  },
+  "duracion": "5 rondas",
+  "alcance": "Melee",
+  "desc": "Un arma que puedas tocar se imbuye con una bendición sagrada. El arma se vuelve mágica y tiene +1 en las tiradas de ataque y daño mientras dure."
+ },
+ {
+  "id": "armadura-de-mago",
+  "nombre": "Armadura de Mago",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "10 rondas",
+  "alcance": "Propio",
+  "desc": "Una capa invisible de fuerza mágica protege tus órganos vitales. Tu clase de armadura se convierte en 14 (18 si hay un éxito crítico en la prueba de lanzamiento de conjuros) mientras dura el conjuro."
+ },
+ {
+  "id": "armas-de-ira",
+  "nombre": "Armas de Ira",
+  "circulos": {
+   "sacerdote": 4
+  },
+  "duracion": "10 rondas",
+  "alcance": "Propio",
+  "desc": "Tus armas se vuelven mágicas +2 e infligen d8 de daño adicional durante la duración del conjuro."
+ },
+ {
+  "id": "augurio",
+  "nombre": "Augurio",
+  "circulos": {
+   "sacerdote": 2
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Propio",
+  "desc": "Interpretas el significado de las señales y presagios sobrenaturales.\n\nHazle al MJ una pregunta sobre un curso de acción específico. El MJ te dirá si la acción conduce a la prosperidad o a la desgracia."
+ },
+ {
+  "id": "bendicion",
+  "nombre": "Bendición",
+  "circulos": {
+   "sacerdote": 2
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Una criatura que toques gana una ficha de suerte."
+ },
+ {
+  "id": "bola-de-fuego",
+  "nombre": "Bola de Fuego",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Lejos",
+  "desc": "Lanzas una pequeña llama que estalla en una explosión de fuego. Todas las criaturas en un área de tamaño “cerca” alrededor de donde cae la llama reciben 4d6 de daño."
+ },
+ {
+  "id": "caida-de-pluma",
+  "nombre": "Caída de Pluma",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Propio",
+  "desc": "Puedes intentar lanzar este conjuro cuando te caigas.\n\nTu velocidad de descenso se ralentiza para que aterrices sano y salvo."
+ },
+ {
+  "id": "cambio-de-forma",
+  "nombre": "Cambio de Forma",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "Concentración",
+  "alcance": "Propio",
+  "desc": "Te transformas a ti mismo y al equipo que lleves encima en otra criatura natural que hayas visto, de nivel 10 o inferior. Adoptas las estadísticas físicas de la criatura, pero conservas las no físicas (como INT, SAB y CAR).\n\nSi te quedas sin PG bajo los efectos de este conjuro, recuperas tu forma original con 1 PG."
+ },
+ {
+  "id": "cambio-de-plano",
+  "nombre": "Cambio de Plano",
+  "circulos": {
+   "sacerdote": 5,
+   "mago": 5
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Doblas el espacio y el tiempo, transportándote a ti mismo y a todas las criaturas dentro de tu alcance melee a un lugar en otro plano a tu elección.\n\nA menos que hayas estado antes en tu ubicación prevista, apareces en un lugar aleatorio del plano de destino."
+ },
+ {
+  "id": "campo-antimagia",
+  "nombre": "Campo Antimagia",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "Concentración",
+  "alcance": "Propio",
+  "desc": "Un área invisible de anulación de magia y tamaño “cerca” aparece centrada en ti.\n\nDentro del área no se pueden lanzar conjuros. Los objetos mágicos y los conjuros no tienen efecto en la zona, y la magia no puede entrar. El área se mueve contigo. Conjuros como Disipar Magia no le afectan.\n\nOtro conjuro de Campo Antimagia no le afecta."
+ },
+ {
+  "id": "castigo",
+  "nombre": "Castigo",
+  "circulos": {
+   "sacerdote": 2
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Invocas llamas castigadoras sobre una criatura que puedas ver dentro del alcance. Recibe 1d6 de daño.."
+ },
+ {
+  "id": "circulo-magico",
+  "nombre": "Círculo Mágico",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Conjuras un círculo de runas que forma un área de tamaño “cerca”, centrado en ti. Además nombras un tipo de criatura (por ejemplo, demonios).\n\nMientras dure el conjuro, las criaturas del tipo elegido no pueden atacar ni lanzar un conjuro hostil a nadie dentro del círculo. Las criaturas elegidas tampoco pueden poseer, obligar ni seducir a nadie dentro del círculo."
+ },
+ {
+  "id": "comunion",
+  "nombre": "Comunión",
+  "circulos": {
+   "sacerdote": 4
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Propio",
+  "desc": "Busca el consejo de tu dios. Hazle al MJ hasta tres preguntas de respuesta binaria. El MJ responderá con sinceridad \"sí\" o \"no\" a cada una.\n\nSi lanzas este conjuro más de una vez en 24 horas, considera una prueba de lanzamiento de conjuros fallida como fallo crítico."
+ },
+ {
+  "id": "confusion",
+  "nombre": "Confusión",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Hipnotizas a una criatura visible dentro del alcance. El objetivo no puede realizar acciones y se mueve en una dirección aleatoria durante su turno. Si el objetivo tiene nivel 9 o superior, puede realizar una prueba de Sabiduría contra tu última prueba de lanzamiento de conjuros al comienzo de su turno para finalizar el conjuro."
+ },
+ {
+  "id": "conjurar-extraplanar",
+  "nombre": "Conjurar Extraplanar",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Ahondas en los planos exteriores e invocas a una criatura.\n\nInvocas un elemental o un extraño ?? de nivel 7 o menor. La criatura está bajo tu control y actúa en tu turno.\n\nSi pierdes la concentración de este conjuro, pierdes el control de la criatura y se vuelve hostil hacia ti y tus aliados.\n\nDebes superar una prueba de lanzamiento de conjuros en tu turno para devolver a la criatura a los planos exteriores."
+ },
+ {
+  "id": "controlar-agua",
+  "nombre": "Controlar Agua",
+  "circulos": {
+   "sacerdote": 4,
+   "mago": 4
+  },
+  "duracion": "Concentración",
+  "alcance": "Lejos",
+  "desc": "Mueves y moldeas el agua. Puedes hacer que una sección de agua de hasta 30 metros de ancho y profundidad cambie de forma, desafíe la gravedad o fluya en una dirección diferente."
+ },
+ {
+  "id": "crear-no-muerto",
+  "nombre": "Crear No Muerto",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "1 dia",
+  "alcance": "Melee",
+  "desc": "Conjuras una criatura no muerta para que cumpla tus órdenes.\n\nAl lanzar este conjuro, eliges invocar un espectro o un tumulario. Aparece junto a ti y está bajo tu control.\n\nLa criatura no muerta actúa en tu turno. Después de un día, se desvanece en humo."
+ },
+ {
+  "id": "curar-en-masa",
+  "nombre": "Curar en Masa",
+  "circulos": {
+   "sacerdote": 3
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Todos los aliados dentro del alcance recuperan 2d6 puntos de golpe."
+ },
+ {
+  "id": "curar-heridas",
+  "nombre": "Curar Heridas",
+  "circulos": {
+   "sacerdote": 1
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Tu toque restaura la vida.\n\nTira un número de d6 igual a 1 + la mitad de tu nivel (redondeado hacia abajo). Un objetivo que toques recupera esa misma cantidad de puntos de golpe."
+ },
+ {
+  "id": "descanso-eterno",
+  "nombre": "Descanso Eterno",
+  "circulos": {
+   "sacerdote": 3
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Envías al último descanso a una criatura no muerta que toques, destruyéndola por completo.\n\nPuedes seleccionar una criatura no muerta de nivel 9 o inferior."
+ },
+ {
+  "id": "deseo",
+  "nombre": "Deseo",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Propio",
+  "desc": "Este poderoso conjuro altera la realidad.\n\nPide un solo deseo, expresándolo con la mayor exactitud posible. Tu deseo se cumple, según la interpretación del MJ.\n\nConsidera una tirada de lanzamiento de conjuros fallida como un fallo crítico y lanza el incidente mágico con desventaja."
+ },
+ {
+  "id": "desintegrar",
+  "nombre": "Desintegrar",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Lejos",
+  "desc": "Un rayo verde sale disparado de tu dedo y convierte a una criatura u objeto en cenizas.\n\nUna criatura objetivo de NV 5 o menos muere instantáneamente. Si es de NV 6 o superior, recibe 3d8 de daño.\n\nUn objeto no mágico del tamaño de un árbol grande es destruido."
+ },
+ {
+  "id": "detectar-magia",
+  "nombre": "Detectar Magia",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Puedes sentir la presencia de la magia a rango cerca mientras dure el conjuro. Si te concentras durante dos rondas, percibes sus propiedades generales. Las barreras completas bloquean este conjuro."
+ },
+ {
+  "id": "detectar-pensamientos",
+  "nombre": "Detectar Pensamientos",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Observas la mente de una criatura que puedas ver dentro de tu alcance.\n\nCada ronda, descubres los pensamientos inmediatos del objetivo.\n\nEn su turno, el objetivo realiza una prueba de Sabiduría contra tu última prueba de lanzamiento de conjuros.Si el objetivo tiene éxito, percibe tu presencia en su mente y el conjuro termina."
+ },
+ {
+  "id": "disco-flotante",
+  "nombre": "Disco Flotante",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "10 rondas",
+  "alcance": "Cerca",
+  "desc": "Creas un disco de fuerza circular y flotante con un centro cóncavo. Puede transportar hasta 20 espacios de equipo. Está suspendido a la altura de la cintura y se mantiene automáticamente cerca de ti. No puede cruzar desniveles ni fosos más altos que un humano."
+ },
+ {
+  "id": "disipar-magia",
+  "nombre": "Disipar Magia",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Termina un conjuro que afecte a un objetivo visible dentro del alcance."
+ },
+ {
+  "id": "dominio",
+  "nombre": "Dominio",
+  "circulos": {
+   "sacerdote": 5
+  },
+  "duracion": "10 rondas",
+  "alcance": "Cerca",
+  "desc": "Poderosos seres acuden en tu ayuda.\n\nLos seres deben tener un total combinado de 16 niveles o menos. Los PJ caóticos invocan demonios/diablos, y los PJ legales o neutrales invocan ángeles.\n\nLos seres tienen libre albedrío pero te ayudarán en tu turno. Después de 10 rondas, regresan a sus reinos.\n\nNo puedes volver a lanzar este conjuro hasta que completes penitencia."
+ },
+ {
+  "id": "dormir",
+  "nombre": "Dormir",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Lanzas un conjuro adormecedor que llena un área de tamaño “cerca” desde tu persona. Elige un número de criaturas vivas en el área hasta tu nivel. Caen en un sueño profundo si tienen nivel 2 o menos. Una sacudida vigorosa o recibir daño las despierta."
+ },
+ {
+  "id": "escudo-de-fe",
+  "nombre": "Escudo de Fe",
+  "circulos": {
+   "sacerdote": 1
+  },
+  "duracion": "5 rondas",
+  "alcance": "Propio",
+  "desc": "Una fuerza protectora, forjada por tu santa convicción, te rodea.\n\nObtienes una bonificación de +2 a tu clase de armadura mientras dure."
+ },
+ {
+  "id": "escudrinar",
+  "nombre": "Escudriñar",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "Concentración",
+  "alcance": "Propio",
+  "desc": "Miras una bola de cristal o un estanque reflectante, evocando imágenes de un lugar distante.\n\nMientras dura el conjuro, puedes ver y oír a una criatura o lugar que elijas dentro de tu mismo plano.\n\nEste conjuro tiene una CD 18 para lanzarse si intentas vislumbrar una criatura o lugar que no te resulte familiar.\n\nCada ronda, las criaturas que veas pueden realizar una prueba de Sabiduría contra tu última prueba de lanzamiento de conjuros. Si tiene éxito, se percatan de tu observación mágica."
+ },
+ {
+  "id": "esfera-resiliente",
+  "nombre": "Esfera Resiliente",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "5 rondas",
+  "alcance": "melee",
+  "desc": "Conjuras una esfera ingrávida y cristalina a tu alrededor que se extiende a rango melee.\n\nMientras dura el conjuro, nada puede atravesarla ni aplastarla.\n\nPuedes lanzar la esfera hasta cerca en tu turno."
+ },
+ {
+  "id": "expulsar-no-muertos",
+  "nombre": "Expulsar No Muertos",
+  "circulos": {
+   "sacerdote": 1
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Reprendes a las criaturas no muertas, obligándolas a huir. Debes presentar un símbolo sagrado para lanzar este conjuro.\n\nLas criaturas no muertas que se encuentren cerca de ti deben realizar una prueba de CAR contra tu prueba de lanzamiento de conjuros. Si una criatura falla por 10 o más puntos y es igual o menor a tu nivel, es destruida. Si simplemente falla, huye de ti durante 5 rondas."
+ },
+ {
+  "id": "fabricar",
+  "nombre": "Fabricar",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "10 rondas",
+  "alcance": "Cerca",
+  "desc": "Este conjuro no puede seleccionar criaturas como objetivo.\n\nConviertes una colección de materias primas del tamaño de un árbol en una obra terminada. Por ejemplo, una pila de ladrillos o rocas en un puente.\n\nLa obra terminada se convierte de nuevo en materias primas al finalizar el conjuro."
+ },
+ {
+  "id": "fijar-objeto",
+  "nombre": "Fijar Objeto",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "5 rondas",
+  "alcance": "Melee",
+  "desc": "Un objeto que toques y que no pese más de 2 kg se fija en su ubicación actual. Puede soportar hasta 2000 kg de peso durante la duración del conjuro."
+ },
+ {
+  "id": "flecha-acida",
+  "nombre": "Flecha Ácida",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "Concentración",
+  "alcance": "Lejos",
+  "desc": "Conjuras un proyectil de energía corrosiva que impacta a un enemigo e inflige 1d6 de daño por ronda. El proyectil permanece en el objetivo mientras mantengas la concentración."
+ },
+ {
+  "id": "forma-gaseosa",
+  "nombre": "Forma Gaseosa",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "10 rondas",
+  "alcance": "Propio",
+  "desc": "Tú y el equipo que lleves os convertís en una nube de humo mientras dura el conjuro.\n\nPuedes volar y atravesar cualquier hueco que el humo pueda atravesar. Puedes sentir el terreno y cualquier movimiento a tu alrededor a rango cerca.\n\nNo puedes lanzar conjuros mientras estés en esta forma."
+ },
+ {
+  "id": "golpe-flamigero",
+  "nombre": "Golpe Flamígero",
+  "circulos": {
+   "sacerdote": 4
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Lejos",
+  "desc": "Invocas una columna de fuego sagrado, inmolando a una criatura que puedas ver dentro del alcance. El objetivo recibe 2d6 de daño."
+ },
+ {
+  "id": "hablar-con-los-muertos",
+  "nombre": "Hablar con los Muertos",
+  "circulos": {
+   "sacerdote": 3,
+   "mago": 3
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Un cadáver al que toques responderá a tus preguntas con una voz distante y sibilante.\n\nPuedes hacerle al cadáver hasta tres preguntas de respuesta binaria (una a la vez). El MJ responderá con la verdad \"sí\" o \"no\" a cada una.\n\nSi lanzas este conjuro más de una vez en 24 horas, considera una tirada de lanzamiento de conjuros fallida como un fallo crítico."
+ },
+ {
+  "id": "hechizar-persona",
+  "nombre": "Hechizar Persona",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "1d8 días",
+  "alcance": "Cerca",
+  "desc": "Engañas mágicamente a un humanoide de nivel 2 o inferior hasta cerca, el cual te considerará un amigo cercano mientras dure el conjuro.\n\nEl conjuro termina si tú o tus aliados haceis algo dañino al objetivo.\n\nEl objetivo sabe que lo hechizaste mágicamente cuando termine el conjuro."
+ },
+ {
+  "id": "ilusion",
+  "nombre": "Ilusión",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "Concentración",
+  "alcance": "Lejos",
+  "desc": "Creas una ilusión visual y audible convincente que ocupa un área de tamaño “cerca” desde tu alcance.\n\nLa ilusión no puede causar daño, pero las criaturas que creen que es real reaccionan como si lo fuera.Una criatura que inspeccione la ilusión hasta lejos debe superar una prueba de Sabiduría contra tu última prueba de lanzamiento de conjuros para percibir la naturaleza falsa de la ilusión.Tocar la ilusión también revela su naturaleza falsa."
+ },
+ {
+  "id": "imagen-de-espejo",
+  "nombre": "Imagen de Espejo",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "5 rondas",
+  "alcance": "Propio",
+  "desc": "Creas una cantidad de duplicados ilusorios de ti mismo igual a la mitad de tu nivel redondeado hacia abajo (mínimo 1). Los duplicados te rodean y te imitan.\n\nCada vez que una criatura te ataca, el ataque falla y provoca que uno de los duplicados se evapore. Si todas las ilusiones han desaparecido, el conjuro termina."
+ },
+ {
+  "id": "inmovilizar-monstruo",
+  "nombre": "Inmovilizar Monstruo",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Paralizas a una criatura visible dentro del alcance. Si el objetivo es de nivel 9 o superior, puede realizar una prueba de FUE contra tu última prueba de lanzamiento de conjuros al comienzo de su turno para finalizar el conjuro."
+ },
+ {
+  "id": "inmovilizar-persona",
+  "nombre": "Inmovilizar Persona",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Paralizas mágicamente a una criatura humanoide de nivel 4 o menos que puedas ver dentro del alcance."
+ },
+ {
+  "id": "invisibilidad",
+  "nombre": "Invisibilidad",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "10 rondas",
+  "alcance": "Melee",
+  "desc": "Una criatura que toques se vuelve invisible mientras dure el conjuro.\n\nEl conjuro termina si el objetivo ataca o lanza un conjuro."
+ },
+ {
+  "id": "juicio",
+  "nombre": "Juicio",
+  "circulos": {
+   "sacerdote": 5
+  },
+  "duracion": "5 rondas",
+  "alcance": "Melee",
+  "desc": "Destierras instantáneamente a una criatura que toques, enviándola con todas sus posesiones al juicio de tu dios.\n\nPuedes desterrar una criatura inteligente de nivel 10 o menos.\n\nCuando la criatura regresa en 5 rondas, ha recuperado todos sus puntos de golpe si sus actos agradaron a tu dios. Se ha reducido a 1 punto de golpe si sus actos lo enfurecieron. Si tu dios no puede juzgar sus acciones, nada cambia."
+ },
+ {
+  "id": "levitar",
+  "nombre": "Levitar",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "Concentración",
+  "alcance": "Propio",
+  "desc": "Puedes flotar verticalmente hasta cerca por ronda en tu turno.\n\nTambién puedes empujar objetos sólidos para moverte horizontalmente."
+ },
+ {
+  "id": "luz",
+  "nombre": "Luz",
+  "circulos": {
+   "sacerdote": 1,
+   "mago": 1
+  },
+  "duracion": "1 hora de tiempo real",
+  "alcance": "Melee",
+  "desc": "Un objeto que toques emite una luz brillante sin calor, iluminando hasta cerca durante una hora de tiempo real."
+ },
+ {
+  "id": "manos-ardientes",
+  "nombre": "Manos Ardientes",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Extiendes los dedos con los pulgares tocándose, desatando un círculo de llamas que ruge hacia un área cercana alrededor de donde te encuentras.\n\nLas criaturas dentro del área de efecto reciben 1d6 de daño y los objetos inflamables se incendian."
+ },
+ {
+  "id": "muro-de-fuerza",
+  "nombre": "Muro de Fuerza",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "5 rondas",
+  "alcance": "Cerca",
+  "desc": "Levantas las manos, conjurando un muro transparente de fuerza.\n\nEl delgado muro debe ser contiguo y puede cubrir un área de tamaño “cerca” en ancho y largo. Tú eliges su forma.\n\nNada en el mismo plano puede atravesarlo físicamente."
+ },
+ {
+  "id": "nube-aniquiladora",
+  "nombre": "Nube Aniquiladora",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "5 rondas",
+  "alcance": "Lejos",
+  "desc": "Una nube pútrida de veneno amarillo llena un área de tamaño “cerca” dentro de su alcance. Se extiende por las esquinas.\n\nLas criaturas dentro de la nube quedan cegadas y reciben 2d6 de daño al comienzo de sus turnos.\n\nUna criatura de nivel 9 o menos que termine su turno completamente dentro de la nube muere."
+ },
+ {
+  "id": "ojo-arcano",
+  "nombre": "Ojo Arcano",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Conjuras un ojo invisible del tamaño de una uva dentro del alcance.\n\nPuedes ver a través del ojo. Puede ver en la oscuridad a corta distancia, volar cerca en tu turno y colarse por aberturas tan estrechas como el ojo de una cerradura."
+ },
+ {
+  "id": "orbe-prismatico",
+  "nombre": "Orbe Prismático",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Lejos",
+  "desc": "Envías un orbe estroboscópico de energía que se dirige velozmente hacia un objetivo dentro del alcance.\n\nElige un tipo de energía entre fuego, frío o electricidad. El orbe inflige 3d8 de daño y lanza una descarga conmocionante del tipo de energía elegido.\n\nSi el tipo de energía es opuesta a la naturaleza del objetivo (por ejemplo, energía fría contra un elemental de fuego), el orbe le inflige el doble de daño."
+ },
+ {
+  "id": "orden-imperiosa",
+  "nombre": "Orden Imperiosa",
+  "circulos": {
+   "sacerdote": 3
+  },
+  "duracion": "Concentración",
+  "alcance": "Lejos",
+  "desc": "Das una orden verbal que pueda entender a una criatura dentro del alcance. La orden debe ser una sola palabra, como \"arrodíllate\". El objetivo obedecerá la orden mientras te mantengas concentrado.\n\nSi tu orden resulta directamente dañina para la criatura, puede realizar una prueba de Carisma contra tu última prueba de lanzamiento de conjuros. Con un éxito, el conjuro termina."
+ },
+ {
+  "id": "palabra-de-muerte",
+  "nombre": "Palabra de muerte",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Pronuncias la Palabra de la Perdición.\n\nUna criatura objetivo de nivel 9 o menos muere si te escucha dentro de tu alcance.\n\nConsidera una tirada de lanzamiento de conjuros fallida como un fallo crítico y lanza el incidente mágico con desventaja."
+ },
+ {
+  "id": "pasamuros",
+  "nombre": "Pasamuros",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "5 rondas",
+  "alcance": "Melee",
+  "desc": "Un túnel de tu altura se abre en una barrera que puedas tocar durante 5 rondas.\n\nEl pasaje puede tener una longitud de hasta “cerca” y debe estar en línea recta."
+ },
+ {
+  "id": "paso-brumoso",
+  "nombre": "Paso Brumoso",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Propio",
+  "desc": "En una nube de humo, te teletransportas a un área que puedes ver dentro de rango cerca."
+ },
+ {
+  "id": "piel-petrea",
+  "nombre": "Piel Pétrea",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "10 rondas",
+  "alcance": "Propio",
+  "desc": "Tu piel se vuelve dura como el granito. Mientras dura el conjuro, tu clase de armadura se convierte en 17 (20 con un éxito crítico en la prueba de lanzamiento de conjuros)."
+ },
+ {
+  "id": "pilar-de-sal",
+  "nombre": "Pilar de Sal",
+  "circulos": {
+   "sacerdote": 4
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Una criatura a la que selecciones se convierte en una estatua de sal endurecida.\n\nPuedes seleccionar una criatura que puedas ver de nivel 5 o inferior.\n\nSi te concentras con éxito en este conjuro durante 3 rondas seguidas, la transformación se vuelve permanente."
+ },
+ {
+  "id": "polimorfar",
+  "nombre": "Polimorfar",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "10 rondas",
+  "alcance": "Melee",
+  "desc": "Transformas una criatura que toques en otra criatura natural a tu elección, de igual o menor tamaño. El equipo del objetivo se fusiona con su nueva forma.\n\nEl objetivo obtiene las estadísticas físicas de la criatura, pero conserva sus estadísticas no físicas. Si queda a 0 PG, vuelve a su forma original con la mitad de sus PG anteriores.\n\nPuedes seleccionar como objetivo a cualquier criatura voluntaria, o a una criatura involuntaria cuyo nivel sea menor o igual a la mitad de tu nivel redondeado hacia abajo (mínimo 1)."
+ },
+ {
+  "id": "profecia",
+  "nombre": "Profecía",
+  "circulos": {
+   "sacerdote": 5
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Propio",
+  "desc": "Te comunicas directamente con tu dios para que te guíe.\n\nHazle una pregunta al MJ. El MJ debe responder con sinceridad, utilizando el conocimiento que posee tu dios. Las deidades son poderosas, pero no omniscientes.\n\nNo puedes volver a lanzar este conjuro hasta que completes penitencia."
+ },
+ {
+  "id": "proteger-de-la-energia",
+  "nombre": "Proteger de la Energía",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "Concentración",
+  "alcance": "Melee",
+  "desc": "Cualquier criatura que toques se vuelve inmune a la furia salvaje de los elementos.\n\nElige fuego, frío o electricidad. Mientras dure el conjuro, el objetivo es inmune al daño del tipo de energía elegido."
+ },
+ {
+  "id": "proteger-del-mal",
+  "nombre": "Proteger del Mal",
+  "circulos": {
+   "sacerdote": 1,
+   "mago": 1
+  },
+  "duracion": "Concentración",
+  "alcance": "Melee",
+  "desc": "Mientras dura el conjuro, los seres caóticos tienen desventaja en las tiradas de ataque y las pruebas de lanzamiento de conjuros hostiles contra el objetivo. Estos seres tampoco pueden poseerlo, obligarlo ni seducirlo.\n\nAl lanzarlo sobre un objetivo ya poseído, la entidad poseedora realiza una prueba de CAR contra la última prueba de lanzamiento de conjuros. Si falla, la entidad es expulsada."
+ },
+ {
+  "id": "proyectil-magico",
+  "nombre": "Proyectil Mágico",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Lejos",
+  "desc": "Tienes ventaja en tu tirada para lanzar este conjuro.\n\nUn proyectil de fuerza brillante sale disparado de tu mano abierta, infligiendo 1d4 de daño a un objetivo."
+ },
+ {
+  "id": "puerta-dimensional",
+  "nombre": "Puerta Dimensional",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Propio",
+  "desc": "Te teletransportas a ti mismo y a otra criatura voluntaria a cualquier punto que puedas ver."
+ },
+ {
+  "id": "recado",
+  "nombre": "Recado",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Ilimitado",
+  "desc": "Envías un breve mensaje mental a cualquier criatura con la que estés familiarizado y que esté en tu mismo plano."
+ },
+ {
+  "id": "regenerar",
+  "nombre": "Regenerar",
+  "circulos": {
+   "sacerdote": 4
+  },
+  "duracion": "Concentración",
+  "alcance": "Melee",
+  "desc": "Una criatura que toques recupera 1d4 puntos de golpe en tu turno mientras estés concentrado. Este conjuro también regenera las partes del cuerpo perdidas."
+ },
+ {
+  "id": "relampago",
+  "nombre": "Relámpago",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Lejos",
+  "desc": "Disparas un rayo blanco azulado desde tus manos, impactando a todas las criaturas en línea recta hasta lejos. Las criaturas alcanzadas por el rayo sufren 3d6 de daño."
+ },
+ {
+  "id": "reprender-a-los-impios",
+  "nombre": "Reprender a los Impíos",
+  "circulos": {
+   "sacerdote": 3
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Reprendes a las criaturas que se oponen a tu alineamiento, obligándolas a huir. Debes presentar un símbolo sagrado para lanzar este conjuro.\n\nSi eres legal o neutral, este conjuro afecta a demonios, diablos y extraños ???. Si eres caótico, este conjuro afecta a ángeles y criaturas de la naturaleza.\n\nLas criaturas afectadas en un radio hasta cerca de ti deben realizar una prueba de CAR contra tu prueba de lanzamiento de conjuros. Si una criatura falla por 10 o más puntos y es igual o menor a tu nivel, es destruida. Si simplemente falla, huye de ti durante 5 rondas."
+ },
+ {
+  "id": "restablecimiento",
+  "nombre": "Restablecimiento",
+  "circulos": {
+   "sacerdote": 3
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Con el toque de tus manos, eliminas maldiciones y enfermedades. Elimina una maldición, enfermedad o aflicción a tu elección que afecte a la criatura objetivo."
+ },
+ {
+  "id": "retener-portal",
+  "nombre": "Retener Portal",
+  "circulos": {
+   "mago": 1
+  },
+  "duracion": "10 rondas",
+  "alcance": "Cerca",
+  "desc": "Mantienes un portal cerrado mágicamente durante 10 rondas. Una criatura debe superar una prueba de Fuerza contra tu prueba de lanzamiento de conjuros para abrir el portal. El conjuro Abrir finaliza este conjuro."
+ },
+ {
+  "id": "sanar",
+  "nombre": "Sanar",
+  "circulos": {
+   "sacerdote": 5
+  },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Una criatura que toques se cura cura sus puntos de golpe al máximo.\n\nNo puedes volver a lanzar este conjuro hasta que completes un descanso."
+ },
+ {
+  "id": "silencio",
+  "nombre": "Silencio",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "Concentración",
+  "alcance": "Lejos",
+  "desc": "Silencias mágicamente el sonido en un área de tamaño “cerca” dentro del alcance del conjuro. Las criaturas dentro del área quedan ensordecidas y no se puede producir ningún sonido."
+ },
+ {
+  "id": "sordera-ceguera",
+  "nombre": "Sordera/Ceguera",
+  "circulos": {
+   "sacerdote": 2
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Pronuncias una censura divina, cegando o ensordeciendo a una criatura que puedas ver dentro del alcance.La criatura tiene desventaja en las tareas que requieran el sentido perdido."
+ },
+ {
+  "id": "telarana",
+  "nombre": "Telaraña",
+  "circulos": {
+   "mago": 2
+  },
+  "duracion": "5 rondas",
+  "alcance": "Lejos",
+  "desc": "Llenas un área de tamaño “cerca” de telaraña densa y pegajosa dentro del alcance del conjuro. Una criatura atrapada en la telaraña no puede moverse y debe superar una prueba de Fuerza contra tu prueba de lanzamiento de conjuros para liberarse."
+ },
+ {
+  "id": "telequinesis",
+  "nombre": "Telequinesis",
+  "circulos": {
+   "mago": 4
+  },
+  "duracion": "Concentración",
+  "alcance": "Lejos",
+  "desc": "Levantas una criatura u objeto con la mente. Elige un objetivo de 450 kilos o menos. Puedes moverlo en cualquier dirección hasta cerca y mantenerlo en su sitio."
+ },
+ {
+  "id": "teletransporte",
+  "nombre": "Teletransporte",
+  "circulos": {
+   "mago": 5
+  },
+  "duracion": "instantáneo",
+  "alcance": "Melee",
+  "desc": "Tú y cualquier criatura voluntaria hasta cerca os teletransportáis a una ubicación que especifiques en tu plano.\n\nPuedes viajar a un sello de teletransporte conocido o a un lugar que ya hayas visitado. De lo contrario, tienes un 50 % de probabilidad de desviarte del objetivo."
+ },
+ {
+  "id": "venganza-divina",
+  "nombre": "Venganza Divina",
+  "circulos": {
+   "sacerdote": 5
+  },
+  "duracion": "10 rondas",
+  "alcance": "Propio",
+  "desc": "Te conviertes en el avatar divino de la ira de tu dios, envuelto en llamas sagradas o un aura negra de corrupción ardiente.\n\nMientras dura el conjuro, puedes volar hasta cerca y tus armas son mágicas con una bonificación de +4 al ataque y al daño"
+ },
+ {
+  "id": "volar",
+  "nombre": "Volar",
+  "circulos": {
+   "mago": 3
+  },
+  "duracion": "5 rondas",
+  "alcance": "Propio",
+  "desc": "Tus pies se separan del suelo y te elevas como un colibrí. Puedes volar hasta cerca mientras dura el conjuro y quedarte suspendido en el aire."
+ },
+ {
+  "id": "zona-de-verdad",
+  "nombre": "Zona de Verdad",
+  "circulos": {
+   "sacerdote": 2
+  },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Obligas a una criatura que puedas ver a decir la verdad. No puede mentir deliberadamente mientras esté a tu alcance."
+ }
+]

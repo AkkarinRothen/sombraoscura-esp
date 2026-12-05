@@ -1,0 +1,513 @@
+﻿import { useEffect, useState } from 'react'
+import { clases, linajes, trasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas, armadurasPermitidas, fmtPrecio, fmtOro, tituloDe } from './data'
+import spells from './spells.json'
+
+const STATS = [['fue', 'Fuerza'], ['des', 'Destreza'], ['con', 'Constitución'], ['int', 'Inteligencia'], ['sab', 'Sabiduría'], ['car', 'Carisma']]
+const KEY = 'sombraoscura_pj_v1'
+const d = (n) => 1 + Math.floor(Math.random() * n)
+const pick = (a) => a[Math.floor(Math.random() * a.length)]
+const sgn = (n) => (n >= 0 ? `+${n}` : `${n}`)
+const rollStat = () => d(6) + d(6) + d(6)
+
+const nuevo = () => ({
+  paso: 0, modo: 'dados', nombre: '',
+  stats: { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, tirados: false,
+  linaje: '', clase: '', trasfondo: '', alineamiento: '', deidad: '',
+  idiomas: [], talentos: [], pg: 0, pgLog: '', notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
+})
+
+function cargar() {
+  try { return { ...nuevo(), ...JSON.parse(localStorage.getItem(KEY)) } } catch { return nuevo() }
+}
+
+// idiomas extra que debe elegir el personaje: [{etiqueta, opciones}]
+function slotsIdioma(pj) {
+  const s = []
+  if (pj.linaje === 'humano') s.push({ et: 'Idioma popular adicional (humano)', op: idiomasPopulares })
+  if (pj.clase === 'mago') {
+    s.push({ et: 'Idioma popular (mago) 1', op: idiomasPopulares }, { et: 'Idioma popular (mago) 2', op: idiomasPopulares },
+      { et: 'Idioma raro (mago) 1', op: idiomasRaros }, { et: 'Idioma raro (mago) 2', op: idiomasRaros })
+  }
+  if (pj.clase === 'sacerdote') s.push({ et: 'Idioma (sacerdote)', op: ['Celestial', 'Infernal', 'Primordial'] })
+  return s
+}
+
+export const itemInfo = (it) => (it.k === 'kit' ? kitIncursor : it.k === 'arma' ? armas.find((x) => x.id === it.id) : it.k === 'armadura' ? armaduras.find((x) => x.id === it.id) : equipoBasico.find((x) => x.id === it.id))
+function espaciosItem(it) {
+  const i = itemInfo(it); if (!i) return 0
+  if (it.k === 'kit') return 7 * it.cant
+  if (it.k === 'basico') return Math.max(0, Math.ceil(it.cant / i.por) - (i.gratis ? 1 : 0))
+  return (i.espacios || 1) * it.cant
+}
+const precioItem = (it) => (it.gratis ? 0 : (itemInfo(it)?.precio || 0) * it.cant)
+
+export function derivados(pj) {
+  const m = Object.fromEntries(STATS.map(([k]) => [k, mod(pj.stats[k])]))
+  const cl = clases.find((c) => c.id === pj.clase)
+  const nivel = pj.nivel || 1
+  const nTal = Math.ceil(nivel / 2) + (pj.linaje === 'humano' ? 1 : 0)
+  const conocidos = cl?.conjuros ? cl.conjuros.filas[nivel - 1].slice(1).map((x) => (x === '-' ? 0 : x)) : [0, 0, 0, 0, 0]
+  const atributoConj = pj.clase === 'mago' ? 'int' : pj.clase === 'sacerdote' ? 'sab' : null
+  const items = pj.items || []
+  const arm = items.map((it) => ({ it, a: armaduras.find((x) => x.id === it.id) })).filter((x) => x.it.k === 'armadura' && x.it.eq && x.a)
+  const cuerpo = arm.find((x) => !x.a.escudo)?.a
+  const escudo = arm.find((x) => x.a.escudo)?.a
+  const ca = (cuerpo ? cuerpo.base + (cuerpo.des ? m.des : 0) : 10 + m.des) + (escudo ? escudo.bonus : 0)
+  const usados = items.reduce((s, it) => s + espaciosItem(it), 0)
+  const gastado = items.reduce((s, it) => s + precioItem(it), 0)
+  return {
+    m, cl, nTal, nivel, conocidos, atributoConj, usados, gastado, ca,
+    espacios: Math.max(10, pj.stats.fue) + (pj.clase === 'guerrero' ? Math.max(0, m.con) : 0),
+    titulo: pj.clase && pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nivel) : '',
+    lin: linajes.find((l) => l.id === pj.linaje),
+  }
+}
+
+export default function Creator() {
+  const [pj, setPj] = useState(cargar)
+  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(pj)) }, [pj])
+  const set = (p) => setPj((x) => ({ ...x, ...p }))
+  const D = derivados(pj)
+
+  const caster = !!D.atributoConj
+  const pasos = ['Características', 'Linaje', 'Clase', 'Identidad', 'Talentos y PG', 'Equipo', ...(caster ? ['Conjuros'] : []), 'Hoja']
+  const ultimo = pasos.length - 1
+  const paso = Math.min(pj.paso, ultimo)
+  const actual = pasos[paso]
+  const tieneMax = Math.max(...Object.values(pj.stats)) > 14
+  const puede = [
+    pj.modo === 'manual' || pj.tirados, !!pj.linaje, !!pj.clase,
+    !!(pj.trasfondo && pj.alineamiento && (pj.clase !== 'sacerdote' || pj.deidad)),
+    true, true, true, true,
+  ]
+
+  return (
+    <div className="creator" onClickCapture={(e) => { const b = e.target.closest?.('button'); if (b && b.textContent.includes('🎲')) { b.classList.remove('rolling'); void b.offsetWidth; b.classList.add('rolling') } }}>
+      <div className="noprint">
+        <h1 className="ctitle">Creador de personaje</h1>
+        <ol className="steps">
+          {pasos.map((p, i) => (
+            <li key={p} className={i === paso ? 'on' : i < paso ? 'done' : ''}>
+              <button disabled={i > paso && !puede.slice(0, i).every(Boolean)} onClick={() => set({ paso: i })}>{i + 1}. {p}</button>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div key={actual} className="step-anim">
+      {actual === 'Características' && <Caracteristicas pj={pj} set={set} D={D} tieneMax={tieneMax} />}
+      {actual === 'Linaje' && <Linaje pj={pj} set={set} />}
+      {actual === 'Clase' && <Clase pj={pj} set={set} />}
+      {actual === 'Identidad' && <Identidad pj={pj} set={set} />}
+      {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} />}
+      {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} />}
+      {actual === 'Conjuros' && <Conjuros pj={pj} set={set} D={D} />}
+      {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} />}
+      </div>
+
+      <div className="wizard-nav noprint">
+        <button className="btn ghost" disabled={paso === 0} onClick={() => set({ paso: paso - 1 })}>← Anterior</button>
+        <button className="btn ghost" onClick={() => { if (confirm('¿Borrar el personaje actual y empezar de cero?')) setPj(nuevo()) }}>Nuevo personaje</button>
+        <button className="btn" disabled={paso === ultimo || !puede[paso]} onClick={() => set({ paso: paso + 1 })}>Siguiente →</button>
+      </div>
+    </div>
+  )
+}
+
+function Caracteristicas({ pj, set, D, tieneMax }) {
+  const tirar = () => set({ stats: Object.fromEntries(STATS.map(([k]) => [k, rollStat()])), tirados: true })
+  return (
+    <section className="panel">
+      <h2>Características</h2>
+      <p>Tira 3d6 en orden para cada característica, o introduce los valores a mano.</p>
+      <div className="seg">
+        <button className={pj.modo === 'dados' ? 'on' : ''} onClick={() => set({ modo: 'dados' })}>🎲 Tirar dados</button>
+        <button className={pj.modo === 'manual' ? 'on' : ''} onClick={() => set({ modo: 'manual' })}>✍ Manual</button>
+      </div>
+      {pj.modo === 'dados' && (
+        <p>
+          <button className="btn" onClick={tirar} disabled={pj.tirados && tieneMax}>{pj.tirados ? 'Re-tirar' : 'Tirar 3d6 ×6'}</button>{' '}
+          {pj.tirados && !tieneMax && <span className="hint">Ningún valor supera 14: puedes tirar un nuevo conjunto.</span>}
+          {pj.tirados && tieneMax && <span className="hint">Ya tienes un valor superior a 14: este conjunto queda fijo.</span>}
+        </p>
+      )}
+      <div className="stats">
+        {STATS.map(([k, n]) => (
+          <div key={k} className="stat">
+            <label>{n}</label>
+            {pj.modo === 'manual'
+              ? <input type="number" min="3" max="18" value={pj.stats[k]} onChange={(e) => set({ stats: { ...pj.stats, [k]: Math.max(3, Math.min(18, +e.target.value || 3)) } })} />
+              : <div className="val">{pj.tirados ? pj.stats[k] : '—'}</div>}
+            <div className="mod">{pj.modo === 'manual' || pj.tirados ? sgn(D.m[k]) : ''}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Linaje({ pj, set }) {
+  return (
+    <section className="panel">
+      <h2>Elige tu linaje</h2>
+      <div className="grid mini">
+        {linajes.map((l) => (
+          <button key={l.id} className={`card pick ${pj.linaje === l.id ? 'sel' : ''}`} onClick={() => set({ linaje: l.id, idiomas: [] })}>
+            <img src={l.imagen} alt={l.nombre} />
+            <div className="cap"><h3>{l.nombre}</h3><p><b>{l.rasgo[0]}.</b> {l.rasgo[1]}</p></div>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Clase({ pj, set }) {
+  const elegir = (id) => {
+    const pAr = armasPermitidas[id], pAm = armadurasPermitidas[id]
+    const items = (pj.items || []).filter((it) => {
+      if (it.k === 'arma') return !pAr || pAr.includes(it.id)
+      if (it.k === 'armadura') return !pAm || pAm.includes(it.id) || (it.id === 'escudo' && id !== 'ladron' && id !== 'mago')
+      return true
+    })
+    set({ clase: id, idiomas: [], talentos: [], pg: 0, pgLog: '', deidad: '', conjuros: [], items })
+  }
+  return (
+    <section className="panel">
+      <h2>Elige tu clase</h2>
+      <div className="grid mini">
+        {clases.map((c) => (
+          <button key={c.id} className={`card pick ${pj.clase === c.id ? 'sel' : ''}`} onClick={() => elegir(c.id)}>
+            <img src={c.imagen} alt={c.nombre} />
+            <div className="cap"><h3>{c.nombre}</h3><p>{c.stats.map(([k, v]) => `${k}: ${v}`).join(' · ')}</p></div>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Identidad({ pj, set }) {
+  const sac = pj.clase === 'sacerdote'
+  const deiOpc = sac ? deidades.filter((x) => x.al === pj.alineamiento || !pj.alineamiento) : deidades
+  return (
+    <section className="panel">
+      <h2>Identidad</h2>
+      <label className="f">Nombre
+        <span className="row">
+          <input value={pj.nombre} onChange={(e) => set({ nombre: e.target.value })} placeholder="Nombre del personaje" />
+          <button className="btn ghost" disabled={!pj.linaje} onClick={() => set({ nombre: pick(nombres[pj.linaje]) })}>🎲 Aleatorio</button>
+        </span>
+      </label>
+      <label className="f">Trasfondo (d20)
+        <span className="row">
+          <select value={pj.trasfondo} onChange={(e) => set({ trasfondo: e.target.value })}>
+            <option value="">— elige —</option>
+            {trasfondos.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)}
+          </select>
+          <button className="btn ghost" onClick={() => set({ trasfondo: pick(trasfondos).nombre })}>🎲</button>
+        </span>
+        {pj.trasfondo && <small>{trasfondos.find((t) => t.nombre === pj.trasfondo)?.detalle}</small>}
+      </label>
+      <div className="f">Alineamiento
+        <div className="seg">
+          {alineamientos.map((a) => (
+            <button key={a.nombre} className={pj.alineamiento === a.nombre ? 'on' : ''} onClick={() => set({ alineamiento: a.nombre, deidad: sac && pj.deidad && deidades.find((x) => x.nombre === pj.deidad)?.al !== a.nombre ? '' : pj.deidad })}>{a.nombre}</button>
+          ))}
+        </div>
+        {pj.alineamiento && <small>{alineamientos.find((a) => a.nombre === pj.alineamiento).detalle}</small>}
+      </div>
+      <label className="f">Deidad {sac ? '(obligatoria; debe coincidir con tu alineamiento)' : '(opcional)'}
+        <select value={pj.deidad} onChange={(e) => set({ deidad: e.target.value })}>
+          <option value="">{sac ? '— elige —' : 'Ninguna'}</option>
+          {deiOpc.map((x) => <option key={x.nombre} value={x.nombre}>{x.nombre} ({x.al})</option>)}
+        </select>
+        {pj.deidad && <small>{deidades.find((x) => x.nombre === pj.deidad)?.detalle}</small>}
+      </label>
+    </section>
+  )
+}
+
+function Talentos({ pj, set, D }) {
+  const cl = D.cl
+  const slots = slotsIdioma(pj)
+  const tirarTalento = () => {
+    const r = d(6) + d(6)
+    const fila = cl.talentos.find(([rg]) => {
+      const [a, b] = rg.split('-').map(Number)
+      return r >= a && r <= (b ?? a)
+    })
+    set({ talentos: [...pj.talentos, { tirada: r, texto: fila[1] }] })
+  }
+  const tirarPG = () => {
+    const dv = dadoVida[pj.clase]
+    const enano = pj.linaje === 'enano'
+    let total = enano ? 2 : 0
+    const log = []
+    for (let n = 1; n <= D.nivel; n++) {
+      const a = d(dv), b = enano ? d(dv) : null
+      const base = enano ? Math.max(a, b) : a
+      const g = Math.max(1, base + D.m.con)
+      total += g
+      log.push(`N${n}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} ${sgn(D.m.con)} = ${g}`)
+    }
+    set({ pg: total, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${total}` })
+  }
+  const cambiaNivel = (n) => {
+    const nT = Math.ceil(n / 2) + (pj.linaje === 'humano' ? 1 : 0)
+    set({ nivel: n, pg: 0, pgLog: '', talentos: pj.talentos.slice(0, nT), conjuros: [] })
+  }
+  return (
+    <section className="panel">
+      <h2>Nivel, talentos, idiomas y puntos de golpe</h2>
+      <p className="row">Nivel:
+        <select value={D.nivel} onChange={(e) => cambiaNivel(+e.target.value)} style={{ width: 90 }}>{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n}>{n}</option>)}</select>
+        <span className="hint">PX para subir: nivel × 10 · Talentos en niveles impares (1, 3, 5, 7, 9){D.titulo && ` · Título: ${D.titulo}`}</span></p>
+
+      <h3>Puntos de golpe</h3>
+      <p>{cl.nombre}: 1d{dadoVida[pj.clase]} por nivel + mod. CON ({sgn(D.m.con)}){pj.linaje === 'enano' ? ', ventaja y +2 por Robusto (enano)' : ''}. Mínimo 1 por nivel.</p>
+      <p className="row">
+        <button className="btn" onClick={tirarPG}>🎲 Tirar PG{D.nivel > 1 ? ` (niveles 1-${D.nivel})` : ''}</button>
+        <input type="number" min="1" value={pj.pg || ''} onChange={(e) => set({ pg: +e.target.value || 0, pgLog: '' })} placeholder="PG" style={{ width: 90 }} />
+        <span className="hint">{pj.pgLog}</span>
+      </p>
+
+      <h3>Talentos ({pj.talentos.length}/{D.nTal})</h3>
+      <p>Tira 2d6 en la tabla de talentos del {cl.nombre.toLowerCase()}{pj.linaje === 'humano' ? ' (el humano tiene una tirada adicional)' : ''}. Si el resultado pide elegir (arma, característica…), anótalo en la hoja.</p>
+      <table><thead><tr><th>2d6</th><th>Efecto</th></tr></thead>
+        <tbody>{cl.talentos.map(([r, t]) => <tr key={r}><td>{r}</td><td>{t}</td></tr>)}</tbody></table>
+      <p className="row">
+        <button className="btn" onClick={tirarTalento} disabled={pj.talentos.length >= D.nTal}>🎲 Tirar talento</button>
+        <select value="" onChange={(e) => e.target.value && set({ talentos: [...pj.talentos, { tirada: null, texto: e.target.value }] })} disabled={pj.talentos.length >= D.nTal}>
+          <option value="">…o elegir manualmente</option>
+          {cl.talentos.map(([, t]) => <option key={t}>{t}</option>)}
+        </select>
+      </p>
+      <ul className="tal">{pj.talentos.map((t, i) => (
+        <li key={i}>{t.tirada && <b>[{t.tirada}] </b>}
+          <input value={t.texto} onChange={(e) => set({ talentos: pj.talentos.map((x, j) => (j === i ? { ...x, texto: e.target.value } : x)) })} />
+          <button className="btn ghost" onClick={() => set({ talentos: pj.talentos.filter((_, j) => j !== i) })}>✕</button></li>
+      ))}</ul>
+
+      {slots.length > 0 && <>
+        <h3>Idiomas adicionales</h3>
+        <p>Idiomas de tu linaje: {idiomasBase[pj.linaje].join(', ')}.</p>
+        <div className="langs">{slots.map((s, i) => {
+          const ya = new Set([...(idiomasBase[pj.linaje] || []), ...pj.idiomas.filter((x, j) => x && j !== i)])
+          return (
+            <label key={s.et} className="f">{s.et}
+              <select value={pj.idiomas[i] || ''} onChange={(e) => { const x = [...pj.idiomas]; x[i] = e.target.value; set({ idiomas: x }) }}>
+                <option value="">— elige —</option>
+                {s.op.filter((o) => !ya.has(o)).map((o) => <option key={o}>{o}</option>)}
+              </select>
+            </label>
+          )
+        })}</div>
+      </>}
+    </section>
+  )
+}
+
+function Hoja({ pj, set, D }) {
+  const idiomas = [...new Set([...(idiomasBase[pj.linaje] || []), ...pj.idiomas.filter(Boolean)])]
+  const totalConj = D.conocidos.reduce((a, b) => a + b, 0)
+  const falta = []
+  if (!pj.nombre) falta.push('nombre')
+  if (!pj.pg) falta.push('PG')
+  if (pj.talentos.length < D.nTal) falta.push('talentos')
+  if (D.atributoConj && (pj.conjuros || []).length < totalConj) falta.push('conjuros')
+  return (
+    <section className="sheet">
+      <div className="noprint sheet-actions">
+        <button className="btn" onClick={() => window.print()}>🖨 Imprimir / guardar PDF</button>
+        {falta.length > 0 && <span className="hint">Faltan: {falta.join(', ')}.</span>}
+        <span className="hint">Se guarda automáticamente en este navegador.</span>
+      </div>
+      <div className="sheet-head">
+        <div>
+          <h1>{pj.nombre || 'Sin nombre'}</h1>
+          <p className="lead">{D.lin?.nombre} {D.cl?.nombre}{D.titulo && ` · ${D.titulo}`} · Nivel {D.nivel} · {pj.alineamiento}{pj.deidad && ` · ${pj.deidad}`}</p>
+          <p><b>Trasfondo:</b> {pj.trasfondo} — {trasfondos.find((t) => t.nombre === pj.trasfondo)?.detalle}</p>
+        </div>
+        {D.cl && <img src={D.cl.imagen} alt="" className="sheet-img" />}
+      </div>
+      <div className="stats">
+        {STATS.map(([k, n]) => <div key={k} className="stat"><label>{n}</label><div className="val">{pj.stats[k]}</div><div className="mod">{sgn(D.m[k])}</div></div>)}
+      </div>
+      <div className="stats vitals">
+        <div className="stat"><label>PG</label><div className="val">{pj.pg || '—'}</div></div>
+        <div className="stat"><label>CA</label><div className="val">{D.ca}</div></div>
+        <div className="stat"><label>Espacios</label><div className="val">{D.espacios}</div></div>
+      </div>
+      <div className="cols">
+        <div>
+          <h3>{D.lin?.nombre}</h3>
+          <p><b>{D.lin?.rasgo[0]}.</b> {D.lin?.rasgo[1]}</p>
+          <h3>Clase: {D.cl?.nombre}</h3>
+          <dl>{D.cl?.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          {D.cl?.habilidades.map(([k, v]) => <p key={k}><b>{k}.</b> {v}</p>)}
+        </div>
+        <div>
+          <h3>Talentos</h3>
+          <ul>{pj.talentos.map((t, i) => <li key={i}>{t.texto}</li>)}{!pj.talentos.length && <li>—</li>}</ul>
+          <h3>Idiomas</h3>
+          <p>{idiomas.join(', ')}</p>
+          <h3>Equipo ({D.usados}/{D.espacios} espacios)</h3>
+          <ul>{(pj.items || []).map((it, i) => <li key={i}>{itemInfo(it)?.nombre}{it.cant > 1 && ' ×' + it.cant}{it.eq && ' (equipado)'}</li>)}{!(pj.items || []).length && <li>—</li>}</ul>
+          <p>Oro restante: {pj.oro0 == null ? '—' : fmtOro(Math.max(0, pj.oro0 - D.gastado))}</p>
+          {armasEquipo(pj, D).length > 0 && <><h3>Ataques</h3><table><thead><tr><th>Arma</th><th>Ataque</th><th>Daño</th></tr></thead><tbody>
+            {armasEquipo(pj, D).map((a, i) => <tr key={i}><td>{a.nombre}</td><td>{a.atq}</td><td>{a.dado}{a.dmg}</td></tr>)}</tbody></table></>}
+          {D.atributoConj && <><h3>Conjuros</h3>
+            <p>Prueba de lanzamiento: d20 {sgn(D.m[D.atributoConj] + (pj.linaje === 'elfo' ? 1 : 0))} ({D.atributoConj.toUpperCase()}{pj.linaje === 'elfo' ? ', +1 elfo' : ''}) · CD 10 + círculo</p>
+            {conjurosDe(pj).map((sp) => <details key={sp.id} open className="spell"><summary><b>{sp.nombre}</b> <span className="hint">· {sp.circulo}º · {sp.alcance} · {sp.duracion}</span></summary><p>{sp.desc}</p></details>)}</>}
+          <h3>Notas</h3>
+          <textarea className="notas noprint" rows="4" value={pj.notas || ''} onChange={(e) => set({ notas: e.target.value })} placeholder="Conjuros de pergamino, detalles de talentos, notas de campaña…" />
+          {pj.notas && <p className="print-only">{pj.notas}</p>}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+
+function armasEquipo(pj, D) {
+  const semi = pj.linaje === 'semiorco' ? 1 : 0
+  const elfoDist = pj.linaje === 'elfo' && !D.atributoConj ? 1 : 0
+  return (pj.items || []).filter((it) => it.k === 'arma').map((it) => {
+    const a = armas.find((x) => x.id === it.id)
+    const melee = a.tipo.includes('CC'), dist = a.tipo.includes('AD')
+    const sutil = a.prop.includes('Sutil')
+    const mm = sutil ? Math.max(D.m.fue, D.m.des) : D.m.fue
+    const partes = []
+    if (melee) partes.push(`CC ${sgn(mm + semi)}`)
+    if (dist) partes.push(`Dist ${sgn((a.tipo === 'AD' ? D.m.des : D.m.fue) + elfoDist)}`)
+    const dm = melee ? semi : 0
+    return { ...a, atq: partes.join(' / '), dmg: dm ? ` ${sgn(dm)}` : '' }
+  })
+}
+
+function Equipo({ pj, set, D }) {
+  const items = pj.items || []
+  const pAr = armasPermitidas[pj.clase], pAm = armadurasPermitidas[pj.clase]
+  const armasOk = armas.filter((a) => !pAr || pAr.includes(a.id))
+  const armadOk = armaduras.filter((a) => !pAm || pAm.includes(a.id) || (a.escudo && pj.clase !== 'ladron' && pj.clase !== 'mago'))
+  const oro = pj.oro0 == null ? 0 : pj.oro0 - D.gastado
+  const tirarOro = () => set({ oro0: (d(6) + d(6)) * 5 * 100, items: [] })
+  const add = (k, id, extra = {}) => {
+    const info = itemInfo({ k, id })
+    if (pj.oro0 == null || (info.precio || 0) > oro) return
+    const ex = items.findIndex((x) => x.k === k && x.id === id && !x.gratis)
+    if (ex >= 0 && k !== 'armadura') set({ items: items.map((x, i) => (i === ex ? { ...x, cant: x.cant + 1 } : x)) })
+    else set({ items: [...items, { k, id, cant: 1, eq: k === 'armadura' && !items.some((x) => x.k === 'armadura' && x.eq && !!armaduras.find((a) => a.id === x.id)?.escudo === !!info.escudo), ...extra }] })
+  }
+  const quitar = (i) => set({ items: items.flatMap((x, j) => (j !== i ? [x] : x.cant > 1 ? [{ ...x, cant: x.cant - 1 }] : [])) })
+  const rapido = () => {
+    const ar = pick(armasOk)
+    const cuero = armadOk.find((a) => a.id === 'gambeson')
+    set({ oro0: 500, items: [
+      { k: 'kit', id: 'kit', cant: 1, gratis: true },
+      { k: 'arma', id: ar.id, cant: 1, gratis: true },
+      ...(cuero ? [{ k: 'armadura', id: 'gambeson', cant: 1, eq: true, gratis: true }] : []),
+    ] })
+  }
+  const equipar = (i) => set({ items: items.map((x, j) => {
+    const a = armaduras.find((z) => z.id === x.id)
+    const b = armaduras.find((z) => z.id === items[i].id)
+    if (x.k !== 'armadura') return x
+    if (j === i) return { ...x, eq: !x.eq }
+    return !!a?.escudo === !!b?.escudo && !items[i].eq ? { ...x, eq: false } : x
+  }) })
+  return (
+    <section className="panel">
+      <h2>Equipo</h2>
+      <p>Los personajes de nivel 1 empiezan con 2d6 × 5 monedas de oro. Usa solo el equipo permitido para tu clase ({D.cl.nombre}). Cada objeto ocupa un espacio salvo que se indique.</p>
+      <p className="row">
+        <button className="btn" onClick={tirarOro}>🎲 Tirar oro (2d6×5)</button>
+        <button className="btn ghost" onClick={rapido}>Equipo rápido (kit + arma + armadura, 5 mo)</button>
+        {pj.oro0 != null && <b>Oro: {fmtOro(Math.max(0, oro))}</b>}
+        <span className="hint">Espacios: {D.usados}/{D.espacios}{D.usados > D.espacios ? ' ⚠ sobrecargado' : ''}</span>
+      </p>
+      <p className="row"><label>Oro inicial manual (mo): <input type="number" min="0" style={{ width: 90 }} value={pj.oro0 == null ? '' : pj.oro0 / 100} onChange={(e) => set({ oro0: Math.max(0, +e.target.value || 0) * 100 })} /></label></p>
+
+      <h3>Tu equipo</h3>
+      <ul className="tal">
+        {items.map((it, i) => { const inf = itemInfo(it)
+          return <li key={i}><span style={{ flex: 1 }}>{inf.nombre}{it.cant > 1 && ` ×${it.cant}`} <span className="hint">· {espaciosItem(it)} esp.{it.gratis ? ' · gratis' : ''}</span></span>
+            {it.k === 'armadura' && <button className={`btn ghost ${it.eq ? 'sel' : ''}`} onClick={() => equipar(i)}>{it.eq ? 'Equipado ✓' : 'Equipar'}</button>}
+            <button className="btn ghost" onClick={() => quitar(i)}>−</button></li> })}
+        {!items.length && <li className="hint">Nada todavía.</li>}
+      </ul>
+      <p>CA actual: <b>{D.ca}</b></p>
+
+      <h3>Armas</h3>
+      <table><thead><tr><th></th><th>Arma</th><th>Precio</th><th>Daño</th><th>Alcance</th><th>Propiedades</th></tr></thead><tbody>
+        {armasOk.map((a) => <tr key={a.id}><td><button className="btn ghost" disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('arma', a.id)}>+</button></td><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.dado}</td><td>{a.alc}</td><td>{a.prop}</td></tr>)}</tbody></table>
+
+      {armadOk.length > 0 ? <>
+        <h3>Armaduras y escudos</h3>
+        <table><thead><tr><th></th><th>Armadura</th><th>Precio</th><th>Esp.</th><th>Propiedades</th></tr></thead><tbody>
+          {armadOk.map((a) => <tr key={a.id}><td><button className="btn ghost" disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('armadura', a.id)}>+</button></td><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.espacios}</td><td>{a.prop}</td></tr>)}</tbody></table>
+      </> : <p className="hint">Los magos no pueden usar armadura.</p>}
+
+      <h3>Equipo básico</h3>
+      <table><thead><tr><th></th><th>Objeto</th><th>Precio</th></tr></thead><tbody>
+        <tr><td><button className="btn ghost" disabled={pj.oro0 == null || kitIncursor.precio > oro} onClick={() => add('kit', 'kit')}>+</button></td><td><b>{kitIncursor.nombre}</b> <span className="hint">({kitIncursor.contenido.join(', ')}; 7 espacios)</span></td><td>{fmtPrecio(kitIncursor.precio)}</td></tr>
+        {equipoBasico.map((e) => <tr key={e.id}><td><button className="btn ghost" disabled={pj.oro0 == null || e.precio > oro} onClick={() => add('basico', e.id)}>+</button></td><td>{e.nombre}{e.gratis ? ' (la primera no ocupa espacio)' : ''}</td><td>{fmtPrecio(e.precio)}</td></tr>)}</tbody></table>
+    </section>
+  )
+}
+
+
+
+function conjurosDe(pj) {
+  const ids = [...(pj.clase === 'sacerdote' ? ['expulsar-no-muertos'] : []), ...(pj.conjuros || [])]
+  return ids.map((id) => spells.find((x) => x.id === id)).filter(Boolean)
+    .map((sp) => ({ ...sp, circulo: sp.circulos[pj.clase] })).sort((a, b) => a.circulo - b.circulo || a.nombre.localeCompare(b.nombre, 'es'))
+}
+
+function Conjuros({ pj, set, D }) {
+  const sel = pj.conjuros || []
+  const deClase = spells.filter((s) => s.circulos[pj.clase] && !(pj.clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
+  const circulos = [1, 2, 3, 4, 5].filter((c) => D.conocidos[c - 1] > 0)
+  const cuenta = (c) => sel.filter((id) => spells.find((x) => x.id === id)?.circulos[pj.clase] === c).length
+  const toggle = (sp) => {
+    const c = sp.circulos[pj.clase]
+    if (sel.includes(sp.id)) set({ conjuros: sel.filter((x) => x !== sp.id) })
+    else if (cuenta(c) < D.conocidos[c - 1]) set({ conjuros: [...sel, sp.id] })
+  }
+  const azar = () => {
+    let r = []
+    for (const c of circulos) {
+      const pool = deClase.filter((s) => s.circulos[pj.clase] === c).sort(() => Math.random() - 0.5)
+      r = r.concat(pool.slice(0, D.conocidos[c - 1]).map((s) => s.id))
+    }
+    set({ conjuros: r })
+  }
+  return (
+    <section className="panel">
+      <h2>Conjuros conocidos</h2>
+      <p>{D.cl.nombre} de nivel {D.nivel}. Elige los conjuros que conoces según el círculo.{pj.clase === 'sacerdote' && ' Ya conoces Expulsar no muertos, que no cuenta para el total.'}{pj.clase === 'mago' && ' Los conjuros aprendidos de pergaminos o por talentos no cuentan para el límite: añádelos a mano en tus notas.'}</p>
+      <p className="row"><button className="btn ghost" onClick={azar}>🎲 Elegir al azar</button><button className="btn ghost" onClick={() => set({ conjuros: [] })}>Limpiar</button></p>
+      {circulos.map((c) => (
+        <div key={c}>
+          <h3>Círculo {c}º — {cuenta(c)}/{D.conocidos[c - 1]}</h3>
+          <div className="spells">
+            {deClase.filter((s) => s.circulos[pj.clase] === c).map((s) => {
+              const on = sel.includes(s.id), lleno = cuenta(c) >= D.conocidos[c - 1]
+              return (
+                <div key={s.id} className={`spell-row ${on ? 'on' : ''}`}>
+                  <button className={`btn ghost ${on ? 'sel' : ''}`} disabled={!on && lleno} onClick={() => toggle(s)}>{on ? '✓' : '+'}</button>
+                  <details className={`spell ${on ? 'on' : ''}`}>
+                    <summary><b>{s.nombre}</b> <span className="hint">· {s.alcance} · {s.duracion}</span></summary>
+                    <p>{s.desc}</p>
+                  </details>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+  )
+}
+

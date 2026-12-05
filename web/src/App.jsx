@@ -1,0 +1,159 @@
+import { HashRouter, Routes, Route, Link, NavLink, useParams, Navigate } from 'react-router-dom'
+import { clases, linajes } from './data'
+import Creator from './Creator'
+import { Conjuros, Equipo } from './Library'
+import Rules from './Rules'
+import Bestiary from './Bestiary'
+
+function Layout({ children }) {
+  return (
+    <>
+      <header className="top">
+        <Link to="/" className="logo">Sombraoscura</Link>
+        <nav>
+          <NavLink to="/clases">Clases</NavLink>
+          <NavLink to="/linajes">Linajes</NavLink>
+          <NavLink to="/conjuros">Conjuros</NavLink>
+          <NavLink to="/equipo">Equipo</NavLink>
+          <NavLink to="/reglas">Reglas</NavLink>
+          <NavLink to="/bestiario">Bestiario</NavLink>
+          <NavLink to="/creador">Creador</NavLink>
+        </nav>
+      </header>
+      <main>{children}</main>
+      <footer>Proyecto de fans basado en el manual «Sombraoscura 0.6b». Ilustraciones © sus autores.</footer>
+    </>
+  )
+}
+
+function Home() {
+  return (
+    <>
+      <section className="hero">
+        <h1>Sombraoscura</h1>
+        <p>Elige tu linaje y tu clase. Las sombras esperan.</p>
+      </section>
+      <Gallery titulo="Clases" items={clases} base="clases" />
+      <Gallery titulo="Linajes" items={linajes} base="linajes" />
+    </>
+  )
+}
+
+function Gallery({ titulo, items, base }) {
+  return (
+    <section className="gallery">
+      <h2>{titulo}</h2>
+      <div className="grid">
+        {items.map((it, i) => (
+          <Link key={it.id} to={`/${base}/${it.id}`} className="card" style={{ '--i': i }}>
+            <img src={it.imagen} alt={it.nombre} loading="lazy" />
+            <div className="cap">
+              <h3>{it.nombre}</h3>
+              <p>{it.resumen}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Tabla({ cabecera, filas }) {
+  return (
+    <table>
+      <thead><tr>{cabecera.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+      <tbody>{filas.map((f, i) => <tr key={i}>{f.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+    </table>
+  )
+}
+
+function Clase() {
+  const { id } = useParams()
+  const c = clases.find((x) => x.id === id)
+  if (!c) return <Navigate to="/clases" />
+  return (
+    <article className="detail">
+      <Link to="/clases" className="back">← Todas las clases</Link>
+      <div className="detail-head">
+        <img src={c.imagen} alt={c.nombre} />
+        <div>
+          <h1>{c.nombre}</h1>
+          <p className="lead">{c.resumen}</p>
+          <dl>{c.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      </div>
+      <h2>Habilidades</h2>
+      {c.habilidades.map(([k, v]) => <p key={k}><strong>{k}.</strong> {v}</p>)}
+      <h2>Talentos del {c.nombre.toLowerCase()} (2d6)</h2>
+      <Tabla cabecera={['2d6', 'Efecto']} filas={c.talentos} />
+      {c.conjuros && (
+        <>
+          <h2>{c.conjuros.titulo}</h2>
+          <Tabla cabecera={['Nivel', '1º', '2º', '3º', '4º', '5º']} filas={c.conjuros.filas} />
+        </>
+      )}
+      <Pager items={clases} id={id} base="clases" />
+    </article>
+  )
+}
+
+function Linaje() {
+  const { id } = useParams()
+  const l = linajes.find((x) => x.id === id)
+  if (!l) return <Navigate to="/linajes" />
+  return (
+    <article className="detail">
+      <Link to="/linajes" className="back">← Todos los linajes</Link>
+      <div className="detail-head">
+        <img src={l.imagen} alt={l.nombre} />
+        <div>
+          <h1>{l.nombre}</h1>
+          <p className="lead">{l.resumen}</p>
+          <dl>
+            <div><dt>Idiomas</dt><dd>{l.idiomas}</dd></div>
+            <div><dt>{l.rasgo[0]}</dt><dd>{l.rasgo[1]}</dd></div>
+          </dl>
+        </div>
+      </div>
+      <Pager items={linajes} id={id} base="linajes" />
+    </article>
+  )
+}
+
+function Pager({ items, id, base }) {
+  const i = items.findIndex((x) => x.id === id)
+  const prev = items[(i - 1 + items.length) % items.length]
+  const next = items[(i + 1) % items.length]
+  return (
+    <div className="pager">
+      <Link to={`/${base}/${prev.id}`}>← {prev.nombre}</Link>
+      <Link to={`/${base}/${next.id}`}>{next.nombre} →</Link>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/clases" element={<Gallery titulo="Clases" items={clases} base="clases" />} />
+          <Route path="/clases/:id" element={<Clase />} />
+          <Route path="/linajes" element={<Gallery titulo="Linajes" items={linajes} base="linajes" />} />
+          <Route path="/linajes/:id" element={<Linaje />} />
+          <Route path="/conjuros" element={<Conjuros />} />
+          <Route path="/equipo" element={<Equipo />} />
+          <Route path="/reglas" element={<Rules />} />
+          <Route path="/bestiario" element={<Bestiary />} />
+          <Route path="/creador" element={<Creator />} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </Layout>
+    </HashRouter>
+  )
+}
+
+
+
+
