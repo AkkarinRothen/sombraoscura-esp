@@ -545,3 +545,5 @@ tr.hl td{background:#c9a24a26;border-color:var(--accent);color:#fff}
   .modal-sheet{background:#fff;color:#000;border:0;box-shadow:none;max-height:none;padding:0;overflow:visible}
   .modal-sheet *{color:#000!important;border-color:#999!important}
 }
+
+.mreserve-full{width:100%}

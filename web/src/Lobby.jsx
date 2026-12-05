@@ -236,9 +236,13 @@ export default function Lobby() {
     setTimeout(() => setCopiado(''), 2000)
   }
 
-  const disponibles = personajes.filter((p) => !String(p.jugador || '').trim()).length
+  const tomados = personajes.filter((p) => !!String(p.jugador || '').trim()).length
+  const disponibles = personajes.length - tomados
   const lista = soloDisp ? personajes.filter((p) => !String(p.jugador || '').trim()) : personajes
   const partida = { ...cfg.partida, ...(partidaSheet || {}) }
+  const cupoMax = parseInt(partida.cupo, 10) || 0
+  const mesaLlena = cupoMax > 0 ? tomados >= cupoMax : disponibles === 0
+  const lugaresLibres = cupoMax > 0 ? Math.max(0, cupoMax - tomados) : disponibles
   const portadaUrl = driveImg(partida.portada, 'w1400')
   const mjImgUrl = resolverMjImagen(partida.mj_imagen)
 
@@ -251,8 +255,9 @@ export default function Lobby() {
   }
 
   const copiarResumen = () => {
+    const cupoTxt = cupoMax > 0 ? ` · Cupo ${tomados}/${cupoMax}` : ''
     const lines = [
-      `⚔ **${partida.titulo}** (${partida.fecha}) — MJ: ${partida.mj}`,
+      `⚔ **${partida.titulo}** (${partida.fecha}${cupoTxt}) — MJ: ${partida.mj}`,
       ...personajes.map((p) => {
         const j = String(p.jugador || '').trim()
         return j
@@ -282,8 +287,12 @@ export default function Lobby() {
         <div className="lobby-meta">
           <span className="meta-pill">⚔ MJ: <b>{partida.mj}</b></span>
           <span className="meta-pill">🗓 {partida.fecha}</span>
-          <span className={`meta-pill ${disponibles > 0 ? 'ok' : 'full'}`}>
-            🕯 {disponibles} de {personajes.length} disponibles
+          <span className={`meta-pill ${!mesaLlena ? 'ok' : 'full'}`}>
+            {cupoMax > 0
+              ? (mesaLlena
+                  ? `🔒 Mesa completa (${tomados}/${cupoMax})`
+                  : `🕯 Cupo: ${tomados}/${cupoMax} jugadores (${lugaresLibres} ${lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})`)
+              : `🕯 ${disponibles} de ${personajes.length} disponibles`}
           </span>
           {partida.link && /^https?:\/\//i.test(partida.link) && (
             <a className="btn sm" href={partida.link} target="_blank" rel="noreferrer">
@@ -379,6 +388,10 @@ export default function Lobby() {
                       ? <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">Ver Sheet ↗</a>
                       : <button className="btn ghost sm" disabled={busyId === p.id} onClick={() => liberar(p)}>{busyId === p.id ? '…' : 'Liberar'}</button>}
                   </div>
+                ) : mesaLlena ? (
+                  <button className="btn ghost mreserve-full" disabled>
+                    Mesa completa ({tomados}/{cupoMax || personajes.length})
+                  </button>
                 ) : modo === 'sheet' && cfg.sheetUrl ? (
                   <a className="btn mreserve" href={cfg.sheetUrl} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center' }}>
                     Reservar en Google Sheet ↗
@@ -569,6 +582,9 @@ function SetupMJ({ cfg, guardarCfg, copiar, copiado, cerrar, resetDemo }) {
           </label>
           <label className="f">Fecha / Horario
             <input value={partida.fecha} onChange={(e) => setPartida({ ...partida, fecha: e.target.value })} />
+          </label>
+          <label className="f">Cupo máximo de jugadores (0 = sin límite)
+            <input type="number" min="0" value={partida.cupo ?? ''} onChange={(e) => setPartida({ ...partida, cupo: e.target.value })} placeholder="4" />
           </label>
         </div>
         <label className="f">Descripción / Gancho de aventura

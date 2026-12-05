@@ -13,6 +13,7 @@ export const LOBBY_CONFIG = {
     mj_nota: 'Maestro de Juego · Árbitro de la oscuridad',
     mj_imagen: '',
     fecha: 'Por definir',
+    cupo: '4',
     descripcion:
       'Las antorchas parpadean en los túneles bajo la montaña. Los goblins exigen tributo y solo un grupo de incursores desesperados se atreve a cruzar la puerta del Rey Goblin. Elegí tu personaje para reservar tu lugar en la mesa.',
     portada: '',
@@ -142,6 +143,7 @@ mj,Akkarin
 mj_nota,Maestro de Juego · Árbitro de la oscuridad
 mj_imagen,
 fecha,Por definir
+cupo,4
 descripcion,"Las antorchas parpadean en los túneles bajo la montaña. Los goblins exigen tributo y solo un grupo de incursores desesperados se atreve a cruzar la puerta del Rey Goblin."
 portada,
 link,
@@ -196,6 +198,19 @@ function doPost(e) {
 
     if (body.action === 'reservar') {
       if (actual) return json({ ok: false, error: 'Ya fue reservado por ' + actual });
+      var shP = ss.getSheetByName('Partida');
+      var cupo = 0;
+      if (shP) {
+        var pr = shP.getDataRange().getValues();
+        for (var k = 1; k < pr.length; k++) {
+          if (String(pr[k][0] || '').trim().toLowerCase() === 'cupo') cupo = Number(pr[k][1]) || 0;
+        }
+      }
+      if (cupo > 0) {
+        var vals = sh.getRange(2, colJug, Math.max(1, sh.getLastRow() - 1), 1).getValues();
+        var ocupados = vals.filter(function (r) { return String(r[0] || '').trim() !== ''; }).length;
+        if (ocupados >= cupo) return json({ ok: false, error: 'Mesa completa (cupo ' + cupo + '/' + cupo + ')' });
+      }
       cell.setValue(String(body.jugador || '').trim());
       return json({ ok: true });
     }
