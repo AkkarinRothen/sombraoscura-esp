@@ -5,6 +5,7 @@ import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CO
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
 const DEMO_KEY = 'sombraoscura_lobby_demo_v1'
+const HP_KEY = 'sombraoscura_lobby_hp_v1'
 const IMGS = new Set(['guerrero', 'ladron', 'mago', 'sacerdote', 'enano', 'elfo', 'goblin', 'humano', 'mediano', 'semiorco'])
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 
@@ -23,6 +24,13 @@ function driveImg(raw, sz = 'w600') {
   return gd ? `https://drive.google.com/thumbnail?id=${gd[1]}&sz=${sz}` : s
 }
 
+function resolverMjImagen(raw) {
+  const url = driveImg(raw, 'w400')
+  if (url) return url
+  const k = norm(raw)
+  if (IMGS.has(k)) return `${BASE}img/${k}.png`
+  return `${BASE}img/mago.png`
+}
 function resolverImagen(p) {
   const url = driveImg(p.imagen, 'w600')
   if (url) return url
@@ -109,6 +117,11 @@ export default function Lobby() {
   const [nombreJug, setNombreJug] = useState('')
   const [showSetup, setShowSetup] = useState(false)
   const [copiado, setCopiado] = useState('')
+  const [soloDisp, setSoloDisp] = useState(false)
+  const [ficha, setFicha] = useState(null)
+  const [hpMap, setHpMap] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(HP_KEY)) || {} } catch { return {} }
+  })
 
   const modo = cfg.scriptUrl ? 'script' : cfg.sheetId ? 'sheet' : 'demo'
   const conectado = modo !== 'demo'
@@ -224,11 +237,41 @@ export default function Lobby() {
   }
 
   const disponibles = personajes.filter((p) => !String(p.jugador || '').trim()).length
+  const lista = soloDisp ? personajes.filter((p) => !String(p.jugador || '').trim()) : personajes
   const partida = { ...cfg.partida, ...(partidaSheet || {}) }
   const portadaUrl = driveImg(partida.portada, 'w1400')
+  const mjImgUrl = resolverMjImagen(partida.mj_imagen)
+
+  const setHp = (p, val) => {
+    const max = parseInt(p.pg, 10) || 1
+    const nextVal = Math.max(0, Math.min(max + 10, val))
+    const next = { ...hpMap, [p.nombre]: nextVal }
+    setHpMap(next)
+    localStorage.setItem(HP_KEY, JSON.stringify(next))
+  }
+
+  const copiarResumen = () => {
+    const lines = [
+      `⚔ **${partida.titulo}** (${partida.fecha}) — MJ: ${partida.mj}`,
+      ...personajes.map((p) => {
+        const j = String(p.jugador || '').trim()
+        return j
+          ? `🔴 **${p.nombre}** (${p.linaje} ${p.clase}) — Jugador: **${j}**`
+          : `🟢 **${p.nombre}** (${p.linaje} ${p.clase}) — *Disponible*`
+      }),
+    ]
+    copiar('discord', lines.join('\n'))
+  }
+
+  useEffect(() => {
+    if (!ficha) return
+    const onKey = (e) => { if (e.key === 'Escape') setFicha(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [ficha])
 
   return (
-    <div className="lobby">
+    <div className={`lobby${ficha ? ' has-modal' : ''}`}>
       <section
         className={`lobby-hero${portadaUrl ? ' has-cover' : ''}`}
         style={portadaUrl ? { '--cover': `url("${portadaUrl}")` } : undefined}
@@ -254,7 +297,7 @@ export default function Lobby() {
           <button className="btn ghost sm" onClick={() => setShowSetup((v) => !v)}>⚙ Configurar mesa (MJ)</button>
         </div>
         <p className="lobby-legend">
-          <span className="dot ok" /> Verde = disponible · <span className="dot taken" /> Rojo = ya elegido (no disponible)
+          <span className="dot ok" /> Verde = disponible · <span className="dot taken" /> Rojo = ya elegido (no disponible) · Tocá un personaje para ver su ficha completa
         </p>
       </section>
 
@@ -271,13 +314,31 @@ export default function Lobby() {
         />
       )}
 
+      <div className="mj-card">
+        <img src={mjImgUrl} alt={partida.mj} className="mj-avatar" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${BASE}img/mago.png` }} />
+        <div className="mj-card-info">
+          <span className="mstatus mj">MAESTRO DE JUEGO</span>
+          <h3>{partida.mj}</h3>
+          <p>{partida.mj_nota || 'Dirige la partida · Árbitro de la oscuridad'}</p>
+        </div>
+        <div className="mj-card-actions">
+          <div className="seg">
+            <button type="button" className={!soloDisp ? 'on' : ''} onClick={() => setSoloDisp(false)}>Todos ({personajes.length})</button>
+            <button type="button" className={soloDisp ? 'on' : ''} onClick={() => setSoloDisp(true)}>Disponibles ({disponibles})</button>
+          </div>
+          <button type="button" className="btn ghost sm" onClick={copiarResumen}>
+            {copiado === 'discord' ? '✓ Resumen copiado' : '📋 Copiar grupo (Discord)'}
+          </button>
+        </div>
+      </div>
+
       <section className="mesa-grid" aria-label="Personajes pregenerados">
-        {personajes.map((p, idx) => {
+        {lista.map((p, idx) => {
           const tomado = !!String(p.jugador || '').trim()
           const pidiendo = abierto === p.id
           return (
             <article key={p.id || idx} className={`mcard ${tomado ? 'taken' : 'avail'}`} style={{ '--i': idx }}>
-              <div className="mcard-top">
+              <div className="mcard-top clickable" onClick={() => setFicha(p)} title="Ver ficha completa e imprimir">
                 <img src={resolverImagen(p)} alt={p.nombre} loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackImagen(p) }} />
                 <div className="mcard-info">
                   <span className={`mstatus ${tomado ? 'taken' : 'avail'}`}>
@@ -300,6 +361,7 @@ export default function Lobby() {
               <div className="mvitals">
                 <span><b>PG</b> {p.pg || '—'}</span>
                 <span><b>CA</b> {p.ca || '—'}</span>
+                <button type="button" className="link-ficha" onClick={() => setFicha(p)}>📄 Ver ficha</button>
               </div>
 
               {p.equipo && (
@@ -345,7 +407,18 @@ export default function Lobby() {
             </article>
           )
         })}
+        {!lista.length && <p className="hint">No quedan personajes disponibles.</p>}
       </section>
+
+      {ficha && (
+        <FichaModal
+          p={ficha}
+          partida={partida}
+          hp={hpMap[ficha.nombre] ?? (parseInt(ficha.pg, 10) || 0)}
+          setHp={(v) => setHp(ficha, v)}
+          cerrar={() => setFicha(null)}
+        />
+      )}
 
       <section className="lobby-divider">
         <h2>Compendio de Sombraoscura</h2>
@@ -358,6 +431,73 @@ export default function Lobby() {
           ))}
         </div>
       </section>
+    </div>
+  )
+}
+
+function FichaModal({ p, partida, hp, setHp, cerrar }) {
+  const maxPg = parseInt(p.pg, 10) || 1
+  const jug = String(p.jugador || '').trim()
+  return (
+    <div className="modal-bg" onClick={cerrar} role="dialog" aria-modal="true" aria-label={`Ficha de ${p.nombre}`}>
+      <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-bar noprint">
+          <span className="hint">{partida.titulo}</span>
+          <div className="row">
+            <button type="button" className="btn sm" onClick={() => window.print()}>🖨 Imprimir / PDF</button>
+            <button type="button" className="btn ghost sm" onClick={cerrar}>✕ Cerrar</button>
+          </div>
+        </div>
+
+        <div className="sheet-head">
+          <div>
+            <span className={`mstatus ${jug ? 'taken' : 'avail'}`}>
+              {jug ? `JUGADOR: ${jug.toUpperCase()}` : 'DISPONIBLE'}
+            </span>
+            <h1>{p.nombre}</h1>
+            <p className="lead">{[p.linaje, p.clase, p.nivel && `Nivel ${p.nivel}`, p.trasfondo && `Trasfondo: ${p.trasfondo}`].filter(Boolean).join(' · ')}</p>
+            {p.historia && <p className="mhistoria">{p.historia}</p>}
+          </div>
+          <img
+            src={resolverImagen(p)}
+            alt={p.nombre}
+            className="sheet-img"
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackImagen(p) }}
+          />
+        </div>
+
+        <div className="stats">
+          {[['FUE', p.fue], ['DES', p.des], ['CON', p.con], ['INT', p.int], ['SAB', p.sab], ['CAR', p.car]].map(([k, v]) => (
+            <div key={k} className="stat"><label>{k}</label><div className="val">{v || '+0'}</div></div>
+          ))}
+        </div>
+
+        <div className="modal-vitals">
+          <div className="stat hp-box">
+            <label>Puntos de Golpe (máx. {p.pg || '—'})</label>
+            <div className="hp-ctrl">
+              <button type="button" className="btn ghost sm noprint" onClick={() => setHp(hp - 1)}>−1</button>
+              <span className="val">{hp}/{p.pg || '—'}</span>
+              <button type="button" className="btn ghost sm noprint" onClick={() => setHp(hp + 1)}>+1</button>
+              {hp !== maxPg && <button type="button" className="btn ghost sm noprint" onClick={() => setHp(maxPg)} title="Descanso completo">↻</button>}
+            </div>
+          </div>
+          <div className="stat"><label>Clase de Armadura</label><div className="val">{p.ca || '—'}</div></div>
+        </div>
+
+        <div className="cols">
+          <div>
+            <h3>Rasgos y Talentos</h3>
+            <p>{p.rasgo || '—'}</p>
+            {p.ataques && <><h3>Ataques</h3><p>{p.ataques}</p></>}
+            {p.conjuros && <><h3>Conjuros</h3><p>{p.conjuros}</p></>}
+          </div>
+          <div>
+            <h3>Equipo</h3>
+            <p>{p.equipo || '—'}</p>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -417,6 +557,15 @@ function SetupMJ({ cfg, guardarCfg, copiar, copiado, cerrar, resetDemo }) {
           </label>
           <label className="f">Maestro de Juego
             <input value={partida.mj} onChange={(e) => setPartida({ ...partida, mj: e.target.value })} />
+          </label>
+          <label className="f">Nota / rol del MJ
+            <input value={partida.mj_nota || ''} onChange={(e) => setPartida({ ...partida, mj_nota: e.target.value })} placeholder="Maestro de Juego · Árbitro de la oscuridad" />
+          </label>
+          <label className="f">Imagen del MJ (URL, link de Drive o clase/linaje)
+            <span className="row">
+              <img src={resolverMjImagen(partida.mj_imagen)} alt="" className="mj-avatar" style={{ width: 42, height: 42 }} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${BASE}img/mago.png` }} />
+              <input value={partida.mj_imagen || ''} onChange={(e) => setPartida({ ...partida, mj_imagen: e.target.value })} placeholder="https://drive.google.com/... o mago / guerrero" style={{ flex: 1 }} />
+            </span>
           </label>
           <label className="f">Fecha / Horario
             <input value={partida.fecha} onChange={(e) => setPartida({ ...partida, fecha: e.target.value })} />
