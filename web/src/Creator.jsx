@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { clases, linajes, trasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas, armadurasPermitidas, fmtPrecio, fmtOro, tituloDe } from './data'
 import spells from './spells.json'
 import PrintSheet from './PrintSheet'
@@ -367,6 +367,11 @@ function Hoja({ pj, set, D }) {
     gratis: equipoGratis,
     espaciosMax: D.espacios,
     oro: oroRest == null ? {} : { mo: Math.floor(oroRest / 100), mp: Math.floor((oroRest % 100) / 10) || '', mc: (oroRest % 10) || '' },
+    imagen: D.cl?.imagen || '',
+    conjurosDetalle: D.atributoConj
+      ? conjurosDe(pj).map((s) => ({ nombre: s.nombre, meta: `${s.circulo}º · ${s.alcance} · ${s.duracion}`, desc: s.desc }))
+      : [],
+    notas: pj.notas || '',
   }
 
   return (

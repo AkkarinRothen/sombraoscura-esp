@@ -657,3 +657,37 @@ tr.hl td{background:#c9a24a26;border-color:var(--accent);color:#fff}
   .sd-free-body{padding:2mm;font-size:9pt;line-height:1.3}
   .sd-free-body p{margin:0 0 1.5mm}
 }
+
+/* Página 2 del reverso de impresión (retrato B&N + grimorio/notas) */
+.sd-print-doc{display:none}
+@media print{
+  .sd-print-doc{display:block!important}
+  .sd-print-p2{
+    break-before:page;
+    page-break-before:always;
+    width:100%;
+    height:192mm;
+    display:grid;
+    gap:5mm;
+    box-sizing:border-box;
+    background:#fff;
+    color:#000;
+  }
+  .sd-print-p2.full{grid-template-columns:1fr;place-items:center}
+  .sd-print-p2.split{grid-template-columns:42% 1fr}
+  .sd-p2-art{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2.5px solid #000;padding:4mm;background:#fff;height:100%;box-sizing:border-box}
+  .sd-print-p2.full .sd-p2-art{max-width:140mm;width:100%}
+  .sd-p2-art img{width:100%;height:158mm;object-fit:contain;filter:grayscale(1) contrast(1.15);display:block}
+  .sd-p2-cap{text-align:center;margin-top:3mm;border-top:1.5px solid #000;padding-top:2mm;width:100%}
+  .sd-p2-cap b{display:block;font-family:'UnifrakturCook',serif;font-size:20pt;line-height:1.1;color:#000}
+  .sd-p2-cap span{font-family:Arial,Helvetica,sans-serif;font-size:8.5pt;letter-spacing:.8px;text-transform:uppercase;color:#333!important}
+  .sd-p2-lore{height:100%;min-height:0}
+  .sd-p2-lore .sd-bar{width:52%}
+  .sd-p2-body{font-size:9.2pt;line-height:1.32;overflow:hidden}
+  .sd-p2-hist{border-left:2px solid #000;padding-left:2.5mm;margin:0 0 3mm!important;font-size:9.8pt}
+  .sd-p2-spell{margin-bottom:2.8mm}
+  .sd-p2-spell b{font-size:10pt}
+  .sd-p2-meta{font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#444!important}
+  .sd-p2-spell p{margin:.8mm 0 0;white-space:pre-line}
+  .sd-p2-notes{margin-top:3mm!important;padding-top:2mm;border-top:1px dashed #000;white-space:pre-line}
+}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
+import spells from './spells.json'
 
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
@@ -553,6 +554,15 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
   const gratisRe = /^(mochila|s[ií]mbolo sagrado|ganz[uú]as|herramientas)/i
   const gratis = eqRaw.filter((x) => gratisRe.test(x))
   const equipo = eqRaw.filter((x) => !gratisRe.test(x))
+  const conjRaw = String(p.conjuros || '').replace(/\([^)]*\)/g, '').split(/\s*[·,\n]\s*/).map((s) => s.trim()).filter(Boolean)
+  const conjurosDetalle = conjRaw.map((name) => {
+    const found = spells.find((sp) => norm(sp.nombre) === norm(name))
+    if (found) {
+      const c = found.circulos[norm(p.clase)] || Object.values(found.circulos)[0]
+      return { nombre: found.nombre, meta: `${c}º · ${found.alcance} · ${found.duracion}`, desc: found.desc }
+    }
+    return { nombre: name, meta: '', desc: '' }
+  })
   const printData = {
     nombre: p.nombre,
     linaje: p.linaje,
@@ -572,12 +582,14 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     talentos: [
       ...(p.rasgo ? String(p.rasgo).split(/\s*·\s*/).filter(Boolean) : []),
       p.conjuros ? `Conjuros. ${p.conjuros}` : '',
-      p.historia ? `Historia. ${p.historia}` : '',
     ],
     equipo,
     gratis,
     espaciosMax: Math.max(10, equipo.length),
     oro: {},
+    imagen: resolverImagen(p),
+    conjurosDetalle,
+    historia: p.historia || '',
   }
   return createPortal(
     <div className="modal-bg" onClick={cerrar} role="dialog" aria-modal="true" aria-label={`Ficha de ${p.nombre}`}>

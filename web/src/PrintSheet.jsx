@@ -17,6 +17,10 @@ export default function PrintSheet({ data }) {
     gratis = [],
     espaciosMax = 10,
     oro = {},
+    imagen = '',
+    conjurosDetalle = [],
+    historia = '',
+    notas = '',
   } = data
 
   const pxMax = (parseInt(nivel, 10) || 1) * 10
@@ -43,8 +47,11 @@ export default function PrintSheet({ data }) {
     )
   }
 
+  const tieneReversoTexto = conjurosDetalle.length > 0 || !!historia || !!notas
+
   return (
-    <div className="sd-print" aria-hidden="true">
+    <div className="sd-print-doc" aria-hidden="true">
+    <div className="sd-print">
       {/* COLUMNA IZQUIERDA: Logo + Stats + PG/CA + Ataques */}
       <div className="sd-col-left">
         <div className="sd-logo">Sombraoscura</div>
@@ -165,6 +172,35 @@ export default function PrintSheet({ data }) {
           </div>
         </div>
       </div>
+    </div>
+
+    {imagen && (
+      <div className={`sd-print-p2${tieneReversoTexto ? ' split' : ' full'}`}>
+        <div className="sd-p2-art">
+          <img src={imagen} alt={nombre} />
+          <div className="sd-p2-cap">
+            <b>{nombre}</b>
+            <span>{[linaje, clase, nivel && `Nivel ${nivel}`].filter(Boolean).join(' · ')}</span>
+          </div>
+        </div>
+        {tieneReversoTexto && (
+          <div className="sd-box sd-dark-box sd-p2-lore">
+            <div className="sd-bar">{conjurosDetalle.length ? 'GRIMORIO Y NOTAS' : 'HISTORIA Y NOTAS'}</div>
+            <div className="sd-box-body sd-p2-body">
+              {historia && <p className="sd-p2-hist"><i>{historia}</i></p>}
+              {conjurosDetalle.map((sp, i) => (
+                <div key={i} className="sd-p2-spell">
+                  <b>{sp.nombre}</b>
+                  {sp.meta && <span className="sd-p2-meta"> ({sp.meta})</span>}
+                  {sp.desc && <p>{sp.desc}</p>}
+                </div>
+              ))}
+              {notas && <p className="sd-p2-notes"><b>Notas:</b> {notas}</p>}
+            </div>
+          </div>
+        )}
+      </div>
+    )}
     </div>
   )
 }
