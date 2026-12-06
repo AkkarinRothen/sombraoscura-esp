@@ -987,20 +987,19 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
     if (nv >= 10) return
     const nextN = nv + 1
     const a = d(dv), b = enano ? d(dv) : null
-    const base = enano ? Math.max(a, b) : a
-    const gain = Math.max(1, base + conMod)
+    const gain = enano ? Math.max(a, b) : a // En Shadowdark, CON solo se suma en Nv. 1
     const curPg = parseInt(f.pg, 10) || 0
     const newPg = curPg + gain
     setF((x) => ({ ...x, nivel: String(nextN), pg: String(newPg) }))
     const extra = nextN % 2 === 1 ? ' · ¡Nivel impar: podés tirar un talento 2d6!' : ''
-    setLog(`⬆ Subido a Nv. ${nextN}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} ${sgn(conMod)} CON = +${gain} PG (total ${newPg})${extra}`)
+    setLog(`⬆ Subido a Nv. ${nextN}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} = +${gain} PG (total ${newPg})${extra}`)
   }
 
   const bajarNivel = () => {
     if (nv <= 1) return
     const nextN = nv - 1
     const curPg = parseInt(f.pg, 10) || 1
-    const restar = Math.max(1, Math.ceil(dv / 2) + conMod)
+    const restar = Math.max(1, Math.ceil(dv / 2))
     const newPg = Math.max(1, curPg - restar)
     setF((x) => ({ ...x, nivel: String(nextN), pg: String(newPg) }))
     setLog(`⬇ Bajado a Nv. ${nextN} (−${restar} PG estimados → ${newPg} PG; podés ajustarlo o re-tirar PG)`)
@@ -1012,12 +1011,12 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
     for (let i = 1; i <= nv; i++) {
       const a = d(dv), b = enano ? d(dv) : null
       const base = enano ? Math.max(a, b) : a
-      const g = Math.max(1, base + conMod)
+      const g = i === 1 ? Math.max(1, base + conMod) : base
       total += g
       partes.push(`N${i}:${g}`)
     }
     upd('pg', String(total))
-    setLog(`🎲 PG re-tirados (Nv. 1–${nv}, d${dv}${enano ? ' ventaja +2 enano' : ''} ${sgn(conMod)} CON): ${partes.join(' + ')} = ${total} PG`)
+    setLog(`🎲 PG re-tirados (Nv. 1: d${dv}${sgn(conMod)} CON${nv > 1 ? `, Nv. 2–${nv}: d${dv}` : ''}${enano ? ', ventaja +2 enano' : ''}): ${partes.join(' + ')} = ${total} PG`)
   }
 
   const tirarTalento = () => {
