@@ -930,11 +930,19 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     pushRoll(rollAttack({ nombre, atqMod, dado, modo: modoTirada }))
   }
 
-  const conjBonus = /sacerdote/i.test(p.clase || '')
+  const rasgoConjBonus = (() => {
+    const txt = String(p.rasgo || '')
+    let b = 0
+    for (const m of txt.matchAll(/\+(\d+)\s*(?:en pruebas de |a )?lanzamiento de conjuros/gi)) b += parseInt(m[1], 10) || 0
+    if (/agudeza\s*\(\+1\s*conjuros\)/i.test(txt)) b += 1
+    return b
+  })()
+
+  const conjBonus = (/sacerdote/i.test(p.clase || '')
     ? parseStat(p.sab).num
     : /mago/i.test(p.clase || '')
       ? parseStat(p.int).num
-      : Math.max(parseStat(p.int).num, parseStat(p.sab).num)
+      : Math.max(parseStat(p.int).num, parseStat(p.sab).num)) + rasgoConjBonus
 
   const tirarConjuro = (sp) => {
     pushRoll(rollSpell({ nombre: sp.nombre, circulo: sp.circulo || 1, bonus: conjBonus, clase: p.clase || '', modo: modoTirada }))

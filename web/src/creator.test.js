@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mod, fmtOro, tituloDe, armas, armasPermitidas } from './data'
-import { derivados } from './Creator'
+import { derivados, armasEquipo } from './Creator'
 
 const base = (over = {}) => ({
   stats: { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 },
@@ -90,5 +90,34 @@ describe('restricciones por clase', () => {
     for (const lista of Object.values(armasPermitidas)) {
       if (lista) for (const id of lista) expect(ids.has(id)).toBe(true)
     }
+  })
+})
+
+describe('armasEquipo y ataque furtivo', () => {
+  it('Daga (Sutil, Arrojadiza) usa DES tanto en CC como a distancia si DES > FUE', () => {
+    const pj = base({
+      clase: 'ladron',
+      stats: { fue: 9, des: 18, con: 10, int: 10, sab: 10, car: 10 },
+      items: [{ k: 'arma', id: 'daga', cant: 1 }],
+    })
+    const [daga] = armasEquipo(pj, derivados(pj))
+    expect(daga.atq).toBe('CC +4 / Dist +4')
+  })
+
+  it('armasEquipo no duplica filas si hay dos entradas de la misma arma', () => {
+    const pj = base({
+      clase: 'mago',
+      items: [{ k: 'arma', id: 'daga', cant: 1 }, { k: 'arma', id: 'daga', cant: 1 }],
+    })
+    expect(armasEquipo(pj, derivados(pj))).toHaveLength(1)
+  })
+
+  it('talento de ataque furtivo suma +1 dado al cálculo de Ladrón', () => {
+    const pj = base({
+      clase: 'ladron',
+      nivel: 2,
+      talentos: [{ tirada: 2, texto: 'Tu ataque furtivo tira +1 dado de daño de arma' }],
+    })
+    expect(derivados(pj).dadosFurtivo).toBe(3)
   })
 })

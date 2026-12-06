@@ -423,7 +423,8 @@ export function derivados(pj) {
   const espMonedas = totalMonedas > 100 ? Math.ceil((totalMonedas - 100) / 100) : 0
   const usados = usadosItems + espMonedas
   const agudezaEf = pj.linaje === 'elfo' ? (pj.agudeza || (atributoConj ? 'conjuros' : 'distancia')) : ''
-  const dadosFurtivo = pj.clase === 'ladron' && !esNv0 ? 1 + Math.floor(nivel / 2) : 0
+  const extraFurtivo = (pj.talentos || []).filter((t) => /ataque furtivo.*\+1 dado/i.test(t.texto || '')).length
+  const dadosFurtivo = pj.clase === 'ladron' && !esNv0 ? 1 + Math.floor(nivel / 2) + extraFurtivo : 0
   return {
     m, cl, nTal, nivel, esNv0, conocidos, atributoConj, usados, espMonedas, gastado, ca, bonos, maestrias, maesBonus, maesArma, agudezaEf, dadosFurtivo, penalArmadura, avisoEscudo2M,
     espacios: Math.max(10, pj.stats.fue) + (pj.clase === 'guerrero' ? Math.max(0, m.con) : 0),
@@ -1103,7 +1104,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       const esp = espaciosItem(it)
       const label = `${inf.nombre}${it.cant > 1 ? ` ×${it.cant}` : ''}${it.eq ? ' (eq.)' : ''}`
       equipoSlots.push(label)
-      for (let k = 1; k < esp; k++) equipoSlots.push('↳ (ocupa 2º esp.)')
+      for (let k = 1; k < esp; k++) equipoSlots.push(`↳ (ocupa ${k + 1}º esp.)`)
     }
   }
   const retratoUrl = resolverRetrato(pj.imagen, D.cl?.imagen || D.lin?.imagen)
@@ -1516,20 +1517,26 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
 }
 
 
-function armasEquipo(pj, D) {
+export function armasEquipo(pj, D) {
   const semi = pj.linaje === 'semiorco' ? 1 : 0
   const elfoDist = D.agudezaEf === 'distancia' ? 1 : 0
   const bAtq = D.bonos?.atq || 0
-  return (pj.items || []).filter((it) => it.k === 'arma').map((it) => {
+  const vistos = new Set()
+  return (pj.items || []).filter((it) => {
+    if (it.k !== 'arma' || vistos.has(it.id)) return false
+    vistos.add(it.id)
+    return true
+  }).map((it) => {
     const a = armas.find((x) => x.id === it.id)
     const maestra = pj.clase === 'guerrero' && (D.maestrias || []).includes(a.id)
     const mB = maestra ? D.maesBonus : 0
     const melee = a.tipo.includes('CC'), dist = a.tipo.includes('AD')
     const sutil = a.prop.includes('Sutil')
     const mm = sutil ? Math.max(D.m.fue, D.m.des) : D.m.fue
+    const distBase = a.tipo === 'AD' ? D.m.des : (sutil ? Math.max(D.m.fue, D.m.des) : D.m.fue)
     const partes = []
     const meleeNum = mm + semi + bAtq + mB
-    const distNum = (a.tipo === 'AD' ? D.m.des : D.m.fue) + elfoDist + bAtq + mB
+    const distNum = distBase + elfoDist + bAtq + mB
     if (melee) partes.push(`CC ${sgn(meleeNum)}`)
     if (dist) partes.push(`Dist ${sgn(distNum)}`)
     const dm = (melee ? semi : 0) + mB
