@@ -66,18 +66,49 @@ export function Equipo() {
       <p>Puedes llevar una cantidad de objetos igual a tu Fuerza o 10, lo que sea mayor. Todo el equipo ocupa un espacio salvo que se indique. 1 mo = 10 mp = 100 mc.</p>
 
       <h2>Armas</h2>
-      <div className="tablewrap"><table><thead><tr><th>Arma</th><th>Precio</th><th>Tipo</th><th>Alcance</th><th>Daño</th><th>Propiedades</th></tr></thead>
+      <div className="tablewrap desk-only"><table><thead><tr><th>Arma</th><th>Precio</th><th>Tipo</th><th>Alcance</th><th>Daño</th><th>Propiedades</th></tr></thead>
         <tbody>{armas.map((a) => <tr key={a.id}><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.tipo}</td><td>{a.alc}</td><td>{a.dado}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
+      <div className="gear-cards mob-only">
+        {armas.map((a) => (
+          <div key={a.id} className="gear-card">
+            <div className="gear-top"><b>{a.nombre}</b><span className="gear-price">{fmtPrecio(a.precio)}</span></div>
+            <div className="gear-meta">
+              <span className="tag">{a.dado}</span>
+              <span className="tag mon-al">{a.tipo} · {a.alc}</span>
+              {a.prop !== '-' && <span className="gear-prop">{a.prop}</span>}
+            </div>
+          </div>
+        ))}
+      </div>
       <details className="spell"><summary>Propiedades de las armas</summary>
         <p><b>A dos manos (2M).</b> Debes usar esta arma con ambas manos.{'\n'}<b>Arrojadiza (Arr).</b> Puedes lanzar el arma para realizar un ataque a distancia usando la característica Fuerza.{'\n'}<b>Sutil (S).</b> Puedes usar tu Fuerza o Destreza al atacar con este arma.{'\n'}<b>Recarga (R).</b> Debes abstenerte de moverte para recargar esta arma.{'\n'}<b>Versátil (V).</b> Puedes usar este arma con una o dos manos. Usa el dado de daño más alto si la empuñas con dos manos.{'\n'}<b>Tipos:</b> cuerpo a cuerpo (CC) o a distancia (AD, hasta lejos).</p></details>
 
       <h2>Armaduras y escudos</h2>
-      <div className="tablewrap"><table><thead><tr><th>Armadura</th><th>Precio</th><th>Espacios</th><th>Propiedades</th></tr></thead>
+      <div className="tablewrap desk-only"><table><thead><tr><th>Armadura</th><th>Precio</th><th>Espacios</th><th>Propiedades</th></tr></thead>
         <tbody>{armaduras.map((a) => <tr key={a.id}><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.espacios}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
+      <div className="gear-cards mob-only">
+        {armaduras.map((a) => (
+          <div key={a.id} className="gear-card">
+            <div className="gear-top"><b>{a.nombre}</b><span className="gear-price">{fmtPrecio(a.precio)}</span></div>
+            <div className="gear-meta">
+              <span className="tag">{a.espacios} esp.</span>
+              <span className="gear-prop">{a.prop}</span>
+            </div>
+          </div>
+        ))}
+      </div>
 
       <h2>Equipo básico</h2>
-      <div className="tablewrap"><table><thead><tr><th>Objeto</th><th>Precio</th><th>Descripción</th></tr></thead>
+      <div className="tablewrap desk-only"><table><thead><tr><th>Objeto</th><th>Precio</th><th>Descripción</th></tr></thead>
         <tbody>{equipoBasico.map((e) => <tr key={e.id}><td>{e.nombre}</td><td>{fmtPrecio(e.precio)}</td><td>{descr[e.id]}</td></tr>)}</tbody></table></div>
+      <div className="gear-cards mob-only">
+        {equipoBasico.map((e) => (
+          <div key={e.id} className="gear-card">
+            <div className="gear-top"><b>{e.nombre}</b><span className="gear-price">{fmtPrecio(e.precio)}</span></div>
+            <div className="gear-meta"><span className="gear-prop">{descr[e.id]}</span></div>
+          </div>
+        ))}
+      </div>
 
       <h2>Kit de incursor</h2>
       <p>{fmtPrecio(kitIncursor.precio)} · {kitIncursor.espacios} espacios. Contiene: {kitIncursor.contenido.join(', ')}.</p>

@@ -1391,6 +1391,8 @@ function Equipo({ pj, set, D }) {
   const [cNombre, setCNombre] = useState('')
   const [cEsp, setCEsp] = useState(1)
   const [mQuery, setMQuery] = useState('')
+  const [undo, setUndo] = useState(null)
+  const undoTimer = useRef(null)
   const items = pj.items || []
   const addCustom = (e) => {
     e.preventDefault()
@@ -1415,7 +1417,22 @@ function Equipo({ pj, set, D }) {
     if (ex >= 0 && k !== 'armadura') set({ items: items.map((x, i) => (i === ex ? { ...x, cant: x.cant + 1 } : x)) })
     else set({ items: [...items, { k, id, cant: 1, eq: k === 'armadura' && !items.some((x) => x.k === 'armadura' && x.eq && !!armaduras.find((a) => a.id === x.id)?.escudo === !!info.escudo), ...extra }] })
   }
-  const quitar = (i) => set({ items: items.flatMap((x, j) => (j !== i ? [x] : x.cant > 1 ? [{ ...x, cant: x.cant - 1 }] : [])) })
+  const quitar = (i) => {
+    const inf = itemInfo(items[i])
+    const prevItems = items
+    set({ items: items.flatMap((x, j) => (j !== i ? [x] : x.cant > 1 ? [{ ...x, cant: x.cant - 1 }] : [])) })
+    if (inf) {
+      clearTimeout(undoTimer.current)
+      setUndo({ nombre: inf.nombre, prevItems })
+      undoTimer.current = setTimeout(() => setUndo(null), 6000)
+    }
+  }
+  const deshacerQuitar = () => {
+    if (!undo) return
+    clearTimeout(undoTimer.current)
+    set({ items: undo.prevItems })
+    setUndo(null)
+  }
   const rapido = () => {
     const ar = pick(armasOk)
     const cuero = armadOk.find((a) => a.id === 'gambeson')
@@ -1445,29 +1462,97 @@ function Equipo({ pj, set, D }) {
       <p className="row"><label>Oro inicial manual (mo): <input type="number" min="0" style={{ width: 90 }} value={pj.oro0 == null ? '' : pj.oro0 / 100} onChange={(e) => set({ oro0: Math.max(0, +e.target.value || 0) * 100 })} /></label></p>
 
       <h3>Tu equipo</h3>
-      <ul className="tal">
+      <ul className="tal tal-gear">
         {items.map((it, i) => { const inf = itemInfo(it)
           return <li key={i}><span style={{ flex: 1 }}>{inf.nombre}{it.cant > 1 && ` ×${it.cant}`} <span className="hint">· {espaciosItem(it)} esp.{it.gratis ? ' · gratis' : ''}</span></span>
             {it.k === 'armadura' && <button className={`btn ghost ${it.eq ? 'sel' : ''}`} onClick={() => equipar(i)}>{it.eq ? 'Equipado ✓' : 'Equipar'}</button>}
-            <button className="btn ghost" onClick={() => quitar(i)}>−</button></li> })}
+            <button className="btn ghost" aria-label={`Quitar ${inf.nombre}`} onClick={() => quitar(i)}>−</button></li> })}
         {!items.length && <li className="hint">Nada todavía.</li>}
       </ul>
+      {undo && (
+        <div className="undo-bar" role="status">
+          <span>Se quitó <b>{undo.nombre}</b></span>
+          <div className="row" style={{ gap: 6 }}>
+            <button type="button" className="btn sm" onClick={deshacerQuitar}>↩ Deshacer</button>
+            <button type="button" className="btn ghost sm" onClick={() => setUndo(null)} aria-label="Cerrar">✕</button>
+          </div>
+        </div>
+      )}
       <p>CA actual: <b>{D.ca}</b></p>
 
       <h3>Armas</h3>
-      <table><thead><tr><th></th><th>Arma</th><th>Precio</th><th>Daño</th><th>Alcance</th><th>Propiedades</th></tr></thead><tbody>
-        {armasOk.map((a) => <tr key={a.id}><td><button className="btn ghost" disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('arma', a.id)}>+</button></td><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.dado}</td><td>{a.alc}</td><td>{a.prop}</td></tr>)}</tbody></table>
+      <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Arma</th><th>Precio</th><th>Daño</th><th>Alcance</th><th>Propiedades</th></tr></thead><tbody>
+        {armasOk.map((a) => <tr key={a.id}><td><button className="btn ghost" disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('arma', a.id)}>+</button></td><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.dado}</td><td>{a.alc}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
+      <div className="gear-cards mob-only">
+        {armasOk.map((a) => (
+          <div key={a.id} className="gear-card">
+            <div className="gear-top">
+              <b>{a.nombre}</b>
+              <div className="gear-right">
+                <span className="gear-price">{fmtPrecio(a.precio)}</span>
+                <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${a.nombre}`} disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('arma', a.id)}>+</button>
+              </div>
+            </div>
+            <div className="gear-meta">
+              <span className="tag">{a.dado}</span>
+              <span className="tag mon-al">{a.alc}</span>
+              {a.prop !== '-' && <span className="gear-prop">{a.prop}</span>}
+            </div>
+          </div>
+        ))}
+      </div>
 
       {armadOk.length > 0 ? <>
         <h3>Armaduras y escudos</h3>
-        <table><thead><tr><th></th><th>Armadura</th><th>Precio</th><th>Esp.</th><th>Propiedades</th></tr></thead><tbody>
-          {armadOk.map((a) => <tr key={a.id}><td><button className="btn ghost" disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('armadura', a.id)}>+</button></td><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.espacios}</td><td>{a.prop}</td></tr>)}</tbody></table>
+        <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Armadura</th><th>Precio</th><th>Esp.</th><th>Propiedades</th></tr></thead><tbody>
+          {armadOk.map((a) => <tr key={a.id}><td><button className="btn ghost" disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('armadura', a.id)}>+</button></td><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.espacios}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
+        <div className="gear-cards mob-only">
+          {armadOk.map((a) => (
+            <div key={a.id} className="gear-card">
+              <div className="gear-top">
+                <b>{a.nombre}</b>
+                <div className="gear-right">
+                  <span className="gear-price">{fmtPrecio(a.precio)}</span>
+                  <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${a.nombre}`} disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('armadura', a.id)}>+</button>
+                </div>
+              </div>
+              <div className="gear-meta">
+                <span className="tag">{a.espacios} esp.</span>
+                <span className="gear-prop">{a.prop}</span>
+              </div>
+            </div>
+          ))}
+        </div>
       </> : <p className="hint">Los magos no pueden usar armadura.</p>}
 
       <h3>Equipo básico</h3>
-      <table><thead><tr><th></th><th>Objeto</th><th>Precio</th></tr></thead><tbody>
+      <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Objeto</th><th>Precio</th></tr></thead><tbody>
         <tr><td><button className="btn ghost" disabled={pj.oro0 == null || kitIncursor.precio > oro} onClick={() => add('kit', 'kit')}>+</button></td><td><b>{kitIncursor.nombre}</b> <span className="hint">({kitIncursor.contenido.join(', ')}; 7 espacios)</span></td><td>{fmtPrecio(kitIncursor.precio)}</td></tr>
-        {equipoBasico.map((e) => <tr key={e.id}><td><button className="btn ghost" disabled={pj.oro0 == null || e.precio > oro} onClick={() => add('basico', e.id)}>+</button></td><td>{e.nombre}{e.gratis ? ' (la primera no ocupa espacio)' : ''}</td><td>{fmtPrecio(e.precio)}</td></tr>)}</tbody></table>
+        {equipoBasico.map((e) => <tr key={e.id}><td><button className="btn ghost" disabled={pj.oro0 == null || e.precio > oro} onClick={() => add('basico', e.id)}>+</button></td><td>{e.nombre}{e.gratis ? ' (la primera no ocupa espacio)' : ''}</td><td>{fmtPrecio(e.precio)}</td></tr>)}</tbody></table></div>
+      <div className="gear-cards mob-only">
+        <div className="gear-card">
+          <div className="gear-top">
+            <b>{kitIncursor.nombre}</b>
+            <div className="gear-right">
+              <span className="gear-price">{fmtPrecio(kitIncursor.precio)}</span>
+              <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${kitIncursor.nombre}`} disabled={pj.oro0 == null || kitIncursor.precio > oro} onClick={() => add('kit', 'kit')}>+</button>
+            </div>
+          </div>
+          <div className="gear-meta"><span className="tag">7 esp.</span><span className="gear-prop">{kitIncursor.contenido.join(', ')}</span></div>
+        </div>
+        {equipoBasico.map((e) => (
+          <div key={e.id} className="gear-card">
+            <div className="gear-top">
+              <b>{e.nombre}</b>
+              <div className="gear-right">
+                <span className="gear-price">{fmtPrecio(e.precio)}</span>
+                <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${e.nombre}`} disabled={pj.oro0 == null || e.precio > oro} onClick={() => add('basico', e.id)}>+</button>
+              </div>
+            </div>
+            {e.gratis && <div className="gear-meta"><span className="gear-prop">La primera no ocupa espacio</span></div>}
+          </div>
+        ))}
+      </div>
 
       <h3>Objeto personalizado (tesoro, botín, objeto de misión)</h3>
       <form className="row" onSubmit={addCustom}>
