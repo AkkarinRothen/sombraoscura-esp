@@ -945,6 +945,128 @@ button,a,summary{touch-action:manipulation}
 .bnav-item .ico{margin-bottom:1px}
 .torch-flame{display:inline-flex;align-items:center}
 
+/* ===== Acabado editorial OSR: divisores, marcos dobles, tablas y botones ===== */
+@media screen{
+  /* Doble filete interior en piezas protagonistas */
+  .lobby-hero.has-cover,.sheet,.modal-sheet{
+    border-color:#4b4154;
+    outline:1px solid #c9a24a30;
+    outline-offset:-5px;
+    box-shadow:0 18px 46px #000b;
+  }
+  .panel{
+    background:linear-gradient(180deg,#18151d 0%,#131117 100%);
+    border-color:#352e3d;
+    box-shadow:inset 0 1px 0 #ffffff08,0 6px 20px #0006;
+  }
+
+  /* Divisores afilados con rombo central (── ◆ ──) */
+  .gallery h2,.lobby-divider h2{
+    border-bottom:0;
+    position:relative;
+    padding-bottom:12px;
+  }
+  .gallery h2::after,.lobby-divider h2::after{
+    content:"◆";
+    position:absolute;
+    left:0;right:0;bottom:0;
+    font-family:Georgia,serif;
+    font-size:.62rem;
+    line-height:1;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .gallery h2::after,.lobby-divider h2::after{
+    background:linear-gradient(90deg,#c9a24a88 0%,#c9a24a22 70%,transparent 100%) no-repeat 18px 50% / calc(100% - 18px) 1px;
+  }
+  .lobby-hero h1::after{
+    content:"◆";
+    display:block;
+    margin:10px auto 2px;
+    width:min(240px,70%);
+    font-family:Georgia,serif;
+    font-size:.6rem;
+    line-height:1;
+    color:#c9a24ab8;
+    background:
+      linear-gradient(90deg,transparent,#c9a24a77) no-repeat left 50% / calc(50% - 12px) 1px,
+      linear-gradient(90deg,#c9a24a77,transparent) no-repeat right 50% / calc(50% - 12px) 1px;
+  }
+
+  /* Tablas cebreadas estilo manual */
+  table{border:1px solid #352e3d}
+  thead th{
+    background:#100e14;
+    color:var(--accent);
+    font-size:.78rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:1.1px;
+    border-bottom:1.5px solid #c9a24a66;
+    padding:9px 12px;
+  }
+  tbody tr:nth-child(even){background:#121016}
+  tbody tr:hover{background:#1d1924}
+  tbody tr.hl,tbody tr.hl:hover{background:#2b2213}
+
+  /* Botones bronce-oro mate y micro-interacción táctil */
+  .btn{
+    background:linear-gradient(180deg,#d6b159 0%,#bc9238 100%);
+    color:#120f0a;
+    border:1px solid #e2c17066;
+    box-shadow:inset 0 1px 0 #fff5d64d,0 2px 8px #0007;
+    letter-spacing:.25px;
+    transition:filter .15s,border-color .15s,background .15s,color .15s,transform .08s;
+  }
+  .btn:hover:not(:disabled){filter:brightness(1.07)}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn.ghost{
+    background:#12101699;
+    color:var(--text);
+    border:1px solid #3c3444;
+    box-shadow:none;
+  }
+  .btn.ghost:hover:not(:disabled){
+    filter:none;
+    background:#211c28;
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  .btn.mreserve{
+    background:linear-gradient(180deg,#266b42 0%,#1c5232 100%);
+    color:#edfff3;
+    border-color:#3ca86888;
+    box-shadow:inset 0 1px 0 #ffffff24,0 2px 8px #0007;
+  }
+
+  /* Cajas de características, retratos e insignias más nítidas */
+  .stat{
+    background:linear-gradient(180deg,#121016 0%,#0c0b0e 100%);
+    border-color:#352e3d;
+    box-shadow:inset 0 1px 0 #ffffff08;
+  }
+  .stat-btn{cursor:pointer;transition:border-color .15s,transform .08s}
+  .stat-btn:hover{border-color:var(--accent)}
+  .stat-btn:active{transform:translateY(1px)}
+  .sheet-img,.mcard-top img,.detail-head img{
+    border:1px solid #483e52;
+    box-shadow:0 6px 18px #0009;
+  }
+  .tag{
+    letter-spacing:.4px;
+    padding:2px 7px;
+    border-color:#3e3648;
+    background:#100e14;
+  }
+  .meta-pill{
+    background:#110f15cc;
+    border-color:#3c3444;
+    backdrop-filter:blur(4px);
+  }
+}
+
 @media(max-width:760px){
   .top .nav-desk{display:none!important}
   .desk-only{display:none!important}
