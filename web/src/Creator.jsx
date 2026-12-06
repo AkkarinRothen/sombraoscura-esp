@@ -7,6 +7,9 @@ import treasures from './treasures.json'
 import PrintSheet from './PrintSheet'
 import { LOBBY_CONFIG } from './lobbyConfig'
 import { fmtMod, getHapticPref, rollAttack, rollD20, rollSpell, setHapticPref, splitDamageOptions, vibrate } from './dice'
+import { loadHomebrew } from './homebrew'
+
+const todosMagicos = () => [...loadHomebrew().magic, ...treasures.magic]
 
 const STATS = [['fue', 'Fuerza'], ['des', 'Destreza'], ['con', 'Constitución'], ['int', 'Inteligencia'], ['sab', 'Sabiduría'], ['car', 'Carisma']]
 const KEY = 'sombraoscura_pj_v1'
@@ -374,7 +377,7 @@ export const itemInfo = (it) => {
   if (it.k === 'armadura') return armaduras.find((x) => x.id === it.id)
   if (it.k === 'custom') return { nombre: it.nombre, espacios: it.esp ?? 1, precio: 0, gratis: (it.esp ?? 1) === 0 }
   if (it.k === 'magico') {
-    const m = treasures.magic.find((x) => x.id === it.id)
+    const m = todosMagicos().find((x) => x.id === it.id)
     return m ? { nombre: `✨ ${m.nombre}`, espacios: 1, precio: 0, magic: m } : null
   }
   return equipoBasico.find((x) => x.id === it.id)
@@ -1104,7 +1107,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   }
   const retratoUrl = resolverRetrato(pj.imagen, D.cl?.imagen || D.lin?.imagen)
   const conjBonus = D.atributoConj ? D.m[D.atributoConj] + (D.agudezaEf === 'conjuros' ? 1 : 0) + (D.bonos.conj || 0) : 0
-  const magicosPj = (pj.items || []).filter((it) => it.k === 'magico').map((it) => treasures.magic.find((m) => m.id === it.id)).filter(Boolean)
+  const magicosPj = (pj.items || []).filter((it) => it.k === 'magico').map((it) => todosMagicos().find((m) => m.id === it.id)).filter(Boolean)
   const printData = {
     nombre: pj.nombre || 'Sin nombre',
     linaje: D.lin?.nombre || '',
@@ -1551,7 +1554,8 @@ function Equipo({ pj, set, D }) {
     if (!id) return
     set({ items: [...items, { k: 'magico', id, cant: 1, gratis: true }] })
   }
-  const magFiltrados = treasures.magic.filter((m) => !mQuery.trim() || m.nombre.toLowerCase().includes(mQuery.trim().toLowerCase()))
+  const magLista = todosMagicos()
+  const magFiltrados = magLista.filter((m) => !mQuery.trim() || m.nombre.toLowerCase().includes(mQuery.trim().toLowerCase()))
   const pAr = armasPermitidas[pj.clase], pAm = armadurasPermitidas[pj.clase]
   const armasOk = armas.filter((a) => !pAr || pAr.includes(a.id))
   const armadOk = armaduras.filter((a) => !pAm || pAm.includes(a.id) || (a.escudo && pj.clase !== 'ladron' && pj.clase !== 'mago'))
@@ -1713,12 +1717,12 @@ function Equipo({ pj, set, D }) {
         <button type="submit" className="btn ghost" disabled={!cNombre.trim()}>+ Agregar</button>
       </form>
 
-      <h3>Objetos mágicos del manual ({treasures.magic.length})</h3>
+      <h3>Objetos mágicos ({magLista.length})</h3>
       <div className="row">
         <input value={mQuery} onChange={(e) => setMQuery(e.target.value)} placeholder="Filtrar objeto mágico…" style={{ width: 220 }} />
         <select value="" onChange={(e) => addMagico(e.target.value)} style={{ flex: 1, minWidth: 220 }}>
           <option value="">— elegir objeto mágico para añadir —</option>
-          {magFiltrados.map((m) => <option key={m.id} value={m.id}>✨ {m.nombre}</option>)}
+          {magFiltrados.map((m) => <option key={m.id} value={m.id}>{m.homebrew ? '★ ' : '✨ '}{m.nombre}</option>)}
         </select>
       </div>
     </section>

@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import data from './treasures.json'
+import { loadHomebrew, onHomebrewChange } from './homebrew'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const d100 = () => 1 + Math.floor(Math.random() * 100)
@@ -15,8 +16,16 @@ export default function Treasures() {
   const [botin, setBotin] = useState([]) // [{ roll, fila }]
   const [q, setQ] = useState('')
   const [filtro, setFiltro] = useState('todos')
+  const [hbMagic, setHbMagic] = useState(() => loadHomebrew().magic)
   const [azarMag, setAzarMag] = useState(null)
   const botinRef = useRef(null)
+
+  useEffect(() => onHomebrewChange(() => setHbMagic(loadHomebrew().magic)), [])
+
+  const todosMagicos = useMemo(
+    () => [...hbMagic, ...data.magic].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    [hbMagic]
+  )
 
   const tirarBotin = (cant = 1) => {
     const res = []
@@ -30,15 +39,16 @@ export default function Treasures() {
 
   const magicos = useMemo(() => {
     const nq = norm(q)
-    return data.magic.filter((m) => {
-      const joined = m.rasgos.join(' ')
+    return todosMagicos.filter((m) => {
+      const joined = (m.rasgos || []).join(' ')
+      if (filtro === 'propios' && !m.homebrew) return false
       if (filtro === 'maldicion' && !/Maldición/i.test(joined)) return false
       if (filtro === 'personalidad' && !/Personalidad/i.test(joined)) return false
       if (filtro === 'equipo' && !/Bonificación/i.test(joined)) return false
       if (!nq) return true
       return norm(`${m.nombre} ${m.desc} ${joined}`).includes(nq)
     })
-  }, [q, filtro])
+  }, [q, filtro, todosMagicos])
 
   const ultimoRoll = botin.length === 1 ? botin[0].roll : null
 
@@ -49,7 +59,7 @@ export default function Treasures() {
 
       <div className="seg" style={{ marginBottom: 16 }}>
         <button className={vista === 'botin' ? 'on' : ''} onClick={() => setVista('botin')}>🪙 Tablas de Tesoro (d100)</button>
-        <button className={vista === 'magicos' ? 'on' : ''} onClick={() => setVista('magicos')}>✨ Objetos Mágicos ({data.magic.length})</button>
+        <button className={vista === 'magicos' ? 'on' : ''} onClick={() => setVista('magicos')}>✨ Objetos Mágicos ({todosMagicos.length})</button>
       </div>
 
       {vista === 'botin' && (
@@ -132,6 +142,7 @@ export default function Treasures() {
                 ['equipo', 'Armas / Armaduras'],
                 ['maldicion', 'Con maldición'],
                 ['personalidad', 'Con personalidad'],
+                ...(hbMagic.length ? [['propios', `★ Propios (${hbMagic.length})`]] : []),
               ].map(([k, lbl]) => (
                 <button key={k} className={filtro === k ? 'on' : ''} onClick={() => setFiltro(k)}>{lbl}</button>
               ))}
@@ -156,6 +167,7 @@ export default function Treasures() {
                 <details key={m.id} className="spell mon">
                   <summary>
                     <b>{m.nombre}</b>{' '}
+                    {m.homebrew && <span className="tag hb-tag">★ Propio</span>}
                     {/Bonificación/i.test(joined) && <span className="tag">+Bonif.</span>}
                     {/Maldición/i.test(joined) && <span className="mstatus taken" style={{ marginRight: 4 }}>Maldición</span>}
                     {/Personalidad/i.test(joined) && <span className="tag mon-al">Personalidad</span>}

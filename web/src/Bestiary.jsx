@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
-import monsters from './monsters.json'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import monstersOfficial from './monsters.json'
+import { loadHomebrew, onHomebrewChange } from './homebrew'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const AL_LABEL = { L: 'Legal', N: 'Neutral', C: 'Caótico' }
@@ -28,22 +29,32 @@ export default function Bestiary() {
   const [rango, setRango] = useState('todos')
   const [al, setAl] = useState('todos')
   const [orden, setOrden] = useState('nombre')
+  const [soloPropios, setSoloPropios] = useState(false)
+  const [hbMonsters, setHbMonsters] = useState(() => loadHomebrew().monsters)
   const [destacado, setDestacado] = useState(null)
   const pickRef = useRef(null)
 
+  useEffect(() => onHomebrewChange(() => setHbMonsters(loadHomebrew().monsters)), [])
+
+  const todosMonstruos = useMemo(
+    () => [...hbMonsters, ...monstersOfficial].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    [hbMonsters]
+  )
+
   const lista = useMemo(() => {
     const nq = norm(q)
-    const f = monsters.filter((m) => {
+    const f = todosMonstruos.filter((m) => {
+      if (soloPropios && !m.homebrew) return false
       if (!enRango(m.nv, rango)) return false
       if (al !== 'todos' && m.al !== al) return false
       if (!nq) return true
-      return norm(`${m.nombre} ${m.desc} ${m.stats} ${m.rasgos.join(' ')}`).includes(nq)
+      return norm(`${m.nombre} ${m.desc} ${m.stats} ${(m.rasgos || []).join(' ')}`).includes(nq)
     })
     if (orden === 'nivel') {
       return [...f].sort((a, b) => (a.nv === '*' ? 99 : a.nv) - (b.nv === '*' ? 99 : b.nv) || a.nombre.localeCompare(b.nombre, 'es'))
     }
     return f
-  }, [q, rango, al, orden])
+  }, [q, rango, al, orden, soloPropios, todosMonstruos])
 
   const aleatorio = () => {
     if (!lista.length) return
@@ -55,7 +66,7 @@ export default function Bestiary() {
   return (
     <section className="lib bestiary">
       <h1 className="ctitle">Bestiario</h1>
-      <p className="hint">{monsters.length} criaturas de «Sombraoscura 0.6b».</p>
+      <p className="hint">{todosMonstruos.length} criaturas{hbMonsters.length ? ` (${monstersOfficial.length} del manual + ${hbMonsters.length} propias)` : ' de «Sombraoscura 0.6b»'}.</p>
 
       <div className="filters sticky-search">
         <input
@@ -85,6 +96,11 @@ export default function Bestiary() {
           <button className={orden === 'nombre' ? 'on' : ''} onClick={() => setOrden('nombre')}>A–Z</button>
           <button className={orden === 'nivel' ? 'on' : ''} onClick={() => setOrden('nivel')}>Por NV</button>
         </div>
+        {hbMonsters.length > 0 && (
+          <button type="button" className={`btn ghost sm${soloPropios ? ' sel' : ''}`} onClick={() => setSoloPropios((v) => !v)}>
+            ★ Propios ({hbMonsters.length})
+          </button>
+        )}
       </div>
 
       {destacado && (
@@ -103,6 +119,7 @@ export default function Bestiary() {
           <details key={m.id} className="spell mon">
             <summary>
               <b>{m.nombre}</b>{' '}
+              {m.homebrew && <span className="tag hb-tag">★ Propio</span>}
               <span className="tag">NV {m.nv}</span>
               <span className="tag mon-al">{AL_LABEL[m.al] || m.al}</span>
               <span className="hint"> · CA {m.ca} · PG {m.pg}</span>

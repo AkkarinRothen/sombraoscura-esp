@@ -5,6 +5,7 @@ import { clases, linajes, armas, armaduras, equipoBasico, kitIncursor, fmtPrecio
 import spells from './spells.json'
 import monsters from './monsters.json'
 import treasures from './treasures.json'
+import { loadHomebrew, onHomebrewChange } from './homebrew'
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
@@ -155,8 +156,11 @@ export default function GlobalSearch({ open, onClose }) {
   const [cat, setCat] = useState('todos')
   const [selIdx, setSelIdx] = useState(0)
   const [preview, setPreview] = useState(null)
+  const [hb, setHb] = useState(loadHomebrew)
   const inputRef = useRef(null)
   const navigate = useNavigate()
+
+  useEffect(() => onHomebrewChange(() => setHb(loadHomebrew())), [])
 
   const index = useMemo(() => {
     const out = []
@@ -200,15 +204,15 @@ export default function GlobalSearch({ open, onClose }) {
         data: s,
       })
     }
-    for (const m of monsters) {
+    for (const m of [...hb.monsters, ...monsters]) {
       out.push({
         id: `mn-${m.id}`,
         cat: 'monstruo',
-        titulo: m.nombre,
-        sub: `NV ${m.nv} · CA ${m.ca} · PG ${m.pg} · AL ${m.al}`,
+        titulo: m.homebrew ? `★ ${m.nombre}` : m.nombre,
+        sub: `${m.homebrew ? 'Propio · ' : ''}NV ${m.nv} · CA ${m.ca} · PG ${m.pg} · AL ${m.al}`,
         ruta: '/bestiario',
         rutaLbl: 'Ir al Bestiario',
-        search: norm(`${m.nombre} ${m.desc} ${m.stats} ${(m.rasgos || []).join(' ')}`),
+        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : ''}${m.desc} ${m.stats} ${(m.rasgos || []).join(' ')}`),
         tipo: 'monstruo',
         data: m,
       })
@@ -276,21 +280,21 @@ export default function GlobalSearch({ open, onClose }) {
         data: e,
       })
     }
-    for (const m of treasures.magic || []) {
+    for (const m of [...hb.magic, ...(treasures.magic || [])]) {
       out.push({
         id: `mg-${m.id}`,
         cat: 'magico',
-        titulo: m.nombre,
-        sub: 'Objeto mágico',
+        titulo: m.homebrew ? `★ ${m.nombre}` : m.nombre,
+        sub: m.homebrew ? 'Objeto mágico · Propio' : 'Objeto mágico',
         ruta: '/tesoros',
         rutaLbl: 'Ir a Tesoros y Mágicos',
-        search: norm(`${m.nombre} magico tesoro ${m.desc} ${(m.rasgos || []).join(' ')}`),
+        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : ''}magico tesoro ${m.desc} ${(m.rasgos || []).join(' ')}`),
         tipo: 'magico',
         data: m,
       })
     }
     return out
-  }, [])
+  }, [hb])
 
   const resultados = useMemo(() => {
     const nq = norm(q).trim()

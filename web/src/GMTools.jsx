@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import gmData from './gmData.json'
 import { nombres } from './data'
+import HomebrewStudio from './HomebrewStudio'
 
 const d = (n) => 1 + Math.floor(Math.random() * n)
 const pick = (a) => a[Math.floor(Math.random() * a.length)]
@@ -118,6 +119,7 @@ export default function GMTools() {
           ['pnj', '🧑 PNJs'],
           ['tabernas', '🍺 Tabernas y Tiendas'],
           ['rumores', '🗣 Rumores (50)'],
+          ['homebrew', '🛠 Homebrew'],
         ].map(([k, lbl]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{lbl}</button>
         ))}
@@ -249,6 +251,8 @@ export default function GMTools() {
           </div>
         </div>
       )}
+
+      {tab === 'homebrew' && <HomebrewStudio />}
     </section>
   )
 }

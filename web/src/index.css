@@ -930,6 +930,14 @@ button,a,summary{touch-action:manipulation}
 .spell.lost{opacity:.55;border-color:#5a282e}
 .spell-cast-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 
+/* taller homebrew */
+.hb-tag{border-color:var(--accent);color:var(--accent);background:#221b11}
+.hb-helper{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:10px;background:#0f0d12;border:1px solid #2b2633}
+.hb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
+.hb-form .f input,.hb-form .f select,.hb-form .f textarea{max-width:none;width:100%}
+.hb-item{margin-bottom:10px}
+@media(max-width:700px){.hb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 @media(max-width:760px){
   .top .nav-desk{display:none!important}
   .desk-only{display:none!important}
