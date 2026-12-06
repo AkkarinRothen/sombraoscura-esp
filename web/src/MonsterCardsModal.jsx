@@ -190,11 +190,16 @@ export default function MonsterCardsModal({
 
   useEffect(() => {
     if (!open) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKey = (e) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
   }, [open, onClose])
 
   useEffect(() => {
@@ -232,7 +237,7 @@ export default function MonsterCardsModal({
     })
   }
 
-  return (
+  return createPortal(
     <>
       <div className="modal-bg mc-modal-bg noprint" onClick={onClose}>
         <div
@@ -431,20 +436,19 @@ export default function MonsterCardsModal({
         </div>
       </div>
 
-      {cards.length > 0 &&
-        createPortal(
-          <div className="mc-print-root" aria-hidden="true">
-            <SheetPages
-              pages={pages}
-              format={format}
-              showHpBoxes={showHpBoxes}
-              showCutLines={showCutLines}
-              includeBacks={includeBacks}
-              includeDesc={includeDesc}
-            />
-          </div>,
-          document.body
-        )}
-    </>
+      {cards.length > 0 && (
+        <div className="mc-print-root" aria-hidden="true">
+          <SheetPages
+            pages={pages}
+            format={format}
+            showHpBoxes={showHpBoxes}
+            showCutLines={showCutLines}
+            includeBacks={includeBacks}
+            includeDesc={includeDesc}
+          />
+        </div>
+      )}
+    </>,
+    document.body
   )
 }
