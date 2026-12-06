@@ -458,6 +458,21 @@ export default function Lobby() {
   const slotsGrupo = Array.from({ length: totalSlots }, (_, i) => confirmados[i] || null)
   const portadaUrl = driveImg(partida.portada, 'w1400')
   const mjImgUrl = resolverMjImagen(partida.mj_imagen)
+  const fmtFecha = (raw) => {
+    const s = String(raw || '').trim()
+    if (!s) return ''
+    if (/GMT|^\d{4}-\d{2}-\d{2}T/i.test(s)) {
+      const dt = new Date(s)
+      if (!Number.isNaN(dt.getTime())) {
+        const hasTime = dt.getHours() !== 0 || dt.getMinutes() !== 0
+        return dt.toLocaleString('es-AR', hasTime
+          ? { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
+          : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+      }
+    }
+    return s
+  }
+  const fechaFmt = fmtFecha(partida.fecha)
 
   const setHp = (p, val) => {
     const max = parseInt(p.pg, 10) || 1
@@ -470,7 +485,7 @@ export default function Lobby() {
   const copiarResumen = () => {
     const cupoTxt = cupoMax > 0 ? ` · Cupo ${tomados}/${cupoMax}` : ''
     const lines = [
-      `⚔ **${partida.titulo}** (${partida.fecha}${cupoTxt}) — MJ: ${partida.mj}`,
+      `⚔ **${partida.titulo}** (${fechaFmt}${cupoTxt}) — MJ: ${partida.mj}`,
       ...personajes.map((p) => {
         const j = String(p.jugador || '').trim()
         return j
@@ -505,7 +520,7 @@ export default function Lobby() {
       '',
       partida.descripcion || '',
       '',
-      partida.fecha ? `🗓 *Fecha:* ${partida.fecha}` : '',
+      fechaFmt ? `🗓 *Fecha:* ${fechaFmt}` : '',
       partida.duracion ? `⏱ *Duración:* ${partida.duracion}` : '',
       partida.tono ? `🎭 *Tono:* ${partida.tono}` : '',
       partida.mj ? `👑 *MJ:* ${partida.mj}` : '',
@@ -542,7 +557,7 @@ export default function Lobby() {
         <p className="lobby-desc">{partida.descripcion}</p>
         <div className="lobby-meta">
           <span className="meta-pill">⚔ MJ: <b>{partida.mj}</b></span>
-          <span className="meta-pill">🗓 {partida.fecha}</span>
+          <span className="meta-pill">🗓 {fechaFmt}</span>
           <span className={`meta-pill ${!mesaLlena ? 'ok' : 'full'}`}>
             {cupoMax > 0
               ? (mesaLlena
@@ -704,7 +719,7 @@ export default function Lobby() {
           return (
             <article key={p.id || idx} className={`mcard ${tomado ? 'taken' : 'avail'}`} style={{ '--i': idx }}>
               <div className="mcard-top clickable" onClick={() => setFicha(p)} title="Ver ficha completa e imprimir">
-                <img src={resolverImagen(p)} alt={p.nombre} loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackImagen(p) }} />
+                <img src={resolverImagen(p)} alt={p.nombre} loading="lazy" decoding="async" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackImagen(p) }} />
                 <div className="mcard-info">
                   <span className={`mstatus ${tomado ? 'taken' : 'avail'}`}>
                     {tomado ? 'NO DISPONIBLE' : 'DISPONIBLE'}

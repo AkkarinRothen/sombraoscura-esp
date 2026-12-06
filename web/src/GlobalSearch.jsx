@@ -372,7 +372,7 @@ export default function GlobalSearch({ open, onClose }) {
             type="search"
             value={q}
             onChange={(e) => { setQ(e.target.value); setPreview(null) }}
-            placeholder="Buscar conjuros, monstruos, reglas, armas, objetos mágicos…"
+            placeholder="Buscar en el compendio…"
             aria-label="Buscar en todo el compendio"
           />
           <button type="button" className="btn ghost sm" onClick={onClose} aria-label="Cerrar búsqueda">✕</button>

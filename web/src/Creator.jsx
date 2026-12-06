@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { clases, linajes, trasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas, armadurasPermitidas, fmtPrecio, fmtOro, tituloDe } from './data'
 import spells from './spells.json'
@@ -430,13 +430,25 @@ export default function Creator() {
   const [pj, setPj] = useState(cargar)
   const [lista, setLista] = useState(cargarLista)
   const [verLista, setVerLista] = useState(false)
+  const [verMas, setVerMas] = useState(false)
   const [genNivel, setGenNivel] = useState(1)
   const [aviso, setAviso] = useState(() => (pj._compartido ? `🔗 Personaje compartido cargado: ${pj.nombre || 'Sin nombre'}` : ''))
   const [lvlUpInfo, setLvlUpInfo] = useState(null)
+  const stepRef = useRef(null)
+  const stepsRef = useRef(null)
+  const prevPasoRef = useRef(pj.paso)
   useEffect(() => {
     const { _compartido, ...clean } = pj
     localStorage.setItem(KEY, JSON.stringify(clean))
   }, [pj])
+  useEffect(() => {
+    const activeBtn = stepsRef.current?.querySelector('li.on button')
+    activeBtn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+    if (prevPasoRef.current !== pj.paso) {
+      prevPasoRef.current = pj.paso
+      stepRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [pj.paso])
   const set = (p) => setPj((x) => ({ ...x, ...p }))
   const D = derivados(pj)
 
@@ -596,16 +608,23 @@ export default function Creator() {
           </div>
         </div>
         <div className="roster-bar">
-          <button type="button" className="btn ghost sm" onClick={guardarEnLista}>💾 Guardar PJ</button>
+          <button type="button" className="btn ghost sm" onClick={guardarEnLista}>💾 Guardar</button>
           <button type="button" className="btn ghost sm" onClick={() => setVerLista((v) => !v)}>
-            📚 Mis personajes ({lista.length})
+            📚 Mis PJ ({lista.length})
           </button>
-          <button type="button" className="btn ghost sm" onClick={copiarEnlace}>🔗 Copiar enlace</button>
-          <button type="button" className="btn ghost sm" onClick={exportarJson}>⬇ Exportar JSON</button>
-          <label className="btn ghost sm file-btn">
-            ⬆ Importar JSON
-            <input type="file" accept="application/json,.json" onChange={importarJson} hidden />
-          </label>
+          <button type="button" className={`btn ghost sm${verMas ? ' sel' : ''}`} onClick={() => setVerMas((v) => !v)} aria-expanded={verMas}>
+            {verMas ? '✕ Ocultar' : '⋯ Compartir / JSON'}
+          </button>
+          {verMas && (
+            <>
+              <button type="button" className="btn ghost sm" onClick={copiarEnlace}>🔗 Copiar enlace</button>
+              <button type="button" className="btn ghost sm" onClick={exportarJson}>⬇ Exportar JSON</button>
+              <label className="btn ghost sm file-btn">
+                ⬆ Importar JSON
+                <input type="file" accept="application/json,.json" onChange={importarJson} hidden />
+              </label>
+            </>
+          )}
           {aviso && <span className="hint" style={{ color: '#8ee6ae' }}>{aviso}</span>}
         </div>
         {verLista && (
@@ -634,7 +653,7 @@ export default function Creator() {
             )}
           </div>
         )}
-        <ol className="steps">
+        <ol ref={stepsRef} className="steps">
           {pasos.map((p, i) => (
             <li key={p} className={i === paso ? 'on' : i < paso ? 'done' : ''}>
               <button disabled={i > paso && !puede.slice(0, i).every(Boolean)} onClick={() => set({ paso: i })}>{i + 1}. {p}</button>
@@ -643,7 +662,7 @@ export default function Creator() {
         </ol>
       </div>
 
-      <div key={actual} className="step-anim">
+      <div ref={stepRef} key={actual} className="step-anim">
       {actual === 'Características' && (
         <Caracteristicas
           pj={pj}
@@ -703,6 +722,7 @@ function Caracteristicas({ pj, set, D, tieneMax, completar }) {
             {pj.modo === 'manual'
               ? <input
                   type="number"
+                  inputMode="numeric"
                   min="3"
                   max="18"
                   value={draft[k] !== undefined ? draft[k] : pj.stats[k]}

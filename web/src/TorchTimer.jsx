@@ -52,7 +52,22 @@ export default function TorchTimer() {
   const [wakeActive, setWakeActive] = useState(false)
   const warnedRef = useRef({ five: false, zero: false })
   const wakeRef = useRef(null)
+  const wrapRef = useRef(null)
   const canWake = typeof navigator !== 'undefined' && 'wakeLock' in navigator
+
+  useEffect(() => {
+    if (!st.open) return
+    const onDown = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setSt((x) => ({ ...x, open: false })) }
+    const onKey = (e) => { if (e.key === 'Escape') setSt((x) => ({ ...x, open: false })) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('touchstart', onDown, { passive: true })
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('touchstart', onDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [st.open])
 
   const left = st.running && st.endAt ? Math.max(0, st.endAt - now) : st.rem
 
@@ -150,7 +165,7 @@ export default function TorchTimer() {
   const state = left === 0 ? 'out' : left <= 10 * 60 * 1000 ? 'low' : st.running ? 'lit' : 'idle'
 
   return (
-    <aside className={`torch-wrap noprint ${state}`} aria-label="Temporizador de antorcha">
+    <aside ref={wrapRef} className={`torch-wrap noprint ${state}${st.open ? ' open' : ''}`} aria-label="Temporizador de antorcha">
       {st.open && (
         <div className="torch-pop">
           <div className="torch-head">
