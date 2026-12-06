@@ -108,7 +108,7 @@ function leerCfg() {
   const params = new URLSearchParams(window.location.search || window.location.hash.split('?')[1] || '')
   const apiParam = params.get('api')
   let saved = {}
-  try { saved = JSON.parse(localStorage.getItem(CFG_KEY)) || {} } catch {}
+  try { saved = JSON.parse(localStorage.getItem(CFG_KEY)) || {} } catch { }
   return {
     sheetId: saved.sheetId ?? LOBBY_CONFIG.sheetId ?? '',
     sheetUrl: saved.sheetUrl ?? LOBBY_CONFIG.sheetUrl ?? '',
@@ -121,7 +121,7 @@ function leerDemo() {
   try {
     const d = JSON.parse(localStorage.getItem(DEMO_KEY))
     if (Array.isArray(d) && d.length) return d
-  } catch {}
+  } catch { }
   return DEMO_PERSONAJES
 }
 
@@ -187,7 +187,7 @@ export default function Lobby() {
             partida: data.partida || null,
             savedAt: nowStr,
           }))
-        } catch {}
+        } catch { }
       } else if (c.sheetId) {
         const [resP, resM] = await Promise.all([
           fetch(`https://docs.google.com/spreadsheets/d/${c.sheetId}/gviz/tq?tqx=out:csv`),
@@ -216,7 +216,7 @@ export default function Lobby() {
             partida: pObj,
             savedAt: nowStr,
           }))
-        } catch {}
+        } catch { }
       }
     } catch (e) {
       let usedCache = false
@@ -228,7 +228,7 @@ export default function Lobby() {
           setOfflineAt(cached.savedAt || 'guardada')
           usedCache = true
         }
-      } catch {}
+      } catch { }
       if (!silent && !usedCache) setErr(e.message)
     } finally {
       if (!silent) setLoading(false)
@@ -513,8 +513,8 @@ export default function Lobby() {
   const textoInvitacion = () => {
     const cupoLinea = cupoMax > 0
       ? (mesaLlena
-          ? `🔒 *Cupo:* Mesa completa (${tomados}/${cupoMax})`
-          : `🕯 *Cupo:* ${tomados}/${cupoMax} jugadores (${lugaresLibres} ${lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})`)
+        ? `🔒 *Cupo:* Mesa completa (${tomados}/${cupoMax})`
+        : `🕯 *Cupo:* ${tomados}/${cupoMax} jugadores (${lugaresLibres} ${lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})`)
       : `🕯 *Personajes:* ${disponibles} de ${personajes.length} disponibles`
     const lines = [
       `⚔ *${partida.titulo}*`,
@@ -563,8 +563,8 @@ export default function Lobby() {
           <span className={`meta-pill ${!mesaLlena ? 'ok' : 'full'}`}>
             {cupoMax > 0
               ? (mesaLlena
-                  ? <><IconLock size={14} /> Mesa completa ({tomados}/{cupoMax})</>
-                  : <><IconTorch size={14} /> Cupo: {tomados}/{cupoMax} jugadores ({lugaresLibres} {lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})</>)
+                ? <><IconLock size={14} /> Mesa completa ({tomados}/{cupoMax})</>
+                : <><IconTorch size={14} /> Cupo: {tomados}/{cupoMax} jugadores ({lugaresLibres} {lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})</>)
               : <><IconTorch size={14} /> {disponibles} de {personajes.length} disponibles</>}
           </span>
           {!conectado && <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
@@ -905,7 +905,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
       const all = JSON.parse(localStorage.getItem(PLAY_KEY)) || {}
       all[p.nombre] = next
       localStorage.setItem(PLAY_KEY, JSON.stringify(all))
-    } catch {}
+    } catch { }
   }
 
   const tirarStat = (label, rawStat) => {
@@ -1038,7 +1038,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
               {jug ? `JUGADOR: ${jug.toUpperCase()}` : 'DISPONIBLE'}
             </span>
             <h1>{p.nombre}</h1>
-            <p className="lead">{[p.linaje, p.clase, p.nivel && `Nivel ${p.nivel}`, p.trasfondo && `Trasfondo: ${p.trasfondo}`].filter(Boolean).join(' · ')}</p>
+            <p className="lead">{[p.linaje, p.clase, p.titulo && p.titulo !== p.clase && p.titulo, p.nivel && `Nivel ${p.nivel}`, p.alineamiento, p.deidad, p.trasfondo && `Trasfondo: ${p.trasfondo}`].filter(Boolean).join(' · ')}</p>
             {p.historia && <p className="mhistoria">{p.historia}</p>}
           </div>
           <img
@@ -1290,7 +1290,19 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
           <label className="f">Linaje<input value={f.linaje || ''} onChange={(e) => upd('linaje', e.target.value)} placeholder="Enano, Elfo, Humano…" /></label>
           <label className="f">Clase<input value={f.clase || ''} onChange={(e) => upd('clase', e.target.value)} placeholder="Guerrero, Ladrón, Mago, Sacerdote" /></label>
           <label className="f">Nivel<input type="number" min="1" max="10" value={f.nivel || '1'} onChange={(e) => upd('nivel', e.target.value)} /></label>
+          <label className="f">Título<input value={f.titulo || ''} onChange={(e) => upd('titulo', e.target.value)} placeholder="Paje, Escudero, Acólito…" /></label>
+          <label className="f">Alineamiento
+            <select value={f.alineamiento || ''} onChange={(e) => upd('alineamiento', e.target.value)}>
+              <option value="">— sin definir —</option>
+              <option value="Legal">Legal</option>
+              <option value="Neutral">Neutral</option>
+              <option value="Caótico">Caótico</option>
+            </select>
+          </label>
+          <label className="f">Deidad<input value={f.deidad || ''} onChange={(e) => upd('deidad', e.target.value)} placeholder="Santa Terragnis, Ord, Gede…" /></label>
           <label className="f">Trasfondo<input value={f.trasfondo || ''} onChange={(e) => upd('trasfondo', e.target.value)} /></label>
+          <label className="f">Idiomas<input value={f.idiomas || ''} onChange={(e) => upd('idiomas', e.target.value)} placeholder="Común, Enano…" /></label>
+          <label className="f">Oro<input value={f.oro || ''} onChange={(e) => upd('oro', e.target.value)} placeholder="Ej: 15 mo 5 mp" /></label>
           <label className="f">Jugador (vacío = disponible)<input value={f.jugador || ''} onChange={(e) => upd('jugador', e.target.value)} /></label>
         </div>
 
