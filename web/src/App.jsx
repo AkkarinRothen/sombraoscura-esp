@@ -9,6 +9,7 @@ import Treasures from './Treasures'
 import GMTools from './GMTools'
 import TorchTimer from './TorchTimer'
 import Lobby from './Lobby'
+import GlobalSearch from './GlobalSearch'
 
 const COMPENDIO = [
   ['/clases', 'Clases'],
@@ -23,6 +24,9 @@ const COMPENDIO = [
 function Layout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [dropOpen, setDropOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [installEvt, setInstallEvt] = useState(null)
+  const [swWaiting, setSwWaiting] = useState(null)
   const dropRef = useRef(null)
   const { pathname } = useLocation()
   const enCompendio = COMPENDIO.some(([p]) => pathname.startsWith(p))
@@ -38,6 +42,79 @@ function Layout({ children }) {
     document.addEventListener('mousedown', onDoc)
     return () => document.removeEventListener('mousedown', onDoc)
   }, [dropOpen])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen((v) => !v)
+        return
+      }
+      if (e.key === '/' && !searchOpen && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault()
+        setSearchOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [searchOpen])
+
+  useEffect(() => {
+    const onPrompt = (e) => {
+      e.preventDefault()
+      setInstallEvt(e)
+    }
+    const onInstalled = () => setInstallEvt(null)
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+    let reloading = false
+    const onCtrlChange = () => {
+      if (reloading) return
+      reloading = true
+      window.location.reload()
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', onCtrlChange)
+    let regRef = null
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      regRef = reg
+      if (reg.waiting) setSwWaiting(reg.waiting)
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing
+        if (!nw) return
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            setSwWaiting(nw)
+          }
+        })
+      })
+    }).catch(() => {})
+    const onFocus = () => regRef?.update().catch(() => {})
+    window.addEventListener('focus', onFocus)
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onCtrlChange)
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [])
+
+  const instalarApp = async () => {
+    if (!installEvt) return
+    installEvt.prompt()
+    try { await installEvt.userChoice } catch {}
+    setInstallEvt(null)
+  }
+
+  const actualizarApp = () => {
+    if (!swWaiting) return
+    swWaiting.postMessage({ type: 'SKIP_WAITING' })
+  }
 
   return (
     <>
@@ -63,17 +140,36 @@ function Layout({ children }) {
           </div>
           <NavLink to="/mj">MJ</NavLink>
           <NavLink to="/creador" className="nav-cta">Creador</NavLink>
+          <button
+            type="button"
+            className="nav-search"
+            onClick={() => setSearchOpen(true)}
+            title="Buscar en todo el compendio (Ctrl+K)"
+            aria-label="Buscar en el compendio"
+          >
+            🔍 <kbd>Ctrl K</kbd>
+          </button>
         </nav>
 
-        <button
-          type="button"
-          className="nav-burger"
-          aria-label="Abrir menú"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          {menuOpen ? '✕' : '☰ Menú'}
-        </button>
+        <div className="nav-mob-actions">
+          <button
+            type="button"
+            className="nav-search-mob"
+            aria-label="Buscar en el compendio"
+            onClick={() => setSearchOpen(true)}
+          >
+            🔍
+          </button>
+          <button
+            type="button"
+            className="nav-burger"
+            aria-label="Abrir menú"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? '✕' : '☰ Menú'}
+          </button>
+        </div>
       </header>
 
       {menuOpen && (
@@ -87,12 +183,32 @@ function Layout({ children }) {
           <div className="nav-mob-grid">
             {COMPENDIO.map(([to, lbl]) => <NavLink key={to} to={to}>{lbl}</NavLink>)}
           </div>
+          {installEvt && (
+            <button type="button" className="btn sm" style={{ width: '100%', marginTop: 12 }} onClick={instalarApp}>
+              📲 Instalar app en el celular
+            </button>
+          )}
         </nav>
       )}
 
       <main>{children}</main>
-      <footer>Proyecto de fans basado en el manual «Sombraoscura 0.6b». Ilustraciones © sus autores.</footer>
+      <footer>
+        Proyecto de fans basado en el manual «Sombraoscura 0.6b». Ilustraciones © sus autores.
+        {installEvt && (
+          <button type="button" className="btn ghost sm" style={{ marginLeft: 12 }} onClick={instalarApp}>
+            📲 Instalar app
+          </button>
+        )}
+      </footer>
       <TorchTimer />
+      <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {swWaiting && (
+        <div className="pwa-toast noprint" role="status">
+          <span>✨ Nueva versión disponible</span>
+          <button type="button" className="btn sm" onClick={actualizarApp}>Actualizar</button>
+          <button type="button" className="btn ghost sm" onClick={() => setSwWaiting(null)} aria-label="Cerrar aviso">✕</button>
+        </div>
+      )}
     </>
   )
 }

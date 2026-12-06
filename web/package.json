@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/sync-og.mjs",
+    "build": "vite build && node scripts/sync-og.mjs && node scripts/build-sw.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

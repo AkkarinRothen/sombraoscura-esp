@@ -142,6 +142,7 @@ export default function Lobby() {
   const [loading, setLoading] = useState(false)
   const [busyId, setBusyId] = useState(null)
   const [lastSync, setLastSync] = useState('')
+  const [offlineAt, setOfflineAt] = useState('')
   const [err, setErr] = useState('')
   const [abierto, setAbierto] = useState(null)
   const [nombreJug, setNombreJug] = useState('')
@@ -175,7 +176,16 @@ export default function Lobby() {
         if (!data.ok) throw new Error(data.error || 'Respuesta inválida del Sheet')
         setPersonajes(data.personajes || [])
         if (data.partida && Object.keys(data.partida).length) setPartidaSheet(data.partida)
-        setLastSync(new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }))
+        const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+        setLastSync(nowStr)
+        setOfflineAt('')
+        try {
+          localStorage.setItem('sombraoscura_lobby_cache_v1', JSON.stringify({
+            personajes: data.personajes || [],
+            partida: data.partida || null,
+            savedAt: nowStr,
+          }))
+        } catch {}
       } else if (c.sheetId) {
         const [resP, resM] = await Promise.all([
           fetch(`https://docs.google.com/spreadsheets/d/${c.sheetId}/gviz/tq?tqx=out:csv`),
@@ -187,17 +197,37 @@ export default function Lobby() {
         }
         const parsed = parseCSV(text)
         if (parsed.length) setPersonajes(parsed)
+        let pObj = null
         if (resM && resM.ok) {
           const pText = await resM.text()
           if (!/^\s*<!doctype|^\s*<html/i.test(pText)) {
-            const pObj = parsePartidaCSV(pText)
+            pObj = parsePartidaCSV(pText)
             if (pObj) setPartidaSheet(pObj)
           }
         }
-        setLastSync(new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }))
+        const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+        setLastSync(nowStr)
+        setOfflineAt('')
+        try {
+          localStorage.setItem('sombraoscura_lobby_cache_v1', JSON.stringify({
+            personajes: parsed,
+            partida: pObj,
+            savedAt: nowStr,
+          }))
+        } catch {}
       }
     } catch (e) {
-      if (!silent) setErr(e.message)
+      let usedCache = false
+      try {
+        const cached = JSON.parse(localStorage.getItem('sombraoscura_lobby_cache_v1') || 'null')
+        if (cached?.personajes?.length) {
+          setPersonajes(cached.personajes)
+          if (cached.partida) setPartidaSheet(cached.partida)
+          setOfflineAt(cached.savedAt || 'guardada')
+          usedCache = true
+        }
+      } catch {}
+      if (!silent && !usedCache) setErr(e.message)
     } finally {
       if (!silent) setLoading(false)
     }
@@ -541,6 +571,11 @@ export default function Lobby() {
       </section>
 
       {err && <div className="lobby-err">{err}</div>}
+      {offlineAt && (
+        <div className="offline-banner">
+          📡 Sin conexión — mostrando última copia guardada ({offlineAt}). Las reservas y cambios requieren internet.
+        </div>
+      )}
 
       {showLogin && !isAdmin && (
         <form className="panel admin-login" onSubmit={loginAdmin}>
