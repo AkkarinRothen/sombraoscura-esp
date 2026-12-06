@@ -53,7 +53,7 @@
     "min": 16,
     "max": 17,
     "rango": "16-17",
-    "texto": "60 pp en una bota podrida"
+    "texto": " mp en una bota podrida"
    },
    {
     "min": 18,
@@ -71,7 +71,7 @@
     "min": 22,
     "max": 23,
     "rango": "22-23",
-    "texto": "10 po en una caja de madera mohosa"
+    "texto": " mo en una caja de madera mohosa"
    },
    {
     "min": 24,
@@ -107,7 +107,7 @@
     "min": 34,
     "max": 35,
     "rango": "34-35",
-    "texto": "12 po en el bolsillo de una capa rasgada"
+    "texto": " mo en el bolsillo de una capa rasgada"
    },
    {
     "min": 36,
@@ -281,7 +281,7 @@
     "min": 94,
     "max": 95,
     "rango": "94-95",
-    "texto": "Huevo de el basilisco (100 mo)"
+    "texto": "Huevo del basilisco (100 mo)"
    },
    {
     "min": 96,
@@ -729,7 +729,7 @@
     "min": 40,
     "max": 41,
     "rango": "40-41",
-    "texto": "Nidada de tres huevos verdes de el basilisco (25 mo cada uno)"
+    "texto": "Nidada de tres huevos verdes del basilisco (25 mo cada uno)"
    },
    {
     "min": 42,
@@ -1736,7 +1736,7 @@
   },
   {
    "id": "la-maldicion-infernal",
-   "nombre": "la Maldición Infernal",
+   "nombre": "La Maldición Infernal",
    "desc": "Un tomo encuadernado en cuero negro con el rostro de un demonio sonriente grabado en relieve en la portada.",
    "rasgos": [
     "Facultad. Un ser caótico que lea este tomo sube un nivel y aprende el idioma diabólico. Un ser que no sea caótico y lea este libro debe superar una prueba de CD 18 SAB o perderá un nivel. Tras ser leído, el tomo se teletransporta a un lugar remoto."

@@ -146,7 +146,7 @@ export default function Treasures() {
             </div>
           )}
 
-          <p className="hint">{magicos.length} objetos mágicos</p>
+          <p className="hint">{magicos.length} {magicos.length === 1 ? 'objeto mágico' : 'objetos mágicos'}</p>
           <div className="spell-grid">
             {magicos.map((m) => {
               const joined = m.rasgos.join(' ')
