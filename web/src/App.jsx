@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HashRouter, Routes, Route, Link, NavLink, useLocation, useParams, Navigate } from 'react-router-dom'
 import { clases, linajes } from './data'
-import Creator from './Creator'
-import { Conjuros, Equipo } from './Library'
-import Rules from './Rules'
-import Bestiary from './Bestiary'
-import Treasures from './Treasures'
-import GMTools from './GMTools'
 import TorchTimer from './TorchTimer'
 import Lobby from './Lobby'
-import GlobalSearch from './GlobalSearch'
+
+const Creator = lazy(() => import('./Creator'))
+const Conjuros = lazy(() => import('./Library').then((m) => ({ default: m.Conjuros })))
+const Equipo = lazy(() => import('./Library').then((m) => ({ default: m.Equipo })))
+const Rules = lazy(() => import('./Rules'))
+const Bestiary = lazy(() => import('./Bestiary'))
+const Treasures = lazy(() => import('./Treasures'))
+const GMTools = lazy(() => import('./GMTools'))
+const GlobalSearch = lazy(() => import('./GlobalSearch'))
 
 const COMPENDIO = [
   ['/clases', 'Clases'],
@@ -39,6 +41,7 @@ function Layout({ children }) {
   useEffect(() => {
     setCompOpen(false)
     setDropOpen(false)
+    document.getElementById('contenido')?.focus({ preventScroll: true })
   }, [pathname])
 
   useEffect(() => {
@@ -127,6 +130,7 @@ function Layout({ children }) {
 
   return (
     <>
+      <a href="#contenido" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('contenido')?.focus() }}>Saltar al contenido</a>
       <header className="top">
         <Link to="/" className="logo">Sombraoscura</Link>
 
@@ -161,7 +165,9 @@ function Layout({ children }) {
         </nav>
       </header>
 
-      <main>{children}</main>
+      <main id="contenido" tabIndex={-1}>
+        <Suspense fallback={<p className="hint" role="status" style={{ padding: 24, textAlign: 'center' }}>Cargando…</p>}>{children}</Suspense>
+      </main>
       <footer>
         Proyecto de fans basado en el manual «Sombraoscura 0.6b». Ilustraciones © sus autores.
         {puedeInstalar && (
@@ -173,7 +179,7 @@ function Layout({ children }) {
 
       {compOpen && (
         <div className="comp-sheet-back noprint" onClick={() => setCompOpen(false)}>
-          <nav className="comp-sheet" aria-label="Compendio" onClick={(e) => e.stopPropagation()}>
+          <nav className="comp-sheet" aria-label="Compendio" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="comp-sheet-head">
               <b>📖 Compendio</b>
               <button type="button" className="btn ghost sm" onClick={() => setCompOpen(false)} aria-label="Cerrar compendio">✕</button>
@@ -223,7 +229,11 @@ function Layout({ children }) {
       </nav>
 
       <TorchTimer />
-      <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      )}
       {iosGuide && createPortal(
         <div className="gs-back" role="dialog" aria-modal="true" aria-label="Instalar Sombraoscura en iPhone" onClick={() => setIosGuide(false)}>
           <div className="ios-modal" onClick={(e) => e.stopPropagation()}>

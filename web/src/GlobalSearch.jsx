@@ -314,6 +314,7 @@ export default function GlobalSearch({ open, onClose }) {
 
   useEffect(() => {
     if (!open) return
+    const prev = document.activeElement
     setPreview(null)
     setSelIdx(0)
     document.body.classList.add('modal-open')
@@ -321,6 +322,7 @@ export default function GlobalSearch({ open, onClose }) {
     return () => {
       clearTimeout(t)
       document.body.classList.remove('modal-open')
+      if (prev && typeof prev.focus === 'function') prev.focus()
     }
   }, [open])
 
