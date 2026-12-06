@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
 import spells from './spells.json'
-import { armaduras, armas, clases, dadoVida, mod as calcMod } from './data'
+import { armaduras, armas, clases, dadoVida, fmtOro, mod as calcMod } from './data'
 import { getHapticPref, parseAttackEntry, rollAttack, rollD20, rollSpell, setHapticPref, vibrate } from './dice'
-import { IconBellOff, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconVibrate } from './Icons'
+import { copperToOroObj, mesaRowToCreatorPj, parseOroToCopper } from './mesaToCreator'
+import { IconBellOff, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCoins, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconQuill, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconUndo, IconVibrate } from './Icons'
 
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
@@ -873,7 +874,11 @@ export default function Lobby() {
 }
 
 function FichaModal({ p, partida, hp, setHp, cerrar }) {
+  const navigate = useNavigate()
   const maxPg = parseInt(p.pg, 10) || 1
+  const nivelNum = Math.max(1, parseInt(p.nivel, 10) || 1)
+  const pxMax = nivelNum * 10
+  const baseOroCopper = parseOroToCopper(p.oro)
   const jug = String(p.jugador || '').trim()
   const [modoTirada, setModoTirada] = useState('norm') // 'norm' | 'vent' | 'desv'
   const [rolls, setRolls] = useState([])
@@ -882,9 +887,31 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
   const [play, setPlay] = useState(() => {
     try {
       const all = JSON.parse(localStorage.getItem(PLAY_KEY)) || {}
-      return all[p.nombre] || { suerte: false, gastados: [] }
-    } catch { return { suerte: false, gastados: [] } }
+      return all[p.nombre] || { suerte: false, gastados: [], px: 0, oro: baseOroCopper }
+    } catch { return { suerte: false, gastados: [], px: 0, oro: baseOroCopper } }
   })
+  const playPx = Math.max(0, Number(play.px) || 0)
+  const playOro = play.oro != null ? Math.max(0, Number(play.oro) || 0) : baseOroCopper
+
+  const abrirEnCreador = () => {
+    try {
+      const curRaw = localStorage.getItem('sombraoscura_pj_v1')
+      if (curRaw) {
+        const cur = JSON.parse(curRaw)
+        if (cur?.nombre && cur.nombre !== p.nombre) {
+          const prevList = JSON.parse(localStorage.getItem('sombraoscura_pjs_v1') || '[]')
+          const list = Array.isArray(prevList) ? prevList : []
+          if (!list.some((x) => x.uid === cur.uid)) {
+            localStorage.setItem('sombraoscura_pjs_v1', JSON.stringify([{ ...cur, guardadoEn: Date.now() }, ...list]))
+          }
+        }
+      }
+      const converted = mesaRowToCreatorPj(p, { oroCopper: playOro })
+      sessionStorage.setItem('sombraoscura_import_pj_v1', JSON.stringify(converted))
+    } catch {}
+    cerrar()
+    navigate('/creador')
+  }
 
   const toggleHaptic = () => {
     const next = !haptic
@@ -1015,12 +1042,10 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     return { nombre: name, circulo: 1, meta: '', desc: '' }
   })
   const ataquesLista = String(p.ataques || '').split(/\s*[·\n]\s*/).map((s) => parseAttackEntry(s)).filter(Boolean)
-  const oroStr = String(p.oro || '')
-  const oroObj = {
-    mo: oroStr.match(/(\d+)\s*mo/i)?.[1] || (/^\d+$/.test(oroStr.trim()) ? oroStr.trim() : ''),
-    mp: oroStr.match(/(\d+)\s*mp/i)?.[1] || '',
-    mc: oroStr.match(/(\d+)\s*mc/i)?.[1] || '',
-  }
+  const oroObj = (() => {
+    const o = copperToOroObj(playOro)
+    return { mo: o.mo || (playOro === 0 ? '' : 0), mp: o.mp || '', mc: o.mc || '' }
+  })()
   const printData = {
     nombre: p.nombre,
     linaje: p.linaje,
@@ -1060,8 +1085,11 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
         <div className="modal-bar noprint">
           <span className="hint">{partida.titulo}</span>
           <div className="row">
-            <button type="button" className="btn sm" onClick={() => window.print()}><IconPrint size={15} /> Imprimir / PDF</button>
-            <button type="button" className="btn ghost sm" onClick={cerrar}><IconClose size={15} /> Cerrar</button>
+            <button type="button" className="btn ghost sm" onClick={abrirEnCreador} title="Abrir este personaje en el Creador para editar o subir de nivel">
+              <IconQuill size={15} /> Creador
+            </button>
+            <button type="button" className="btn sm" onClick={() => window.print()}><IconPrint size={15} /> PDF</button>
+            <button type="button" className="btn ghost sm" onClick={cerrar} aria-label="Cerrar"><IconClose size={15} /></button>
           </div>
         </div>
 
@@ -1168,6 +1196,43 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
             <label>Ficha de Suerte</label>
             <div className="val">{play.suerte ? <><IconClover size={18} /> Sí</> : '—'}</div>
           </button>
+        </div>
+
+        <div className="play-progress noprint">
+          <div className="play-card">
+            <div className="play-card-head">
+              <span className="play-lbl">PX · Nivel {nivelNum}</span>
+              <b>{playPx} / {pxMax}</b>
+            </div>
+            <div className="px-bar"><div style={{ width: `${Math.min(100, (playPx / pxMax) * 100)}%` }} /></div>
+            <div className="row" style={{ gap: 6, marginTop: 8 }}>
+              <button type="button" className="btn ghost sm" onClick={() => savePlay({ ...play, px: Math.max(0, playPx - 1) })}>−1</button>
+              <button type="button" className="btn ghost sm" onClick={() => savePlay({ ...play, px: playPx + 1 })}>+1</button>
+              <button type="button" className="btn ghost sm" onClick={() => savePlay({ ...play, px: playPx + 5 })}>+5</button>
+              {playPx >= pxMax && nivelNum < 10 && (
+                <button type="button" className="btn sm" style={{ marginLeft: 'auto' }} onClick={abrirEnCreador}>
+                  ⬆ Subir a Nv. {nivelNum + 1}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="play-card">
+            <div className="play-card-head">
+              <span className="play-lbl"><IconCoins size={14} /> Oro en sesión</span>
+              <b>{fmtOro(playOro)}</b>
+            </div>
+            <div className="row" style={{ gap: 6, marginTop: 8 }}>
+              <button type="button" className="btn ghost sm" onClick={() => savePlay({ ...play, oro: Math.max(0, playOro - 100) })}>−1 mo</button>
+              <button type="button" className="btn ghost sm" onClick={() => savePlay({ ...play, oro: playOro + 100 })}>+1 mo</button>
+              <button type="button" className="btn ghost sm" onClick={() => savePlay({ ...play, oro: playOro + 1000 })}>+10 mo</button>
+              {playOro !== baseOroCopper && (
+                <button type="button" className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={() => savePlay({ ...play, oro: baseOroCopper })} title="Restaurar oro original del Sheet">
+                  <IconUndo size={14} />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="cols">

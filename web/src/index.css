@@ -4546,3 +4546,59 @@ summary {
     width: 100%
   }
 }
+
+/* barra de PX y Oro en sesión dentro de FichaModal */
+.play-progress {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 14px
+}
+
+.play-card {
+  background: linear-gradient(180deg, #121016 0%, #0c0b0e 100%);
+  border: 1px solid #352e3d;
+  padding: 10px 12px
+}
+
+.play-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px
+}
+
+.play-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: 1px
+}
+
+.play-card-head b {
+  color: var(--accent);
+  font-size: 1.05rem
+}
+
+.px-bar {
+  height: 7px;
+  background: #1c1824;
+  border: 1px solid #352e3d;
+  overflow: hidden
+}
+
+.px-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #b88b32, #e5be62);
+  transition: width .2s ease
+}
+
+@media(max-width:700px) {
+  .play-progress {
+    grid-template-columns: 1fr
+  }
+}

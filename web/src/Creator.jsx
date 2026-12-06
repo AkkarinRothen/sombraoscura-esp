@@ -353,6 +353,16 @@ function decodePj(str) {
 
 function cargar() {
   try {
+    const imp = sessionStorage.getItem('sombraoscura_import_pj_v1')
+    if (imp) {
+      sessionStorage.removeItem('sombraoscura_import_pj_v1')
+      const parsed = JSON.parse(imp)
+      if (parsed && parsed.stats) {
+        return { ...nuevo(), ...parsed, uid: uid(), _compartido: true, _desdeMesa: true }
+      }
+    }
+  } catch {}
+  try {
     const qStr = window.location.hash.split('?')[1] || window.location.search.slice(1)
     const pjParam = new URLSearchParams(qStr).get('pj')
     if (pjParam) {
@@ -451,13 +461,19 @@ export default function Creator() {
   const [verLista, setVerLista] = useState(false)
   const [verMas, setVerMas] = useState(false)
   const [genNivel, setGenNivel] = useState(1)
-  const [aviso, setAviso] = useState(() => (pj._compartido ? `🔗 Personaje compartido cargado: ${pj.nombre || 'Sin nombre'}` : ''))
+  const [aviso, setAviso] = useState(() => (
+    pj._desdeMesa
+      ? `✍ Cargado desde la Mesa: ${pj.nombre || 'Sin nombre'} (tu borrador anterior se respaldó en Mis PJ)`
+      : pj._compartido
+        ? `🔗 Personaje compartido cargado: ${pj.nombre || 'Sin nombre'}`
+        : ''
+  ))
   const [lvlUpInfo, setLvlUpInfo] = useState(null)
   const stepRef = useRef(null)
   const stepsRef = useRef(null)
   const prevPasoRef = useRef(pj.paso)
   useEffect(() => {
-    const { _compartido, ...clean } = pj
+    const { _compartido, _desdeMesa, ...clean } = pj
     localStorage.setItem(KEY, JSON.stringify(clean))
   }, [pj])
   useEffect(() => {
