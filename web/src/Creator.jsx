@@ -58,7 +58,8 @@ function completarSegunStats(pjActual, nivel = 1) {
   const cl = clases.find((c) => c.id === clase)
   const alineamiento = pjActual.alineamiento || pick(alineamientos).nombre
   const deiPool = clase === 'sacerdote' ? deidades.filter((x) => x.al === alineamiento) : deidades
-  const deidad = pjActual.deidad || (clase === 'sacerdote' || Math.random() < 0.6 ? pick(deiPool).nombre : '')
+  const deidadOk = pjActual.deidad && deiPool.some((x) => x.nombre === pjActual.deidad)
+  const deidad = deidadOk ? pjActual.deidad : (clase === 'sacerdote' || Math.random() < 0.6 ? pick(deiPool).nombre : '')
   const nombre = pjActual.nombre || pick(nombres[linaje])
   const trasfondo = pjActual.trasfondo || pick(trasfondos).nombre
 
@@ -180,7 +181,7 @@ const EQUIPO_NV0 = [
   { k: 'basico', id: 'abrojos' },
   { k: 'basico', id: 'aceite' },
   { k: 'basico', id: 'antorcha' },
-  { k: 'custom', nombre: 'Arco corto y 5 flechas', esp: 1 },
+  { k: 'arco0', id: 'arcocorto' },
   { k: 'basico', id: 'clavos' },
   { k: 'basico', id: 'cuerda' },
   { k: 'arma', id: 'daga' },
@@ -206,7 +207,12 @@ function generarNivel0() {
   const items = []
   for (let i = 0; i < cantObj; i++) {
     const it = pick(EQUIPO_NV0)
-    if (it.k === 'custom') items.push({ k: 'custom', id: uid(), nombre: it.nombre, esp: 1, cant: 1, gratis: true })
+    if (it.k === 'arco0') {
+      const ex = items.find((x) => x.k === 'arma' && x.id === 'arcocorto')
+      if (ex) ex.cant += 1
+      else items.push({ k: 'arma', id: 'arcocorto', cant: 1, gratis: true })
+      items.push({ k: 'custom', id: uid(), nombre: 'Flechas (5)', esp: 0, cant: 1, gratis: true })
+    } else if (it.k === 'custom') items.push({ k: 'custom', id: uid(), nombre: it.nombre, esp: 1, cant: 1, gratis: true })
     else {
       const ex = items.find((x) => x.k === it.k && x.id === it.id)
       if (ex) ex.cant += 1
@@ -383,10 +389,10 @@ export const itemInfo = (it) => {
   }
   return equipoBasico.find((x) => x.id === it.id)
 }
-function espaciosItem(it) {
+function espaciosItem(it, mochilaGratisUsada = false) {
   const i = itemInfo(it); if (!i) return 0
   if (it.k === 'kit') return 7 * it.cant
-  if (it.k === 'basico') return Math.max(0, Math.ceil(it.cant / i.por) - (i.gratis ? 1 : 0))
+  if (it.k === 'basico') return Math.max(0, Math.ceil(it.cant / i.por) - (i.gratis && !mochilaGratisUsada ? 1 : 0))
   if (it.k === 'custom') return (it.esp ?? 1) * it.cant
   return (i.espacios || 1) * it.cant
 }
@@ -416,7 +422,13 @@ export function derivados(pj) {
   const armas2M = [...new Set(armasPj.filter((a) => a.prop.includes('A dos manos')).map((a) => a.nombre))]
   const tieneArma1M = armasPj.some((a) => !a.prop.includes('A dos manos'))
   const avisoEscudo2M = !!escudo && armas2M.length > 0 && !tieneArma1M ? armas2M : []
-  const usadosItems = items.reduce((s, it) => s + espaciosItem(it), 0)
+  const tieneKit = items.some((it) => it.k === 'kit' && it.cant > 0)
+  let mochilaGratisConsumida = tieneKit
+  const usadosItems = items.reduce((s, it) => {
+    const esp = espaciosItem(it, mochilaGratisConsumida)
+    if (it.k === 'basico' && itemInfo(it)?.gratis) mochilaGratisConsumida = true
+    return s + esp
+  }, 0)
   const gastado = items.reduce((s, it) => s + precioItem(it), 0)
   const oroRest = pj.oro0 == null ? 0 : Math.max(0, pj.oro0 - gastado)
   const totalMonedas = Math.floor(oroRest / 100) + Math.floor((oroRest % 100) / 10) + (oroRest % 10)
@@ -765,12 +777,27 @@ function Caracteristicas({ pj, set, D, tieneMax, completar }) {
 }
 
 function Linaje({ pj, set, rec }) {
+  const elegirLinaje = (id) => {
+    if (id === pj.linaje) return
+    const nTal = pj.nivel === 0 || !pj.clase ? 0 : Math.ceil((pj.nivel || 1) / 2) + (id === 'humano' ? 1 : 0)
+    const eraEnano = pj.linaje === 'enano'
+    const esEnano = id === 'enano'
+    let pg = pj.pg
+    if (pg > 0 && eraEnano !== esEnano) pg = Math.max(1, pg + (esEnano ? 2 : -2))
+    set({
+      linaje: id,
+      idiomas: [],
+      agudeza: id === 'elfo' ? pj.agudeza : '',
+      talentos: (pj.talentos || []).slice(0, nTal),
+      pg,
+    })
+  }
   return (
     <section className="panel">
       <h2>Elige tu linaje</h2>
       <div className="grid mini">
         {linajes.map((l) => (
-          <button key={l.id} className={`card pick ${pj.linaje === l.id ? 'sel' : ''}`} onClick={() => set({ linaje: l.id, idiomas: [] })}>
+          <button key={l.id} className={`card pick ${pj.linaje === l.id ? 'sel' : ''}`} onClick={() => elegirLinaje(l.id)}>
             {rec?.linajesRec?.has(l.id) && <span className="rec-badge">★ Sinergia</span>}
             <img src={l.imagen} alt={l.nombre} />
             <div className="cap"><h3>{l.nombre}</h3><p><b>{l.rasgo[0]}.</b> {l.rasgo[1]}</p></div>
@@ -783,13 +810,29 @@ function Linaje({ pj, set, rec }) {
 
 function Clase({ pj, set, rec }) {
   const elegir = (id) => {
+    if (id === pj.clase) return
     const pAr = armasPermitidas[id], pAm = armadurasPermitidas[id]
     const items = (pj.items || []).filter((it) => {
       if (it.k === 'arma') return !pAr || pAr.includes(it.id)
       if (it.k === 'armadura') return !pAm || pAm.includes(it.id) || (it.id === 'escudo' && id !== 'ladron' && id !== 'mago')
       return true
     })
-    set({ clase: id, nivel: pj.nivel === 0 ? 1 : pj.nivel, idiomas: [], talentos: [], pg: 0, pgHist: [], pgLog: '', deidad: '', conjuros: [], items })
+    set({
+      clase: id,
+      nivel: pj.nivel === 0 ? 1 : pj.nivel,
+      idiomas: [],
+      talentos: [],
+      maestria: '',
+      maestrias: [],
+      audacia: '',
+      bonos: { atq: 0, ca: 0, conj: 0 },
+      pg: 0,
+      pgHist: [],
+      pgLog: '',
+      deidad: '',
+      conjuros: [],
+      items,
+    })
   }
   return (
     <section className="panel">
@@ -920,12 +963,26 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
     }
     let pg = pj.pg
     let pgHist = Array.isArray(pj.pgHist) ? [...pj.pgHist] : []
+    let pgLog = pj.pgLog
     if (n < D.nivel && pgHist.length >= D.nivel) {
       const restar = pgHist.slice(n).reduce((s, x) => s + x, 0)
       pgHist = pgHist.slice(0, n)
       pg = Math.max(1, (pg || 1) - restar)
+      pgLog = `Bajado a N${n} (−${restar} PG) → ${pg}`
+    } else if (n > D.nivel && pg > 0) {
+      const dv = dadoVida[pj.clase]
+      const enano = pj.linaje === 'enano'
+      const adds = []
+      for (let lv = D.nivel + 1; lv <= n; lv++) {
+        const a = d(dv), b = enano ? d(dv) : null
+        const g = enano ? Math.max(a, b) : a
+        pg += g
+        pgHist.push(g)
+        adds.push(`N${lv}: +${g}`)
+      }
+      pgLog = `${pgLog ? `${pgLog} · ` : ''}${adds.join(' · ')} → ${pg}`
     }
-    set({ nivel: n, pg, pgHist, talentos: pj.talentos.slice(0, nT), conjuros: conj })
+    set({ nivel: n, pg, pgHist, pgLog, talentos: pj.talentos.slice(0, nT), conjuros: conj })
   }
   return (
     <section className="panel">
@@ -1107,6 +1164,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       for (let k = 1; k < esp; k++) equipoSlots.push(`↳ (ocupa ${k + 1}º esp.)`)
     }
   }
+  for (let m = 0; m < D.espMonedas; m++) equipoSlots.push('Monedas extra (100+)')
   const retratoUrl = resolverRetrato(pj.imagen, D.cl?.imagen || D.lin?.imagen)
   const conjBonus = D.atributoConj ? D.m[D.atributoConj] + (D.agudezaEf === 'conjuros' ? 1 : 0) + (D.bonos.conj || 0) : 0
   const magicosPj = (pj.items || []).filter((it) => it.k === 'magico').map((it) => todosMagicos().find((m) => m.id === it.id)).filter(Boolean)
@@ -1618,14 +1676,18 @@ function Equipo({ pj, set, D }) {
         {pj.oro0 != null && <b>Oro: {fmtOro(Math.max(0, oro))}</b>}
         <span className="hint">Espacios: {D.usados}/{D.espacios}{D.usados > D.espacios ? ' ⚠ sobrecargado' : ''}</span>
       </p>
-      <p className="row"><label>Oro inicial manual (mo): <input type="number" min="0" style={{ width: 90 }} value={pj.oro0 == null ? '' : pj.oro0 / 100} onChange={(e) => set({ oro0: Math.max(0, +e.target.value || 0) * 100 })} /></label></p>
+      <p className="row"><label>Oro inicial manual (mo): <input type="number" inputMode="numeric" min="0" style={{ width: 90 }} value={pj.oro0 == null ? '' : pj.oro0 / 100} onChange={(e) => set({ oro0: Math.max(0, +e.target.value || 0) * 100 })} /></label></p>
 
       <h3>Tu equipo</h3>
       <ul className="tal tal-gear">
-        {items.map((it, i) => { const inf = itemInfo(it)
-          return <li key={i}><span style={{ flex: 1 }}>{inf.nombre}{it.cant > 1 && ` ×${it.cant}`} <span className="hint">· {espaciosItem(it)} esp.{it.gratis ? ' · gratis' : ''}</span></span>
+        {items.map((it, i) => {
+          const inf = itemInfo(it)
+          if (!inf) return null
+          const tieneKit = items.some((x) => x.k === 'kit' && x.cant > 0)
+          return <li key={i}><span style={{ flex: 1 }}>{inf.nombre}{it.cant > 1 && ` ×${it.cant}`} <span className="hint">· {espaciosItem(it, tieneKit && it.k === 'basico')} esp.{it.gratis ? ' · gratis' : ''}</span></span>
             {it.k === 'armadura' && <button className={`btn ghost ${it.eq ? 'sel' : ''}`} onClick={() => equipar(i)}>{it.eq ? 'Equipado ✓' : 'Equipar'}</button>}
-            <button className="btn ghost" aria-label={`Quitar ${inf.nombre}`} onClick={() => quitar(i)}>−</button></li> })}
+            <button className="btn ghost" aria-label={`Quitar ${inf.nombre}`} onClick={() => quitar(i)}>−</button></li>
+        })}
         {!items.length && <li className="hint">Nada todavía.</li>}
       </ul>
       {undo && createPortal(

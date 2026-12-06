@@ -120,4 +120,36 @@ describe('armasEquipo y ataque furtivo', () => {
     })
     expect(derivados(pj).dadosFurtivo).toBe(3)
   })
+
+  it('Kit de incursor ya usa la mochila gratis: una 2ª mochila ocupa 1 espacio', () => {
+    const soloMochila = base({ items: [{ k: 'basico', id: 'mochila', cant: 1 }] })
+    expect(derivados(soloMochila).usados).toBe(0)
+
+    const kitMasMochila = base({
+      items: [
+        { k: 'kit', id: 'kit', cant: 1 },
+        { k: 'basico', id: 'mochila', cant: 1 },
+      ],
+    })
+    expect(derivados(kitMasMochila).usados).toBe(8)
+  })
+
+  it('Placas metálicas (3 esp.) no suma mod DES a la CA y suma +2 con escudo', () => {
+    const pj = base({
+      stats: { fue: 14, des: 16, con: 10, int: 10, sab: 10, car: 10 },
+      items: [
+        { k: 'armadura', id: 'placas', cant: 1, eq: true },
+        { k: 'armadura', id: 'escudo', cant: 1, eq: true },
+      ],
+    })
+    const D = derivados(pj)
+    expect(D.ca).toBe(17)
+    expect(D.usados).toBe(4)
+  })
+
+  it('un objeto mágico borrado no rompe derivados()', () => {
+    const pj = base({ items: [{ k: 'magico', id: 'hb-inexistente', cant: 1 }] })
+    expect(() => derivados(pj)).not.toThrow()
+    expect(derivados(pj).usados).toBe(0)
+  })
 })
