@@ -464,6 +464,18 @@ export default function Lobby() {
   const fmtFecha = (raw) => {
     const s = String(raw || '').trim()
     if (!s) return ''
+    if (/^\d{5}(?:\.\d+)?$/.test(s)) {
+      const serial = parseFloat(s)
+      if (serial >= 30000 && serial <= 70000) {
+        const dt = new Date(Date.UTC(1899, 11, 30) + Math.round(serial * 86400000))
+        if (!Number.isNaN(dt.getTime())) {
+          const hasTime = dt.getUTCHours() !== 0 || dt.getUTCMinutes() !== 0
+          return dt.toLocaleString('es-AR', hasTime
+            ? { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
+            : { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+        }
+      }
+    }
     if (/GMT|^\d{4}-\d{2}-\d{2}T/i.test(s)) {
       const dt = new Date(s)
       if (!Number.isNaN(dt.getTime())) {
