@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
 import spells from './spells.json'
-import { clases, dadoVida, mod as calcMod } from './data'
+import { armaduras, armas, clases, dadoVida, mod as calcMod } from './data'
 import { getHapticPref, parseAttackEntry, rollAttack, rollD20, rollSpell, setHapticPref, vibrate } from './dice'
 import { IconBellOff, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconVibrate } from './Icons'
 
@@ -965,13 +965,38 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     .map((s) => s.trim())
     .filter(Boolean)
     .reduce((acc, cur) => {
-      if (acc.length && /^\d+\s*m\b/i.test(cur)) acc[acc.length - 1] += `, ${cur}`
+      if (acc.length && /^(\d+\s*m\b|frasco\b)/i.test(cur)) acc[acc.length - 1] += `, ${cur}`
       else acc.push(cur)
       return acc
     }, [])
   const gratisRe = /^(mochila|s[ií]mbolo sagrado|ganz[uú]as|herramientas)/i
-  const gratis = eqRaw.filter((x) => gratisRe.test(x))
-  const equipo = eqRaw.filter((x) => !gratisRe.test(x))
+  const gratis = []
+  const equipo = []
+  if (/ladr[oó]n/i.test(p.clase || '')) gratis.push('Herramientas de ladrón')
+  if (/sacerdote/i.test(p.clase || '')) gratis.push('Símbolo sagrado')
+  const multiEspacios = [...armaduras, ...armas].filter((x) => (x.espacios || 1) > 1)
+  for (const item of eqRaw) {
+    if (gratisRe.test(item)) {
+      if (!gratis.some((g) => norm(g) === norm(item))) gratis.push(item)
+      continue
+    }
+    if (/^kit de incursor/i.test(item)) {
+      equipo.push('Antorcha', 'Antorcha', 'Clavos de hierro (10)', 'Cuerda, 20 m', 'Gancho de escalada', 'Pedernal y acero', 'Raciones (3)')
+      if (!gratis.some((g) => norm(g) === 'mochila')) gratis.push('Mochila')
+      continue
+    }
+    const baseName = item.replace(/\s*[×x]\s*\d+$/i, '').trim()
+    const multMatch = item.match(/[×x]\s*(\d+)$/i)
+    const cant = multMatch ? Math.max(1, parseInt(multMatch[1], 10)) : 1
+    const found = multiEspacios.find((x) => norm(x.nombre) === norm(baseName))
+    const esp = found ? found.espacios * cant : cant
+    equipo.push(item)
+    for (let k = 1; k < esp; k++) equipo.push(`↳ (ocupa ${k + 1}º esp.)`)
+  }
+  const fueNum = parseInt(parseStat(p.fue).val, 10) || 10
+  const conModNum = parseStat(p.con).num || 0
+  const esGuerrero = /guerrero/i.test(p.clase || '')
+  const espaciosMaxCalc = Math.min(20, Math.max(10, fueNum) + (esGuerrero ? Math.max(0, conModNum) : 0))
   const conjRaw = String(p.conjuros || '').replace(/\([^)]*\)/g, '').split(/\s*[·,\n]\s*/).map((s) => s.trim()).filter(Boolean)
   const conjurosDetalle = conjRaw.map((name) => {
     const found = spells.find((sp) => norm(sp.nombre) === norm(name))
@@ -1015,7 +1040,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     ],
     equipo,
     gratis,
-    espaciosMax: Math.max(10, parseInt(parseStat(p.fue).val, 10) || 10, equipo.length),
+    espaciosMax: Math.max(espaciosMaxCalc, equipo.length),
     oro: oroObj,
     imagen: resolverImagen(p),
     conjurosDetalle,
