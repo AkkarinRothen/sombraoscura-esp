@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
 import spells from './spells.json'
+import { clases, dadoVida } from './data'
 
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
@@ -969,8 +970,69 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
 
 function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
   const [f, setF] = useState(inicial)
+  const [log, setLog] = useState('')
   const upd = (k, v) => setF((x) => ({ ...x, [k]: v }))
   const submit = (e) => { e.preventDefault(); if (f.nombre.trim()) guardar(f) }
+
+  const clKey = norm(f.clase)
+  const clObj = clases.find((c) => c.id === clKey || norm(c.nombre) === clKey)
+  const dv = dadoVida[clObj?.id] || 6
+  const enano = norm(f.linaje) === 'enano'
+  const nv = Math.max(1, Math.min(10, parseInt(f.nivel, 10) || 1))
+  const conMod = parseInt(String(f.con || '0').replace(/\s+/g, ''), 10) || 0
+  const d = (n) => 1 + Math.floor(Math.random() * n)
+  const sgn = (n) => (n >= 0 ? `+${n}` : `${n}`)
+
+  const subirNivel = () => {
+    if (nv >= 10) return
+    const nextN = nv + 1
+    const a = d(dv), b = enano ? d(dv) : null
+    const base = enano ? Math.max(a, b) : a
+    const gain = Math.max(1, base + conMod)
+    const curPg = parseInt(f.pg, 10) || 0
+    const newPg = curPg + gain
+    setF((x) => ({ ...x, nivel: String(nextN), pg: String(newPg) }))
+    const extra = nextN % 2 === 1 ? ' · ¡Nivel impar: podés tirar un talento 2d6!' : ''
+    setLog(`⬆ Subido a Nv. ${nextN}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} ${sgn(conMod)} CON = +${gain} PG (total ${newPg})${extra}`)
+  }
+
+  const bajarNivel = () => {
+    if (nv <= 1) return
+    const nextN = nv - 1
+    const curPg = parseInt(f.pg, 10) || 1
+    const restar = Math.max(1, Math.ceil(dv / 2) + conMod)
+    const newPg = Math.max(1, curPg - restar)
+    setF((x) => ({ ...x, nivel: String(nextN), pg: String(newPg) }))
+    setLog(`⬇ Bajado a Nv. ${nextN} (−${restar} PG estimados → ${newPg} PG; podés ajustarlo o re-tirar PG)`)
+  }
+
+  const retiraPG = () => {
+    let total = enano ? 2 : 0
+    const partes = []
+    for (let i = 1; i <= nv; i++) {
+      const a = d(dv), b = enano ? d(dv) : null
+      const base = enano ? Math.max(a, b) : a
+      const g = Math.max(1, base + conMod)
+      total += g
+      partes.push(`N${i}:${g}`)
+    }
+    upd('pg', String(total))
+    setLog(`🎲 PG re-tirados (Nv. 1–${nv}, d${dv}${enano ? ' ventaja +2 enano' : ''} ${sgn(conMod)} CON): ${partes.join(' + ')} = ${total} PG`)
+  }
+
+  const tirarTalento = () => {
+    if (!clObj) return
+    const r = d(6) + d(6)
+    const fila = clObj.talentos.find(([rg]) => { const [x, y] = rg.split('-').map(Number); return r >= x && r <= (y ?? x) })
+    if (!fila) return
+    const nuevoTxt = `Talento Nv.${nv} [${r}]: ${fila[1]}`
+    setF((x) => ({ ...x, rasgo: x.rasgo ? `${x.rasgo} · ${nuevoTxt}` : nuevoTxt }))
+    setLog(`🎲 ${nuevoTxt}`)
+  }
+
+  const maxCirculo = clObj?.conjuros ? clObj.conjuros.filas[nv - 1].slice(1).reduce((m, v, idx) => (v !== '-' ? idx + 1 : m), 1) : 0
+  const conjClase = clObj?.conjuros ? spells.filter((s) => s.circulos[clObj.id] && s.circulos[clObj.id] <= maxCirculo) : []
+
   return createPortal(
     <div className="modal-bg" onClick={cerrar} role="dialog" aria-modal="true" aria-label="Editor de personaje">
       <form className="modal-sheet" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
@@ -986,6 +1048,17 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
           <label className="f">Trasfondo<input value={f.trasfondo || ''} onChange={(e) => upd('trasfondo', e.target.value)} /></label>
           <label className="f">Jugador (vacío = disponible)<input value={f.jugador || ''} onChange={(e) => upd('jugador', e.target.value)} /></label>
         </div>
+
+        <div className="panel" style={{ borderColor: 'var(--accent)', padding: '10px 12px', margin: '8px 0 12px' }}>
+          <div className="row" style={{ gap: 6 }}>
+            <button type="button" className="btn sm" disabled={nv >= 10} onClick={subirNivel}>⬆ Subir a Nv. {Math.min(10, nv + 1)}</button>
+            <button type="button" className="btn ghost sm" disabled={nv <= 1} onClick={bajarNivel}>⬇ Bajar a Nv. {Math.max(1, nv - 1)}</button>
+            <button type="button" className="btn ghost sm" onClick={retiraPG}>🎲 Re-tirar PG (Nv. 1–{nv})</button>
+            {clObj && <button type="button" className="btn ghost sm" onClick={tirarTalento}>🎲 Talento 2d6 ({clObj.nombre})</button>}
+          </div>
+          {log && <p className="hint" style={{ margin: '8px 0 0', color: '#e4dccb' }}>{log}</p>}
+        </div>
+
         <div className="edit-stats-row">
           {[['fue', 'FUE'], ['des', 'DES'], ['con', 'CON'], ['int', 'INT'], ['sab', 'SAB'], ['car', 'CAR'], ['pg', 'PG'], ['ca', 'CA']].map(([k, lbl]) => (
             <label key={k} className="f">{lbl}<input value={f[k] || ''} onChange={(e) => upd(k, e.target.value)} /></label>
@@ -994,7 +1067,23 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
         <label className="f">Rasgo / Talentos<input value={f.rasgo || ''} onChange={(e) => upd('rasgo', e.target.value)} /></label>
         <div className="mj-cols">
           <label className="f">Ataques<input value={f.ataques || ''} onChange={(e) => upd('ataques', e.target.value)} placeholder="Espada +3 (1d8) · Arco +2 (1d4)" /></label>
-          <label className="f">Conjuros<input value={f.conjuros || ''} onChange={(e) => upd('conjuros', e.target.value)} placeholder="Dormir, Luz, Proyectil Mágico" /></label>
+          <label className="f">Conjuros
+            <input value={f.conjuros || ''} onChange={(e) => upd('conjuros', e.target.value)} placeholder="Dormir, Luz, Proyectil Mágico" />
+            {conjClase.length > 0 && (
+              <select
+                value=""
+                onChange={(e) => {
+                  if (!e.target.value) return
+                  const cur = String(f.conjuros || '').trim()
+                  upd('conjuros', cur ? `${cur}, ${e.target.value}` : e.target.value)
+                }}
+                style={{ marginTop: 4 }}
+              >
+                <option value="">+ Añadir conjuro de {clObj.nombre} (hasta {maxCirculo}º)…</option>
+                {conjClase.map((s) => <option key={s.id} value={s.nombre}>{s.circulos[clObj.id]}º · {s.nombre}</option>)}
+              </select>
+            )}
+          </label>
         </div>
         <label className="f">Equipo (separado por comas)<input value={f.equipo || ''} onChange={(e) => upd('equipo', e.target.value)} /></label>
         <label className="f">Historia<textarea className="notas" rows="2" value={f.historia || ''} onChange={(e) => upd('historia', e.target.value)} /></label>
