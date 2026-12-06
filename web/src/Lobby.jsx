@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
 import spells from './spells.json'
-import { clases, dadoVida } from './data'
+import { clases, dadoVida, mod as calcMod } from './data'
 
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
@@ -14,6 +14,27 @@ const PLAY_KEY = 'sombraoscura_lobby_play_v1'
 const ADMIN_KEY = 'sombraoscura_mj_key'
 const IMGS = new Set(['guerrero', 'ladron', 'mago', 'sacerdote', 'enano', 'elfo', 'goblin', 'humano', 'mediano', 'semiorco'])
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+const fmtMod = (n) => (n >= 0 ? `+${n}` : `${n}`)
+
+function parseStat(raw) {
+  const s = String(raw ?? '').trim()
+  if (!s) return { val: '', mod: '+0', num: 0 }
+  // Formato "16 / +3" o "16 (+3)"
+  const pair = s.match(/^(\d{1,2})\s*(?:\/|\()\s*([+-]?\d+)\s*\)?$/)
+  if (pair) {
+    const n = parseInt(pair[2], 10) || 0
+    return { val: pair[1], mod: fmtMod(n), num: n }
+  }
+  // Número puro sin signo entre 5 y 20 -> es valor de característica (ej. "16")
+  if (/^\d{1,2}$/.test(s) && parseInt(s, 10) >= 5) {
+    const v = parseInt(s, 10)
+    const m = calcMod(v)
+    return { val: String(v), mod: fmtMod(m), num: m }
+  }
+  // Solo modificador (ej. "+3", "-1", "0", "3")
+  const n = parseInt(s.replace(/\s+/g, ''), 10) || 0
+  return { val: '', mod: fmtMod(n), num: n }
+}
 
 function fallbackImagen(p) {
   const cl = norm(p.clase)
@@ -617,9 +638,10 @@ export default function Lobby() {
               </div>
 
               <div className="mstats">
-                {[['FUE', p.fue], ['DES', p.des], ['CON', p.con], ['INT', p.int], ['SAB', p.sab], ['CAR', p.car]].map(([k, v]) => (
-                  <span key={k}><b>{k}</b> {v || '+0'}</span>
-                ))}
+                {[['FUE', p.fue], ['DES', p.des], ['CON', p.con], ['INT', p.int], ['SAB', p.sab], ['CAR', p.car]].map(([k, v]) => {
+                  const st = parseStat(v)
+                  return <span key={k}><b>{k}</b> {st.val ? `${st.val}/${st.mod}` : st.mod}</span>
+                })}
               </div>
 
               <div className="mvitals">
@@ -757,8 +779,8 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     } catch {}
   }
 
-  const tirarStat = (label, modStr) => {
-    const mod = parseInt(String(modStr || '0').replace(/\s+/g, ''), 10) || 0
+  const tirarStat = (label, rawStat) => {
+    const mod = parseStat(rawStat).num
     const d1 = 1 + Math.floor(Math.random() * 20)
     const d2 = modoTirada === 'norm' ? null : 1 + Math.floor(Math.random() * 20)
     const usado = modoTirada === 'vent' ? Math.max(d1, d2) : modoTirada === 'desv' ? Math.min(d1, d2) : d1
@@ -768,7 +790,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     setRolls((r) => [{
       id: Date.now() + Math.random(),
       label,
-      modStr,
+      modStr: rawStat,
       total,
       detalle,
       crit: usado === 20,
@@ -817,8 +839,12 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     trasfondo: p.trasfondo || '',
     deidad: p.deidad || '',
     stats: {
-      fue: ['', p.fue || '+0'], des: ['', p.des || '+0'], con: ['', p.con || '+0'],
-      int: ['', p.int || '+0'], sab: ['', p.sab || '+0'], car: ['', p.car || '+0'],
+      fue: [parseStat(p.fue).val, parseStat(p.fue).mod],
+      des: [parseStat(p.des).val, parseStat(p.des).mod],
+      con: [parseStat(p.con).val, parseStat(p.con).mod],
+      int: [parseStat(p.int).val, parseStat(p.int).mod],
+      sab: [parseStat(p.sab).val, parseStat(p.sab).mod],
+      car: [parseStat(p.car).val, parseStat(p.car).mod],
     },
     pg: p.pg || '',
     ca: p.ca || '',
@@ -873,12 +899,16 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
         </div>
 
         <div className="stats">
-          {[['FUE', p.fue], ['DES', p.des], ['CON', p.con], ['INT', p.int], ['SAB', p.sab], ['CAR', p.car]].map(([k, v]) => (
-            <button key={k} type="button" className="stat stat-btn" onClick={() => tirarStat(k, v)} title={`Tirar prueba de ${k}`}>
-              <label>{k}</label>
-              <div className="val">{v || '+0'}</div>
-            </button>
-          ))}
+          {[['FUE', p.fue], ['DES', p.des], ['CON', p.con], ['INT', p.int], ['SAB', p.sab], ['CAR', p.car]].map(([k, v]) => {
+            const st = parseStat(v)
+            return (
+              <button key={k} type="button" className="stat stat-btn" onClick={() => tirarStat(k, v)} title={`Tirar prueba de ${k} (${st.mod})`}>
+                <label>{k}</label>
+                <div className="val">{st.val || st.mod}</div>
+                {st.val && <div className="mod">{st.mod}</div>}
+              </button>
+            )
+          })}
         </div>
 
         {rolls.length > 0 && (
@@ -979,7 +1009,7 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
   const dv = dadoVida[clObj?.id] || 6
   const enano = norm(f.linaje) === 'enano'
   const nv = Math.max(1, Math.min(10, parseInt(f.nivel, 10) || 1))
-  const conMod = parseInt(String(f.con || '0').replace(/\s+/g, ''), 10) || 0
+  const conMod = parseStat(f.con).num
   const d = (n) => 1 + Math.floor(Math.random() * n)
   const sgn = (n) => (n >= 0 ? `+${n}` : `${n}`)
 
