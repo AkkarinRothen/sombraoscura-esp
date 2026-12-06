@@ -959,7 +959,7 @@ button,a,summary{touch-action:manipulation}
   .modal-bar .hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
   .modal-bar .row{flex-wrap:nowrap;gap:6px;flex-shrink:0}
   .spell.mon summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
-  .spell.mon summary::-webkit-details-marker{display:none}
+  .spell.mon summary::-webkit-details-marker,.spell.mon summary::before{display:none}
   .spell.mon summary b{width:100%}
   .spell.mon summary b::before{content:"▸ ";color:var(--accent)}
   .spell.mon[open] summary b::before{content:"▾ "}

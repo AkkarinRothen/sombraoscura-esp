@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { clases, linajes, trasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas, armadurasPermitidas, fmtPrecio, fmtOro, tituloDe } from './data'
 import spells from './spells.json'
@@ -1615,14 +1616,15 @@ function Equipo({ pj, set, D }) {
             <button className="btn ghost" aria-label={`Quitar ${inf.nombre}`} onClick={() => quitar(i)}>−</button></li> })}
         {!items.length && <li className="hint">Nada todavía.</li>}
       </ul>
-      {undo && (
+      {undo && createPortal(
         <div className="undo-bar" role="status">
           <span>Se quitó <b>{undo.nombre}</b></span>
           <div className="row" style={{ gap: 6 }}>
             <button type="button" className="btn sm" onClick={deshacerQuitar}>↩ Deshacer</button>
             <button type="button" className="btn ghost sm" onClick={() => setUndo(null)} aria-label="Cerrar">✕</button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
       <p>CA actual: <b>{D.ca}</b></p>
 
