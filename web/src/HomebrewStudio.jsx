@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import monstersOfficial from './monsters.json'
-import { IconCopy, IconDownload, IconDragon, IconEdit, IconSave, IconSparkles, IconTrash, IconUpload } from './Icons'
+import { IconCopy, IconDownload, IconDragon, IconEdit, IconPrint, IconSave, IconSparkles, IconTrash, IconUpload } from './Icons'
+import { addToDeck, loadDeck, onDeckChange } from './monsterCards'
 import {
   deleteMagic,
   deleteMonster,
@@ -25,12 +27,17 @@ const emptyMagic = () => ({ id: '', nombre: '', desc: '', rasgos: [''] })
 export default function HomebrewStudio() {
   const [sub, setSub] = useState('monstruos')
   const [hb, setHb] = useState(loadHomebrew)
+  const [deck, setDeck] = useState(loadDeck)
   const [mForm, setMForm] = useState(emptyMonster)
   const [iForm, setIForm] = useState(emptyMagic)
   const [cloneQ, setCloneQ] = useState('')
   const [msg, setMsg] = useState('')
 
   useEffect(() => onHomebrewChange(() => setHb(loadHomebrew())), [])
+  useEffect(() => onDeckChange(() => setDeck(loadDeck())), [])
+
+  const deckQtyById = useMemo(() => new Map(deck.map((d) => [d.id, d.qty])), [deck])
+  const totalDeckCards = useMemo(() => deck.reduce((acc, d) => acc + d.qty, 0), [deck])
 
   const flash = (txt) => {
     setMsg(txt)
@@ -211,16 +218,33 @@ export default function HomebrewStudio() {
             </div>
           </form>
 
-          <h3>Tus monstruos propios ({hb.monsters.length})</h3>
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', margin: '18px 0 8px' }}>
+            <h3 style={{ margin: 0 }}>Tus monstruos propios ({hb.monsters.length})</h3>
+            {totalDeckCards > 0 && (
+              <Link to="/bestiario?cards=1" className="btn sm">
+                <IconPrint size={14} /> Imprimir tarjetas ({totalDeckCards})
+              </Link>
+            )}
+          </div>
           {hb.monsters.length === 0 ? (
             <p className="hint">Todavía no creaste monstruos. Lo que guardes acá aparecerá automáticamente en el Bestiario y en la búsqueda rápida.</p>
           ) : (
             <div className="spell-grid">
-              {hb.monsters.map((m) => (
+              {hb.monsters.map((m) => {
+                const qty = deckQtyById.get(m.id) || 0
+                return (
                 <div key={m.id} className="panel hb-item">
                   <div className="row" style={{ justifyContent: 'space-between' }}>
                     <span><b>{m.nombre}</b> <span className="tag hb-tag">★ Propio</span> <span className="tag">NV {m.nv}</span> <span className="hint">CA {m.ca} · PG {m.pg}</span></span>
                     <div className="row" style={{ gap: 6 }}>
+                      <button
+                        type="button"
+                        className={`mc-add-btn${qty ? ' on' : ''}`}
+                        onClick={() => { setDeck(addToDeck(m.id, 1)); flash(`🃏 «${m.nombre}» sumado al mazo de tarjetas`) }}
+                        title="Agregar al mazo imprimible de tarjetas"
+                      >
+                        {qty ? `✓ ×${qty}` : '+ Carta'}
+                      </button>
                       <button type="button" className="btn ghost sm" onClick={() => copiar(formatMonsterText(m), m.nombre)} title="Copiar"><IconCopy size={15} /></button>
                       <button type="button" className="btn ghost sm" onClick={() => { setMForm({ ...m, nv: String(m.nv), ca: String(m.ca), pg: String(m.pg), rasgos: m.rasgos?.length ? [...m.rasgos] : [''] }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} title="Editar"><IconEdit size={15} /></button>
                       <button type="button" className="btn ghost sm" onClick={() => { if (confirm(`¿Borrar «${m.nombre}»?`)) { deleteMonster(m.id); setHb(loadHomebrew()) } }} title="Borrar"><IconTrash size={15} /></button>
@@ -230,7 +254,8 @@ export default function HomebrewStudio() {
                   {m.stats && <p className="mon-stats">{m.stats}</p>}
                   {(m.rasgos || []).map((r, i) => <p key={i} className="mon-trait">{r}</p>)}
                 </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </>

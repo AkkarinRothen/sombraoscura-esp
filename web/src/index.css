@@ -4602,3 +4602,781 @@ summary {
     grid-template-columns: 1fr
   }
 }
+
+/* ===== TARJETAS IMPRIMIBLES DE MONSTRUOS ===== */
+.spell.mon.in-deck {
+  border-left: 3px solid var(--accent)
+}
+
+.spell.mon summary.mon-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px
+}
+
+.mon-sum-main {
+  flex: 1;
+  min-width: 0
+}
+
+.mc-add-btn {
+  appearance: none;
+  border: 1px solid #4a4054;
+  background: #1c1824;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  min-height: 28px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s
+}
+
+.mc-add-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent)
+}
+
+.mc-add-btn.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #130f18
+}
+
+.mc-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 16px;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(18, 15, 24, .96);
+  border: 1px solid var(--accent);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+  max-width: calc(100vw - 24px);
+  width: min(560px, calc(100vw - 24px))
+}
+
+.mc-dock-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2
+}
+
+.mc-dock-info b {
+  color: var(--accent);
+  font-size: .95rem
+}
+
+.mc-dock-info span {
+  color: var(--muted);
+  font-size: .78rem
+}
+
+.mc-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0
+}
+
+@media(max-width:820px) {
+  .mc-dock {
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 10px
+  }
+}
+
+.mc-modal-bg {
+  z-index: 120
+}
+
+.mc-modal {
+  max-width: 980px;
+  width: min(980px, 96vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 12px;
+  overflow: hidden
+}
+
+.mc-modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line)
+}
+
+.mc-modal-title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--accent)
+}
+
+.mc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px
+}
+
+.mc-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px
+}
+
+.mc-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .86rem;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none
+}
+
+.mc-check input {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px
+}
+
+.mc-duplex-note {
+  margin: -4px 0 0;
+  font-size: .82rem
+}
+
+.mc-deck-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  background: #14111a;
+  border: 1px solid var(--line);
+  max-height: 126px;
+  overflow-y: auto
+}
+
+.mc-deck-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1
+}
+
+.mc-deck-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: #1e1928;
+  border: 1px solid #3c3348;
+  font-size: .82rem
+}
+
+.mc-chip-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px
+}
+
+.mc-chip-name small {
+  color: var(--muted);
+  font-size: .74rem
+}
+
+.mc-chip-star {
+  color: var(--accent)
+}
+
+.mc-chip-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px
+}
+
+.mc-chip-qty button {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #4d425c;
+  background: #14111a;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0
+}
+
+.mc-chip-qty button:hover {
+  border-color: var(--accent);
+  color: var(--accent)
+}
+
+.mc-chip-qty b {
+  min-width: 16px;
+  text-align: center;
+  color: var(--accent)
+}
+
+.mc-preview-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-right: 4px
+}
+
+.mc-preview-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px
+}
+
+.mc-preview-label {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted)
+}
+
+.mc-preview-page {
+  background: #e9e4d9;
+  padding: 12px;
+  border: 1px solid #3c3348
+}
+
+.mc-sheet {
+  display: grid;
+  background: #fff;
+  color: #000;
+  box-sizing: border-box
+}
+
+.mc-sheet.fmt-a6 {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 10px
+}
+
+.mc-sheet.fmt-poker {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px
+}
+
+@media(max-width:720px) {
+  .mc-modal {
+    padding: 12px
+  }
+
+  .mc-sheet.fmt-a6,
+  .mc-sheet.fmt-poker {
+    grid-template-columns: 1fr
+  }
+
+  .mc-slot.empty {
+    display: none
+  }
+}
+
+.mc-slot {
+  min-width: 0;
+  display: flex
+}
+
+.mc-sheet.with-cut .mc-slot:not(.empty) {
+  outline: 1px dashed #777;
+  outline-offset: 2px
+}
+
+.mc-card {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  color: #000;
+  border: 2px solid #111;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: 'Crimson Text', Georgia, serif;
+  line-height: 1.24;
+  overflow: hidden
+}
+
+.mc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid #111
+}
+
+.mc-title-wrap {
+  min-width: 0;
+  flex: 1
+}
+
+.mc-name {
+  margin: 0;
+  font-family: 'Cinzel', 'Crimson Text', Georgia, serif;
+  font-size: 1.02rem;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #000;
+  text-transform: uppercase;
+  letter-spacing: .3px
+}
+
+.mc-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: .72rem;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  font-family: system-ui, -apple-system, sans-serif
+}
+
+.mc-hb,
+.mc-copy {
+  font-weight: 700;
+  color: #000
+}
+
+.mc-nv {
+  border: 1.5px solid #111;
+  padding: 2px 6px;
+  text-align: center;
+  line-height: 1;
+  flex-shrink: 0;
+  background: #111;
+  color: #fff
+}
+
+.mc-nv small {
+  display: block;
+  font-size: .56rem;
+  letter-spacing: .8px;
+  font-family: system-ui, -apple-system, sans-serif
+}
+
+.mc-nv b {
+  display: block;
+  font-size: .98rem;
+  font-weight: 800
+}
+
+.mc-core {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #bbb
+}
+
+.mc-stat-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid #222;
+  font-size: .8rem;
+  line-height: 1.15
+}
+
+.mc-stat-pill span {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .64rem;
+  font-weight: 800;
+  letter-spacing: .5px;
+  color: #333
+}
+
+.mc-stat-pill b {
+  font-weight: 700;
+  color: #000
+}
+
+.mc-stat-pill.mc-mv {
+  flex: 1 1 auto
+}
+
+.mc-mods {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border: 1px solid #222;
+  text-align: center
+}
+
+.mc-mod {
+  padding: 2px 1px;
+  border-right: 1px solid #999;
+  line-height: 1.1
+}
+
+.mc-mod:last-child {
+  border-right: 0
+}
+
+.mc-mod span {
+  display: block;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .58rem;
+  font-weight: 700;
+  color: #444
+}
+
+.mc-mod b {
+  display: block;
+  font-size: .8rem;
+  font-weight: 700;
+  color: #000
+}
+
+.mc-atq {
+  margin: 0;
+  font-size: .84rem;
+  line-height: 1.22;
+  color: #000
+}
+
+.mc-desc {
+  margin: 0;
+  font-style: italic;
+  font-size: .78rem;
+  color: #222;
+  line-height: 1.2
+}
+
+.mc-traits {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-height: 0
+}
+
+.mc-trait {
+  margin: 0;
+  font-size: .8rem;
+  line-height: 1.2;
+  color: #000
+}
+
+.mc-hp-foot {
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px solid #111
+}
+
+.mc-hp-grid {
+  display: flex;
+  align-items: center;
+  gap: 5px
+}
+
+.mc-hp-lbl {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .5px
+}
+
+.mc-hp-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px
+}
+
+.mc-hp-box {
+  width: 10px;
+  height: 10px;
+  border: 1.2px solid #111;
+  display: inline-block;
+  box-sizing: border-box
+}
+
+.mc-hp-box.g5 {
+  margin-right: 4px
+}
+
+.mc-hp-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: .74rem;
+  font-family: system-ui, -apple-system, sans-serif
+}
+
+.mc-hp-blank {
+  flex: 1;
+  border-bottom: 1.2px solid #111;
+  height: .8em
+}
+
+/* Densidad adaptativa para jefes largos y formato Poker */
+.mc-card.fmt-poker {
+  padding: 5px 6px;
+  gap: 3px
+}
+
+.mc-card.fmt-poker .mc-name {
+  font-size: .82rem
+}
+
+.mc-card.fmt-poker .mc-sub {
+  font-size: .62rem
+}
+
+.mc-card.fmt-poker .mc-nv b {
+  font-size: .82rem
+}
+
+.mc-card.fmt-poker .mc-stat-pill {
+  font-size: .7rem;
+  padding: 1px 4px
+}
+
+.mc-card.fmt-poker .mc-mod b {
+  font-size: .7rem
+}
+
+.mc-card.fmt-poker .mc-atq,
+.mc-card.fmt-poker .mc-trait {
+  font-size: .71rem;
+  line-height: 1.15
+}
+
+.mc-card.fmt-poker .mc-desc {
+  font-size: .67rem;
+  line-height: 1.14
+}
+
+.mc-card.fmt-poker .mc-hp-box {
+  width: 8px;
+  height: 8px
+}
+
+.mc-card.d-compact .mc-atq,
+.mc-card.d-compact .mc-trait {
+  font-size: .74rem;
+  line-height: 1.16
+}
+
+.mc-card.d-compact .mc-desc {
+  font-size: .7rem
+}
+
+.mc-card.d-ultra .mc-name {
+  font-size: .86rem
+}
+
+.mc-card.d-ultra .mc-atq,
+.mc-card.d-ultra .mc-trait {
+  font-size: .67rem;
+  line-height: 1.12
+}
+
+.mc-card.d-ultra .mc-desc {
+  font-size: .64rem;
+  line-height: 1.1
+}
+
+.mc-card.d-micro {
+  gap: 2px
+}
+
+.mc-card.d-micro .mc-name {
+  font-size: .76rem
+}
+
+.mc-card.d-micro .mc-stat-pill {
+  font-size: .66rem;
+  padding: 1px 4px
+}
+
+.mc-card.d-micro .mc-atq,
+.mc-card.d-micro .mc-trait {
+  font-size: .61rem;
+  line-height: 1.09
+}
+
+.mc-card.d-micro .mc-desc {
+  font-size: .59rem;
+  line-height: 1.07
+}
+
+.mc-card.fmt-poker.d-ultra .mc-atq,
+.mc-card.fmt-poker.d-ultra .mc-trait {
+  font-size: .6rem;
+  line-height: 1.08
+}
+
+.mc-card.fmt-poker.d-micro .mc-atq,
+.mc-card.fmt-poker.d-micro .mc-trait {
+  font-size: .53rem;
+  line-height: 1.04
+}
+
+.mc-card.fmt-poker.d-micro .mc-desc {
+  font-size: .51rem;
+  line-height: 1.03
+}
+
+/* Reverso OSR */
+.mc-card-back {
+  padding: 6px;
+  justify-content: center;
+  align-items: center;
+  min-height: 220px
+}
+
+.mc-back-inner {
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid #111;
+  outline: 1px solid #111;
+  outline-offset: -4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  box-sizing: border-box;
+  text-align: center
+}
+
+.mc-back-emblem {
+  color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center
+}
+
+.mc-back-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 800;
+  font-size: .95rem;
+  letter-spacing: 2px;
+  color: #111
+}
+
+.mc-back-sub {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: .66rem;
+  letter-spacing: 3px;
+  color: #333
+}
+
+.mc-back-orn {
+  font-size: .85rem;
+  color: #111
+}
+
+.mc-card-back.fmt-poker .mc-back-title {
+  font-size: .74rem;
+  letter-spacing: 1.5px
+}
+
+.mc-card-back.fmt-poker .mc-back-sub {
+  font-size: .56rem;
+  letter-spacing: 2px
+}
+
+/* Portal de impresión de tarjetas */
+.mc-print-root {
+  display: none
+}
+
+@media print {
+  body.printing-monster-cards #root,
+  body.printing-monster-cards .sd-print-doc,
+  body.printing-monster-cards .mc-modal-bg,
+  body.printing-monster-cards .mc-dock {
+    display: none !important
+  }
+
+  body.printing-monster-cards .mc-print-root {
+    display: block !important;
+    background: #fff !important;
+    color: #000 !important
+  }
+
+  body.printing-monster-cards .mc-sheet {
+    width: 100%;
+    height: 280mm;
+    padding: 0;
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+    box-sizing: border-box
+  }
+
+  body.printing-monster-cards .mc-sheet-pair:last-child .mc-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto
+  }
+
+  body.printing-monster-cards .mc-sheet.fmt-a6 {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 137mm);
+    gap: 4mm;
+    align-content: center
+  }
+
+  body.printing-monster-cards .mc-sheet.fmt-poker {
+    grid-template-columns: repeat(3, 63mm);
+    grid-template-rows: repeat(3, 88mm);
+    gap: 2.5mm;
+    justify-content: center;
+    align-content: center
+  }
+
+  body.printing-monster-cards .mc-slot {
+    height: 100%;
+    min-height: 0
+  }
+
+  body.printing-monster-cards .mc-slot.empty {
+    display: block !important;
+    visibility: hidden
+  }
+
+  body.printing-monster-cards .mc-card {
+    border: 1.4pt solid #000;
+    height: 100%
+  }
+
+  body.printing-monster-cards .mc-card-back {
+    min-height: 0
+  }
+
+  body.printing-monster-cards .mc-sheet.with-cut .mc-slot:not(.empty) {
+    outline: .4pt dashed #666;
+    outline-offset: .7mm
+  }
+}

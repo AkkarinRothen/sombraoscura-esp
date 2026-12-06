@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useSearchParams } from 'react-router-dom'
 import monstersOfficial from './monsters.json'
 import { loadHomebrew, onHomebrewChange } from './homebrew'
-import { IconD20 } from './Icons'
+import { IconD20, IconPrint } from './Icons'
+import { addToDeck, clearDeck, loadDeck, onDeckChange, setDeckQty } from './monsterCards'
+import MonsterCardsModal from './MonsterCardsModal'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const AL_LABEL = { L: 'Legal', N: 'Neutral', C: 'Caótico' }
@@ -26,16 +30,36 @@ function enRango(nv, rango) {
 }
 
 export default function Bestiary() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [q, setQ] = useState('')
   const [rango, setRango] = useState('todos')
   const [al, setAl] = useState('todos')
   const [orden, setOrden] = useState('nombre')
   const [soloPropios, setSoloPropios] = useState(false)
   const [hbMonsters, setHbMonsters] = useState(() => loadHomebrew().monsters)
+  const [deck, setDeck] = useState(loadDeck)
+  const [cardsOpen, setCardsOpen] = useState(() => searchParams.get('cards') === '1')
   const [destacado, setDestacado] = useState(null)
   const pickRef = useRef(null)
 
   useEffect(() => onHomebrewChange(() => setHbMonsters(loadHomebrew().monsters)), [])
+  useEffect(() => onDeckChange(() => setDeck(loadDeck())), [])
+
+  useEffect(() => {
+    if (searchParams.get('cards') === '1') {
+      setCardsOpen(true)
+      const next = new URLSearchParams(searchParams)
+      next.delete('cards')
+      setSearchParams(next, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
+
+  const deckQtyById = useMemo(() => {
+    const map = new Map()
+    for (const entry of deck) map.set(entry.id, entry.qty)
+    return map
+  }, [deck])
+  const totalCards = useMemo(() => deck.reduce((acc, x) => acc + x.qty, 0), [deck])
 
   const todosMonstruos = useMemo(
     () => [...hbMonsters, ...monstersOfficial].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
@@ -80,6 +104,13 @@ export default function Bestiary() {
           aria-label="Buscar en el bestiario"
         />
         <button className="btn ghost" onClick={aleatorio} disabled={!lista.length}><IconD20 size={15} /> Aleatorio</button>
+        <button
+          type="button"
+          className={`btn${totalCards ? '' : ' ghost'}`}
+          onClick={() => setCardsOpen(true)}
+        >
+          <IconPrint size={15} /> Tarjetas{totalCards ? ` (${totalCards})` : ''}
+        </button>
       </div>
 
       <div className="filters">
@@ -108,28 +139,87 @@ export default function Bestiary() {
         <div ref={pickRef} className="panel mon-pick">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h3 style={{ margin: 0 }}>Encuentro al azar: {destacado.nombre}</h3>
-            <button className="btn ghost" onClick={() => setDestacado(null)}>✕</button>
+            <div className="row" style={{ gap: 6 }}>
+              <button
+                type="button"
+                className={`btn sm${deckQtyById.get(destacado.id) ? '' : ' ghost'}`}
+                onClick={() => setDeck(addToDeck(destacado.id, 1))}
+              >
+                {deckQtyById.get(destacado.id) ? `✓ ×${deckQtyById.get(destacado.id)}` : '+ Carta'}
+              </button>
+              <button className="btn ghost sm" onClick={() => setDestacado(null)}>✕</button>
+            </div>
           </div>
           <MonBody m={destacado} />
         </div>
       )}
 
-      <p className="hint">{lista.length} criaturas</p>
+      <p className="hint">{lista.length} criaturas · Tocá <b>+ Carta</b> para armar hojas imprimibles</p>
       <div className="spell-grid">
-        {lista.map((m) => (
-          <details key={m.id} className="spell mon">
-            <summary>
-              <b>{m.nombre}</b>{' '}
-              {m.homebrew && <span className="tag hb-tag">★ Propio</span>}
-              <span className="tag">NV {m.nv}</span>
-              <span className="tag mon-al">{AL_LABEL[m.al] || m.al}</span>
-              <span className="hint"> · CA {m.ca} · PG {m.pg}</span>
-            </summary>
-            <MonBody m={m} />
-          </details>
-        ))}
+        {lista.map((m) => {
+          const qty = deckQtyById.get(m.id) || 0
+          return (
+            <details key={m.id} className={`spell mon${qty ? ' in-deck' : ''}`}>
+              <summary className="mon-sum">
+                <span className="mon-sum-main">
+                  <b>{m.nombre}</b>{' '}
+                  {m.homebrew && <span className="tag hb-tag">★ Propio</span>}
+                  <span className="tag">NV {m.nv}</span>
+                  <span className="tag mon-al">{AL_LABEL[m.al] || m.al}</span>
+                  <span className="hint"> · CA {m.ca} · PG {m.pg}</span>
+                </span>
+                <button
+                  type="button"
+                  className={`mc-add-btn${qty ? ' on' : ''}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setDeck(addToDeck(m.id, 1))
+                  }}
+                  title={qty ? `Sumar otra copia de ${m.nombre} al mazo` : `Agregar ${m.nombre} al mazo imprimible`}
+                >
+                  {qty ? `✓ ×${qty}` : '+ Carta'}
+                </button>
+              </summary>
+              <MonBody m={m} />
+            </details>
+          )
+        })}
         {!lista.length && <p className="hint">Sin resultados.</p>}
       </div>
+
+      {totalCards > 0 && !cardsOpen &&
+        createPortal(
+          <div className="mc-dock noprint" role="region" aria-label="Mazo de tarjetas de monstruos">
+            <div className="mc-dock-info">
+              <b>{totalCards} {totalCards === 1 ? 'tarjeta' : 'tarjetas'}</b>
+              <span>{deck.length} {deck.length === 1 ? 'monstruo' : 'monstruos'}</span>
+            </div>
+            <div className="mc-dock-actions">
+              <button type="button" className="btn sm" onClick={() => setCardsOpen(true)}>
+                <IconPrint size={14} /> Vista previa / Imprimir
+              </button>
+              <button
+                type="button"
+                className="btn ghost sm"
+                onClick={() => setDeck(clearDeck())}
+                aria-label="Vaciar mazo de tarjetas"
+              >
+                ✕
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      <MonsterCardsModal
+        open={cardsOpen}
+        onClose={() => setCardsOpen(false)}
+        deck={deck}
+        allMonsters={todosMonstruos}
+        onChangeQty={(id, qty) => setDeck(setDeckQty(id, qty))}
+        onClear={() => setDeck(clearDeck())}
+      />
     </section>
   )
 }
