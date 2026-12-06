@@ -69,12 +69,14 @@ function generarAzar(nivel = 1) {
   const dv = dadoVida[clase]
   const enano = linaje === 'enano'
   let pg = enano ? 2 : 0
+  const pgHist = []
   const log = []
   for (let n = 1; n <= nivel; n++) {
     const a = d(dv), b = enano ? d(dv) : null
     const base = enano ? Math.max(a, b) : a
     const g = Math.max(1, base + m.con)
     pg += g
+    pgHist.push(g)
     log.push(`N${n}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} ${sgn(m.con)} = ${g}`)
   }
 
@@ -125,7 +127,7 @@ function generarAzar(nivel = 1) {
     modo: 'dados',
     stats, tirados: true,
     linaje, clase, nombre, trasfondo, alineamiento, deidad,
-    nivel, pg, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${pg}`,
+    nivel, pg, pgHist, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${pg}`,
     talentos, idiomas, oro0: 500, items, conjuros,
   }
 }
@@ -136,7 +138,7 @@ const nuevo = () => ({
   stats: { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, tirados: false,
   linaje: '', clase: '', trasfondo: '', alineamiento: '', deidad: '',
   idiomas: [], talentos: [], maestria: '', bonos: { atq: 0, ca: 0, conj: 0 },
-  pg: 0, pgLog: '', notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
+  pg: 0, pgHist: [], pgLog: '', notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
 })
 
 function encodePj(pj) {
@@ -244,6 +246,22 @@ export default function Creator() {
   const set = (p) => setPj((x) => ({ ...x, ...p }))
   const D = derivados(pj)
 
+  const recortarParaNivel = (n) => {
+    const nT = Math.ceil(n / 2) + (pj.linaje === 'humano' ? 1 : 0)
+    let conj = pj.conjuros || []
+    if (D.cl?.conjuros) {
+      const caps = D.cl.conjuros.filas[n - 1].slice(1).map((x) => (x === '-' ? 0 : x))
+      const count = [0, 0, 0, 0, 0]
+      conj = conj.filter((id) => {
+        const c = spells.find((s) => s.id === id)?.circulos[pj.clase]
+        if (!c || count[c - 1] >= caps[c - 1]) return false
+        count[c - 1]++
+        return true
+      })
+    }
+    return { talentos: pj.talentos.slice(0, nT), conjuros: conj }
+  }
+
   const subirNivel = () => {
     if (!pj.clase || D.nivel >= 10) return
     const nextN = D.nivel + 1
@@ -253,6 +271,7 @@ export default function Creator() {
     const base = enano ? Math.max(a, b) : a
     const gain = Math.max(1, base + D.m.con)
     const newPg = (pj.pg || 0) + gain
+    const hist = Array.isArray(pj.pgHist) && pj.pgHist.length === D.nivel ? [...pj.pgHist, gain] : [...(pj.pgHist || []), gain]
     const entry = `N${nextN}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} ${sgn(D.m.con)} = +${gain}`
     const newLog = pj.pgLog ? `${pj.pgLog} · ${entry} → ${newPg}` : `${entry} → ${newPg}`
     const ganaTalento = nextN % 2 === 1
@@ -263,8 +282,32 @@ export default function Creator() {
       nuevosConj = Math.max(0, nextC - prevC)
     }
     const nuevoTit = pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nextN) : ''
-    set({ nivel: nextN, pg: newPg, pgLog: newLog })
-    setLvlUpInfo({ nivel: nextN, gain, entry, ganaTalento, nuevosConj, titulo: nuevoTit })
+    set({ nivel: nextN, pg: newPg, pgHist: hist, pgLog: newLog })
+    setLvlUpInfo({ tipo: 'up', nivel: nextN, gain, entry, ganaTalento, nuevosConj, titulo: nuevoTit })
+  }
+
+  const bajarNivel = () => {
+    if (!pj.clase || D.nivel <= 1) return
+    const nextN = D.nivel - 1
+    const hist = Array.isArray(pj.pgHist) ? [...pj.pgHist] : []
+    let lost = 0
+    if (hist.length >= D.nivel) {
+      lost = hist.pop() || 0
+    } else if (pj.pg > 1) {
+      lost = Math.max(1, Math.ceil(dadoVida[pj.clase] / 2) + D.m.con)
+    }
+    const newPg = pj.pg ? Math.max(1, pj.pg - lost) : 0
+    const { talentos, conjuros } = recortarParaNivel(nextN)
+    const nuevoTit = pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nextN) : ''
+    set({
+      nivel: nextN,
+      pg: newPg,
+      pgHist: hist.slice(0, nextN),
+      pgLog: lost ? `Bajado a N${nextN} (−${lost} PG) → ${newPg}` : '',
+      talentos,
+      conjuros,
+    })
+    setLvlUpInfo({ tipo: 'down', nivel: nextN, lost, titulo: nuevoTit })
   }
 
   const flash = (msg) => { setAviso(msg); setTimeout(() => setAviso(''), 3400) }
@@ -405,10 +448,10 @@ export default function Creator() {
       {actual === 'Linaje' && <Linaje pj={pj} set={set} />}
       {actual === 'Clase' && <Clase pj={pj} set={set} />}
       {actual === 'Identidad' && <Identidad pj={pj} set={set} />}
-      {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} />}
+      {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} />}
       {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} />}
       {actual === 'Conjuros' && <Conjuros pj={pj} set={set} D={D} />}
-      {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} subirNivel={subirNivel} copiarEnlace={copiarEnlace} lvlUpInfo={lvlUpInfo} cerrarLvlUp={() => setLvlUpInfo(null)} irPaso={(nombre) => { const idx = pasos.indexOf(nombre); if (idx >= 0) set({ paso: idx }) }} />}
+      {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} copiarEnlace={copiarEnlace} lvlUpInfo={lvlUpInfo} cerrarLvlUp={() => setLvlUpInfo(null)} irPaso={(nombre) => { const idx = pasos.indexOf(nombre); if (idx >= 0) set({ paso: idx }) }} />}
       </div>
 
       <div className="wizard-nav noprint">
@@ -555,7 +598,7 @@ function Identidad({ pj, set }) {
   )
 }
 
-function Talentos({ pj, set, D, subirNivel }) {
+function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
   const cl = D.cl
   const slots = slotsIdioma(pj)
   const tirarTalento = () => {
@@ -570,15 +613,17 @@ function Talentos({ pj, set, D, subirNivel }) {
     const dv = dadoVida[pj.clase]
     const enano = pj.linaje === 'enano'
     let total = enano ? 2 : 0
+    const pgHist = []
     const log = []
     for (let n = 1; n <= D.nivel; n++) {
       const a = d(dv), b = enano ? d(dv) : null
       const base = enano ? Math.max(a, b) : a
       const g = Math.max(1, base + D.m.con)
       total += g
+      pgHist.push(g)
       log.push(`N${n}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} ${sgn(D.m.con)} = ${g}`)
     }
-    set({ pg: total, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${total}` })
+    set({ pg: total, pgHist, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${total}` })
   }
   const cambiaNivel = (n) => {
     const nT = Math.ceil(n / 2) + (pj.linaje === 'humano' ? 1 : 0)
@@ -593,14 +638,22 @@ function Talentos({ pj, set, D, subirNivel }) {
         return true
       })
     }
-    set({ nivel: n, talentos: pj.talentos.slice(0, nT), conjuros: conj })
+    let pg = pj.pg
+    let pgHist = Array.isArray(pj.pgHist) ? [...pj.pgHist] : []
+    if (n < D.nivel && pgHist.length >= D.nivel) {
+      const restar = pgHist.slice(n).reduce((s, x) => s + x, 0)
+      pgHist = pgHist.slice(0, n)
+      pg = Math.max(1, (pg || 1) - restar)
+    }
+    set({ nivel: n, pg, pgHist, talentos: pj.talentos.slice(0, nT), conjuros: conj })
   }
   return (
     <section className="panel">
       <h2>Nivel, talentos, idiomas y puntos de golpe</h2>
       <p className="row">Nivel:
         <select value={D.nivel} onChange={(e) => cambiaNivel(+e.target.value)} style={{ width: 90 }}>{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n}>{n}</option>)}</select>
-        {D.nivel < 10 && <button type="button" className="btn sm" onClick={subirNivel}>⬆ Subir a Nivel {D.nivel + 1}</button>}
+        {D.nivel > 1 && <button type="button" className="btn ghost sm" onClick={bajarNivel}>⬇ Bajar a Nv. {D.nivel - 1}</button>}
+        {D.nivel < 10 && <button type="button" className="btn sm" onClick={subirNivel}>⬆ Subir a Nv. {D.nivel + 1}</button>}
         <span className="hint">PX para subir: {D.nivel * 10} PX · Talentos en niveles impares (1, 3, 5, 7, 9){D.titulo && ` · Título: ${D.titulo}`}</span></p>
 
       <h3>Puntos de golpe</h3>
@@ -680,7 +733,7 @@ function Talentos({ pj, set, D, subirNivel }) {
   )
 }
 
-function Hoja({ pj, set, D, subirNivel, copiarEnlace, lvlUpInfo, cerrarLvlUp, irPaso }) {
+function Hoja({ pj, set, D, subirNivel, bajarNivel, copiarEnlace, lvlUpInfo, cerrarLvlUp, irPaso }) {
   const idiomas = [...new Set([...(idiomasBase[pj.linaje] || []), ...pj.idiomas.filter(Boolean)])]
   const totalConj = D.conocidos.reduce((a, b) => a + b, 0)
   const falta = []
@@ -821,8 +874,11 @@ function Hoja({ pj, set, D, subirNivel, copiarEnlace, lvlUpInfo, cerrarLvlUp, ir
       <div className="noprint sheet-actions">
         <button className="btn" onClick={() => window.print()}>🖨 Imprimir / guardar PDF</button>
         <button className="btn ghost" onClick={copiarEnlace}>🔗 Copiar enlace del PJ</button>
+        {D.nivel > 1 && pj.clase && (
+          <button className="btn ghost" onClick={bajarNivel}>⬇ Bajar a Nv. {D.nivel - 1}</button>
+        )}
         {D.nivel < 10 && pj.clase && (
-          <button className="btn ghost" onClick={subirNivel}>⬆ Subir a Nivel {D.nivel + 1}</button>
+          <button className="btn ghost" onClick={subirNivel}>⬆ Subir a Nv. {D.nivel + 1}</button>
         )}
         {scriptUrl && (
           <button className="btn ghost" disabled={pubState.busy} onClick={() => mandarMesa()}>
@@ -835,20 +891,32 @@ function Hoja({ pj, set, D, subirNivel, copiarEnlace, lvlUpInfo, cerrarLvlUp, ir
       {lvlUpInfo && (
         <div className="panel noprint" style={{ borderColor: 'var(--accent)', marginBottom: 14 }}>
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <b style={{ color: 'var(--accent)' }}>⬆ ¡Subiste a Nivel {lvlUpInfo.nivel}!{lvlUpInfo.titulo && ` (${lvlUpInfo.titulo})`}</b>
+            <b style={{ color: 'var(--accent)' }}>
+              {lvlUpInfo.tipo === 'down'
+                ? `⬇ Bajaste a Nivel ${lvlUpInfo.nivel}${lvlUpInfo.titulo ? ` (${lvlUpInfo.titulo})` : ''}`
+                : `⬆ ¡Subiste a Nivel ${lvlUpInfo.nivel}!${lvlUpInfo.titulo ? ` (${lvlUpInfo.titulo})` : ''}`}
+            </b>
             <button type="button" className="btn ghost sm" onClick={cerrarLvlUp}>✕</button>
           </div>
-          <p style={{ margin: '6px 0' }}>
-            <b>+{lvlUpInfo.gain} PG</b> ({lvlUpInfo.entry}) · Próximo nivel a los <b>{lvlUpInfo.nivel * 10} PX</b>.
-          </p>
-          <div className="row">
-            {lvlUpInfo.ganaTalento && (
-              <button type="button" className="btn sm" onClick={() => { cerrarLvlUp(); irPaso('Talentos y PG') }}>🎲 Tirar nuevo talento →</button>
-            )}
-            {lvlUpInfo.nuevosConj > 0 && (
-              <button type="button" className="btn sm" onClick={() => { cerrarLvlUp(); irPaso('Conjuros') }}>✨ Elegir {lvlUpInfo.nuevosConj} conjuro{lvlUpInfo.nuevosConj > 1 ? 's' : ''} nuevo{lvlUpInfo.nuevosConj > 1 ? 's' : ''} →</button>
-            )}
-          </div>
+          {lvlUpInfo.tipo === 'down' ? (
+            <p style={{ margin: '6px 0' }}>
+              {lvlUpInfo.lost > 0 ? <>Se restaron <b>−{lvlUpInfo.lost} PG</b> del nivel anterior.</> : 'Nivel ajustado.'} Talentos y conjuros recortados al tope de Nivel {lvlUpInfo.nivel}.
+            </p>
+          ) : (
+            <>
+              <p style={{ margin: '6px 0' }}>
+                <b>+{lvlUpInfo.gain} PG</b> ({lvlUpInfo.entry}) · Próximo nivel a los <b>{lvlUpInfo.nivel * 10} PX</b>.
+              </p>
+              <div className="row">
+                {lvlUpInfo.ganaTalento && (
+                  <button type="button" className="btn sm" onClick={() => { cerrarLvlUp(); irPaso('Talentos y PG') }}>🎲 Tirar nuevo talento →</button>
+                )}
+                {lvlUpInfo.nuevosConj > 0 && (
+                  <button type="button" className="btn sm" onClick={() => { cerrarLvlUp(); irPaso('Conjuros') }}>✨ Elegir {lvlUpInfo.nuevosConj} conjuro{lvlUpInfo.nuevosConj > 1 ? 's' : ''} nuevo{lvlUpInfo.nuevosConj > 1 ? 's' : ''} →</button>
+                )}
+              </div>
+            </>
+          )}
         </div>
       )}
       {askPass && (
