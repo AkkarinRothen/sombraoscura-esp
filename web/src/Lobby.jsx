@@ -565,6 +565,9 @@ export default function Lobby() {
                   : `🕯 Cupo: ${tomados}/${cupoMax} jugadores (${lugaresLibres} ${lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})`)
               : `🕯 ${disponibles} de ${personajes.length} disponibles`}
           </span>
+          {!conectado && <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
+        </div>
+        <div className="lobby-actions">
           {partida.link && /^https?:\/\//i.test(partida.link) && (
             <a className="btn sm" href={partida.link} target="_blank" rel="noreferrer">
               🎲 {partida.link_texto || 'Unirse a la partida'} ↗
@@ -576,9 +579,11 @@ export default function Lobby() {
           <a className="btn ghost sm" href={waHref} target="_blank" rel="noreferrer" title="Abrir WhatsApp con la invitación lista para enviar">
             💬 WhatsApp ↗
           </a>
-          {conectado
-            ? <button className="btn ghost sm" onClick={() => cargarSheet(cfg)} disabled={loading}>{loading ? 'Actualizando…' : '↻ Actualizar mesa'}</button>
-            : <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
+          {conectado && (
+            <button type="button" className="btn ghost sm" onClick={() => cargarSheet(cfg)} disabled={loading}>
+              {loading ? 'Actualizando…' : '↻ Actualizar mesa'}
+            </button>
+          )}
         </div>
         <p className="lobby-legend">
           <span className="dot ok" /> Verde = disponible · <span className="dot taken" /> Rojo = ya elegido (no disponible) · Tocá un personaje para ver su ficha completa
@@ -640,7 +645,7 @@ export default function Lobby() {
       )}
 
       {(partida.briefing || partida.tono || partida.duracion) && (
-        <details className="briefing" open>
+        <details className="briefing" open={typeof window === 'undefined' ? true : window.innerWidth > 760}>
           <summary>
             <b>📜 Briefing y reglas de la mesa</b>
             <span className="briefing-tags">
@@ -673,11 +678,6 @@ export default function Lobby() {
           <button type="button" className="btn ghost sm" onClick={copiarResumen}>
             {copiado === 'discord' ? '✓ Resumen copiado' : '📋 Copiar grupo (Discord)'}
           </button>
-          {!isAdmin && (
-            <button type="button" className="btn ghost sm mj-lock" onClick={() => { setShowLogin((v) => !v); setErr('') }} title="Acceso Administrador / MJ">
-              🔒 MJ
-            </button>
-          )}
         </div>
       </div>
 
@@ -849,6 +849,23 @@ export default function Lobby() {
           ))}
         </div>
       </section>
+
+      {!isAdmin && (
+        <div className="lobby-mj-foot">
+          <button
+            type="button"
+            className="btn ghost sm mj-lock"
+            onClick={() => {
+              setShowLogin((v) => !v)
+              setErr('')
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+            title="Acceso Administrador / MJ"
+          >
+            🔒 Acceso Maestro de Juego (MJ)
+          </button>
+        </div>
+      )}
     </div>
   )
 }
