@@ -134,7 +134,8 @@ const nuevo = () => ({
   paso: 0, modo: 'dados', nombre: '', imagen: '',
   stats: { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, tirados: false,
   linaje: '', clase: '', trasfondo: '', alineamiento: '', deidad: '',
-  idiomas: [], talentos: [], pg: 0, pgLog: '', notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
+  idiomas: [], talentos: [], maestria: '', bonos: { atq: 0, ca: 0, conj: 0 },
+  pg: 0, pgLog: '', notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
 })
 
 function cargar() {
@@ -173,11 +174,14 @@ export function derivados(pj) {
   const arm = items.map((it) => ({ it, a: armaduras.find((x) => x.id === it.id) })).filter((x) => x.it.k === 'armadura' && x.it.eq && x.a)
   const cuerpo = arm.find((x) => !x.a.escudo)?.a
   const escudo = arm.find((x) => x.a.escudo)?.a
-  const ca = (cuerpo ? cuerpo.base + (cuerpo.des ? m.des : 0) : 10 + m.des) + (escudo ? escudo.bonus : 0)
+  const bonos = { atq: 0, ca: 0, conj: 0, ...(pj.bonos || {}) }
+  const ca = (cuerpo ? cuerpo.base + (cuerpo.des ? m.des : 0) : 10 + m.des) + (escudo ? escudo.bonus : 0) + (bonos.ca || 0)
+  const maesBonus = pj.clase === 'guerrero' && pj.maestria ? 1 + Math.floor(nivel / 2) : 0
+  const maesArma = pj.maestria ? armas.find((a) => a.id === pj.maestria)?.nombre || '' : ''
   const usados = items.reduce((s, it) => s + espaciosItem(it), 0)
   const gastado = items.reduce((s, it) => s + precioItem(it), 0)
   return {
-    m, cl, nTal, nivel, conocidos, atributoConj, usados, gastado, ca,
+    m, cl, nTal, nivel, conocidos, atributoConj, usados, gastado, ca, bonos, maesBonus, maesArma,
     espacios: Math.max(10, pj.stats.fue) + (pj.clase === 'guerrero' ? Math.max(0, m.con) : 0),
     titulo: pj.clase && pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nivel) : '',
     lin: linajes.find((l) => l.id === pj.linaje),
@@ -567,6 +571,39 @@ function Talentos({ pj, set, D, subirNivel }) {
           <button className="btn ghost" onClick={() => set({ talentos: pj.talentos.filter((_, j) => j !== i) })}>✕</button></li>
       ))}</ul>
 
+      <h3>Bonificadores aplicados a la hoja</h3>
+      <p className="hint">Aplicá acá tu Maestría en armas o los bonos que te salieron en la tabla de talentos para que se sumen solos en la Hoja y el PDF.</p>
+      {pj.clase === 'guerrero' && (
+        <label className="f">Maestría en armas (+{1 + Math.floor(D.nivel / 2)} a ataque y daño en Nv. {D.nivel})
+          <select value={pj.maestria || ''} onChange={(e) => set({ maestria: e.target.value })}>
+            <option value="">— elige tu arma maestra —</option>
+            {armas.map((a) => <option key={a.id} value={a.id}>{a.nombre} ({a.dado})</option>)}
+          </select>
+        </label>
+      )}
+      <div className="row" style={{ gap: 14, margin: '10px 0' }}>
+        <label>Bonif. ataques: <input type="number" min="0" max="10" style={{ width: 64 }} value={D.bonos.atq} onChange={(e) => set({ bonos: { ...D.bonos, atq: Math.max(0, +e.target.value || 0) } })} /></label>
+        <label>Bonif. CA: <input type="number" min="0" max="10" style={{ width: 64 }} value={D.bonos.ca} onChange={(e) => set({ bonos: { ...D.bonos, ca: Math.max(0, +e.target.value || 0) } })} /></label>
+        {D.atributoConj && (
+          <label>Bonif. conjuros: <input type="number" min="0" max="10" style={{ width: 64 }} value={D.bonos.conj} onChange={(e) => set({ bonos: { ...D.bonos, conj: Math.max(0, +e.target.value || 0) } })} /></label>
+        )}
+      </div>
+      <div className="row" style={{ gap: 6, margin: '8px 0' }}>
+        <span className="hint">Ajustar características (+2 por talento, máx. 18):</span>
+        {STATS.map(([k, n]) => (
+          <button
+            key={k}
+            type="button"
+            className="btn ghost sm"
+            disabled={pj.stats[k] >= 18}
+            onClick={() => set({ stats: { ...pj.stats, [k]: Math.min(18, pj.stats[k] + 2) } })}
+            title={`Subir ${n} de ${pj.stats[k]} a ${Math.min(18, pj.stats[k] + 2)}`}
+          >
+            +2 {k.toUpperCase()} ({pj.stats[k]})
+          </button>
+        ))}
+      </div>
+
       {slots.length > 0 && <>
         <h3>Idiomas adicionales</h3>
         <p>Idiomas de tu linaje: {idiomasBase[pj.linaje].join(', ')}.</p>
@@ -620,6 +657,7 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
     }
   }
   const retratoUrl = resolverRetrato(pj.imagen, D.cl?.imagen)
+  const conjBonus = D.atributoConj ? D.m[D.atributoConj] + (pj.linaje === 'elfo' ? 1 : 0) + (D.bonos.conj || 0) : 0
   const printData = {
     nombre: pj.nombre || 'Sin nombre',
     linaje: D.lin?.nombre || '',
@@ -632,12 +670,13 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
     stats: Object.fromEntries(STATS.map(([k]) => [k, [pj.stats[k], sgn(D.m[k])]])),
     pg: pj.pg || '',
     ca: D.ca,
-    ataques: armasEquipo(pj, D).map((a) => `${a.nombre}, ${a.atq}, ${a.dado}${a.dmg}`),
+    ataques: armasEquipo(pj, D).map((a) => `${a.nombre}${a.maestra ? ' ★' : ''}, ${a.atq}, ${a.dado}${a.dmg}`),
     talentos: [
       D.lin && `${D.lin.rasgo[0]}. ${D.lin.rasgo[1]}`,
+      D.maesArma && `Maestría en armas (${D.maesArma}). +${D.maesBonus} a ataque y daño.`,
       ...(D.cl?.habilidades || []).map(([k, v]) => `${k}. ${v.split('.')[0]}.`),
       ...pj.talentos.map((t) => `Talento. ${t.texto}`),
-      ...(D.atributoConj ? [`Conjuros (d20 ${sgn(D.m[D.atributoConj] + (pj.linaje === 'elfo' ? 1 : 0))}): ${conjurosDe(pj).map((s) => s.nombre).join(', ') || '—'}`] : []),
+      ...(D.atributoConj ? [`Conjuros (d20 ${sgn(conjBonus)}): ${conjurosDe(pj).map((s) => s.nombre).join(', ') || '—'}`] : []),
       idiomas.length ? `Idiomas. ${idiomas.join(', ')}.` : '',
       pj.notas ? `Notas. ${pj.notas}` : '',
     ],
@@ -673,6 +712,7 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
     setPubState({ busy: true, ok: false, err: '' })
     const rasgosTxt = [
       D.lin && `${D.lin.rasgo[0]} (${D.lin.rasgo[1]})`,
+      D.maesArma && `Maestría: ${D.maesArma} (+${D.maesBonus})`,
       ...pj.talentos.map((t) => t.texto),
     ].filter(Boolean).join(' · ')
     const equipoTxt = (pj.items || []).map((it) => {
@@ -807,9 +847,9 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
           <ul>{(pj.items || []).map((it, i) => <li key={i}>{itemInfo(it)?.nombre}{it.cant > 1 && ' ×' + it.cant}{it.eq && ' (equipado)'}</li>)}{!(pj.items || []).length && <li>—</li>}</ul>
           <p>Oro restante: {pj.oro0 == null ? '—' : fmtOro(Math.max(0, pj.oro0 - D.gastado))}</p>
           {armasEquipo(pj, D).length > 0 && <><h3>Ataques</h3><table><thead><tr><th>Arma</th><th>Ataque</th><th>Daño</th></tr></thead><tbody>
-            {armasEquipo(pj, D).map((a, i) => <tr key={i}><td>{a.nombre}</td><td>{a.atq}</td><td>{a.dado}{a.dmg}</td></tr>)}</tbody></table></>}
+            {armasEquipo(pj, D).map((a, i) => <tr key={i}><td>{a.nombre}{a.maestra && ' ★'}</td><td>{a.atq}</td><td>{a.dado}{a.dmg}</td></tr>)}</tbody></table></>}
           {D.atributoConj && <><h3>Conjuros</h3>
-            <p>Prueba de lanzamiento: d20 {sgn(D.m[D.atributoConj] + (pj.linaje === 'elfo' ? 1 : 0))} ({D.atributoConj.toUpperCase()}{pj.linaje === 'elfo' ? ', +1 elfo' : ''}) · CD 10 + círculo</p>
+            <p>Prueba de lanzamiento: d20 {sgn(conjBonus)} ({D.atributoConj.toUpperCase()}{pj.linaje === 'elfo' ? ', +1 elfo' : ''}{D.bonos.conj ? `, +${D.bonos.conj} talentos` : ''}) · CD 10 + círculo</p>
             {conjurosDe(pj).map((sp) => <details key={sp.id} open className="spell"><summary><b>{sp.nombre}</b> <span className="hint">· {sp.circulo}º · {sp.alcance} · {sp.duracion}</span></summary><p>{sp.desc}</p></details>)}</>}
           <h3>Notas</h3>
           <textarea className="notas noprint" rows="4" value={pj.notas || ''} onChange={(e) => set({ notas: e.target.value })} placeholder="Conjuros de pergamino, detalles de talentos, notas de campaña…" />
@@ -826,16 +866,19 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
 function armasEquipo(pj, D) {
   const semi = pj.linaje === 'semiorco' ? 1 : 0
   const elfoDist = pj.linaje === 'elfo' && !D.atributoConj ? 1 : 0
+  const bAtq = D.bonos?.atq || 0
   return (pj.items || []).filter((it) => it.k === 'arma').map((it) => {
     const a = armas.find((x) => x.id === it.id)
+    const maestra = pj.clase === 'guerrero' && pj.maestria === a.id
+    const mB = maestra ? D.maesBonus : 0
     const melee = a.tipo.includes('CC'), dist = a.tipo.includes('AD')
     const sutil = a.prop.includes('Sutil')
     const mm = sutil ? Math.max(D.m.fue, D.m.des) : D.m.fue
     const partes = []
-    if (melee) partes.push(`CC ${sgn(mm + semi)}`)
-    if (dist) partes.push(`Dist ${sgn((a.tipo === 'AD' ? D.m.des : D.m.fue) + elfoDist)}`)
-    const dm = melee ? semi : 0
-    return { ...a, atq: partes.join(' / '), dmg: dm ? ` ${sgn(dm)}` : '' }
+    if (melee) partes.push(`CC ${sgn(mm + semi + bAtq + mB)}`)
+    if (dist) partes.push(`Dist ${sgn((a.tipo === 'AD' ? D.m.des : D.m.fue) + elfoDist + bAtq + mB)}`)
+    const dm = (melee ? semi : 0) + mB
+    return { ...a, maestra, atq: partes.join(' / '), dmg: dm ? ` ${sgn(dm)}` : '' }
   })
 }
 
