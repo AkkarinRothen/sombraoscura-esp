@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { IconBell, IconBellOff, IconClose, IconD20, IconMoon, IconPause, IconPlay, IconSun, IconTorch, IconTorchOut } from './Icons'
 
 const KEY = 'sombraoscura_torch_v1'
 const HOUR = 60 * 60 * 1000
@@ -169,12 +170,12 @@ export default function TorchTimer() {
       {st.open && (
         <div className="torch-pop">
           <div className="torch-head">
-            <span>🔥 Antorcha</span>
+            <span><IconTorch size={16} /> Antorcha</span>
             <div className="torch-head-btns">
               <button type="button" className="t-icon" title={st.muted ? 'Activar sonido' : 'Silenciar'} onClick={() => setSt((x) => ({ ...x, muted: !x.muted }))}>
-                {st.muted ? '🔇' : '🔔'}
+                {st.muted ? <IconBellOff size={15} /> : <IconBell size={15} />}
               </button>
-              <button type="button" className="t-icon" title="Minimizar" onClick={() => setSt((x) => ({ ...x, open: false }))}>✕</button>
+              <button type="button" className="t-icon" title="Minimizar" onClick={() => setSt((x) => ({ ...x, open: false }))}><IconClose size={15} /></button>
             </div>
           </div>
 
@@ -186,20 +187,20 @@ export default function TorchTimer() {
               : state === 'low'
                 ? 'La llama parpadea… queda poca luz.'
                 : st.running
-                  ? `Ardiendo en tiempo real${wakeActive ? ' · ☀ pantalla activa' : ''}`
+                  ? <>Ardiendo en tiempo real{wakeActive && <> · <IconSun size={13} /> pantalla activa</>}</>
                   : 'En pausa'}
           </div>
 
           <div className="torch-actions">
             <button type="button" className="btn" onClick={toggleRun}>
-              {st.running ? '⏸ Pausar' : left === 0 ? '🔥 Encender nueva' : '▶ Encender'}
+              {st.running ? <><IconPause size={15} /> Pausar</> : left === 0 ? <><IconTorch size={15} /> Encender nueva</> : <><IconPlay size={15} /> Encender</>}
             </button>
             <button type="button" className="btn ghost" onClick={() => reset(HOUR)} title="Reiniciar a 60 minutos">60:00</button>
           </div>
           <div className="torch-sub">
             <button type="button" className="btn ghost" onClick={() => shift(-5)}>−5m</button>
             <button type="button" className="btn ghost" onClick={() => shift(5)}>+5m</button>
-            <button type="button" className="btn ghost" onClick={rollTravel} title="Tirar tiempo restante (regla de viaje)">🎲 1d6×10m</button>
+            <button type="button" className="btn ghost" onClick={rollTravel} title="Tirar tiempo restante (regla de viaje)"><IconD20 size={14} /> 1d6×10m</button>
           </div>
           {canWake && (
             <button
@@ -208,14 +209,14 @@ export default function TorchTimer() {
               onClick={() => setSt((x) => ({ ...x, keepAwake: !x.keepAwake }))}
               title="Evita que se apague la pantalla del celular mientras la antorcha está corriendo"
             >
-              {st.keepAwake ? '☀ Mantener pantalla encendida: Sí' : '🌙 Mantener pantalla encendida: No'}
+              {st.keepAwake ? <><IconSun size={14} /> Pantalla encendida: Sí</> : <><IconMoon size={14} /> Pantalla encendida: No</>}
             </button>
           )}
         </div>
       )}
 
       <button type="button" className="torch-pill" onClick={() => setSt((x) => ({ ...x, open: !x.open }))} title="Temporizador de antorcha">
-        <span className="torch-flame" aria-hidden="true">{state === 'out' ? '💨' : '🔥'}</span>
+        <span className="torch-flame" aria-hidden="true">{state === 'out' ? <IconTorchOut size={17} /> : <IconTorch size={17} />}</span>
         <span className="torch-num">{fmt(left)}</span>
       </button>
     </aside>

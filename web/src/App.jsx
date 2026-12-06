@@ -4,6 +4,7 @@ import { HashRouter, Routes, Route, Link, NavLink, useLocation, useParams, Navig
 import { clases, linajes } from './data'
 import TorchTimer from './TorchTimer'
 import Lobby from './Lobby'
+import { IconArrowUp, IconBook, IconClose, IconD20, IconPhone, IconQuill, IconSearch, IconSparkles, IconSword } from './Icons'
 
 const Creator = lazy(() => import('./Creator'))
 const Conjuros = lazy(() => import('./Library').then((m) => ({ default: m.Conjuros })))
@@ -167,7 +168,7 @@ function Layout({ children }) {
             title="Buscar en todo el compendio (Ctrl+K)"
             aria-label="Buscar en el compendio"
           >
-            🔍 <kbd>Ctrl K</kbd>
+            <IconSearch size={15} /> <kbd>Ctrl K</kbd>
           </button>
         </nav>
       </header>
@@ -179,7 +180,7 @@ function Layout({ children }) {
         Proyecto de fans basado en el manual «Sombraoscura 0.6b». Ilustraciones © sus autores.
         {puedeInstalar && (
           <button type="button" className="btn ghost sm" style={{ marginLeft: 12 }} onClick={instalarApp}>
-            📲 Instalar app
+            <IconPhone size={15} /> Instalar app
           </button>
         )}
       </footer>
@@ -188,15 +189,15 @@ function Layout({ children }) {
         <div className="comp-sheet-back noprint" onClick={() => setCompOpen(false)}>
           <nav className="comp-sheet" aria-label="Compendio" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="comp-sheet-head">
-              <b>📖 Compendio</b>
-              <button type="button" className="btn ghost sm" onClick={() => setCompOpen(false)} aria-label="Cerrar compendio">✕</button>
+              <b><IconBook size={17} /> Compendio</b>
+              <button type="button" className="btn ghost sm" onClick={() => setCompOpen(false)} aria-label="Cerrar compendio"><IconClose size={16} /></button>
             </div>
             <div className="nav-mob-grid">
               {COMPENDIO.map(([to, lbl]) => <NavLink key={to} to={to}>{lbl}</NavLink>)}
             </div>
             {puedeInstalar && (
               <button type="button" className="btn sm" style={{ width: '100%', marginTop: 12 }} onClick={instalarApp}>
-                📲 Instalar app en el celular
+                <IconPhone size={15} /> Instalar app en el celular
               </button>
             )}
           </nav>
@@ -205,7 +206,7 @@ function Layout({ children }) {
 
       <nav className="bnav noprint" aria-label="Navegación inferior">
         <NavLink to="/" end className="bnav-item">
-          <span aria-hidden="true">⚔</span>
+          <IconSword size={20} />
           <span>Mesa</span>
         </NavLink>
         <button
@@ -214,7 +215,7 @@ function Layout({ children }) {
           onClick={() => setCompOpen((v) => !v)}
           aria-expanded={compOpen}
         >
-          <span aria-hidden="true">📖</span>
+          <IconBook size={20} />
           <span>Compendio</span>
         </button>
         <button
@@ -222,15 +223,15 @@ function Layout({ children }) {
           className={`bnav-item${searchOpen ? ' active' : ''}`}
           onClick={() => { setCompOpen(false); setSearchOpen(true) }}
         >
-          <span aria-hidden="true">🔍</span>
+          <IconSearch size={20} />
           <span>Buscar</span>
         </button>
         <NavLink to="/creador" className="bnav-item">
-          <span aria-hidden="true">✍</span>
+          <IconQuill size={20} />
           <span>Creador</span>
         </NavLink>
         <NavLink to="/mj" className="bnav-item">
-          <span aria-hidden="true">🎲</span>
+          <IconD20 size={20} />
           <span>MJ</span>
         </NavLink>
       </nav>
@@ -244,7 +245,7 @@ function Layout({ children }) {
           aria-label="Volver arriba"
           title="Volver arriba"
         >
-          ↑
+          <IconArrowUp size={20} />
         </button>
       )}
       {searchOpen && (
@@ -256,8 +257,8 @@ function Layout({ children }) {
         <div className="gs-back" role="dialog" aria-modal="true" aria-label="Instalar Sombraoscura en iPhone" onClick={() => setIosGuide(false)}>
           <div className="ios-modal" onClick={(e) => e.stopPropagation()}>
             <div className="comp-sheet-head">
-              <b>📲 Instalar en iPhone / iPad</b>
-              <button type="button" className="btn ghost sm" onClick={() => setIosGuide(false)} aria-label="Cerrar">✕</button>
+              <b><IconPhone size={17} /> Instalar en iPhone / iPad</b>
+              <button type="button" className="btn ghost sm" onClick={() => setIosGuide(false)} aria-label="Cerrar"><IconClose size={16} /></button>
             </div>
             <p className="hint" style={{ margin: '6px 0 12px' }}>Safari no muestra el botón automático, pero se instala en 2 pasos y funciona sin internet:</p>
             <ol className="ios-steps">
@@ -271,9 +272,9 @@ function Layout({ children }) {
       )}
       {swWaiting && (
         <div className="pwa-toast noprint" role="status">
-          <span>✨ Nueva versión disponible</span>
+          <span><IconSparkles size={16} /> Nueva versión disponible</span>
           <button type="button" className="btn sm" onClick={actualizarApp}>Actualizar</button>
-          <button type="button" className="btn ghost sm" onClick={() => setSwWaiting(null)} aria-label="Cerrar aviso">✕</button>
+          <button type="button" className="btn ghost sm" onClick={() => setSwWaiting(null)} aria-label="Cerrar aviso"><IconClose size={15} /></button>
         </div>
       )}
     </>

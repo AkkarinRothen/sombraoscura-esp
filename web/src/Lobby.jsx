@@ -6,6 +6,7 @@ import PrintSheet from './PrintSheet'
 import spells from './spells.json'
 import { clases, dadoVida, mod as calcMod } from './data'
 import { getHapticPref, parseAttackEntry, rollAttack, rollD20, rollSpell, setHapticPref, vibrate } from './dice'
+import { IconBellOff, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconVibrate } from './Icons'
 
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
@@ -557,32 +558,32 @@ export default function Lobby() {
         <h1>{partida.titulo}</h1>
         <p className="lobby-desc">{partida.descripcion}</p>
         <div className="lobby-meta">
-          <span className="meta-pill">⚔ MJ: <b>{partida.mj}</b></span>
-          <span className="meta-pill">🗓 {fechaFmt}</span>
+          <span className="meta-pill"><IconSword size={14} /> MJ: <b>{partida.mj}</b></span>
+          <span className="meta-pill"><IconCalendar size={14} /> {fechaFmt}</span>
           <span className={`meta-pill ${!mesaLlena ? 'ok' : 'full'}`}>
             {cupoMax > 0
               ? (mesaLlena
-                  ? `🔒 Mesa completa (${tomados}/${cupoMax})`
-                  : `🕯 Cupo: ${tomados}/${cupoMax} jugadores (${lugaresLibres} ${lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})`)
-              : `🕯 ${disponibles} de ${personajes.length} disponibles`}
+                  ? <><IconLock size={14} /> Mesa completa ({tomados}/{cupoMax})</>
+                  : <><IconTorch size={14} /> Cupo: {tomados}/{cupoMax} jugadores ({lugaresLibres} {lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})</>)
+              : <><IconTorch size={14} /> {disponibles} de {personajes.length} disponibles</>}
           </span>
           {!conectado && <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
         </div>
         <div className="lobby-actions">
           {partida.link && /^https?:\/\//i.test(partida.link) && (
             <a className="btn sm" href={partida.link} target="_blank" rel="noreferrer">
-              🎲 {partida.link_texto || 'Unirse a la partida'} ↗
+              <IconD20 size={15} /> {partida.link_texto || 'Unirse a la partida'} ↗
             </a>
           )}
           <button type="button" className="btn ghost sm" onClick={copiarInvitacion} title="Copia el texto de invitación con enlace listo para pegar en WhatsApp">
-            {copiado === 'invitar' ? '✓ Invitación copiada' : '📲 Copiar invitación'}
+            {copiado === 'invitar' ? <><IconCheck size={15} /> Invitación copiada</> : <><IconShare size={15} /> Copiar invitación</>}
           </button>
           <a className="btn ghost sm" href={waHref} target="_blank" rel="noreferrer" title="Abrir WhatsApp con la invitación lista para enviar">
-            💬 WhatsApp ↗
+            <IconMessage size={15} /> WhatsApp ↗
           </a>
           {conectado && (
             <button type="button" className="btn ghost sm" onClick={() => cargarSheet(cfg)} disabled={loading}>
-              {loading ? 'Actualizando…' : '↻ Actualizar mesa'}
+              <IconRefresh size={15} /> {loading ? 'Actualizando…' : 'Actualizar mesa'}
             </button>
           )}
         </div>
@@ -648,7 +649,7 @@ export default function Lobby() {
       {(partida.briefing || partida.tono || partida.duracion) && (
         <details className="briefing" open={typeof window === 'undefined' ? true : window.innerWidth > 760}>
           <summary>
-            <b>📜 Briefing y reglas de la mesa</b>
+            <b><IconScroll size={15} /> Briefing y reglas de la mesa</b>
             <span className="briefing-tags">
               {partida.tono && <span className="tag">{partida.tono}</span>}
               {partida.duracion && <span className="tag mon-al">⏱ {partida.duracion}</span>}
@@ -677,7 +678,7 @@ export default function Lobby() {
             <button type="button" className={soloDisp ? 'on' : ''} onClick={() => setSoloDisp(true)}>Disponibles ({disponibles})</button>
           </div>
           <button type="button" className="btn ghost sm" onClick={copiarResumen}>
-            {copiado === 'discord' ? '✓ Resumen copiado' : '📋 Copiar grupo (Discord)'}
+            {copiado === 'discord' ? <><IconCheck size={15} /> Resumen copiado</> : <><IconCopy size={15} /> Copiar grupo (Discord)</>}
           </button>
         </div>
       </div>
@@ -703,7 +704,7 @@ export default function Lobby() {
             </button>
           ) : (
             <div key={`empty-${i}`} className="pslot empty">
-              <span className="pslot-icon">🕯</span>
+              <span className="pslot-icon"><IconTorch size={18} /></span>
               <div>
                 <b>Lugar libre</b>
                 <small>Elegí un personaje abajo</small>
@@ -743,11 +744,11 @@ export default function Lobby() {
               <div className="mvitals">
                 <span><b>PG</b> {p.pg || '—'}</span>
                 <span><b>CA</b> {p.ca || '—'}</span>
-                <button type="button" className="link-ficha" onClick={() => setFicha(p)}>📄 Ver ficha</button>
+                <button type="button" className="link-ficha" onClick={() => setFicha(p)}><IconScroll size={14} /> Ver ficha</button>
                 {isAdmin && (
                   <span className="madmin-btns">
-                    <button type="button" className="t-icon" title="Editar personaje" onClick={() => setEditPj({ ...p })}>✏</button>
-                    <button type="button" className="t-icon" title="Eliminar personaje" disabled={busyId === p.id} onClick={() => borrarPersonajeRemote(p)}>🗑</button>
+                    <button type="button" className="t-icon" title="Editar personaje" onClick={() => setEditPj({ ...p })}><IconEdit size={14} /></button>
+                    <button type="button" className="t-icon" title="Eliminar personaje" disabled={busyId === p.id} onClick={() => borrarPersonajeRemote(p)}><IconTrash size={14} /></button>
                   </span>
                 )}
               </div>
@@ -863,7 +864,7 @@ export default function Lobby() {
             }}
             title="Acceso Administrador / MJ"
           >
-            🔒 Acceso Maestro de Juego (MJ)
+            <IconLock size={14} /> Acceso Maestro de Juego (MJ)
           </button>
         </div>
       )}
@@ -1018,8 +1019,8 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
         <div className="modal-bar noprint">
           <span className="hint">{partida.titulo}</span>
           <div className="row">
-            <button type="button" className="btn sm" onClick={() => window.print()}>🖨 Imprimir / PDF</button>
-            <button type="button" className="btn ghost sm" onClick={cerrar}>✕ Cerrar</button>
+            <button type="button" className="btn sm" onClick={() => window.print()}><IconPrint size={15} /> Imprimir / PDF</button>
+            <button type="button" className="btn ghost sm" onClick={cerrar}><IconClose size={15} /> Cerrar</button>
           </div>
         </div>
 
@@ -1041,7 +1042,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
         </div>
 
         <div className="roll-toolbar noprint">
-          <span className="hint">🎲 Tocá atributos, armas o conjuros para tirar:</span>
+          <span className="hint"><IconD20 size={15} /> Tocá atributos, armas o conjuros para tirar:</span>
           <div className="row" style={{ gap: 6 }}>
             <div className="seg">
               <button type="button" className={modoTirada === 'norm' ? 'on' : ''} onClick={() => setModoTirada('norm')}>Normal</button>
@@ -1049,7 +1050,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
               <button type="button" className={modoTirada === 'desv' ? 'on' : ''} onClick={() => setModoTirada('desv')}>Desventaja</button>
             </div>
             <button type="button" className={`btn ghost sm${haptic ? ' sel' : ''}`} onClick={toggleHaptic} title="Vibración táctil al tirar dados">
-              {haptic ? '📳' : '🔕'}
+              {haptic ? <IconVibrate size={16} /> : <IconBellOff size={16} />}
             </button>
           </div>
         </div>
@@ -1112,7 +1113,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
               <span className="val">{hp}/{p.pg || '—'}</span>
               <button type="button" className="btn ghost sm noprint" onClick={() => setHp(hp + 1)}>+1</button>
               {(hp !== maxPg || (play.gastados || []).length > 0) && (
-                <button type="button" className="btn ghost sm noprint" onClick={descanso} title="Descanso completo (recupera PG y conjuros)">🏕</button>
+                <button type="button" className="btn ghost sm noprint" onClick={descanso} title="Descanso completo (recupera PG y conjuros)"><IconCamp size={15} /></button>
               )}
             </div>
           </div>
@@ -1124,7 +1125,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
             title="Activar o gastar Ficha de Suerte"
           >
             <label>Ficha de Suerte</label>
-            <div className="val">{play.suerte ? '🍀 Sí' : '—'}</div>
+            <div className="val">{play.suerte ? <><IconClover size={18} /> Sí</> : '—'}</div>
           </button>
         </div>
 

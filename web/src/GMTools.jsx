@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import gmData from './gmData.json'
 import { nombres } from './data'
 import HomebrewStudio from './HomebrewStudio'
+import { IconD20, IconMessage, IconScroll, IconSword, IconWrench } from './Icons'
 
 const d = (n) => 1 + Math.floor(Math.random() * n)
 const pick = (a) => a[Math.floor(Math.random() * a.length)]
@@ -115,11 +116,11 @@ export default function GMTools() {
 
       <div className="seg rules-tabs">
         {[
-          ['encuentros', '⚔ Encuentros (22)'],
-          ['pnj', '🧑 PNJs'],
-          ['tabernas', '🍺 Tabernas y Tiendas'],
-          ['rumores', '🗣 Rumores (50)'],
-          ['homebrew', '🛠 Homebrew'],
+          ['encuentros', <><IconSword size={15} /> Encuentros (22)</>],
+          ['pnj', <><IconScroll size={15} /> PNJs</>],
+          ['tabernas', <><IconD20 size={15} /> Tabernas y Tiendas</>],
+          ['rumores', <><IconMessage size={15} /> Rumores (50)</>],
+          ['homebrew', <><IconWrench size={15} /> Homebrew</>],
         ].map(([k, lbl]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{lbl}</button>
         ))}

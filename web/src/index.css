@@ -938,6 +938,13 @@ button,a,summary{touch-action:manipulation}
 .hb-item{margin-bottom:10px}
 @media(max-width:700px){.hb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* sistema de íconos SVG OSR */
+.ico{display:inline-block;vertical-align:-.16em;flex-shrink:0}
+.btn,.seg button,.meta-pill,.gs-badge,.link-ficha,.torch-head>span,.comp-sheet-head>b{display:inline-flex;align-items:center;gap:6px}
+.btn,.seg button{justify-content:center}
+.bnav-item .ico{margin-bottom:1px}
+.torch-flame{display:inline-flex;align-items:center}
+
 @media(max-width:760px){
   .top .nav-desk{display:none!important}
   .desk-only{display:none!important}

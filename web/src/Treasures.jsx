@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import data from './treasures.json'
 import { loadHomebrew, onHomebrewChange } from './homebrew'
+import { IconCoins, IconD20, IconSparkles } from './Icons'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const d100 = () => 1 + Math.floor(Math.random() * 100)
@@ -58,8 +59,8 @@ export default function Treasures() {
       <p className="hint">Tablas de botín por nivel y los {data.magic.length} objetos mágicos de «Sombraoscura 0.6b».</p>
 
       <div className="seg" style={{ marginBottom: 16 }}>
-        <button className={vista === 'botin' ? 'on' : ''} onClick={() => setVista('botin')}>🪙 Tablas de Tesoro (d100)</button>
-        <button className={vista === 'magicos' ? 'on' : ''} onClick={() => setVista('magicos')}>✨ Objetos Mágicos ({todosMagicos.length})</button>
+        <button className={vista === 'botin' ? 'on' : ''} onClick={() => setVista('botin')}><IconCoins size={15} /> Tablas de Tesoro (d100)</button>
+        <button className={vista === 'magicos' ? 'on' : ''} onClick={() => setVista('magicos')}><IconSparkles size={15} /> Objetos Mágicos ({todosMagicos.length})</button>
       </div>
 
       {vista === 'botin' && (
@@ -72,8 +73,8 @@ export default function Treasures() {
                 </button>
               ))}
             </div>
-            <button className="btn" onClick={() => tirarBotin(1)}>🎲 Tirar botín (d100)</button>
-            <button className="btn ghost" onClick={() => tirarBotin(3)}>🎲 Cofre (×3)</button>
+            <button className="btn" onClick={() => tirarBotin(1)}><IconD20 size={15} /> Tirar botín (d100)</button>
+            <button className="btn ghost" onClick={() => tirarBotin(3)}><IconD20 size={15} /> Cofre (×3)</button>
           </div>
 
           {botin.length > 0 && (
@@ -131,7 +132,7 @@ export default function Treasures() {
               disabled={!magicos.length}
               onClick={() => setAzarMag(magicos[Math.floor(Math.random() * magicos.length)])}
             >
-              🎲 Al azar
+              <IconD20 size={15} /> Al azar
             </button>
           </div>
 

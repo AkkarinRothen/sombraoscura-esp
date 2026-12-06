@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import monstersOfficial from './monsters.json'
+import { IconCopy, IconDownload, IconDragon, IconEdit, IconSave, IconSparkles, IconTrash, IconUpload } from './Icons'
 import {
   deleteMagic,
   deleteMonster,
@@ -120,13 +121,13 @@ export default function HomebrewStudio() {
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
         <div className="seg">
           <button type="button" className={sub === 'monstruos' ? 'on' : ''} onClick={() => setSub('monstruos')}>
-            🐉 Monstruos ({hb.monsters.length})
+            <IconDragon size={15} /> Monstruos ({hb.monsters.length})
           </button>
           <button type="button" className={sub === 'magicos' ? 'on' : ''} onClick={() => setSub('magicos')}>
-            ✨ Objetos Mágicos ({hb.magic.length})
+            <IconSparkles size={15} /> Objetos Mágicos ({hb.magic.length})
           </button>
           <button type="button" className={sub === 'json' ? 'on' : ''} onClick={() => setSub('json')}>
-            📦 Exportar / Importar
+            <IconDownload size={15} /> Exportar / Importar
           </button>
         </div>
         {msg && <span className="hint" style={{ color: '#8ee6ae' }}>{msg}</span>}
@@ -220,9 +221,9 @@ export default function HomebrewStudio() {
                   <div className="row" style={{ justifyContent: 'space-between' }}>
                     <span><b>{m.nombre}</b> <span className="tag hb-tag">★ Propio</span> <span className="tag">NV {m.nv}</span> <span className="hint">CA {m.ca} · PG {m.pg}</span></span>
                     <div className="row" style={{ gap: 6 }}>
-                      <button type="button" className="btn ghost sm" onClick={() => copiar(formatMonsterText(m), m.nombre)}>📋</button>
-                      <button type="button" className="btn ghost sm" onClick={() => { setMForm({ ...m, nv: String(m.nv), ca: String(m.ca), pg: String(m.pg), rasgos: m.rasgos?.length ? [...m.rasgos] : [''] }); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>✏</button>
-                      <button type="button" className="btn ghost sm" onClick={() => { if (confirm(`¿Borrar «${m.nombre}»?`)) { deleteMonster(m.id); setHb(loadHomebrew()) } }}>🗑</button>
+                      <button type="button" className="btn ghost sm" onClick={() => copiar(formatMonsterText(m), m.nombre)} title="Copiar"><IconCopy size={15} /></button>
+                      <button type="button" className="btn ghost sm" onClick={() => { setMForm({ ...m, nv: String(m.nv), ca: String(m.ca), pg: String(m.pg), rasgos: m.rasgos?.length ? [...m.rasgos] : [''] }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} title="Editar"><IconEdit size={15} /></button>
+                      <button type="button" className="btn ghost sm" onClick={() => { if (confirm(`¿Borrar «${m.nombre}»?`)) { deleteMonster(m.id); setHb(loadHomebrew()) } }} title="Borrar"><IconTrash size={15} /></button>
                     </div>
                   </div>
                   {m.desc && <p className="mon-desc">{m.desc}</p>}
@@ -303,9 +304,9 @@ export default function HomebrewStudio() {
                   <div className="row" style={{ justifyContent: 'space-between' }}>
                     <span><b>✨ {m.nombre}</b> <span className="tag hb-tag">★ Propio</span></span>
                     <div className="row" style={{ gap: 6 }}>
-                      <button type="button" className="btn ghost sm" onClick={() => copiar(formatMagicText(m), m.nombre)}>📋</button>
-                      <button type="button" className="btn ghost sm" onClick={() => { setIForm({ ...m, rasgos: m.rasgos?.length ? [...m.rasgos] : [''] }); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>✏</button>
-                      <button type="button" className="btn ghost sm" onClick={() => { if (confirm(`¿Borrar «${m.nombre}»?`)) { deleteMagic(m.id); setHb(loadHomebrew()) } }}>🗑</button>
+                      <button type="button" className="btn ghost sm" onClick={() => copiar(formatMagicText(m), m.nombre)} title="Copiar"><IconCopy size={15} /></button>
+                      <button type="button" className="btn ghost sm" onClick={() => { setIForm({ ...m, rasgos: m.rasgos?.length ? [...m.rasgos] : [''] }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} title="Editar"><IconEdit size={15} /></button>
+                      <button type="button" className="btn ghost sm" onClick={() => { if (confirm(`¿Borrar «${m.nombre}»?`)) { deleteMagic(m.id); setHb(loadHomebrew()) } }} title="Borrar"><IconTrash size={15} /></button>
                     </div>
                   </div>
                   {m.desc && <p className="mon-desc">{m.desc}</p>}
@@ -326,10 +327,10 @@ export default function HomebrewStudio() {
           <p className="hint">Podés exportar todo en un archivo <code>.json</code> para pasárselo a otro MJ o importarlo en tu celular (al importar se suman sin borrar los que ya tenés).</p>
           <div className="row" style={{ marginTop: 12 }}>
             <button type="button" className="btn" onClick={exportar} disabled={!hb.monsters.length && !hb.magic.length}>
-              ⬇ Exportar paquete JSON
+              <IconDownload size={15} /> Exportar paquete JSON
             </button>
             <label className="btn ghost file-btn">
-              ⬆ Importar paquete JSON
+              <IconUpload size={15} /> Importar paquete JSON
               <input type="file" accept="application/json,.json" onChange={importar} hidden />
             </label>
           </div>

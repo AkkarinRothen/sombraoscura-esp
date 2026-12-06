@@ -8,6 +8,7 @@ import PrintSheet from './PrintSheet'
 import { LOBBY_CONFIG } from './lobbyConfig'
 import { fmtMod, getHapticPref, rollAttack, rollD20, rollSpell, setHapticPref, splitDamageOptions, vibrate } from './dice'
 import { loadHomebrew } from './homebrew'
+import { IconBellOff, IconClover, IconD20, IconDownload, IconFolder, IconLink, IconPrint, IconSave, IconSkull, IconSparkles, IconSword, IconUndo, IconUpload, IconVibrate } from './Icons'
 
 const todosMagicos = () => [...loadHomebrew().magic, ...treasures.magic]
 
@@ -608,24 +609,24 @@ export default function Creator() {
             >
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>Nv. {n}</option>)}
             </select>
-            <button className="btn" onClick={() => setPj(generarAzar(genNivel))}>⚡ Generar PJ al azar</button>
-            <button className="btn ghost" onClick={() => setPj(generarNivel0())} title="Crear campesino de Nivel 0 para un Embudo (Gauntlet)">💀 Nivel 0</button>
+            <button className="btn" onClick={() => setPj(generarAzar(genNivel))}><IconSparkles size={15} /> Generar PJ al azar</button>
+            <button className="btn ghost" onClick={() => setPj(generarNivel0())} title="Crear campesino de Nivel 0 para un Embudo (Gauntlet)"><IconSkull size={15} /> Nivel 0</button>
           </div>
         </div>
         <div className="roster-bar">
-          <button type="button" className="btn ghost sm" onClick={guardarEnLista}>💾 Guardar</button>
+          <button type="button" className="btn ghost sm" onClick={guardarEnLista}><IconSave size={15} /> Guardar</button>
           <button type="button" className="btn ghost sm" onClick={() => setVerLista((v) => !v)}>
-            📚 Mis PJ ({lista.length})
+            <IconFolder size={15} /> Mis PJ ({lista.length})
           </button>
           <button type="button" className={`btn ghost sm${verMas ? ' sel' : ''}`} onClick={() => setVerMas((v) => !v)} aria-expanded={verMas}>
             {verMas ? '✕ Ocultar' : '⋯ Compartir / JSON'}
           </button>
           {verMas && (
             <>
-              <button type="button" className="btn ghost sm" onClick={copiarEnlace}>🔗 Copiar enlace</button>
-              <button type="button" className="btn ghost sm" onClick={exportarJson}>⬇ Exportar JSON</button>
+              <button type="button" className="btn ghost sm" onClick={copiarEnlace}><IconLink size={15} /> Copiar enlace</button>
+              <button type="button" className="btn ghost sm" onClick={exportarJson}><IconDownload size={15} /> Exportar JSON</button>
               <label className="btn ghost sm file-btn">
-                ⬆ Importar JSON
+                <IconUpload size={15} /> Importar JSON
                 <input type="file" accept="application/json,.json" onChange={importarJson} hidden />
               </label>
             </>
@@ -1274,8 +1275,8 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     <>
     <section className="sheet noprint-sheet">
       <div className="noprint sheet-actions">
-        <button className="btn" onClick={() => window.print()}>🖨 Imprimir / guardar PDF</button>
-        <button className="btn ghost" onClick={copiarEnlace}>🔗 Copiar enlace del PJ</button>
+        <button className="btn" onClick={() => window.print()}><IconPrint size={15} /> Imprimir / guardar PDF</button>
+        <button className="btn ghost" onClick={copiarEnlace}><IconLink size={15} /> Copiar enlace del PJ</button>
         {D.esNv0 && (
           <button className="btn" onClick={ascenderNivel1}>⚔ ¡Sobrevivió! Ascender a Nivel 1</button>
         )}
@@ -1366,7 +1367,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
         )}
       </div>
       <div className="roll-toolbar noprint">
-        <span className="hint">🎲 Tocá atributos, armas o conjuros para tirar:</span>
+        <span className="hint"><IconD20 size={15} /> Tocá atributos, armas o conjuros para tirar:</span>
         <div className="row" style={{ gap: 6 }}>
           <div className="seg">
             <button type="button" className={modoTirada === 'norm' ? 'on' : ''} onClick={() => setModoTirada('norm')}>Normal</button>
@@ -1374,10 +1375,10 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
             <button type="button" className={modoTirada === 'desv' ? 'on' : ''} onClick={() => setModoTirada('desv')}>Desventaja</button>
           </div>
           <button type="button" className={`btn ghost sm${suerte ? ' sel' : ''}`} onClick={() => setSuerte((s) => !s)} title="Activar o gastar Ficha de Suerte">
-            🍀 {suerte ? 'Suerte' : '—'}
+            <IconClover size={15} /> {suerte ? 'Suerte' : '—'}
           </button>
           <button type="button" className={`btn ghost sm${haptic ? ' sel' : ''}`} onClick={toggleHaptic} title="Vibración táctil al tirar dados">
-            {haptic ? '📳' : '🔕'}
+            {haptic ? <IconVibrate size={16} /> : <IconBellOff size={16} />}
           </button>
         </div>
       </div>
@@ -1624,7 +1625,7 @@ function Equipo({ pj, set, D }) {
         <div className="undo-bar" role="status">
           <span>Se quitó <b>{undo.nombre}</b></span>
           <div className="row" style={{ gap: 6 }}>
-            <button type="button" className="btn sm" onClick={deshacerQuitar}>↩ Deshacer</button>
+            <button type="button" className="btn sm" onClick={deshacerQuitar}><IconUndo size={15} /> Deshacer</button>
             <button type="button" className="btn ghost sm" onClick={() => setUndo(null)} aria-label="Cerrar">✕</button>
           </div>
         </div>,

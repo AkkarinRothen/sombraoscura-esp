@@ -6,6 +6,7 @@ import spells from './spells.json'
 import monsters from './monsters.json'
 import treasures from './treasures.json'
 import { loadHomebrew, onHomebrewChange } from './homebrew'
+import { IconBook, IconClose, IconCoins, IconDragon, IconSearch, IconShield, IconSparkles, IconSword } from './Icons'
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
@@ -143,12 +144,12 @@ const CATS = [
 ]
 
 const CAT_BADGE = {
-  conjuro: '✨ Conjuro',
-  monstruo: '🐉 Bestiario',
-  regla: '📖 Regla',
-  equipo: '⚔ Equipo',
-  magico: '💎 Mágico',
-  base: '🛡 Manual',
+  conjuro: <><IconSparkles size={13} /> Conjuro</>,
+  monstruo: <><IconDragon size={13} /> Bestiario</>,
+  regla: <><IconBook size={13} /> Regla</>,
+  equipo: <><IconSword size={13} /> Equipo</>,
+  magico: <><IconCoins size={13} /> Mágico</>,
+  base: <><IconShield size={13} /> Manual</>,
 }
 
 export default function GlobalSearch({ open, onClose }) {
@@ -370,7 +371,7 @@ export default function GlobalSearch({ open, onClose }) {
     <div className="gs-back" role="dialog" aria-modal="true" aria-label="Búsqueda global en Sombraoscura" onClick={onClose}>
       <div className="gs-modal" onClick={(e) => e.stopPropagation()}>
         <div className="gs-head">
-          <span className="gs-ico" aria-hidden="true">🔍</span>
+          <span className="gs-ico" aria-hidden="true"><IconSearch size={18} /></span>
           <input
             ref={inputRef}
             type="search"
@@ -379,7 +380,7 @@ export default function GlobalSearch({ open, onClose }) {
             placeholder="Buscar en el compendio…"
             aria-label="Buscar en todo el compendio"
           />
-          <button type="button" className="btn ghost sm" onClick={onClose} aria-label="Cerrar búsqueda">✕</button>
+          <button type="button" className="btn ghost sm" onClick={onClose} aria-label="Cerrar búsqueda"><IconClose size={16} /></button>
         </div>
 
         <div className="gs-cats" role="tablist" aria-label="Categorías">

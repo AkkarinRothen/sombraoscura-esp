@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import monstersOfficial from './monsters.json'
 import { loadHomebrew, onHomebrewChange } from './homebrew'
+import { IconD20 } from './Icons'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const AL_LABEL = { L: 'Legal', N: 'Neutral', C: 'Caótico' }
@@ -78,7 +79,7 @@ export default function Bestiary() {
           onChange={(e) => setQ(e.target.value)}
           aria-label="Buscar en el bestiario"
         />
-        <button className="btn ghost" onClick={aleatorio} disabled={!lista.length}>🎲 Aleatorio</button>
+        <button className="btn ghost" onClick={aleatorio} disabled={!lista.length}><IconD20 size={15} /> Aleatorio</button>
       </div>
 
       <div className="filters">
