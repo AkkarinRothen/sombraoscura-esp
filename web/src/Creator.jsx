@@ -139,7 +139,38 @@ const nuevo = () => ({
   pg: 0, pgLog: '', notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
 })
 
+function encodePj(pj) {
+  const clean = { ...pj }
+  delete clean.uid
+  delete clean.guardadoEn
+  delete clean.pgLog
+  delete clean._compartido
+  if (/^data:image\//i.test(clean.imagen || '')) clean.imagen = ''
+  const bytes = new TextEncoder().encode(JSON.stringify(clean))
+  let bin = ''
+  bytes.forEach((b) => { bin += String.fromCharCode(b) })
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function decodePj(str) {
+  const b64 = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4)
+  const bin = atob(b64)
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+  return JSON.parse(new TextDecoder().decode(bytes))
+}
+
 function cargar() {
+  try {
+    const qStr = window.location.hash.split('?')[1] || window.location.search.slice(1)
+    const pjParam = new URLSearchParams(qStr).get('pj')
+    if (pjParam) {
+      const parsed = decodePj(pjParam)
+      if (parsed && parsed.stats) {
+        const cl = clases.find((c) => c.id === parsed.clase)
+        return { ...nuevo(), ...parsed, uid: uid(), paso: cl?.conjuros ? 7 : 6, _compartido: true }
+      }
+    }
+  } catch {}
   try { return { ...nuevo(), ...JSON.parse(localStorage.getItem(KEY)) } } catch { return nuevo() }
 }
 
@@ -204,9 +235,12 @@ export default function Creator() {
   const [pj, setPj] = useState(cargar)
   const [lista, setLista] = useState(cargarLista)
   const [verLista, setVerLista] = useState(false)
-  const [aviso, setAviso] = useState('')
+  const [aviso, setAviso] = useState(() => (pj._compartido ? `🔗 Personaje compartido cargado: ${pj.nombre || 'Sin nombre'}` : ''))
   const [lvlUpInfo, setLvlUpInfo] = useState(null)
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(pj)) }, [pj])
+  useEffect(() => {
+    const { _compartido, ...clean } = pj
+    localStorage.setItem(KEY, JSON.stringify(clean))
+  }, [pj])
   const set = (p) => setPj((x) => ({ ...x, ...p }))
   const D = derivados(pj)
 
@@ -233,7 +267,17 @@ export default function Creator() {
     setLvlUpInfo({ nivel: nextN, gain, entry, ganaTalento, nuevosConj, titulo: nuevoTit })
   }
 
-  const flash = (msg) => { setAviso(msg); setTimeout(() => setAviso(''), 2400) }
+  const flash = (msg) => { setAviso(msg); setTimeout(() => setAviso(''), 3400) }
+
+  const copiarEnlace = () => {
+    const code = encodePj(pj)
+    const link = `${window.location.origin}${window.location.pathname}#/creador?pj=${code}`
+    navigator.clipboard?.writeText(link)
+    const esLocal = /^data:image\//i.test(pj.imagen || '')
+    flash(esLocal
+      ? '✓ Enlace copiado (nota: fotos locales no viajan en la URL; usá Drive para compartir retrato)'
+      : '✓ Enlace del personaje copiado al portapapeles')
+  }
 
   const guardarEnLista = () => {
     const id = pj.uid || uid()
@@ -313,6 +357,7 @@ export default function Creator() {
           <button type="button" className="btn ghost sm" onClick={() => setVerLista((v) => !v)}>
             📚 Mis personajes ({lista.length})
           </button>
+          <button type="button" className="btn ghost sm" onClick={copiarEnlace}>🔗 Copiar enlace</button>
           <button type="button" className="btn ghost sm" onClick={exportarJson}>⬇ Exportar JSON</button>
           <label className="btn ghost sm file-btn">
             ⬆ Importar JSON
@@ -363,7 +408,7 @@ export default function Creator() {
       {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} />}
       {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} />}
       {actual === 'Conjuros' && <Conjuros pj={pj} set={set} D={D} />}
-      {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} subirNivel={subirNivel} lvlUpInfo={lvlUpInfo} cerrarLvlUp={() => setLvlUpInfo(null)} irPaso={(nombre) => { const idx = pasos.indexOf(nombre); if (idx >= 0) set({ paso: idx }) }} />}
+      {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} subirNivel={subirNivel} copiarEnlace={copiarEnlace} lvlUpInfo={lvlUpInfo} cerrarLvlUp={() => setLvlUpInfo(null)} irPaso={(nombre) => { const idx = pasos.indexOf(nombre); if (idx >= 0) set({ paso: idx }) }} />}
       </div>
 
       <div className="wizard-nav noprint">
@@ -635,7 +680,7 @@ function Talentos({ pj, set, D, subirNivel }) {
   )
 }
 
-function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
+function Hoja({ pj, set, D, subirNivel, copiarEnlace, lvlUpInfo, cerrarLvlUp, irPaso }) {
   const idiomas = [...new Set([...(idiomasBase[pj.linaje] || []), ...pj.idiomas.filter(Boolean)])]
   const totalConj = D.conocidos.reduce((a, b) => a + b, 0)
   const falta = []
@@ -775,6 +820,7 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
     <section className="sheet noprint-sheet">
       <div className="noprint sheet-actions">
         <button className="btn" onClick={() => window.print()}>🖨 Imprimir / guardar PDF</button>
+        <button className="btn ghost" onClick={copiarEnlace}>🔗 Copiar enlace del PJ</button>
         {D.nivel < 10 && pj.clase && (
           <button className="btn ghost" onClick={subirNivel}>⬆ Subir a Nivel {D.nivel + 1}</button>
         )}
