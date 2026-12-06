@@ -451,6 +451,45 @@ export default function Lobby() {
     copiar('discord', lines.join('\n'))
   }
 
+  const mesaUrl = (() => {
+    try {
+      const u = new URL(window.location.href)
+      if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') {
+        return 'https://akkarinrothen.github.io/sombraoscura-esp/'
+      }
+      return `${u.origin}${u.pathname}`
+    } catch {
+      return 'https://akkarinrothen.github.io/sombraoscura-esp/'
+    }
+  })()
+
+  const textoInvitacion = () => {
+    const cupoLinea = cupoMax > 0
+      ? (mesaLlena
+          ? `🔒 *Cupo:* Mesa completa (${tomados}/${cupoMax})`
+          : `🕯 *Cupo:* ${tomados}/${cupoMax} jugadores (${lugaresLibres} ${lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})`)
+      : `🕯 *Personajes:* ${disponibles} de ${personajes.length} disponibles`
+    const lines = [
+      `⚔ *${partida.titulo}*`,
+      partida.subtitulo ? `_${partida.subtitulo}_` : '',
+      '',
+      partida.descripcion || '',
+      '',
+      partida.fecha ? `🗓 *Fecha:* ${partida.fecha}` : '',
+      partida.duracion ? `⏱ *Duración:* ${partida.duracion}` : '',
+      partida.tono ? `🎭 *Tono:* ${partida.tono}` : '',
+      partida.mj ? `👑 *MJ:* ${partida.mj}` : '',
+      cupoLinea,
+      '',
+      '👉 Elegí tu personaje y reservá tu lugar acá:',
+      mesaUrl,
+    ]
+    return lines.filter((l, i, arr) => l !== '' || (i > 0 && arr[i - 1] !== '')).join('\n').trim()
+  }
+
+  const copiarInvitacion = () => copiar('invitar', textoInvitacion())
+  const waHref = `https://wa.me/?text=${encodeURIComponent(textoInvitacion())}`
+
   useEffect(() => {
     document.body.classList.toggle('modal-open', !!ficha)
     if (!ficha) return
@@ -486,6 +525,12 @@ export default function Lobby() {
               🎲 {partida.link_texto || 'Unirse a la partida'} ↗
             </a>
           )}
+          <button type="button" className="btn ghost sm" onClick={copiarInvitacion} title="Copia el texto de invitación con enlace listo para pegar en WhatsApp">
+            {copiado === 'invitar' ? '✓ Invitación copiada' : '📲 Copiar invitación'}
+          </button>
+          <a className="btn ghost sm" href={waHref} target="_blank" rel="noreferrer" title="Abrir WhatsApp con la invitación lista para enviar">
+            💬 WhatsApp ↗
+          </a>
           {conectado
             ? <button className="btn ghost sm" onClick={() => cargarSheet(cfg)} disabled={loading}>{loading ? 'Actualizando…' : '↻ Actualizar mesa'}</button>
             : <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
