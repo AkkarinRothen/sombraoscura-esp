@@ -767,3 +767,9 @@ button.luck-box.on .val{color:var(--accent)}
   .nav-mob-grid a.active{border-color:var(--accent);color:var(--accent)}
 }
 @media print{.nav-mob{display:none!important}}
+
+/* sugerencias según características en el Creador */
+.smart-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#1d1812;border:1px solid #c9a24a88;padding:10px 14px;margin-top:12px}
+.smart-box b{color:var(--accent)}
+button.card.pick{position:relative}
+.rec-badge{position:absolute;top:8px;left:8px;z-index:2;background:#0c0b0de8;color:var(--accent);border:1px solid var(--accent);padding:2px 8px;font-size:.72rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase}

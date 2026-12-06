@@ -13,6 +13,128 @@ const d = (n) => 1 + Math.floor(Math.random() * n)
 const pick = (a) => a[Math.floor(Math.random() * a.length)]
 const sgn = (n) => (n >= 0 ? `+${n}` : `${n}`)
 const rollStat = () => d(6) + d(6) + d(6)
+
+function recomendarSegunStats(stats) {
+  const puntClase = [
+    { id: 'guerrero', score: Math.max(stats.fue, stats.des) + (stats.con - 10) * 0.25, razon: stats.fue >= stats.des ? `FUE ${stats.fue}` : `DES ${stats.des}` },
+    { id: 'ladron', score: stats.des + (stats.car - 10) * 0.15, razon: `DES ${stats.des}` },
+    { id: 'mago', score: stats.int + 0.1, razon: `INT ${stats.int}` },
+    { id: 'sacerdote', score: stats.sab + (stats.fue - 10) * 0.1, razon: `SAB ${stats.sab}` },
+  ].sort((a, b) => b.score - a.score)
+
+  const mejorClase = puntClase[0].id
+  const clasesRec = new Set(puntClase.filter((c) => c.score >= puntClase[0].score - 1).map((c) => c.id))
+
+  const puntLin = [
+    { id: 'semiorco', score: stats.fue * 1.15 + (mejorClase === 'guerrero' ? 2 : 0) },
+    { id: 'enano', score: stats.con * 1.1 + (mejorClase === 'guerrero' || mejorClase === 'sacerdote' ? 2 : 0) },
+    { id: 'elfo', score: Math.max(stats.int, stats.des, stats.sab) * 1.1 + (mejorClase === 'mago' ? 2.5 : 0) },
+    { id: 'goblin', score: stats.des * 1.05 + (mejorClase === 'ladron' ? 2 : 0) },
+    { id: 'mediano', score: stats.des * 1.05 + (mejorClase === 'ladron' ? 2 : 0) },
+    { id: 'humano', score: 13.5 },
+  ].sort((a, b) => b.score - a.score)
+
+  return {
+    mejorClase,
+    clasesRec,
+    razonClase: Object.fromEntries(puntClase.map((c) => [c.id, c.razon])),
+    linajesRec: new Set(puntLin.slice(0, 2).map((l) => l.id)),
+    topLinajes: puntLin.slice(0, 2).map((l) => l.id),
+  }
+}
+
+function completarSegunStats(pjActual, nivel = 1) {
+  const stats = { ...pjActual.stats }
+  const m = Object.fromEntries(STATS.map(([k]) => [k, mod(stats[k])]))
+  const rec = recomendarSegunStats(stats)
+  const clase = rec.mejorClase
+  const linaje = pick(rec.topLinajes)
+  const cl = clases.find((c) => c.id === clase)
+  const alineamiento = pjActual.alineamiento || pick(alineamientos).nombre
+  const deiPool = clase === 'sacerdote' ? deidades.filter((x) => x.al === alineamiento) : deidades
+  const deidad = pjActual.deidad || (clase === 'sacerdote' || Math.random() < 0.6 ? pick(deiPool).nombre : '')
+  const nombre = pjActual.nombre || pick(nombres[linaje])
+  const trasfondo = pjActual.trasfondo || pick(trasfondos).nombre
+
+  // PG exactos (CON solo en Nv. 1)
+  const dv = dadoVida[clase]
+  const enano = linaje === 'enano'
+  let pg = enano ? 2 : 0
+  const pgHist = []
+  const log = []
+  for (let n = 1; n <= nivel; n++) {
+    const a = d(dv), b = enano ? d(dv) : null
+    const base = enano ? Math.max(a, b) : a
+    const g = n === 1 ? Math.max(1, base + m.con) : base
+    pg += g
+    pgHist.push(g)
+    log.push(`N${n}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`}${n === 1 ? ` ${sgn(m.con)}` : ''} = ${g}`)
+  }
+
+  // Talentos
+  const nTal = Math.ceil(nivel / 2) + (linaje === 'humano' ? 1 : 0)
+  const talentos = []
+  for (let i = 0; i < nTal; i++) {
+    const r = d(6) + d(6)
+    const fila = cl.talentos.find(([rg]) => { const [a, b] = rg.split('-').map(Number); return r >= a && r <= (b ?? a) })
+    talentos.push({ tirada: r, texto: fila[1] })
+  }
+
+  // Idiomas sin repetidos
+  const ya = new Set(idiomasBase[linaje] || [])
+  const idiomas = slotsIdioma({ linaje, clase }).map((s) => {
+    const pool = s.op.filter((o) => !ya.has(o))
+    const elegido = pool.length ? pick(pool) : ''
+    if (elegido) ya.add(elegido)
+    return elegido
+  })
+
+  // Equipo sinérgico según stats + clase
+  let armaId = 'daga'
+  if (clase === 'guerrero') armaId = stats.des > stats.fue ? pick(['arcolargo', 'cortaesp']) : pick(['larga', 'hacha', 'martillo'])
+  else if (clase === 'ladron') armaId = pick(['daga', 'arcocorto', 'cortaesp'])
+  else if (clase === 'mago') armaId = stats.des > stats.fue ? 'daga' : 'baston'
+  else if (clase === 'sacerdote') armaId = stats.fue >= 12 ? pick(['maza', 'larga', 'martillo']) : 'maza'
+
+  const pAm = armadurasPermitidas[clase]
+  const puedeCuero = !pAm || pAm.includes('gambeson')
+  const items = [
+    { k: 'kit', id: 'kit', cant: 1, gratis: true },
+    { k: 'arma', id: armaId, cant: 1, gratis: true },
+    ...(puedeCuero ? [{ k: 'armadura', id: 'gambeson', cant: 1, eq: true, gratis: true }] : []),
+  ]
+
+  // Conjuros
+  let conjuros = []
+  if (cl.conjuros) {
+    const conocidos = cl.conjuros.filas[nivel - 1].slice(1).map((x) => (x === '-' ? 0 : x))
+    const deClase = spells.filter((s) => s.circulos[clase] && !(clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
+    for (let c = 1; c <= 5; c++) {
+      if (!conocidos[c - 1]) continue
+      const pool = deClase.filter((s) => s.circulos[clase] === c).sort(() => Math.random() - 0.5)
+      conjuros = conjuros.concat(pool.slice(0, conocidos[c - 1]).map((s) => s.id))
+    }
+  }
+
+  const maestrias = clase === 'guerrero' ? [armaId] : []
+  const audacia = clase === 'guerrero' ? (stats.fue >= stats.des ? 'Fuerza' : 'Destreza') : ''
+  const agudeza = linaje === 'elfo' ? (cl.conjuros ? 'conjuros' : 'distancia') : ''
+  const ultimoPaso = cl.conjuros ? 7 : 6
+
+  return {
+    ...nuevo(),
+    uid: pjActual.uid || uid(),
+    imagen: pjActual.imagen || '',
+    paso: ultimoPaso,
+    modo: pjActual.modo,
+    stats,
+    tirados: true,
+    linaje, clase, nombre, trasfondo, alineamiento, deidad,
+    nivel, pg, pgHist, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${pg}`,
+    talentos, maestria: maestrias[0] || '', maestrias, audacia, agudeza,
+    idiomas, oro0: 500, items, conjuros,
+  }
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
 function resolverRetrato(raw, fallback) {
@@ -520,9 +642,22 @@ export default function Creator() {
       </div>
 
       <div key={actual} className="step-anim">
-      {actual === 'Características' && <Caracteristicas pj={pj} set={set} D={D} tieneMax={tieneMax} />}
-      {actual === 'Linaje' && <Linaje pj={pj} set={set} />}
-      {actual === 'Clase' && <Clase pj={pj} set={set} />}
+      {actual === 'Características' && (
+        <Caracteristicas
+          pj={pj}
+          set={set}
+          D={D}
+          tieneMax={tieneMax}
+          completar={() => {
+            const niv = Math.max(1, genNivel || D.nivel || 1)
+            const built = completarSegunStats(pj, niv)
+            setPj(built)
+            flash(`✨ Personaje armado según tus características: ${linajes.find((l) => l.id === built.linaje)?.nombre} ${clases.find((c) => c.id === built.clase)?.nombre} (Nv. ${niv})`)
+          }}
+        />
+      )}
+      {actual === 'Linaje' && <Linaje pj={pj} set={set} rec={recomendarSegunStats(pj.stats)} />}
+      {actual === 'Clase' && <Clase pj={pj} set={set} rec={recomendarSegunStats(pj.stats)} />}
       {actual === 'Identidad' && <Identidad pj={pj} set={set} />}
       {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} />}
       {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} />}
@@ -539,9 +674,11 @@ export default function Creator() {
   )
 }
 
-function Caracteristicas({ pj, set, D, tieneMax }) {
+function Caracteristicas({ pj, set, D, tieneMax, completar }) {
   const [draft, setDraft] = useState({})
   const tirar = () => { setDraft({}); set({ stats: Object.fromEntries(STATS.map(([k]) => [k, rollStat()])), tirados: true }) }
+  const listo = pj.modo === 'manual' || pj.tirados
+  const rec = listo ? recomendarSegunStats(pj.stats) : null
   return (
     <section className="panel">
       <h2>Características</h2>
@@ -584,17 +721,28 @@ function Caracteristicas({ pj, set, D, tieneMax }) {
           </div>
         ))}
       </div>
+      {listo && rec && (
+        <div className="smart-box">
+          <span>
+            Mejor encaje para estas tiradas: <b>{clases.find((c) => c.id === rec.mejorClase)?.nombre}</b> ({rec.razonClase[rec.mejorClase]}).
+          </span>
+          <button type="button" className="btn sm" onClick={completar}>
+            ✨ Completar personaje según estas características
+          </button>
+        </div>
+      )}
     </section>
   )
 }
 
-function Linaje({ pj, set }) {
+function Linaje({ pj, set, rec }) {
   return (
     <section className="panel">
       <h2>Elige tu linaje</h2>
       <div className="grid mini">
         {linajes.map((l) => (
           <button key={l.id} className={`card pick ${pj.linaje === l.id ? 'sel' : ''}`} onClick={() => set({ linaje: l.id, idiomas: [] })}>
+            {rec?.linajesRec?.has(l.id) && <span className="rec-badge">★ Sinergia</span>}
             <img src={l.imagen} alt={l.nombre} />
             <div className="cap"><h3>{l.nombre}</h3><p><b>{l.rasgo[0]}.</b> {l.rasgo[1]}</p></div>
           </button>
@@ -604,7 +752,7 @@ function Linaje({ pj, set }) {
   )
 }
 
-function Clase({ pj, set }) {
+function Clase({ pj, set, rec }) {
   const elegir = (id) => {
     const pAr = armasPermitidas[id], pAm = armadurasPermitidas[id]
     const items = (pj.items || []).filter((it) => {
@@ -620,6 +768,7 @@ function Clase({ pj, set }) {
       <div className="grid mini">
         {clases.map((c) => (
           <button key={c.id} className={`card pick ${pj.clase === c.id ? 'sel' : ''}`} onClick={() => elegir(c.id)}>
+            {rec?.clasesRec?.has(c.id) && <span className="rec-badge">★ Recomendado ({rec.razonClase[c.id]})</span>}
             <img src={c.imagen} alt={c.nombre} />
             <div className="cap"><h3>{c.nombre}</h3><p>{c.stats.map(([k, v]) => `${k}: ${v}`).join(' · ')}</p></div>
           </button>
