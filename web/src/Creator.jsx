@@ -532,7 +532,8 @@ export default function Creator() {
 }
 
 function Caracteristicas({ pj, set, D, tieneMax }) {
-  const tirar = () => set({ stats: Object.fromEntries(STATS.map(([k]) => [k, rollStat()])), tirados: true })
+  const [draft, setDraft] = useState({})
+  const tirar = () => { setDraft({}); set({ stats: Object.fromEntries(STATS.map(([k]) => [k, rollStat()])), tirados: true }) }
   return (
     <section className="panel">
       <h2>Características</h2>
@@ -553,7 +554,23 @@ function Caracteristicas({ pj, set, D, tieneMax }) {
           <div key={k} className="stat">
             <label>{n}</label>
             {pj.modo === 'manual'
-              ? <input type="number" min="3" max="18" value={pj.stats[k]} onChange={(e) => set({ stats: { ...pj.stats, [k]: Math.max(3, Math.min(18, +e.target.value || 3)) } })} />
+              ? <input
+                  type="number"
+                  min="3"
+                  max="18"
+                  value={draft[k] !== undefined ? draft[k] : pj.stats[k]}
+                  onChange={(e) => {
+                    const raw = e.target.value
+                    setDraft((x) => ({ ...x, [k]: raw }))
+                    const v = parseInt(raw, 10)
+                    if (!Number.isNaN(v) && v >= 3 && v <= 18) set({ stats: { ...pj.stats, [k]: v } })
+                  }}
+                  onBlur={() => {
+                    const v = Math.max(3, Math.min(18, parseInt(draft[k] ?? pj.stats[k], 10) || 10))
+                    set({ stats: { ...pj.stats, [k]: v } })
+                    setDraft((x) => { const y = { ...x }; delete y[k]; return y })
+                  }}
+                />
               : <div className="val">{pj.tirados ? pj.stats[k] : '—'}</div>}
             <div className="mod">{pj.modo === 'manual' || pj.tirados ? sgn(D.m[k]) : ''}</div>
           </div>
@@ -800,7 +817,15 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
             type="button"
             className="btn ghost sm"
             disabled={pj.stats[k] >= 18}
-            onClick={() => set({ stats: { ...pj.stats, [k]: Math.min(18, pj.stats[k] + 2) } })}
+            onClick={() => {
+              const nextVal = Math.min(18, pj.stats[k] + 2)
+              const patch = { stats: { ...pj.stats, [k]: nextVal } }
+              if (k === 'con' && pj.pg > 0) {
+                const diff = mod(nextVal) - mod(pj.stats.con)
+                if (diff > 0) patch.pg = pj.pg + diff
+              }
+              set(patch)
+            }}
             title={`Subir ${n} de ${pj.stats[k]} a ${Math.min(18, pj.stats[k] + 2)}`}
           >
             +2 {k.toUpperCase()} ({pj.stats[k]})
@@ -929,8 +954,9 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     }
     setPubState({ busy: true, ok: false, err: '' })
     const rasgosTxt = [
-      D.lin && `${D.lin.rasgo[0]} (${D.lin.rasgo[1]})`,
+      D.lin && `${D.lin.rasgo[0]}${pj.linaje === 'elfo' ? ` (+1 ${D.agudezaEf})` : ''} (${D.lin.rasgo[1]})`,
       D.maesArma && `Maestría: ${D.maesArma} (+${D.maesBonus})`,
+      pj.clase === 'guerrero' && pj.audacia && `Audacia (${pj.audacia})`,
       ...pj.talentos.map((t) => t.texto),
     ].filter(Boolean).join(' · ')
     const equipoTxt = (pj.items || []).map((it) => {
@@ -940,9 +966,14 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     const personaje = {
       nombre: pj.nombre || `${D.lin?.nombre || 'Aventurero'} ${D.cl?.nombre || ''}`.trim(),
       linaje: D.lin?.nombre || '',
-      clase: D.cl?.nombre || '',
+      clase: D.esNv0 ? 'Nivel 0' : (D.cl?.nombre || ''),
       nivel: String(D.nivel),
+      titulo: D.titulo || '',
+      alineamiento: pj.alineamiento || '',
+      deidad: pj.deidad || '',
       trasfondo: pj.trasfondo || '',
+      idiomas: idiomas.join(', '),
+      oro: oroRest == null ? '' : fmtOro(oroRest),
       rasgo: rasgosTxt,
       fue: `${pj.stats.fue} / ${sgn(D.m.fue)}`,
       des: `${pj.stats.des} / ${sgn(D.m.des)}`,
@@ -952,7 +983,10 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       car: `${pj.stats.car} / ${sgn(D.m.car)}`,
       pg: String(pj.pg || 1),
       ca: String(D.ca),
-      ataques: armasEquipo(pj, D).map((a) => `${a.nombre} ${a.atq} (${a.dado}${a.dmg})`).join(' · '),
+      ataques: [
+        ...armasEquipo(pj, D).map((a) => `${a.nombre}${a.maestra ? ' ★' : ''} ${a.atq} (${a.dado}${a.dmg})`),
+        ...(D.dadosFurtivo ? [`Ataque furtivo +${D.dadosFurtivo}d`] : []),
+      ].join(' · '),
       conjuros: D.atributoConj ? conjurosDe(pj).map((s) => s.nombre).join(', ') : '',
       equipo: equipoTxt,
       historia: pj.notas || '',
@@ -1254,6 +1288,7 @@ function conjurosDe(pj) {
 }
 
 function Conjuros({ pj, set, D }) {
+  const [permitirExtra, setPermitirExtra] = useState(false)
   const sel = pj.conjuros || []
   const deClase = spells.filter((s) => s.circulos[pj.clase] && !(pj.clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
   const circulos = [1, 2, 3, 4, 5].filter((c) => D.conocidos[c - 1] > 0)
@@ -1261,7 +1296,7 @@ function Conjuros({ pj, set, D }) {
   const toggle = (sp) => {
     const c = sp.circulos[pj.clase]
     if (sel.includes(sp.id)) set({ conjuros: sel.filter((x) => x !== sp.id) })
-    else if (cuenta(c) < D.conocidos[c - 1]) set({ conjuros: [...sel, sp.id] })
+    else if (permitirExtra || cuenta(c) < D.conocidos[c - 1]) set({ conjuros: [...sel, sp.id] })
   }
   const azar = () => {
     let r = []
@@ -1274,14 +1309,21 @@ function Conjuros({ pj, set, D }) {
   return (
     <section className="panel">
       <h2>Conjuros conocidos</h2>
-      <p>{D.cl.nombre} de nivel {D.nivel}. Elige los conjuros que conoces según el círculo.{pj.clase === 'sacerdote' && ' Ya conoces Expulsar no muertos, que no cuenta para el total.'}{pj.clase === 'mago' && ' Los conjuros aprendidos de pergaminos o por talentos no cuentan para el límite: añádelos a mano en tus notas.'}</p>
-      <p className="row"><button className="btn ghost" onClick={azar}>🎲 Elegir al azar</button><button className="btn ghost" onClick={() => set({ conjuros: [] })}>Limpiar</button></p>
+      <p>{D.cl.nombre} de nivel {D.nivel}. Elige los conjuros que conoces según el círculo.{pj.clase === 'sacerdote' && ' Ya conoces Expulsar no muertos, que no cuenta para el total.'}{pj.clase === 'mago' && ' Los conjuros aprendidos de pergaminos o por talentos no cuentan para tu límite: activá «Permitir conjuros extra» para sumarlos.'}</p>
+      <p className="row">
+        <button className="btn ghost" onClick={azar}>🎲 Elegir al azar</button>
+        <button className="btn ghost" onClick={() => set({ conjuros: [] })}>Limpiar</button>
+        <label className="row" style={{ cursor: 'pointer', fontSize: '.9rem' }}>
+          <input type="checkbox" checked={permitirExtra} onChange={(e) => setPermitirExtra(e.target.checked)} style={{ minHeight: 'auto', width: 'auto' }} />
+          Permitir conjuros extra (pergamino / talento)
+        </label>
+      </p>
       {circulos.map((c) => (
         <div key={c}>
-          <h3>Círculo {c}º — {cuenta(c)}/{D.conocidos[c - 1]}</h3>
+          <h3>Círculo {c}º — {cuenta(c)}/{D.conocidos[c - 1]}{cuenta(c) > D.conocidos[c - 1] ? ` (+${cuenta(c) - D.conocidos[c - 1]} extra)` : ''}</h3>
           <div className="spells">
             {deClase.filter((s) => s.circulos[pj.clase] === c).map((s) => {
-              const on = sel.includes(s.id), lleno = cuenta(c) >= D.conocidos[c - 1]
+              const on = sel.includes(s.id), lleno = !permitirExtra && cuenta(c) >= D.conocidos[c - 1]
               return (
                 <div key={s.id} className={`spell-row ${on ? 'on' : ''}`}>
                   <button className={`btn ghost ${on ? 'sel' : ''}`} disabled={!on && lleno} onClick={() => toggle(s)}>{on ? '✓' : '+'}</button>

@@ -829,6 +829,12 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     }
     return { nombre: name, meta: '', desc: '' }
   })
+  const oroStr = String(p.oro || '')
+  const oroObj = {
+    mo: oroStr.match(/(\d+)\s*mo/i)?.[1] || (/^\d+$/.test(oroStr.trim()) ? oroStr.trim() : ''),
+    mp: oroStr.match(/(\d+)\s*mp/i)?.[1] || '',
+    mc: oroStr.match(/(\d+)\s*mc/i)?.[1] || '',
+  }
   const printData = {
     nombre: p.nombre,
     linaje: p.linaje,
@@ -852,11 +858,12 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     talentos: [
       ...(p.rasgo ? String(p.rasgo).split(/\s*·\s*/).filter(Boolean) : []),
       p.conjuros ? `Conjuros. ${p.conjuros}` : '',
+      p.idiomas ? `Idiomas. ${p.idiomas}.` : '',
     ],
     equipo,
     gratis,
-    espaciosMax: Math.max(10, equipo.length),
-    oro: {},
+    espaciosMax: Math.max(10, parseInt(parseStat(p.fue).val, 10) || 10, equipo.length),
+    oro: oroObj,
     imagen: resolverImagen(p),
     conjurosDetalle,
     historia: p.historia || '',
