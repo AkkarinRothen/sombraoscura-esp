@@ -1,4 +1,5 @@
-import { HashRouter, Routes, Route, Link, NavLink, useParams, Navigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { HashRouter, Routes, Route, Link, NavLink, useLocation, useParams, Navigate } from 'react-router-dom'
 import { clases, linajes } from './data'
 import Creator from './Creator'
 import { Conjuros, Equipo } from './Library'
@@ -9,24 +10,86 @@ import GMTools from './GMTools'
 import TorchTimer from './TorchTimer'
 import Lobby from './Lobby'
 
+const COMPENDIO = [
+  ['/clases', 'Clases'],
+  ['/linajes', 'Linajes'],
+  ['/conjuros', 'Conjuros'],
+  ['/equipo', 'Equipo'],
+  ['/reglas', 'Reglas'],
+  ['/bestiario', 'Bestiario'],
+  ['/tesoros', 'Tesoros'],
+]
+
 function Layout({ children }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [dropOpen, setDropOpen] = useState(false)
+  const dropRef = useRef(null)
+  const { pathname } = useLocation()
+  const enCompendio = COMPENDIO.some(([p]) => pathname.startsWith(p))
+
+  useEffect(() => {
+    setMenuOpen(false)
+    setDropOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!dropOpen) return
+    const onDoc = (e) => { if (dropRef.current && !dropRef.current.contains(e.target)) setDropOpen(false) }
+    document.addEventListener('mousedown', onDoc)
+    return () => document.removeEventListener('mousedown', onDoc)
+  }, [dropOpen])
+
   return (
     <>
       <header className="top">
         <Link to="/" className="logo">Sombraoscura</Link>
-        <nav>
+
+        <nav className="nav-desk" aria-label="Navegación principal">
           <NavLink to="/" end>Mesa</NavLink>
-          <NavLink to="/clases">Clases</NavLink>
-          <NavLink to="/linajes">Linajes</NavLink>
-          <NavLink to="/conjuros">Conjuros</NavLink>
-          <NavLink to="/equipo">Equipo</NavLink>
-          <NavLink to="/reglas">Reglas</NavLink>
-          <NavLink to="/bestiario">Bestiario</NavLink>
-          <NavLink to="/tesoros">Tesoros</NavLink>
+          <div className={`nav-drop${dropOpen ? ' open' : ''}`} ref={dropRef}>
+            <button
+              type="button"
+              className={`nav-drop-btn${enCompendio ? ' active' : ''}`}
+              aria-expanded={dropOpen}
+              onClick={() => setDropOpen((v) => !v)}
+            >
+              Compendio ▾
+            </button>
+            {dropOpen && (
+              <div className="nav-drop-menu">
+                {COMPENDIO.map(([to, lbl]) => <NavLink key={to} to={to}>{lbl}</NavLink>)}
+              </div>
+            )}
+          </div>
           <NavLink to="/mj">MJ</NavLink>
-          <NavLink to="/creador">Creador</NavLink>
+          <NavLink to="/creador" className="nav-cta">Creador</NavLink>
         </nav>
+
+        <button
+          type="button"
+          className="nav-burger"
+          aria-label="Abrir menú"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          {menuOpen ? '✕' : '☰ Menú'}
+        </button>
       </header>
+
+      {menuOpen && (
+        <nav className="nav-mob" aria-label="Menú móvil">
+          <div className="nav-mob-main">
+            <NavLink to="/" end>⚔ Mesa</NavLink>
+            <NavLink to="/creador">✍ Creador</NavLink>
+            <NavLink to="/mj">🎲 MJ</NavLink>
+          </div>
+          <span className="nav-mob-lbl">Compendio</span>
+          <div className="nav-mob-grid">
+            {COMPENDIO.map(([to, lbl]) => <NavLink key={to} to={to}>{lbl}</NavLink>)}
+          </div>
+        </nav>
+      )}
+
       <main>{children}</main>
       <footer>Proyecto de fans basado en el manual «Sombraoscura 0.6b». Ilustraciones © sus autores.</footer>
       <TorchTimer />
