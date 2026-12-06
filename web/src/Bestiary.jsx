@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import monsters from './monsters.json'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -29,6 +29,7 @@ export default function Bestiary() {
   const [al, setAl] = useState('todos')
   const [orden, setOrden] = useState('nombre')
   const [destacado, setDestacado] = useState(null)
+  const pickRef = useRef(null)
 
   const lista = useMemo(() => {
     const nq = norm(q)
@@ -48,6 +49,7 @@ export default function Bestiary() {
     if (!lista.length) return
     const pick = lista[Math.floor(Math.random() * lista.length)]
     setDestacado(pick)
+    requestAnimationFrame(() => pickRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
   }
 
   return (
@@ -55,7 +57,7 @@ export default function Bestiary() {
       <h1 className="ctitle">Bestiario</h1>
       <p className="hint">{monsters.length} criaturas de «Sombraoscura 0.6b».</p>
 
-      <div className="filters">
+      <div className="filters sticky-search">
         <input
           id="buscador-bestiario"
           name="buscador-bestiario"
@@ -86,7 +88,7 @@ export default function Bestiary() {
       </div>
 
       {destacado && (
-        <div className="panel mon-pick">
+        <div ref={pickRef} className="panel mon-pick">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h3 style={{ margin: 0 }}>Encuentro al azar: {destacado.nombre}</h3>
             <button className="btn ghost" onClick={() => setDestacado(null)}>✕</button>

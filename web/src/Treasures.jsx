@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import data from './treasures.json'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -16,6 +16,7 @@ export default function Treasures() {
   const [q, setQ] = useState('')
   const [filtro, setFiltro] = useState('todos')
   const [azarMag, setAzarMag] = useState(null)
+  const botinRef = useRef(null)
 
   const tirarBotin = (cant = 1) => {
     const res = []
@@ -24,6 +25,7 @@ export default function Treasures() {
       res.push({ roll: r, fila: buscarEnTabla(tier, r) })
     }
     setBotin(res)
+    requestAnimationFrame(() => botinRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
   }
 
   const magicos = useMemo(() => {
@@ -65,7 +67,7 @@ export default function Treasures() {
           </div>
 
           {botin.length > 0 && (
-            <div className="panel mon-pick">
+            <div ref={botinRef} className="panel mon-pick">
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <h3 style={{ margin: 0 }}>Botín hallado (Tabla NV {tier})</h3>
                 <button className="btn ghost sm" onClick={() => setBotin([])}>✕</button>
@@ -104,7 +106,7 @@ export default function Treasures() {
 
       {vista === 'magicos' && (
         <div>
-          <div className="filters">
+          <div className="filters sticky-search">
             <input
               id="buscador-magicos"
               name="buscador-magicos"

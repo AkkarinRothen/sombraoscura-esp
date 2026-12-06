@@ -31,6 +31,7 @@ function Layout({ children }) {
   const [installEvt, setInstallEvt] = useState(null)
   const [iosGuide, setIosGuide] = useState(false)
   const [swWaiting, setSwWaiting] = useState(null)
+  const [showTop, setShowTop] = useState(false)
   const dropRef = useRef(null)
   const { pathname } = useLocation()
   const enCompendio = COMPENDIO.some(([p]) => pathname.startsWith(p))
@@ -66,6 +67,12 @@ function Layout({ children }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [searchOpen])
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 520)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     const onPrompt = (e) => {
@@ -229,6 +236,17 @@ function Layout({ children }) {
       </nav>
 
       <TorchTimer />
+      {showTop && (
+        <button
+          type="button"
+          className="btn-top noprint"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Volver arriba"
+          title="Volver arriba"
+        >
+          ↑
+        </button>
+      )}
       {searchOpen && (
         <Suspense fallback={null}>
           <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />

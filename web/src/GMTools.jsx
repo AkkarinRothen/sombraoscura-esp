@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import gmData from './gmData.json'
 import { nombres } from './data'
 
@@ -90,10 +90,12 @@ export default function GMTools() {
   const [taberna, setTaberna] = useState(() => genTaberna('normal'))
   const [tienda, setTienda] = useState(null)
   const [rumoresRoll, setRumoresRoll] = useState([])
+  const encRef = useRef(null)
 
   const tirarEncuentro = () => {
     const r = d(100)
     setEncRoll({ roll: r, fila: buscarD100(gmData.encuentros[env], r) })
+    requestAnimationFrame(() => encRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
   }
 
   const tirarRumores = (cant = 1) => {
@@ -131,7 +133,7 @@ export default function GMTools() {
           </div>
 
           {encRoll && (
-            <div className="panel mon-pick">
+            <div ref={encRef} className="panel mon-pick">
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <h3 style={{ margin: 0 }}>{env} — d100: {encRoll.roll === 100 ? '00' : String(encRoll.roll).padStart(2, '0')}</h3>
                 <button className="btn ghost sm" onClick={() => setEncRoll(null)}>✕</button>

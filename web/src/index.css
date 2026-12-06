@@ -907,6 +907,8 @@ button,a,summary{touch-action:manipulation}
 .gear-add{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:1.2rem}
 .gear-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .gear-prop{color:var(--muted);font-size:.86rem;line-height:1.3}
+.btn-top{position:fixed;left:16px;bottom:16px;z-index:55;width:44px;height:44px;border-radius:50%;background:#16141aee;border:1px solid var(--line);color:var(--accent);font-size:1.2rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 20px #000a;animation:rise .16s both}
+.btn-top:hover{border-color:var(--accent)}
 
 @media(max-width:760px){
   .desk-only{display:none!important}
@@ -941,4 +943,6 @@ button,a,summary{touch-action:manipulation}
   .mrasgo,.mstats,.mequip{display:none}
   .mvitals{padding:6px 12px;gap:14px;justify-content:space-between}
   .mcard-foot{padding:8px 12px}
+  .sticky-search{position:sticky;top:0;z-index:15;background:#0c0b0df2;backdrop-filter:blur(8px);padding:8px 0;margin:0 0 8px;border-bottom:1px solid #24202b}
+  .btn-top{left:12px;bottom:calc(70px + env(safe-area-inset-bottom))}
 }

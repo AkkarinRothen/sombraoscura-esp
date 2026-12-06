@@ -17,8 +17,10 @@ export function Conjuros() {
   return (
     <section className="lib">
       <h1 className="ctitle">Conjuros</h1>
-      <div className="filters">
+      <div className="filters sticky-search">
         <input type="search" placeholder="Buscar conjuro o texto…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar" />
+      </div>
+      <div className="filters">
         <div className="seg">{[['todas', 'Todos'], ['mago', 'Mago'], ['sacerdote', 'Sacerdote']].map(([k, n]) => <button key={k} className={clase === k ? 'on' : ''} onClick={() => setClase(k)}>{n}</button>)}</div>
         <div className="seg">{[0, 1, 2, 3, 4, 5].map((c) => <button key={c} className={circ === c ? 'on' : ''} onClick={() => setCirc(c)}>{c ? `${c}º` : 'Todos'}</button>)}</div>
       </div>
