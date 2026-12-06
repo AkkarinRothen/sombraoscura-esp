@@ -110,6 +110,7 @@ const ACCESOS = [
   ['/reglas', 'Reglas de juego', 'Guía de mesa, Incidentes y Juerga'],
   ['/bestiario', 'Bestiario', '232 criaturas y encuentro al azar'],
   ['/tesoros', 'Tesoros', 'Botín d100 (0–10+) y 97 objetos mágicos'],
+  ['/mj', 'Generadores de MJ', '22 tablas de encuentros, PNJs, tabernas y rumores'],
 ]
 
 export default function Lobby() {

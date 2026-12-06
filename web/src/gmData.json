@@ -1,0 +1,6950 @@
+{
+ "rumores": [
+  {
+   "min": 1,
+   "max": 1,
+   "rango": "01",
+   "texto": "Una bestia acorazada del tamaño de un barco arrasa en las cercanías."
+  },
+  {
+   "min": 2,
+   "max": 3,
+   "rango": "02-03",
+   "texto": "Un equipo de asesinos se dirige a matar a tu grupo."
+  },
+  {
+   "min": 4,
+   "max": 5,
+   "rango": "04-05",
+   "texto": "Gobernante local ha puesto recompensa de 2000 mo por vuestras cabezas"
+  },
+  {
+   "min": 6,
+   "max": 7,
+   "rango": "06-07",
+   "texto": "El culto de Shune planea un golpe de estado a medianoche."
+  },
+  {
+   "min": 8,
+   "max": 9,
+   "rango": "08-09",
+   "texto": "Se ha encontrado una antigua puerta de piedra en el sótano del castillo."
+  },
+  {
+   "min": 10,
+   "max": 11,
+   "rango": "10-11",
+   "texto": "Los hombres lagarto han estado asaltando caravanas cerca del pantano."
+  },
+  {
+   "min": 12,
+   "max": 13,
+   "rango": "12-13",
+   "texto": "Esqueletos acorazados vagan por el cementerio brumoso."
+  },
+  {
+   "min": 14,
+   "max": 15,
+   "rango": "14-15",
+   "texto": "Un terremoto descubrió unas ruinas dentro de una profunda grieta."
+  },
+  {
+   "min": 16,
+   "max": 17,
+   "rango": "16-17",
+   "texto": "Una banda de orcos se ha apoderado de una fortaleza abandonada."
+  },
+  {
+   "min": 18,
+   "max": 19,
+   "rango": "18-19",
+   "texto": "Hay una sala de estatuas doradas bajo el pozo."
+  },
+  {
+   "min": 20,
+   "max": 21,
+   "rango": "20-21",
+   "texto": "Quienes sobrevivan a la Prueba del Loto obtendrán un extraño don."
+  },
+  {
+   "min": 22,
+   "max": 23,
+   "rango": "22-23",
+   "texto": "Un Capitán de la Guardia ha sido tomado como rehén por unos matones."
+  },
+  {
+   "min": 24,
+   "max": 25,
+   "rango": "24-25",
+   "texto": "Las Cuevas de Cristal albergan un culto de hechiceros psíquicos."
+  },
+  {
+   "min": 26,
+   "max": 27,
+   "rango": "26-27",
+   "texto": "Un cocodrilo arrastró una mula cargada de riquezas hasta las alcantarillas."
+  },
+  {
+   "min": 28,
+   "max": 29,
+   "rango": "28-29",
+   "texto": "Una bruja adivina pronuncia presagios y portentos veraces."
+  },
+  {
+   "min": 30,
+   "max": 31,
+   "rango": "30-31",
+   "texto": "Cada luna llena, la despensa del Unicornio Pisador es robada."
+  },
+  {
+   "min": 32,
+   "max": 33,
+   "rango": "32-33",
+   "texto": "Un famoso grupo de incursores no ha regresado de una aventura."
+  },
+  {
+   "min": 34,
+   "max": 35,
+   "rango": "34-35",
+   "texto": "Un meteorito brillante se estrelló en las profundidades de las marismas."
+  },
+  {
+   "min": 36,
+   "max": 37,
+   "rango": "36-37",
+   "texto": "El fuego no se enciende ni arde a la vista de la Fuente del León."
+  },
+  {
+   "min": 38,
+   "max": 39,
+   "rango": "38-39",
+   "texto": "La Joya perdida de Barbalt está escondida en las Cuevas Aullantes."
+  },
+  {
+   "min": 40,
+   "max": 41,
+   "rango": "40-41",
+   "texto": "Un equipo minero enano ha descubierto una estatua con tentáculos."
+  },
+  {
+   "min": 42,
+   "max": 43,
+   "rango": "42-43",
+   "texto": "La taberna del Búho Rojo tiene una trampilla que da a la Sombraoscura."
+  },
+  {
+   "min": 44,
+   "max": 45,
+   "rango": "44-45",
+   "texto": "2d12 viperianos custodian un santuario dedicado a una medusa en la jungla."
+  },
+  {
+   "min": 46,
+   "max": 47,
+   "rango": "46-47",
+   "texto": "Tres ladrones acaban de robar unas piedras preciosas en las cercanías."
+  },
+  {
+   "min": 48,
+   "max": 49,
+   "rango": "48-49",
+   "texto": "Las arpías vigilan desde los acantilados que rodean la Tumba de Diridia."
+  },
+  {
+   "min": 50,
+   "max": 53,
+   "rango": "50-53",
+   "texto": "Una gorgona acecha las ruinas de los Salones de Colina Baja."
+  },
+  {
+   "min": 54,
+   "max": 55,
+   "rango": "54-55",
+   "texto": "Bajo la Abadía Roja se encuentra el Túmulo olvidado de Ur-Din."
+  },
+  {
+   "min": 56,
+   "max": 57,
+   "rango": "56-57",
+   "texto": "Un sabio moribundo convoca a un poderoso grupo de héroes."
+  },
+  {
+   "min": 58,
+   "max": 59,
+   "rango": "58-59",
+   "texto": "Un mago dejó escapar accidentalmente a su trío de cocatrices."
+  },
+  {
+   "min": 60,
+   "max": 61,
+   "rango": "60-61",
+   "texto": "Un señor local ha quedado varado en lo alto de un tejado."
+  },
+  {
+   "min": 62,
+   "max": 63,
+   "rango": "62-63",
+   "texto": "Bartomeu, el Príncipe Pirata, será ahorcado al mediodía."
+  },
+  {
+   "min": 64,
+   "max": 65,
+   "rango": "64-65",
+   "texto": "Unos espeleólogos goblins encontraron una catedral subterránea."
+  },
+  {
+   "min": 66,
+   "max": 67,
+   "rango": "66-67",
+   "texto": "El Mecanismo de Kytherian se hundió en el mar cerca de Myrkhos."
+  },
+  {
+   "min": 68,
+   "max": 69,
+   "rango": "68-69",
+   "texto": "Hongos raros y valiosos crecen en una antigua cripta."
+  },
+  {
+   "min": 70,
+   "max": 71,
+   "rango": "70-71",
+   "texto": "La Iglesia de Santa Terragnis pagará por la devolución de una reliquia."
+  },
+  {
+   "min": 72,
+   "max": 73,
+   "rango": "72-73",
+   "texto": "Una erupción volcánica reveló túneles en las paredes de la caldera."
+  },
+  {
+   "min": 74,
+   "max": 75,
+   "rango": "74-75",
+   "texto": "Las ruinas ciclópeas de Tal-Yool se encuentran en lo profundo del bosque."
+  },
+  {
+   "min": 76,
+   "max": 77,
+   "rango": "76-77",
+   "texto": "Un famoso jugador apostará un rubí en una partida de Magos y Ladrones."
+  },
+  {
+   "min": 78,
+   "max": 79,
+   "rango": "78-79",
+   "texto": "Los Druidas Lunares bendecirán una espada que mató a un hombre lobo."
+  },
+  {
+   "min": 80,
+   "max": 81,
+   "rango": "80-81",
+   "texto": "Unos sepultureros encontraron un ataúd encadenado."
+  },
+  {
+   "min": 82,
+   "max": 83,
+   "rango": "82-83",
+   "texto": "La torre abandonada de un mago está llena de criaturas mecánicas."
+  },
+  {
+   "min": 84,
+   "max": 85,
+   "rango": "84-85",
+   "texto": "El Gremio de Ladrones está a punto de atacar a un señor mercante rival."
+  },
+  {
+   "min": 86,
+   "max": 87,
+   "rango": "86-87",
+   "texto": "Una tormenta de arena descubrió un monolito de piedra en el desierto."
+  },
+  {
+   "min": 88,
+   "max": 89,
+   "rango": "88-89",
+   "texto": "Unos incursores rivales encontraron el mapa del Tesoro de Jiraal."
+  },
+  {
+   "min": 90,
+   "max": 91,
+   "rango": "90-91",
+   "texto": "Una monstruosidad llamada El Tallador acecha bajo la universidad."
+  },
+  {
+   "min": 92,
+   "max": 93,
+   "rango": "92-93",
+   "texto": "El Corcel de Ónice se encuentra en la Fortaleza de Ekmara, en el Yermo."
+  },
+  {
+   "min": 94,
+   "max": 95,
+   "rango": "94-95",
+   "texto": "La princesa ha sido secuestrada por un grupo de hechiceros."
+  },
+  {
+   "min": 96,
+   "max": 97,
+   "rango": "96-97",
+   "texto": "La tumba de un Caballero del Caos ha sido encontrada bajo un templo."
+  },
+  {
+   "min": 98,
+   "max": 99,
+   "rango": "98-99",
+   "texto": "La legendaria Biblioteca de Gehemna apareció a las afueras de la ciudad."
+  },
+  {
+   "min": 100,
+   "max": 100,
+   "rango": "00",
+   "texto": "El dragón Ixamir ha despertado de su letargo de 200 años."
+  }
+ ],
+ "encuentros": {
+  "Ártico": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Un kraken albino se retuerce dentro de una montaña de hielo cristalino"
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "2d20 bandidos caníbales liderados por un trol de hielo acampan"
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Un grupo de orcos y un simio de las nieves luchan por carne de ciervo"
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Un comerciante de pieles asesino, intenta vender pieles robadas"
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "3d6 esqueletos con hielo en sus huesos, surgen de la nieve"
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "1d6 fuegos fatuos de hielo flotan alrededor de un estanque congelado"
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Un brillo antinatural emana de una grieta profunda"
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Un mamut ciego y moribundo carga hacia los sonidos"
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Un guiverno sobrevuela los cielos en busca de focas o ciervos."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Se desata una ventisca"
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Un grupo de 2d6 hobgoblins caza con 1d4 lobos invernales."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Arpías de escamas blancas acechan entre las rocas nevadas."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Tribu Ratas de Hielo (3d6 goblins) ponen trampas y quieren comerciar."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "El cráneo de un liche de ojos de zafiro brilla desde una columna de hielo."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Ents que odian el fuego se hacen pasar por un bosque de pinos, en silencio."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "1d4 dientes de sable acechan a un mamut solitario y herido."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Seis hechiceros hobgoblins realizan un ritual en un henge nevado."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Un duelo de dos remorhaz. El que mantenga su pose más tiempo, gana"
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "La temperatura baja, 1d6 de daño/ronda si no hay refugio."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "2d8 lobos invernales os siguen desde la distancia, esperando la noche."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Aparece el Caminante del Yermo (tumulto de nivel 10, mandoble helado)."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un humano hambriento está atrapado en un pozo natural helado."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "El hielo fino, debilitado por aguas termales, se mueve y se agrieta. ENCUENTROS EN ÁRTICO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Osa polar ataca a cualquiera que se acerque a sus 1d4 cachorros."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Tras una cascada helada, un dragón de hielo duerme en una cueva."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Un roc de alas rotas lucha contra 2d6 tramperos humanos."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "1d6 trampas oxidadas para osos acechan bajo la nieve intacta."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Un gigante de hielo conduce un trineo tirado por tres osos polares."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "2d6 zombis con armadura congelados se tambalean por la nieve."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "2d4 rastreadores elfos en una alta plataforma con vistas al campo helado."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "El Leñador (Ogro N, hacha gigante) arrastra un trineo de troncos."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "2d8 duergar deslumbrados por el sol huyen de rastreadores enanos."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Un zigurat de hielo que se desliza lentamente a la deriva en el horizonte."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "1d6 simios de las nieves arrastran un alce muerto hacia su guarida."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "1d6 arañas gigantes tejen telarañas gélidas a través de un estrecho barranco."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Un remorhaz persigue a 1d6 medianos hacia su nido de cría."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo de incursores rivales emerge de una cueva nevada."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Un campo de brillantes hongos blancos zumba resonante."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "El ermitaño Leedrin (incursor) elige a los PJ como su próxima presa."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "1d6 gules se esconden dentro del casco roto de un galeón marino."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "2d4 enanos con dos mastines alpinos siguen un rastro."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Un amplio túnel en el hielo conduce a la boca de un gusano púrpura."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un campo de 2d20 cadáveres de enanos son zombis que se alzan de noche."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "2d6 Goblins Diente Rojo usan cría de oso lechuza como cebo de emboscada."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Un campamento de 2d20 pastores de yaks ofrece comida y refugio."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "La luz del sol prismática sobre el hielo es un portal al reino de las Hadas"
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Un demonio cubi ??? desterrado camina con furia por la nieve."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante cabalga sobre un caribú tirando de un trineo."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (repite 98-99)"
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "El vapor se eleva desde un oasis de manantiales sulfúricos y regenerativos"
+   }
+  ],
+  "Barrio alto": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "El Señor impone un impuesto de 500 mo a los PJ."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "El hijo del Duque reta a un PJ a un duelo a muerte."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Los Asesinos del Señor aparecen de repente y exigen explicaciones."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Incursores del Gremio de Mercenarios se enfrentan a los PJ."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Un ladrón disfrazado de mayordomo conduce a los PJ a una emboscada."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "La esposa del Barón Clard le guiña un ojo a un PJ; él se fija y se enfurece.."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Tres barriles de buen vino se sueltan y se precipitan hacia los PJ."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "La pantera mascota de un noble se asusta y se libera de su correa."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Un escorpión gigante (gran manjar) se escapa de un restaurante elegante."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Un orinal arrojado por una ventaja cae sobre los PJ."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Un bardo drogado con taparrabos se agita violentamente frente a los PJ."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Una adivina sobornada declara a los PJ \"futuros criminales\"."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Una escéptica patrulla de la Guardia de la Ciudad sigue al grupo."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Un niño impecablemente limpio intenta hacer tropezar a un PJ al pasar."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Tres matones elegantes extorsionan a un banquero por \"protección\"."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Seis matones salen corriendo del Joyero Real con una bolsa abultada."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Un alguacil y cuatro guardias cobran los impuestos adeudados a los PJ."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Un noble empuja a un PJ al pasar, murmurando \"escoria de baja cuna\"."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Una protección mágica defectuosa tiende una red sobre los PJ."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Un grito de socorro poco convincente llega desde detrás de una taberna."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Un vendedor de sedas finas acusa a un PJ de romper un costoso pañuelo."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "La duquesa Gorvalt se desmaya cerca del borde de un balcón alto."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Juerguistas enmascarados llenan las calles; una daga vuela hacia un PJ. ENCUENTROS EN BARRIO ALTO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Lord Larvin se atraganta con el vino; ha sido envenenado."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "La Guardia arresta a los mendigos de alcantarilla; uno es un PNJ conocido."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Una patrulla de la Guardia registra a los PJ en busca de objetos sospechosos."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Un adolescente provocador insulta la ropa de los personajes."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Una mujer encapuchada invita a los PJ a entrar en un jardín de rosas."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un niño con poderes mágicos invoca accidentalmente a un diablillo."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Uno de los estudiantes de etiqueta de la señorita Fralk se va por un callejón."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Un noble le pide a un PJ que le dé un puñetazo, si lo recibe se enfada."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Los PJ encuentran una nota: «Lleva el veneno al Cielo Zafiro»."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "A través de una ventana oscura, los PJ ven a 6 gules tambaleantes."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Una cortesana borracha admite tranquila haber asesinado a su marido."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Los incursores rivales blanden nuevas insignias y órdenes judiciales."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "1d6 miembros de la Guardia se ven superados atrapando a un acróbata."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un PJ reconoce a un impostor haciéndose pasar por Sir Wyndos el Audaz."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Una estatua de mono de latón convierte 1 mc en 1 mo el 1% de las veces."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un bardo lloroso interpreta baladas trágicas y sigue a los PJ."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Los PJ cometen una metedura de pata contra un príncipe visitante."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "El alegre y viejo Sir Fausto le saca una perla de la oreja a un PJ como regalo."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Una bruja nocturna haciéndose pasar por panadero reparte tartas drogadas."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Los PJ ven a 1d4 zombis bien conservados mezclados en la muchedumbre."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Un disidente político se esconde entre los PJ y despotrica."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Una Reverenda Hermana (acólita) ofrece curación/bendición a un PJ."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Un basilisco, antes disecado, sale a la carrera de una tienda de curiosidades."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Un vampiro real acecha sin ser detectado entre los impostores."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante vende dados cargados (5 PO)."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "El Señor está cenando e invita a los PJs a comer."
+   }
+  ],
+  "Barrio bajo": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "3d6 zombis salen a trompicones de un osario humeante."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Un incursor y 4 bandidos buscan debiluchos para extorsionar."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "2d6 piratas y 2d4 mercaderes (guardias) luchan en los muelles."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Un marinero canoso escupe a los PJ y se burla, \"terratenientes\"."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Un semiorco es arrojado por la ventana de una taberna contra un PJ."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "1d6 rufianes merodean fuera de una carnicería."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Una tintorería vierte un lodo tóxico hirviendo a la calle."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Niños lanzan pasteles de barro a unos hombres que resoplan en el cepo."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Una persona encapuchada se cuela entre las lápidas de un cementerio."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Alcantarilla atascada lanza chorros de aguas residuales sobre los transeúntes."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Un hombre arrastra ruidosamente un ataúd hacia el osario."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Mujer susurra \"sigueme la corriente\" y charla mientras pasan los guardias."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Marineros borrachos se cuelgan de los PJ e intentan robar con torpeza."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Albañiles abren un viejo pozo, liberando 2d6 ciempiés gigantes"
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Bandas rivales de 2d4 niños manchados de tierra se muerden y arañan."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Cuatro matones se ciernen sobre una mujer que abre un almacén."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Un mendigo jadeante ofrece portentos a cambio de monedas."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Ladrones del Gremio siguen a los PJ a 20 pasos de distancia."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "El armazón de un almacén incendiado se derrumba sobre una casa vecina."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "2d4 kóbolds hacen llover piedras desde los aleros de un almacén."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Unos trabajadores arrastran a un tigre enjaulado lejos de los muelles"
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un joven sepulturero resbala y cae en una fosa profunda"
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Ladrones ocultos tiran cuerdas en un callejón para que tropiecen víctimas. ENCUENTROS EN BARRIO BAJO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un comerciante susurra sobre \"productos exóticos\" a la venta."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Se acercan 1d6 matones del Gremio de Ladrones buscando pelea."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Una pelea entre 2d6 plebeyos borrachos estalla fuera de una taberna."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Tejas de arcilla caen del tejado ruinoso de un almacén."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Un herrero lanza herraduras aún calientes a una pila cerca de los PJ."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Una anciana ciega presenta a su \"gato\" (una rata gigante y agresiva)."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Un grupo de malabaristas bebe cerveza y lanza dagas alocadamente."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Un mercenario a caballo arrastra a un hombre tísico al tribunal de deudas."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Dos mendigos se arañan y golpean por una rata quemada en un palo."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Un manantial puro brota entre los adoquines agrietados."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Un mendigo enclenque resulta ser 3 kóbolds dentro de un saco de arpillera."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Un alguacil y cuatro guardias arrastran a un hombre que se resiste."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Dos dueños de perros de pelea pierden el control de sus mastines."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Incursores rivales acusan a los PJ de robar en “su territorio”."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Un reino de gatos se reúne bajo los muelles o porches."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un portador de antorchas sigue a los PJ rogando por trabajo."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Un chillido agudo estalla desde una hilera de cobertizos mohosos."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Lady Unwin pide a los PJ direcciones para llegar a la taberna Rata Roja."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Tres matones encapuchados arrastran una gran bolsa desde un edificio."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un ser de ojos rojos observa desde una ventana en penumbras."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "2d6 matones de los Barones de Bywater rodean a una patrulla de la Guardia."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Una refinería desecha un barril de grasa rancia (10 viales de aceite)."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "La anciana Esmerelda reparte vino caliente (cura 1d4)."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Un mendigo con marcas de viruela es en realidad el Duque disfrazado."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante vende las escrituras de una vieja tienda."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un objeto mágico brilla dentro de una alcantarilla sucia."
+   }
+  ],
+  "Bosque": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "3d6 arañas gigantes llenan esta parte del bosque con telarañas."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Un oso lechuza carroñero husmea entre la maleza."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "1d6 jabalíes huyen de una partida de caza de 2d4 centauros."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "2d6 elfos siguen sigilosamente a los PJ para emboscarlos"
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Una pantera cae sobre el personaje que va en retaguardia."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "2d6 avispas gigantes zumban en un enorme nido sobre las copas."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Un árbol antiguo y podrido se parte y cae hacia los PJ."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Un otyugh hambriento se esconde entre vegetación putrefacta."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "2d4 simios apestosos y chillones lanzan piedras tras los árboles."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Una nevada de polvo de hada provoca una somnolencia intensa."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Una serpiente gigante se enrosca en el barro de un lecho seco."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "1d4 tejones gruñones salen de golpe de su madriguera oculta."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "1d4 arbóreos ofrecen saludos y avanzan lentamente por el bosque."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "1d6 goblins Colmillo de Lobo montados en huargos aparecen."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Una vid asesina intenta estrangular a un berserker herido"
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "2d4 elfos custodian un puesto elevado en los árboles"
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Una bruja busca hierbas junto a sus dos jabalíes rastreadores de trufas"
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "1d6 hadas intentan atar a los PJ con hilo y aguja"
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "2d20 hongos agresivos y tambaleantes se arrastran por el suelo."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "2d6 lobos delgados y nerviosos atacan a los PJ y luego huyen."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "1d6 arañas gigantes corretean por las ramas de los árboles"
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "2d6 kóbolds embarrados saltan y exigen un peaje a los que pasan"
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Mago atrapado en un capullo de telaraña colgante se agita y grita. ENCUENTROS EN BOSQUE"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "1d4 trampas oxidadas para osos se activan bajo de la hojarasca."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "2d4 orcos de la tribu Sangre de Ramlaat golpean furiosamente los árboles."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "2d6 goblins y 2d6 kóbolds salen peleando de una cueva."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Una cuerda de tripa de gato activa una red oculta que cae desde lo alto."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Dos osos pardos cargan contra los PJ desde lados opuestos."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Una plaga de ciempiés se retuerce emergiendo del suelo fangoso."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Una dríada observa fijamente un pozo rodeado de viejos muros de piedra."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Un leprechaun engreído se burla de los PJ desde una rama alta."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Una carreta ambulante cae por la ladera de un pequeño barranco."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Una enorme cabeza de piedra semienterrada asoma desde la tierra."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "2d6 orcos acampan mientras asan a un campesino chillón."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Un lobo terrible rabioso y babeante aparece tambaleándose y gruñe."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "1d4 ranas gigantes intentan atrapar a 1d6 alagujas con sus lenguas."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Hrugin el trol arrastra a 1d4 incursores rivales heridos y atados"
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Rosas carmesí brotan alrededor de una estatua desgastada de Gede"
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un ogro intenta arrancar un arbolillo joven para usarlo como garrote"
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "2d6 goblins bailan alrededor de un roble enorme colmado de amuletos"
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "2d4 caballeros verdes exploradores (L) emergen de entre los árboles"
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "2d4 kóbolds transportan a su rey osgo en un trono hecho de barriles."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "1d4 carroñeros reptantes cargan desde una cueva que apesta a azufre"
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Un dragón del bosque irritable avanza perezosamente entre los árboles"
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Un campamento de 2d20 berserkers está dispuesto a intercambiar bienes"
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Capilla de piedra abandonada y cubierta de maleza ofrece refugio seguro."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Caudillo orco pronuncia un discurso ardiente ante 2d12 orcos que vitorean."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante aparece de pronto desde un tocón podrido."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un unicornio resplandeciente aparece iluminado en un claro del bosque."
+   }
+  ],
+  "Castillo": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "2d20 guardias rodean al grupo, acusando a un PJ de asesinato."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Cuernos penetrantes suenan a modo de alarma dentro del palacio real."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Prisioneros encadenados se rebelan al unísono contra sus escoltas."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Un noble borracho blande un hacha gritando: \"¡Que le corten la cabeza!\"."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Bañistas con túnicas huyen a gritos del balneario en estampida."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "La guardia de honor de un noble visitante persigue a un gato callejero gris."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Un grupo de caballeros montados carga por la calle atestada."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Se rompe la soga de un prisionero condenado."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Un gladiador novato se ofende por la vestimenta que lleva un PJ"
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Desde lo alto, una gárgola resquebrajada se desprende y cae"
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Un león se libera de sus cuidadores mientras lo llevaban al coliseo"
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Un dramaturgo desquiciado llama a un PJ “cretino sin cultura”"
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Recaudadores armados detienen a todos para cobrar un impuesto de guerra"
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Un caballero venerable confunde a un PJ con Targ el Traidor"
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Dos órdenes sagradas de cruzados rivales se enfrentan en plena calle"
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Un hombre encapuchado se desliza por una alcantarilla cerca del teatro"
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Un elefante encadenado irrumpe desde el coliseo"
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Mercenarios apartan a la multitud ante la llegada de un príncipe visitante"
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "El pavimento se hunde, revelando una cisterna seca llena de túneles"
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "El agua de una fuente toma forma y se alza como figura humanoide"
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Un caballero reluciente exhibe un cautivo enfermizo rumbo a la guarnición"
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Robal Goodwin pasa corriendo con bolsas de oro robado de la corona"
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Catapulta de 9 metros se prende fuego súbitamente en un desfile militar. ENCUENTROS EN CASTILLO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un PJ ve un nuevo cartel de “Se busca” con su propio rostro."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Una herradura dorada asoma entre la suciedad de una alcantarilla."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Dos gladiadores rivales comienzan una pelea a puñetazos en una taberna."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Un caballo asustado choca contra una construcción frágil."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Un engendro viscoso sale de las cloacas e irrumpe en el balneario."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "El borracho Sir Galvin vuelve a ser expulsado de la Yegua Azul"
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Una explosión sacude la guarnición más cercana de la Guardia de la Ciudad"
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Un dignatario extranjero confunde a un PJ con un mozo de cuadra"
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Enanos mineros con los ojos vidriosos salen tunelando en medio de la calle."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Prisioneros de las mazmorras agarran tobillos desde el suelo enrejado."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Cuatro figuras se quitan las capuchas, revelando máscaras demoníacas."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "El actor principal de una obra callejera cae muerto a mitad de una frase."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Dos cazadores de recompensas pelean por capturar al mismo hombre."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Los PJ ven un grupo de incursores vestidos exactamente igual que ellos."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Una rejilla del alcantarillado golpea y suena con fuerza... y luego se silencia."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Una figura encapuchada entrega discretamente un pergamino a una mujer."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Un virote de ballesta vuela hacia los PJ desde los tejados"
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "El famoso cantante Branzolini insiste en que conoce a uno de los personajes."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Una ráfaga de viento arrastra una llave desde una jardinera en la ventana."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un guardia imprudente cae de rodillas ante el Duque disfrazado."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Dos hombres nerviosos pasan corriendo con algo envuelto en una sábana."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Espeso humo comienza a salir de las ventanas superiores del teatro."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Una espada mágica aparece en la mano de la estatua de un gladiador."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "El Señor pasa montado con una guardia de honor fuertemente armada."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante revende asientos vip para el coliseo."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Una duquesa visitante invita a los PJ a asistir a un baile real."
+   }
+  ],
+  "Caverna": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Una pareja enfurecida de mantícoras protege a sus 1d4 crías."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "1d6 micónidos poseídos cargan en un frenesí asesino."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "2d4 gnomos de las profundidades se irritan por la intrusión no deseada."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Una banda de 2d6 gnolls exige un peaje de sangre o de oro."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Una rana gigante hambrienta salta para tragarse a un PJ."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "1d6 gules acechan a los vivos desde el límite de la luz."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Lo que gotea desde arriba es en realidad ácido abrasador."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Un basilisco custodia su nido con 1d4 huevos de piedra."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "2d6 hombres bestia caníbales cazan a su próxima presa."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Estalagmitas agrietadas expulsan chorros de vapor hervido."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "2d4 osgos buscan criaturas más débiles a las que robar."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "2d6 orcos hurgan buscando comida para su reina gigante de las colinas."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "2d4 caballeros enanos traen noticias de una calamidad a la superficie."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Una patrulla exploradora de 2d4 drow se desliza por las cavernas."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Una vieja quimera ha hecho su nido entre una pila de huesos."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "1d4 carroñeros reptantes se aferran a las paredes de una grieta profunda."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "3d4 kóbolds transportan setas para su señor trol."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "1d6 duergar errantes emergen de un túnel estrecho."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Esporas tóxicas se elevan desde miles de delicados hongos."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "1d4 mantos dormidos cuelgan de las paredes."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "1d6 arañas gigantes acechan en el techo, listas para emboscar."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un kóbold atrapado por la cola en una trampa para osos suplica ayuda."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "1d6 mantos oscuros flotan y giran en torno a los estalagmitas. ENCUENTROS EN CAVERNA"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Una draña herida y proscrita se desliza por el techo"
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Un elemental de agua atrapado gira dentro de un charco poco profundo"
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "1d6 ettercaps tienden finas líneas de telaraña a través del camino."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Estalagmitas afiladas caen con la más mínima vibración."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "2d6 drow persiguen a un grupo exhausto de 2d4 osgos fugados."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un chamán y 2d8 goblins del clan Colmillo Azul arrasan todo a su paso."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "2d12 huevos de grick sin vigilancia están adheridos a las paredes."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Una guerrera elfa rastrea a un otyugh herido que se refugió en la cueva."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "2d6 hongos violeta avanzan lentamente en busca de agua."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Pinturas rupestres luminosas de alces corriendo emiten una luz suave."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Un trol arrastra por la pierna el cadáver de un incursor rival."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Una serpiente gigante descansa en una red de túneles en la pared."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "1d6 kóbolds se enfrentan a 1d6 goblins por un hongo muy valioso."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo de incursores rivales huye de una plaga de arañas chirriantes."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Una talla de piedra con forma de enano habla mágicamente a los que pasan."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un espectro flota sobre su propio cuerpo recién fallecido."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Un guiverno resoplando avanza por el pasillo arrastrando un ciervo."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Binkin y Bobbin, dos halflings gemelos, irrumpen rodando en la sala."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "1d6 alagujas salen disparadas de una estrecha chimenea de cueva"
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Una gelatina ocre se alza desde una grieta delgada en el suelo"
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "1d8 hombres lagarto atraen a 1d6 ciempiés gigantes fuera de su nido"
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Una patrulla de 2d4 enanos asa cordero alrededor de una fogata"
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Una nube de murciélagos asustados pasa zumbando hacia la superficie"
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "El suelo tiembla mientras un bulette horada su camino a través del subsuelo"
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante aparece haciendo espeleología en busca de trufas"
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)"
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un místico orco (L) ofrece 2 pociones beneficiosas aleatorias."
+   }
+  ],
+  "Cripta": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Un liche distraído y murmurante se teleporta dentro de la sala."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "2d4 espectros emergen de paredes, suelos y techos."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "2d6 gules se agitan y arañan dentro de una nube de murciélagos."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Muggins Botellaverde, incursor de tumbas mediano, ha pasado por aquí."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "2d4 licántropos rata en forma humana rebuscan entre los escombros."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Una plaga de escarabajos brota de grietas en suelos y paredes."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Una energía necrótica enfría peligrosamente una zona cercana."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "1d6 flores pútridas de olor fétido brotan a través de la piedra debilitada."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "1d4 arañas descienden sobre las nucas de los personajes."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "La Esfera de la Aniquilación se desliza al azar flotando por la sala."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Un espectro dirige una patrulla tambaleante de 3d12 esqueletos."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Un montón de huesos alargados se ensambla formando una naga ósea."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "3d6 campesinos confundidos despiertan de un éxtasis mágico."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "1d4 momias corretean, gimiendo en Común antiguo."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Un cubo gelatinoso contiene 2d6 esqueletos que intentan escapar."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Un fantasma furioso debe permanecer cerca de sus restos."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "2d4 sombras intentan acercarse sigilosamente por la retaguardia."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Un grupo de 2d4 orcos supersticiosos y nerviosos busca botín."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Un viento de espíritus chillones arrebata todas las fichas de suerte sin usar."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Un oni exige saber dónde se oculta su espada robada."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "1d6 armaduras animadas corroídas persiguen a 1d4 monstruos corrosivos."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "El alma de Hirael, la elfa, está atrapada dentro de un cuadro mohoso."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Una zona de unos 6 metros de oscuridad sombría extingue toda luz. ENCUENTROS EN CRIPTA"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un espectro y 1d4 sombras flotan alrededor de una grieta oscura en el suelo."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "2d6 ladrones saltan al paso y exigen el botín de los PJ."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "3d8 zombis se pelean entre ellos por devorar a un bandido acorralado."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Una talla de chacal drena 1d6 PG por ronda a todos los que estén cerca."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "2d4 gules desgarran las paredes desde donde estaban enterrados."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un carroñero reptante devora a un zombi recién destruido."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "2d6 zombis apilan sin cesar los mismos ladrillos en nuevos túmulos."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Un vampiro ofrece paso seguro a cambio de unos sorbos de sangre."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "2d4 gárgolas con rostro demoníaco aletean por los pasillos, aullando."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Un cráneo rueda por el suelo y se detiene para criticar o comentar."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Un cieno negro gotea desde finas grietas en el techo."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "2d6 cultistas avanzan sigilosamente en busca de reliquias impías."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "1d4 espectros persiguen al fantasma aterrorizado de un campesino humano."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "1d6 incursores rivales huyen de sus propias sombras hostiles."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Una nube de sangre hierve al pasar, susurrando secretos tranquilos."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un gul babeante está clavado a la pared con cuatro estacas de hierro."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "3d6 zombis tambaleantes avanzan como una horda sin mente."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Un serafín bendice los restos de un caballero sagrado."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "2d4 acólitos en trance (C) guían a un segador ungido en sangre."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Una urna que dice \"Bimbles\" contiene un cocatriz zombi azul."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Una plaga de ciempiés devora a un carroñero reptante que se agita."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Un espectro radiante (L), animado por energía sagrada, se aproxima."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Se escucha una suave campanada."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "El archimago humano Rantarim (N) busca un tomo antiguo."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante aparece jadeando al salir de un ataúd."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un alijo secreto contiene 1d4 objetos de la tabla de tesoros 7-9."
+   }
+  ],
+  "Desierto": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Un gusano púrpura emerge de la arena y se alza imponente."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "3d6 bandidos procedentes de la Ciudad Oculta aparecen a caballo."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "2d4 salamandras se acercan a una serpiente gigante que toma el sol."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Una esfinge arrogante exige la respuesta a un acertijo."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "2d4 ankhegs emergen de la arena en una emboscada."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Una tribu de 2d20 berserkers cabalga sobre camellos por las dunas."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "El viento levanta una tormenta de arena cegadora durante 1d4 horas."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Un enjambre de escarabajos emerge desde una duna baja."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "3d6 kóbolds y un hechicero kóbold buscan escarabajos entre la arena."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Un extenso campo de cactus venenosos brota en la arena."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "2d6 hombres lagarto camuflados se esconden bajo una fina capa de arena."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Una jauría de 2d6 mastines salvajes y sarnosos sigue a distancia."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "1d6 gladiadores sedientos, encadenados entre sí, avanzan tambaleándose."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Una lámpara de latón deslustrada tiene un 10% de contener un genio ifrit."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "2d4 elfos del desierto a caballo se defienden de 2d8 ankhegs."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Un torreón derrumbado de ladrillos de arenisca alberga a 2d4 leones."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "2d4 monstruos corrosivos corretean entre un campo de chatarra metálica."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Un túmulo medio enterrado contiene 1d4 sarcófagos con momias."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "1d4 redes con púas óseas se disparan desde debajo de la arena."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "1d6 sombras se ocultan en la sombra de pilares rocosos dentados."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "2d4 salamandras arrastran 2 ankhegs muertos sobre camillas improvisadas."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un escorpión gigante se acerca por detrás a un goblin en meditación."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "El espejismo falso de un oasis reluce a lo lejos. ENCUENTROS EN DESIERTO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Una naga ósea se desliza sobre la arena, dejando un rastro curvado."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "1d4 mantícoras sobrevuelan un anillo de hombres lagarto muertos."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Un gólem de hierro avanza con determinación entre las dunas."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Una duna de arena enorme se desplaza hacia los PJ y colapsa."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Cuernos de guerra suenan a lo lejos."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un elemental de fuego arde como una hoguera en lo alto de una duna."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "2d6 campesinos y mercaderes descansan en un oasis de palmeras."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Una manada de 2d6 centauros del desierto se acerca con cautela."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "2d6 buitres giran en círculos sobre los PJ, atrayendo miradas lejanas."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "El cauce seco de un río contiene fósiles gigantes de nautilus."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "1d4 cobras se ocultan bajo una cesta de mimbre volcada."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Un embudo de arena colapsa revelando guarida de araña gigante.."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Un lobo de pelaje arena cojea a la vista."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "3d6 kóbolds lanzan piedras desde cuevas en una cresta rocosa."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Comienza un chaparrón, amenazan inundaciones en tierras bajas."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un dragón de fuego sobrevuela la zona."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Un djinn y un ifrit intercambian golpes en un duelo atronador."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Algariz, dragón del desierto (L), descansa sobre roca humeante."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "1d8 hobgoblins del clan Juracero patrullan montados en hipogrifos."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un mago irritado excava en la cima de una pirámide semienterrada."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "2d6 cultistas de túnica roja combaten a 2d4 bandidos a camello."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Un fénix ardiente renacido se eleva hacia el cielo: +1 ficha de suerte."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "El esqueleto blanqueado de un barco cubre un pozo de agua dulce."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Un par de bulettes excavan en círculos alrededor de un pilar negro."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante cabalga sobre un camello cargado a tope."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "La legendaria Biblioteca de Alabastro de Gehemna se materializa."
+   }
+  ],
+  "Distrito artesano": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Va a ocurrir una ejecución: el condenado es familiar de un PJ."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Un ifrit furioso emerge de una lámpara de latón deslustrada."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Un asesino cae desde lo alto, confundiendo a un PJ con su objetivo."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Un soplador de vidrio acusa a un PJ de romper un jarrón valiosísimo."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "2d6 matones arremeten contra el cepo donde está cautivo su líder."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Estalla una pelea entre dos grupos de nobles rivales."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Un herborista crea accidentalmente una nube tóxica de humo."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Matones del Gremio de Ladrones fingen ser mendigos para robar."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "1d6 bandidos atracan amenazantes a un vendedor con cuchillos."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Caballos herrados se desbocan y provocan estampida en la calle."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Un encapuchado profana un santuario de Madeera y sale huyendo."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Guerrero arrogante sobre caballo de guerra aparta de una patada a un PJ."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Acróbatas de colores chillones hacen piruetas y un carterista los sigue cerca."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "1d6 guardias confunden a un PJ con Plinio el Veloz, un criminal buscado."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Clérigos demacrados ofrecen \"purificación\" (conversión forzada???)."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "1d6 guardias jadeantes persiguen a una jauría de 2d4 mastines sarnosos."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Un comerciante entrega una copa de oro a un PJ y grita: \"¡ladrón!\"."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Una mantícora desorientada se estrella en medio de una plaza concurrida."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Se abre un socavón profundo."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "1d6 matones disfrazados de guardias exigen a los PJ que paguen un peaje."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Una mujer cae al suelo, se retuerce y se levanta convertida en rata licátropo-"
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un yunque suspendido por cuerdas cae directo hacia un transeúnte."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "El martillo al rojo vivo de un herrero se suelta y vuela en dirección a un PJ. ENCUENTROS EN DISTRITO ARTESANO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Tres medianos bajo una chaqueta larga venden “tónico” (agua de cloaca)."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Un cliente enfurecido destroza todo en una tienda de cerámica."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "2d6 matones de los Barones Bywater atacan a un joyero que está cerrando."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Disidentes derriban una estatua del Señor Supremo hacia una multitud."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Un hombre que pasa cae muerto por dardo envenenado destinado a un PJ."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un viejo noble borracho desafía a un PJ a un duelo a muerte."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Una plaza abierta acoge un concurso de bardos que se insultan entre sí."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Un hombre calvo con gafas observa a los PJ y toma notas."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Una mujer nerviosa pasa en secreto una nota a un PJ: “¡Os están vigilando!”."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Algo brillante (un ojo de cocodrilo) reluce dentro de una reja de alcantarilla."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Espectadores burlones lanzan tomates a un bardo agobiado."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Una mujer con capa con capucha arranca carteles de “Se busca”."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "2d4 kóbolds salen de las alcantarillas y saquean una panadería."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Tipos del Festival de Recompensas azotan transeúntes con juncos atados."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Una estatua de bronce de Ord guiña un ojo y señala hacia una taberna."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un mimo callejero sigue a un PJ imitando todos sus movimientos."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Un mendigo alza su cuenco."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Un zapatero se pone a bailar en la calle con unas botas malditas."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Un asador de pavos ofrece un zanco gratis al luchador más fuerte."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un guardia solitario de la ciudad intenta robar un collar disimuladamente."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Un grupo de mujeres persigue a un mediano que lleva una tarta."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Una voz susurrante llama a un PJ desde dentro de un pozo oscuro."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Un rayo de sol revela una puerta oculta al fondo de un callejón vacío."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Incursores rivales desafían al grupo a un concurso de bebida."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante aparece con una poción a la venta."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Una tasación revela que el arma de un PJ es en realidad mágica."
+   }
+  ],
+  "Distrito religioso": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "2d6 cultistas del caos inician sacrificio en vivo: la víctima es un PNJ querido."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Un exorcismo rutinario expulsa a una erinia nada rutinaria."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Un anciano vacía un puñado de gemas dentro de una caja de limosnas."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Una estampida de peregrinos religiosos corre por la calle."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Una multitud se agolpa para tocar una reliquia sagrada llevada en volandas."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Un sacerdote grita: “¡Todo es una mentira!” y se transforma en una naga ósea."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Colapsa un depósito de agua en un tejado."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Tres acólitos acusan a los PJ de pisotear una tumba sagrada."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Tentáculos flagelantes brotan de las mangas de un cultista del caos."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Fanáticos del Derramamiento de Sangre azotan a los transeúntes."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Penitentes encadenados portan una litera donde va un sumo sacerdote."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Una figura encapuchada deja una cesta en una capilla."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "2d4 peregrinos con ojos vendados se sientan en círculo y bloquean la calle."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Dos mendigos ocultan dagas onduladas bajo sus mangas."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Un hombre cae en éxtasis y se transforma en un elemental de fuego."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Algo se mueve velozmente dentro de las ruinas clausuradas de una iglesia."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Una sacerdotisa sale furiosa del templo arrojando su símbolo sagrado."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Susurrantes cultistas del caos se reúnen en un santuario oculto del callejón."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Una trampilla en un callejón se abre y da a la bodega de un templo."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "1d6 acólitos sigilosos cazan a un mendigo solitario para secuestrarlo."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Hombre con sangre en la boca dice “en nueva iglesia dan sanguinaria gratis.”"
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "1d4 caballeros celebran una inquisición pública contra acusada de brujería."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Comienza la Carrera del Toro Sagrado, con gritos y cornadas por las calles. ENCUENTROS EN DISTRITO RELIGIOSO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Cuatro enmascarados interrumpen una opulenta procesión fúnebre."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Un hombre salta de pronto y grita: “¡Me opongo!” durante una boda."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Un mendigo con viruela deambula en un delirio febril."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Místicos queman incienso alucinógeno en mitad de la calle."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "2d4 bandidos se hacen pasar por monjes que recogen limosna."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un cultista oculto lanza un dardo envenenado hacia un PJ."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Un orador incendiario predica ante una multitud cada vez más frenética."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Los ojos de una plebeya se vuelven blancos y pronuncia un augurio."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Cultistas libertinos de Gede reparten copas de vino sin fin."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Un sacerdote con sonrisa forzada ofrece 5 mo a quienes se conviertan."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "2d6 acólitos discuten violentamente por la interpretación de texto sagrado."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "El Desfile de los Nueve atrae espectadores... y carteristas."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Un monje se prende fuego y camina hacia el interior de un templo."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo rival de incursores sale de una iglesia recién bautizado."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "La Guardia arrastra al barón Hallin fuera de un templo mientras se revuelca."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Místicos alzan cobras para que la gente las bese. El 10% ataca."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Un sacerdote rocía agua bendita con un cepillo, quema a los caóticos."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Un templario disfrazado de plebeyo cuida a un leproso caído."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Una mujer grita: “¡Todo se disolverá!” y lanza ácido."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "1d6 guardias intentan reducir a un hombre en pleno rapto violento."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Un ángel domini aparece en un estallido de luz y señala a un PJ."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Un templo de Santa Terragnis ofrece santuario a los desarmados."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "La Fuente de Madeera tiene un 5% de probabilidad de romper maldición."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "El Señor entra en un templo rodeado por 3d6 caballeros."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante vende vestiduras sacerdotales falsas."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un sumo sacerdote elige a un PJ para recibir una rara bendición."
+   }
+  ],
+  "Mercado": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Seis cultistas del caos lanzan sacos de arpillera sobre las cabezas de los PJ."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Un lanzador de cuchillos ebrio y tambaleante lanza una hoja hacia un PJ."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Un carro sin control cargado de lechugas se estrella calle abajo."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Un noble que pasa tropieza y culpa a un personaje del incidente."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Tres niños flacuchos hurgan en el equipo y bolsillos de los PJ."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Un halcón encapuchado ataca a un PJ que pasa demasiado cerca."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Un montón de estiércol mal apilado colapsa hacia el grupo."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Un vistazo a un callejón revela a varios vendedores sombríos."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "La Guardia pide a los PJ que “distraigan” a los guardias de un comerciante."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Un tragafuegos exhala llamas... con un 25% de posibilidad de fallo."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Una mujer esparce discretamente polvo en un barril de especias."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Un rebaño de cabras atasca el tránsito."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Un frutero enrojecido acusa a una mujer de robo."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Un vendedor corta una fruta que huele a carne podrida."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Dos hechiceros en un duelo psíquico comienzan a provocar incendios."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Golpes y gritos provienen de una carreta cerrada cubierta con lona."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Maestro espadachín (gladiador famoso) bebe solo en tienda de campaña."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "2d4 guardias de caravana aburridos intentan provocar líos."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Un caballo asustado se encabrita, a punto de derribar a su jinete."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Un dardo con nota aterriza a los pies de un PJ: “reúnete en casa de Liona”."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Dos comerciantes se gritan y se enfrentan con dagas."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un tatuador ofrece a un personaje un tatuaje a mitad de precio (5 mo)."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Comerciante bajo coacción sirve como señuelo en una trampa de cultistas. ENCUENTROS EN MERCADO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un tragasables intenta usar el arma de un PJ para su espectáculo."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Un noble visitante con aire altanero, escoltado por 6 guardias impertinentes.."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Un pequeño mono con chaleco y gorro rojo roba a los transeúntes."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Un equipo de malabaristas roba bolsillos mientras distrae al público."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Un berserker corpulento vuelca una mesa e inicia una pelea a puñetazos."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un hombre de boca teñida de rojo ofrece sanguinaria adictiva."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Un goblin corriendo con cuatro gallinas aleteando colgadas de las patas."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Cuatro monjes insisten en que los PJ deben someterse a un exorcismo."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Incursores rivales brindan alrededor de una cabeza de trol aún sangrante."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Un oso pardo encadenado se libera y desata una estampida."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Un mendigo ofrece cambiar un anillo con sello robado por oro."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Anciana en tienda llena de humo ofrece maldecir enemigos por una tarifa."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Una niña callejera roba una hogaza de pan de un puesto de panadería."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "La Guardia intenta arrestar a un encantador de serpientes furioso."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Una manzana roja y brillante aparece en la mano de una estatua de Gede."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "1d6 “plebeyos” (guardias encubiertos) siguen a un joven noble a distancia."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Una anciana encorvada susurra un presagio al pasar junto a los PJ."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "2d4 kóbolds salen de barriles y tratan de robar mercancías."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Mendigos religiosos colocan cuentas sagradas alrededor del cuello de los PJ."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un ladrón intenta colar una estatuilla de marfil robada en el equipo de un PJ."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Un centauro cubierto de musgo avanza al trote entre exclamaciones."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Tres camellos enfadados escupen a todo aquel que se acerque."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Un boticario ofrece a los PJ muestras de infusiones o tónicos."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Un espejo antiguo se rompe, liberando al espectro atrapado en su interior."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante tiene a la venta un pergamino aleatorio."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "El Señor, disfrazado, desliza un diamante en la mano de un PJ."
+   }
+  ],
+  "Montaña": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Una ventisca o tormenta eléctrica impide el paso durante 1d4 días."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "2d20 goblins liderados por un gigante cabruno se abalanzan por los riscos."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Una mantícora y un guiverno chocan ferozmente en el aire."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Braaqul, espía hobgoblin, reúne información sobre los PJ."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "2d6 goblins lanzan piedras y excrementos en llamas hacia los PJ."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Un grupo de 2d4 bandidos enanos exige peaje a los viajeros."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Una roca se desprende y causa una avalancha de piedras."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Skaldor el trol roe huesos de enano en su húmeda y apestosa cueva."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "1d6 salamandras reptan fuera de una fuente termal cubierta de niebla."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Un terremoto sacude los picos y provoca deslizamientos de tierra."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Una nube chillona de murciélagos sale disparada de una estrecha garganta."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "3d6 hobgoblins marchan por un paso en estricta formación."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "1d4 piromantes (magos) meditan junto a una piscina de lava."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "1d4 gigantes de fuego forjan armas enormes en una cueva humeante."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "1d6 goblins se deslizan por una cresta en dirección a 2d4 campesinos."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "3d6 orcos acampan en una fortaleza de piedra vacía y en ruinas."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Un gigante de escarcha avanza por una cresta nevada, cantando a gritos."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "2d4 arpías se aferran a los bordes afilados de un acantilado escarpado."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Una erupción volcánica lanza cenizas, gases calientes y lava incandescente."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Un puma montañés de pelaje arena salta sobre el PJ en retaguardia."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Un incursor y 2d6 bandidos intentan capturar a los personajes."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un campesino yace atrapado con una pierna bajo una roca caída."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Un fuego fatuo flotante tienta a los PJ hacia una vieja mina oculta. ENCUENTROS EN MONTAÑA"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "2d6 berserkers con capas de puma montés cazan en busca de presas."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Un ettercap teje un embudo de telarañas sobre una garganta estrecha."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "2d4 hombres bestia rodean en círculo a 1d4 soldados enanos."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Una pila de troncos se suelta y rueda colina abajo."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Una pesadilla alada se eleva desde la caldera de un volcán cercano."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "2d4 simios lanzan rocas y chillidos a las criaturas que pasan por debajo."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Un dragón de fuego duerme sobre una colina de monedas rodeada de lava."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "2d6 soldados enanos custodian las puertas abovedadas de sus salas."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Un cíclope arranca un árbol del suelo para usarlo como garrote."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Un perfil gigante de un rey enano está tallado en los acantilados."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "2d6 salamandras se asolean sobre rocas planas y cálidas por el sol."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Un roc erizado vigila con cautela su nido con 1d4 huevos gigantes."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "2d4 goblins despluman un cocatriz vivo para prepararlo como comida."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo de incursores rivales observa un mapa con desconcierto."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Un hacha enana oxidada está clavada en el cráneo de un minotauro."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "1d4 hobgoblins montados en grifos lanzan jabalinas hacia los PJ."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "1d6 sabuesos infernales furiosos salen a zancadas de una cueva brillante."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Hiraldo el Espadachín entrena en un cañón oculto y estrecho."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Un minotauro resoplando emerge a través de un arco de piedra tallado."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un guiverno cazador se lanza en picado por la ladera de la montaña."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "2d6 hobgoblins forman muro de escudos contra un gigante de las colinas."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Un caballero ora bajo la fría agua de una estrecha cascada."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Un santuario a Madeera otorga +1 ficha de suerte a cambio de una ofrenda."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Un ogro bicéfalo discute consigo mismo mientras cocina un guiso."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante busca tritones raros debajo de las rocas."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Rathgamnon la Esfinge desciende volando para otorgar un objeto mágico."
+   }
+  ],
+  "Océano": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Un enorme remolino se abre en el mar, amenazando a los barcos cercanos."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Gigante de las tormentas furiosa pregunta por qué PJ están en sus dominios."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Una hidra y un kraken agitan las aguas en su épico enfrentamiento."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Lyrellos, príncipe sirénido, se muestra disgustado por la vestimenta de los PJ."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Una ola rebelde se abalanza sobre los PJ."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Un pulpo gigante surge desde las profundidades e intenta atrapar a los PJ."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Una tormenta castiga al grupo y amenaza con volcar las embarcaciones."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "2d6 sahuagin intentan capturar a los personajes."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "3d6 piratas del Cielo Carmesí intentan interceptar a los PJ."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Un alga espesa y marrón convierte la superficie del agua en lodo pegajoso."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Una horda de ratas gigantes nada alejándose de un naufragio cercano."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Un enorme plesiosaurio emerge de las profundidades oscuras."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Una cuadrilla pirata aparece a bordo de una galera negra y veloz."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "2d4 sirenas cantan desde un atolón rocoso que sobresale del mar."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Un pulpo gigante y un plesiosaurio luchan a muerte entre las olas."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Un fantasma y 3d20 esqueletos tripulan un barco abandonado."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "1d6 tiburones rodean a los PJ e intentan volcar cualquier embarcación."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Una naga ósea se desliza por la superficie como una serpiente marina."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Arrecifes de coral traicioneros dificultan el paso de los navíos."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Una niebla espesa sobre el agua oculta a 2d4 fuegos fatuos brillantes."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "2d8 sirénidos proscritos exigen un peaje para permitir el paso seguro."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un pirata deshidratado y abrasado por el sol flota dentro de un barril de ron."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Grandes olas lanzan enjambres de medusas moradas por el aire. ENCUENTROS EN OCÉANO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Una hidra hambrienta emerge del agua con violencia."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "2d6 espectros se aproximan en un drakkar adornado con calaveras."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Bajo un volcán marino, un elemental de agua y uno de fuego combaten."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Un remolino marino cruza la superficie del mar a toda velocidad."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Una ola colosal amenaza las embarcaciones durante 1d4 rondas."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Una bruja marina disfrazada de sirena herida suplica ayuda."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Una torre blanca flotante alberga a un archimago distraído (N)."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Gigante de las tormentas tirada por dos mantarrayas, se detiene a conversar."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Un banco de 2d20 medusas desciende sobre los PJ."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "2d100 aves migratorias se posan sobre cualquier objeto sobre el agua."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Una botella verde con un pergamino dentro flota entre las olas."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "1d4 azotamentes se aproximan en un submarino con forma de caracola."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "2d6 sahuagin nadan silenciosamente hacia 3d10 campesinos sirénidos."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo de incursores rivales inspecciona un mapa a bordo del Merlass."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Un barco en el horizonte parece flotar por encima del mar."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Una nube de tormenta pasajera lanza una lluvia de pirañas sobre los PJ."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "2d6 cangrejos gigantes toman el sol en un arrecife de restos de naufragios."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Sillenion, el dragón marino (L), siente curiosidad por “la gente de tierra”."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Una mantarraya gigante cubierta de percebes aparece a la vista."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un gólem de piedra de alabastro avanza lentamente por el fondo marino."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Una gigante de las tormentas lucha en desventaja contra un megalodón."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Un barco mercante, El León de Jade, da la bienvenida a los viajeros."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Una floración rara de algas centelleantes puede romper una maldición."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "3d10 arpías revolotean alrededor de la boca de un volcán humeante."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante rema en un pequeño bote tambaleante."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Una gaviota sobrevuela y deja caer un objeto mágico aleatorio."
+   }
+  ],
+  "Pantano": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Un otyugh mutado x3 (ver pág. 191) emerge de entre el lodo."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Thorash, el dragón del pantano (C), acecha en aguas poco profundas."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "2d4 ranas gigantes saltan y tratan de atrapar una nube de 3d6 alagujas.."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Grizella Musgopozas, una bruja nocturna, se desliza en una balsa podrida."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Un T-Rex no muerto pisa con fuerza, haciendo temblar el pantano."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "2d8 zombis bien conservados se levantan de una turbera."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "El lodo denso cede y da paso a un campo fangoso de arenas movedizas."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "2d6 hombres lagarto moteados se aproximan a los PJ en emboscada."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Un gnoll atado al tronco de un árbol enorme suplica por su liberación."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Una nube de mosquitos que zumban, pican y dificultan la visión."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "2d4 gnolls patrullan el pantano en los límites de su territorio."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "2d6 simios mugrientos y de pelo largo lanzan piedras desde los manglares."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "2d6 campesinos con antorchas y horcas persiguen a un hombre lobo."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "1d4 gárgolas observan desde lo alto de pilares erosionados e inclinados."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "2d6 hombres lagarto saltan del barro para atacar a 2d4 elfos."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Un espantapájaros sin cabeza se alza sobre una roca con un farol encendido."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Un basilisco sisea desde una cueva oscura, húmeda y estrecha."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "1d8 sanguijuelas gigantes caen sobre los PJ desde ramas húmedas."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Densas zonas de ortigas urticantes y espinas tóxicas brotan por doquier."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Una veloz plaga de serpientes se desliza a ras del suelo."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "2d6 ratas gigantes observan desde troncos podridos y huecos de árboles."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Sir Augrim, un caballero, está atrapado hasta el cuello en arenas movedizas."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Una neblina amarillenta de gas venenoso se desliza sobre la ciénaga. ENCUENTROS EN PANTANO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "3d6 micónidos cuidan árboles repletos de hongos perlados."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "La naga Coagulus Mortus se sienta sobre un montón de huesos podridos."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "1d4 ogros pasan pesadamente, discutiendo a qué saben los elfos."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "3d6 charcos de aceite ardiendo flotan y se desplazan sobre el agua."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "1d6 arañas gigantes se arrastran por las copas densas de los árboles."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "2d4 cocatrices incuban sus huevos en una cueva cubierta de enredaderas."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Una fortaleza derruida e inclinada alberga a un fantasma que murmura."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Blugbort, mago goblin (N), busca babosas y setas mágicas."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "1d4 gules lideran un grupo de 2d6 zombis y 2d8 esqueletos."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Una nube de cuervos revolotea sobre un pozo antiguo y en ruinas."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "3d10 goblins arrastran a un gigante de las colinas en un trineo improvisado.."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "3d6 elfos observan a los PJ desde el escondite, valorando si atacar o no."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Un grick arrastra hacia un estanque negro a caballo sin jinete que patalea."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo de incursores rivales examina un menhir medio hundido."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Una serpiente gigante se lanza fuera de un agujero fangoso en el suelo."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un espectro de ojos fulgurantes pasa montado en una pesadilla flamígera."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Lo que parece un charco transparente es en realidad un cieno gris."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "El viejo Tripaverdosa, la rana gigante, ayuda a los PJ en su próxima tarea."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Un caudillo lidera a 3d12 orcos Colmillo de Serpiente en incursión salvaje."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Gorgoth, sacerdote de Shune (C), susurra a un obelisco negro."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "1d4 hipopótamos embarrados se revuelcan y embisten a 1d6 cocodrilos."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Los kóbolds Caracol Amarillo (2d20) viven en paz sobre chozas en árboles."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Un lodo burbujeante del pantano tiene propiedades curativas y antitóxicas."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "1d4 brozas movedizas avanzan con dificultad a través del lodo viscoso."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante viaja montado sobre un cocodrilo albino."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "El Tambaleante del Pantano (un gorila) ofrece un objeto mágico aleatorio."
+   }
+  ],
+  "Pradera": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Un roc sobrevuela la zona y luego se lanza en picado contra los PJ."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Un dientes de sable cazador acecha entre la hierba alta."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Una cría de mamut huye de una manada de 2d6 lobos."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Un mago pálido de túnica negra permanece en silencio sobre una roca alta."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "1d4 escarabajos peloteros gigantes empujan estiércol hacia una pila enorme."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Un remolino de polvo es en realidad un elemental de aire enfurecido."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Nubes altas y oscuras se aproximan: se avecina una tormenta eléctrica."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "1d4 grifos salvajes destrozan con fiereza el cadáver de un caballo."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "3d6 kóbolds salen de madrigueras y lanzan piedras a los PJ."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "El humo se arrastra con el viento: un incendio forestal avanza desde lejos."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Un elemental de tierra chapotea entre un campo de géiseres fangosos."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "1d4 guivernos toman el sol sobre colinas erosionadas de la pradera."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "2d6 velociraptores acechan por las llanuras en busca de presas lentas."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Dos gigantes de las colinas caminan cargando un caballo bajo cada brazo."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Una manada de 3d6 gnolls sigue a un rinoceronte lleno de flechas."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Se vislumbra una torre vacía cubierta de runas pintadas con los dedos."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "La hierba se curva en forma de S: es una serpiente gigante en movimiento."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Una estampida de 2d6 mamuts ruge en dirección a los PJ."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Un orco solitario se sienta dentro de un círculo de piedras erosionadas."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Bloques con runas sellan túmulos funerarios ancestrales."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "3d6 berserkers a caballo aparecen por el horizonte."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un guiverno se lanza en picado hacia humano arrinconado sobre acantilado."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Cuñas atadas con cuerdas mantienen rocas inestables en su sitio. ENCUENTROS EN PRADERA"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Dos gnolls luchan dentro de círculo formado por 2d4 gnolls que les corean."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "1d4 jabalíes salvajes beben de un arroyo fino y serpenteante."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "2d6 jinetes bandidos conducen una manada de bisontes hacia acantilado."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Flautas malditas en postes al viento, hipnotizan con su sonido."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Un caudillo bandido (x2 nivel y daño) exige un duelo."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "2d4 leones observan atentamente desde la orilla de un río."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "2d20 campesinos nerviosos observan desde su círculo de yurtas."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Un druida con capa de lobo pinta símbolos rojos sobre bisontes muertos."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "2d4 pegasos dan vueltas en el cielo, enseñando a volar a dos potrillos torpes"
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Una efigie de caballo trenzada con hierba se alza sola en un campo vacío."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Un basilisco ocre toma el sol sobre una roca e hincha su saco gular."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Una quimera albina emerge navegando entre nubes blancas y esponjosas."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "1d4 ankhegs silban y escupen contra un bulette desbocado."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo rival de incursores viaja en una houdah sobre un elefante."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Un árbol fosilizado se tambalea en lo alto de un pilar de barro erosionado."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un T-Rex galopa tras una estampida de antílopes aterrados."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "2d6 gnolls reptan bajo la línea de hierba alta con lanzas listas."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Un mamut acaricia con la trompa las cabezas de los PJ: +1 ficha de suerte."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Un par de dientes de sable saltan desde las crestas cubiertas de hierba."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un gólem de piedra hecho de yeso brillante guarda un campo solitario."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Una sombra se desliza sobre la hierba como una mancha oscura."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "2d12 cazadores berserkers dan la bienvenida a los PJ a su campamento."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Santuario con cabeza de toro de dios perdido ahuyenta a bestias errantes."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Mole sombría ciega por el sol se tambalea violentamente hacia los sonidos."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante huye de un rinoceronte furioso."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un ángel principi emerge de una nube para otorgar una bendición."
+   }
+  ],
+  "Recinto universitario": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Aprendiz de mago borracho invoca accidentalmente a una marilith furiosa."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Tentáculos surgen de una rejilla del alcantarillado e intentan agarrar algo."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "La antigua rivalidad entre dos profesores estalla en un duelo de conjuros."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Mujer ofrece dinero discretamente a cambio de “cuerpos recién muertos”."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Un asesino salta al escenario mientras habla un filósofo."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Un adolescente con un grimorio huye de una librería especializada."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Llueve ácido amarillo desde el cielo."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Un viejo chatarrero vende bombas de confeti y bengalas de un solo uso."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Una nube de 2d4 alagujas púrpuras sale expulsada de una chimenea."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Guardias de la ciudad delimitan frenéticamente un círculo de fuego azul."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Tipo sospechoso vende “pociones baratas” (todas mezclas de dos pociones)."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Un profesor miope insiste en que un PJ tiene un trabajo pendiente."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Cuatro estudiantes mimados lanzan mc a las cabezas de los transeúntes."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Los parroquianos huyen de luz roja que emana de posada El Caracol Volador."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Aullidos inhumanos resuenan desde uno de los apartamentos cercanos."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "La estatua del viejo guiverno de la escuela, Rolf, cobra vida furiosamente."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Un joven noble con coloretes exige a un PJ que “muestre el debido respeto”."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "El campeón de Magos y Ladrones escolar reta a un PJ a un duelo amistoso."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Lluvia de ceniza ardiente cae desde la ventana reventada de una torre."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Un mago con gafas comienza a medir y examinar minuciosamente a un PJ."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Un caldero mágico aparece de repente y vomita 1d6 ratas gigantes."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un hombre pálido fija la mirada en un PJ y articula sin voz: “¡Ayúdame!”."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Un PJ pisa una runa de broma que le pega los zapatos al suelo. ENCUENTROS EN RECINTO UNIVERSITARIO"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Dos armaduras animadas se baten en duelo destructivo en mitad de la calle."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Un estudiante tímido, interrogado por un guardia, señala a los PJ."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "2d6 kóbolds emergen de las alcantarillas para robar mochilas y bolsas."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Un mago en prácticas lanza encantar persona sobre un PJ."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "1d4 gárgolas se lanzan desde una fachada para atrapar a un PJ."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Cuatro matones acechan por los callejones buscando un robo fácil."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Una bruja lee la fortuna desde un puesto improvisado por 1 mo."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Un estudiante pide ser aprendiz de uno de los PJ."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Un hechicero (en realidad un oni disfrazado) bebe y observa al grupo."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Una estatua de búho animada sigue disimuladamente a los PJ."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Un mago intenta arrastrar a un PJ a un callejón para extraerle sangre."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Gritos y estruendos retumban dentro de una biblioteca cercana."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Un libro de conjuros sale volando por una ventana intentando escapar."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un profesor invoca a un vrock pero pierde el control sobre él."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Tres cobradores de deudas (matones) rodean a un estudiante desdichado."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "La mascota cockatrice de un mago se escapa en una taberna abarrotada."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Tres aprendices excesivamente confiados provocan una pelea con los PJ."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Un artista detiene a un PJ y suplica dibujarle un retrato al carboncillo."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Un bibliotecario nervioso entrega un libro extraño a un PJ y huye."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "El profesor Krall sufre un colapso mental y lidera a 2d6 zombis por las calles."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Estudiantes de una universidad rival vandalizan una estatua venerada."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Un erudito ofrece un rubí como premio a quien resuelva un acertijo."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Un mago torpe rompe una botella de cristal que contenía a una naga."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Los PJ tropiezan con un ritual ocultista conducido por 5 aprendices."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante vende reactivos alquímicos cáusticos y peligrosos."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un archimago encomienda un objeto mágico aleatorio a los PJ."
+   }
+  ],
+  "Ribera y costa": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Tsunami inunda la costa, eleva el nivel del agua 3 metros durante 2d4 turnos."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Un grupo de 1d4 basiliscos toman el sol sobre rocas planas."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "3d6 campesinos observan con temor a una serpiente gigante moribunda."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Mirell, buscadora de perlas y oro, grita a “furtivos” imaginarios."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "3d8 kóbolds nadan bajo la superficie usando juncos como snorkels."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Un trol acecha en una cueva húmeda junto a la orilla."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Pozo de arenas movedizas o lodo de 1d4 × 3 metros de ancho bajo los pies"
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Una nube de pirañas salta desde aguas poco profundas."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Una bruja marina recoge algas grasientas en la orilla."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Una floración venenosa de algas rojas asfixia la línea costera."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "1d4 pozos llenos de agua negra resultan ser pudins negros."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "3d8 orcos, liderados por un caudillo orco, acampan cerca del agua."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "3d6 bandidos fluviales emboscan desde desvencijadas barcas de remos."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Una manada de 2d8 leones cazadores patrulla la orilla."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Hipogrifo lucha desesperado contra un cocodrilo que tiene enganchado."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "2d6 goblins buceadores de gemas operan desde una choza destartalada."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "2d4 simios hurgan entre las aguas buscando pececillos veloces."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "2d4 centauros territoriales pescan con lanzas en aguas poco profundas."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Un golpe de agua súbita arrastra a los PJ y amenaza con hundirlos."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "1d4 hipopótamos viajan con el mismo número de crías."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Un cangrejo gigante cubierto de algas emerge del agua con violencia."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Falsted el mediano se aferra a un bote volcado que se hunde."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Pozo de lanzas de 6 metros de hondo está camuflado con juncos o algas. ENCUENTROS EN RIBERA Y COSTA"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un elefante nada dejando solo su trompa visible sobre la superficie."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "1d4 hadas atrapadas en botellas de cristal con corcho flotan a la deriva."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "2d6 hombres lagarto rodean a un cangrejo gigante que forcejea."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Una red con peso y ganchos se lanza desde el barro o la arena."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Un gladiador con el yelmo al revés avanza a tientas por la orilla."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Una manada de 2d4 grifos anida sobre rocas elevadas o en árboles."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "3d6 campesinos viven en tiendas de colores sobre balsas atadas entre sí."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Yggral, el ent, permanece de pie en la costa, mirando el cielo."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Un círculo de 2d4 estatuas torcidas resulta ser un grupo de gárgolas."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "1d4 botes viejos están amarrados a un muelle destartalado y podrido."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "2d6 sanguijuelas gigantes intentan morder a nadadores de sangre caliente."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Túneles delgados en el barro o arena albergan una plaga de serpientes."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "3d6 mastines enloquecidos impiden a un elfo exhausto llegar a tierra firme."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo de incursores rivales portan un bote sobrecargado por tierra."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Un faro sin luz se alza sobre una isla estrecha y arenosa."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "2d4 alagujas revolotean sobre la superficie del agua."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Mar de Plata, un enorme galeón, ha encallado profundamente."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Marga la Sabia busca cristales curativos y plantas entre las rocas."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Una manada de 3d6 caballos salvajes galopa por la orilla."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "El hechicero kóbold Mortimus predica subido a un tronco."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "2d4 cultistas luchan contra 2d6 hombres lagarto junto a un obelisco tallado."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Quargot, el pescador, da la bienvenida a gente pacífica en su cabaña."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "2d8 moluscos con concha opalina se agrupan en charcas de marea."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "3d8 ranas gigantes croan insultos de una sola palabra en Común."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante camina por la orilla con zancos."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un cofre medio enterrado contiene un objeto mágico."
+   }
+  ],
+  "Ruinas": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Una versión mutada de una mole sombría atraviesa un muro derrumbado."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Un cubo gelatinoso avanza en silencio arrastrándose por el corredor."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Un oso lechuza merodea en busca de cadáveres que devorar."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Incursores rivales confrontan a los PJ."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "1d6 monstruos corrosivos se agolpan en una grieta burbujeante de mercurio."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Una armadura animada sin piernas se arrastra por el suelo."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Un muro agrietado se derrumba al más leve contacto."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Una nota escrita con tiza en la pared: “Karov, estaremos en el Cerdo Leal”."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Mort, un goblin, excava entre grietas en busca de gusanos e insectos."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "El suelo se hunde en una fosa de 1d6 × 3 metros de profundidad."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Un equipo de incursión de 2d4 hobgoblins avanza en formación cerrada."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "2d4 esqueletos cubiertos de telarañas se alzan a partir de huesos dispersos."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "1d4 escarabajos peloteros gigantes empujan grandes bolas de excremento."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Una gelatina ocre se esconde en una charca o sumidero."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Una rosa perfecta crece solitaria entre los adoquines."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "2d4 bandidos apagan sus faroles y preparan una emboscada apresurada."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Tres goblins endurecen sus cráneos golpeándose con sartenes."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "2d6 hombres bestia apedrean a un ciempiés gigante."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Una fuga de gas provoca la explosión y apagado de todas las fuentes de luz."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Un cubo gelatinoso lleno de objetos útiles está atascado en una fosa."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Un enjambre de escarabajos dorados y ruidosos entra volando."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un PNJ herido se tambalea hacia los PJ y suplica ayuda."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Una reja oxidada cae con fuerza, separando al grupo de aventureros. ENCUENTROS EN RUINAS"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un ahogador se oculta sobre una mochila llena de piedras"
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Un fantasma lloroso flota cerca, absorto en su propio lamento."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "2d4 kóbolds se acercan sigilosamente por la retaguardia."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Antiguas vasijas de barro vibran con una resonancia hipnótica."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "1d6 gricks desgarran ratas gigantes muertas y usan su piel para anidar."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Incursores rivales escoltan a un noble turista enclenque en su “aventura”."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "3d4 goblins carroñeros regatean y comercian por baratijas extrañas."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "2d4 enanos mineros (soldados) apuntalan un muro quebradizo."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "2d4 avispas gigantes construyen un nido enorme en el techo."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Una densa nube de niebla sulfúrica brota de una grieta del suelo."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Una plaga de arañas surge de un saco de huevos translúcido."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Un ogro llamado Lud garabatea insultos en la pared con una garra sucia."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "1d6 goblins pelean con 2d4 kóbolds por el cadáver de un grick."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "2d4 murciélagos gigantes duermen en el techo."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Un ettercap envuelve presas aún vivas en capullos de telaraña."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "1d6 cultistas buscan huesos humanoides para un ritual siniestro."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Una dríada busca desesperadamente su árbol, que fue talado por osgos."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Un gnomo de las profundidades interpreta melodías sobre hongos."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "2d6 kóbolds trabajan en un laboratorio alquímico improvisado e inestable."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un gólem de piedra apila una y otra vez las mismas rocas sin descanso."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Dos mantoscuros se desafían en un duelo de intimidación."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "2d6 goblins transportan a su rey osgo sobre un trono improvisado."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "2d4 carroñeros reptantes se arrastran por el pasillo."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Una fogata reciente aún brilla con brasas encendidas."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "Un minotauro guía al Mercader Errante por un sendero poco claro."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "El cadáver de un incursor reciente contiene un objeto mágico aleatorio."
+   }
+  ],
+  "Selva": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Aparecen estatuas musgosas de aspecto realista: una medusa ronda cerca."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Un T-Rex sacude el suelo con su paso, buscando carne fresca."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "3d6 viperianos siseantes rodean a 2d4 hombres lagarto de escamas rojas."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Un hechicero kóbold montado en un cocodrilo atado exige oro."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Una pantera ruge y cae sobre un PJ desde la rama alta de un árbol."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Un gorila resoplando acecha entre la vegetación espesa del suelo."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Una zona fangosa del terreno resulta ser un pozo de arenas movedizas."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "2d4 drow con armadura de piel de basilisco avanzan sigilosos entre la niebla."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "1d4 escorpiones gigantes bajan por los troncos gruesos de los árboles."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Una alfombra de hormigas mordedoras cubre el suelo a toda velocidad."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "2d4 alagujas revolotean y se lanzan entre el denso dosel."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "1d4 ranas gigantes asoman los ojos en un estanque musgoso y quieto."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "2d6 hombres lagarto de la tribu Lanza Sangrienta revisan trampas de caza."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "2d4 velociraptores de rayas amarillas comienzan a rodear a los PJ."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Un gorila aullante golpea y muerde a un cocodrilo que se revuelca."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "2d6 drow con armaduras de quitina se deslizan entre pilares de musgo."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Un dragón de la selva duerme fuera de una cueva cubierta de enredaderas."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Un trol viscoso se balancea por las ramas como si fuera un simio."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Flores carnívoras de color rosa se abren y lanzan dardos venenosos."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "2d4 zombis (antiguos incursores) avanzan tambaleándose por la jungla."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Un gigantesco braquiosaurio avanza mientras se alimenta de las copas."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un brazo humano agitado sobresale de un pozo de arenas movedizas."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Flores embriagadoras y perfumadas adormecen a las criaturas cercanas. ENCUENTROS EN SELVA"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un zombi gigante (x3 nivel y daño) emerge a zarpazos de la tierra."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "1d6 pterodáctilos anidan en los árboles alrededor de un sumidero natural.."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "2d4 drow cubiertos de pintura de guerra blanca cargan desde una cueva."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Juncos frágiles y hierba tapan una fosa de 3 metros llena de serpientes."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Una draña se aferra a un árbol, escaneando la zona con ojos agudos."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un mago viperiano y 1d4 zombis sirvientes inspeccionan una roca."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "1d6 hadas juguetonas revolotean por un claro salpicado de sol."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "El Doctor Bartom Halsy lidera una expedición de 2d12 campesinos."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "Serpiente gigante se enrolla en una rama baja, moviendo la lengua bífida."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "1d4 arañas cuelgan de hilos a la altura de la cabeza."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "2d4 ciempiés gigantes se arrastran fuera de un tronco hueco y podrido."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "1d4 cocodrilos lanzan una carga de advertencia con las fauces abiertas."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Dos dragones del bosque adolescentes se enfrentan por el territorio."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo rival de incursores ofrece un ídolo de oro a los PJ, frenéticos."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "2d4 berserkers cargan a un basilisco bebé en una cesta de mimbre."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Unas jabalinas se disparan desde la boca de una estatua pétrea gigante."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "1d4 berserkers y un druida cazan junto a su basilisco entrenado."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Un místico micónido errante ofrece ungüentos curativos."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Una naga custodia unas ruinas de piedra con un altar negro en su interior."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un ofidio viperiano lidera una patrulla de 2d4 viperianos."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "2d6 drow se mueven con hilos de seda en torno a un cíclope que ruge."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "2d20 hombres lagarto Ojo Ámbar se afanan alrededor de chozas de barro."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Un rayo de sol ilumina la cima de un zigurat de tres niveles."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Una esfinge adornada con jade y oro descansa en un pedestal de piedra."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante huye de un grupo de 2d4 hombres bestia."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un coatl radiante se desliza por el aire."
+   }
+  ],
+  "Suburbios": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "3d8 Barones de Bywater (matones) salen en tropel de un edificio en ruinas."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "Una leva forzosa de 2d4 bandidos intenta secuestrar a los PJ."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "2d6 matones rodean a dos guardias novatos de la Guardia de la Ciudad."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Un hombre cubierto de pústulas se aferra a los PJ, suplicando comida."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "1d6 ciempiés gigantes se retuercen al salir de un vertedero pestilente."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Una jauría de 2d4 mastines rabiosos comienza a acechar al grupo."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Una tienda en llamas cruje y se derrumba sobre la calle."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "2d4 plebeyos se pelean por las sobras del carnicero."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "Una figura oscura (un gul a la caza) se desliza por un tejado."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "1d4 cultistas del caos encapuchados se cuelan en un templo abandonado."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "1d4 escarabajos peloteros gigantes trepan por el lateral de una taberna."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "2d4 matones exigen un peaje."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "3d6 guardias, nerviosos, se dirigen hacia la taberna \"La Cazuela del Sentino\"."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Un hombre moribundo en la cuneta suplica compartir un secreto urgente."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "2d4 matones callejeros se enfrentan con cristales rotos y garrotes."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Un cadáver cae desde un tejado con una nota: “Escoria de Bywater”."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Los vecinos se agrupan frente a un edificio de viviendas."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Un hombre esposado y enloquecido se desliza por una ventana de sótano."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Cuantos más niños mendigos reciben limosna de los PJ, más aparecen."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "El triste Fraile Héctor acude a toda prisa al llamado para dar extremaunción."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "Un matón corpulento bloquea el paso: “Buscad otro camino”."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Una vieja huesuda vende “pócimas de amor” (transforman en sirénido)."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Una cuerda de un tendedero roto cae sobre un personaje, enredándolo. ENCUENTROS EN SUBURBIOS"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un cadáver en un callejón lleva una nota: “Pagad en oro, o en sangre. –B.B.”."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "1d4 personas persiguen a un cerdo que embiste todo a su paso."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "3d4 Barones de Bywater (matones) a los PJ “Largaos o lo lamentaréis”"
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "1d4 niños atraen a un escarabajo pelotero gigante hacia una jaula enorme."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Un mago ceñudo y 1d4 aprendices escoltan con tensión a un plebeyo."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un mediano junto al pozo mira a su alrededor y descorcha un vial."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Cánticos oscuros emanan de un templo viejo y agrietado."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Joven noble vestido con harapos “plebeyos” no logra pasar desapercibido."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "1d4 ratas rabiosas y chillantes saltan desde un montón de basura."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Estatua callejera de Shune extiende manos manchadas hacia los viandantes."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Un hombre demacrado se acerca y susurra: “Sanguinaria, 3 mp”."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Varios obreros dejan caer unas cajas pesadas. Uno queda atrapado."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Un alegre vendedor ambulante ofrece rata crujiente al espeto por 2 mc."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo rival de incursores tantea con sospecha una puerta tapiada."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Un sollozo lejano (de un fantasma) se eleva desde un edificio clausurado."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "El loco Davord reta a un PJ a jugar a “tirar la bota”."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Un equipo de 2d4 cazadores de recompensas (soldados) observa a los PJ."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Mago goblin en un tejado ofrece lanzar un conjuro a cambio de un favor."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "1d6 obreros silenciosos resultan ser zombis al servicio de un hechicero."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "El \"inofensivo\" Tío Istvold sigue a los PJ riéndose siniestramente."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Un berserker furioso se tambalea fuera de una casa de drogas."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Una anciana encorvada ofrece refugio en su casa, lejos de los maleantes."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "Una losa suelta esconde una caja con 80 mo y una poción."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "1d6 matones lanzan ladrillos contra los escaparates de una tienda."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante paga 5 mo por escarabajo pelotero gigante capturado."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un pergamino sucio cae del cielo, es mágico."
+   }
+  ],
+  "Taberna": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "Un hombre encapuchado (vampiro) en la puerta pide que lo inviten a pasar."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "2d6 Asesinos del Señor irrumpen y escudriñan a la multitud."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "3d6 parroquianos, que observaban una partida de dados, estallan en pelea."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "2d6 marineros groseros entran en tropel y acaparan toda la barra."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "Un cliente de gesto amargo paga una ronda para todos… menos los PJ."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "Un PJ es anunciado por error como el próximo luchador del foso."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Un mediano borracho se lanza colgado de una vieja lámpara de araña."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "Una mujer se acerca con furia y lanza su bebida en la cara de un PJ."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "El pedido de cobra a la parrilla de un cliente se revuelve y sisea en el plato."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Un charco resbaladizo de cerveza espumosa se extiende por el suelo."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "Un semiorco ruge y levanta una mesa entera por encima de su cabeza."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "Un largo grito aterrador proviene de la cocina."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "Un grupo de incursores rivales dice a los PJ que esa es su taberna."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "Un hombre delgado susurra: “¿Veneno? ¡El mejor que encontrarás!”."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Un elfo burlón reta a un PJ a los dados… pero los suyos están cargados."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "Un mago sombrío estudia un libro y lanza miradas asesinas a los ruidosos."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "Un semiorco y un mediano echan pulso… y el mediano va ganando."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Dos bardos rivales inician un concurso de canto escandaloso."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Un marinero lanza a otro sobre la mesa de los PJ, derramando las bebidas."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Cinco enanos alegres cantan una balada marina y se dan cabezazos entre sí."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "1d6 clientes (cultistas del caos) se escabullen hacia la trastienda."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un cocodrilo enfurecido y a toda velocidad irrumpe desde la cocina."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Un cliente encapuchado lanza una botella de aceite ardiendo y huye. ENCUENTROS EN TABERNA"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un enano con zuecos reta a un PJ a un concurso de baile."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "Atticus Gnarl, un mago mediano, fija la vista sin parpadear en un PJ."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Incursores rivales retan a los PJ a un concurso de bebida."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "Un mediano intenta atar los cordones de los PJ sin que se den cuenta."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Un hombre agarra a un PJ y grita: “¡Sabes lo que hiciste!”."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Borrachos jugando a los dardos apenas distinguen hacia dónde apuntan."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "Una mujer sustrae con total destreza la bolsa de un cliente."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Incursores rivales susurran sobre un libro y señalan pasajes oscuros."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "2d6 guardias de la ciudad entran con paso cansado por la puerta."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Un cuadro de un paisaje cambia sutilmente cuando no se le observa."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "Un semiorco se traga una jarra entera y le lanza un puñetazo al camarero."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "Una mujer en cuero azul oscuro bebe té y observa con atención."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Una figura encapuchada salta sobre la barra y se lanza hacia la caja."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "incursores rivales intentan vender un mapa que nadie puede descifrar."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "Todos evitan una trampilla de piedra encadenada en el suelo."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Cuatro plebeyos que susurraban se callan y miran con hostilidad a los PJ."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "Una mujer levanta una silla y se la rompe en la cabeza a un hombre."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Un guardia simpático de la ciudad comparte un rumor confidencial."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Violet Dorn, una trovadora de fama legendaria, entra en la taberna."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Un sacerdote lloroso se tambalea hasta los PJ y se desmaya sobre ellos."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "Al oír un silbato de la Guardia, 1d6 clientes salen corriendo."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "Un cliente bien vestido invita a los PJ a una mesa privada."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "El hocico de lobo de latón da buena suerte (5% de obtener ficha de suerte)."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Un cliente desliza una nota a un PJ: “Estás rodeado de espías”."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante ofrece un frasco de Van Dinkle (ver pág. 137)."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un dado está tirado en una esquina. Es el Cubo de la Perfección de Brak."
+   }
+  ],
+  "Túneles": [
+   {
+    "min": 1,
+    "max": 1,
+    "rango": "01",
+    "texto": "El Oráculo de los Diez Ojos aparece, parloteando sobre la perdición."
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "rango": "02-03",
+    "texto": "1d4 azotamentes caminan rodeados de 3d6 duergar cautivos."
+   },
+   {
+    "min": 4,
+    "max": 5,
+    "rango": "04-05",
+    "texto": "Una hidra albina irrumpe en estampida, azuzada por 2d4 drow."
+   },
+   {
+    "min": 6,
+    "max": 7,
+    "rango": "06-07",
+    "texto": "Un duergar pide ayuda... pero otros 2d4 están listos para emboscar."
+   },
+   {
+    "min": 8,
+    "max": 9,
+    "rango": "08-09",
+    "texto": "2d6 drow liderados por una sacerdotisa cazan nuevos prisioneros."
+   },
+   {
+    "min": 10,
+    "max": 11,
+    "rango": "10-11",
+    "texto": "2d6 arañas gigantes pálidas corretean desde la oscuridad."
+   },
+   {
+    "min": 12,
+    "max": 13,
+    "rango": "12-13",
+    "texto": "Una baba viscosa apaga llamas y deja atrapadas a las criaturas que toca."
+   },
+   {
+    "min": 14,
+    "max": 15,
+    "rango": "14-15",
+    "texto": "2d6 hombres bestia arrastran un trol hacia su amo aboleth."
+   },
+   {
+    "min": 16,
+    "max": 17,
+    "rango": "16-17",
+    "texto": "2d4 sanguijuelas gigantes reptan por las paredes como serpientes."
+   },
+   {
+    "min": 18,
+    "max": 19,
+    "rango": "18-19",
+    "texto": "Esporas brillantes se elevan bajo los pies. Provocan sueño."
+   },
+   {
+    "min": 20,
+    "max": 21,
+    "rango": "20-21",
+    "texto": "2d8 micónidos rastrean a 2d4 gnomos de las profundidades ladrones."
+   },
+   {
+    "min": 22,
+    "max": 23,
+    "rango": "22-23",
+    "texto": "1d6 carroñeros reptantes pegan cadáveres como anfitriones de huevos."
+   },
+   {
+    "min": 24,
+    "max": 25,
+    "rango": "24-25",
+    "texto": "1d8 caballeros enanos maltrechos se baten en retirada."
+   },
+   {
+    "min": 26,
+    "max": 27,
+    "rango": "26-27",
+    "texto": "1d4 laceros cobran vida entre un nido de estalagmitas."
+   },
+   {
+    "min": 28,
+    "max": 29,
+    "rango": "28-29",
+    "texto": "Una momia infestada de hongos avanza gimiendo por el túnel."
+   },
+   {
+    "min": 30,
+    "max": 31,
+    "rango": "30-31",
+    "texto": "La tierra tiembla. Un gusano púrpura llega en 1d4 rondas."
+   },
+   {
+    "min": 32,
+    "max": 33,
+    "rango": "32-33",
+    "texto": "2d12 duergar (N) dirigen una caravana mercantil ambulante."
+   },
+   {
+    "min": 34,
+    "max": 35,
+    "rango": "34-35",
+    "texto": "Un ahogador acecha a los PJ y los embosca desde la retaguardia."
+   },
+   {
+    "min": 36,
+    "max": 37,
+    "rango": "36-37",
+    "texto": "Un terremoto provoca el colapso de un túnel cercano."
+   },
+   {
+    "min": 38,
+    "max": 39,
+    "rango": "38-39",
+    "texto": "Un ogro zombi deambula sin rumbo hacia cualquier sonido."
+   },
+   {
+    "min": 40,
+    "max": 41,
+    "rango": "40-41",
+    "texto": "1d4 sabuesos infernales saltan desde una fisura de magma repentina."
+   },
+   {
+    "min": 42,
+    "max": 43,
+    "rango": "42-43",
+    "texto": "Un guerrero humano herido yace inconsciente en el suelo."
+   },
+   {
+    "min": 44,
+    "max": 45,
+    "rango": "44-45",
+    "texto": "Se activa una trampa drow con dardos envenenados y redes pegajosas. ENCUENTROS EN TÚNELES"
+   },
+   {
+    "min": 46,
+    "max": 47,
+    "rango": "46-47",
+    "texto": "Un mediano ciego y pálido cuida de un rebaño de 2d6 cocatrices."
+   },
+   {
+    "min": 48,
+    "max": 49,
+    "rango": "48-49",
+    "texto": "2d6 murciélagos gigantes se lanzan desde el techo hacia presas cálidas."
+   },
+   {
+    "min": 50,
+    "max": 53,
+    "rango": "50-53",
+    "texto": "Dos tribus de hombres bestia luchan por un altar frío de obsidiana."
+   },
+   {
+    "min": 54,
+    "max": 55,
+    "rango": "54-55",
+    "texto": "El suelo se hunde en una sima de 2d6 × 3 metros de profundidad."
+   },
+   {
+    "min": 56,
+    "max": 57,
+    "rango": "56-57",
+    "texto": "Dos minotauros se acechan mutuamente… y a cualquiera que se cruce."
+   },
+   {
+    "min": 58,
+    "max": 59,
+    "rango": "58-59",
+    "texto": "Un nido de 2d12 mantoscuros ataca cualquier ruido fuerte."
+   },
+   {
+    "min": 60,
+    "max": 61,
+    "rango": "60-61",
+    "texto": "2d20 micónidos silenciosos construyen una colonia de casas de hongo."
+   },
+   {
+    "min": 62,
+    "max": 63,
+    "rango": "62-63",
+    "texto": "Un druida gnomo de las profundidades cuida un campo de setas neón."
+   },
+   {
+    "min": 64,
+    "max": 65,
+    "rango": "64-65",
+    "texto": "1d4 azotamentes huyen de un gusano púrpura que los persigue."
+   },
+   {
+    "min": 66,
+    "max": 67,
+    "rango": "66-67",
+    "texto": "Nubes de gas agrio provocan alucinaciones auditivas."
+   },
+   {
+    "min": 68,
+    "max": 69,
+    "rango": "68-69",
+    "texto": "2d6 arañas astrales atraviesan vacíos estrellados que se cierran tras ellas."
+   },
+   {
+    "min": 70,
+    "max": 71,
+    "rango": "70-71",
+    "texto": "2d4 mantos se dan un festín sobre un gusano púrpura muerto."
+   },
+   {
+    "min": 72,
+    "max": 73,
+    "rango": "72-73",
+    "texto": "Una mole sombría forcejea con 1d4 carroñeros reptantes hambrientos."
+   },
+   {
+    "min": 74,
+    "max": 75,
+    "rango": "74-75",
+    "texto": "Un grupo rival de incursores, sin antorchas, tropieza con los PJ."
+   },
+   {
+    "min": 76,
+    "max": 77,
+    "rango": "76-77",
+    "texto": "La gravedad se invierte de repente durante 1d4 turnos."
+   },
+   {
+    "min": 78,
+    "max": 79,
+    "rango": "78-79",
+    "texto": "Un sacerdote drow enloquecido lidera una manada de 3d6 gules drow."
+   },
+   {
+    "min": 80,
+    "max": 81,
+    "rango": "80-81",
+    "texto": "2d4 bocones barbotantes balbucean en un túnel, gimiendo sin control."
+   },
+   {
+    "min": 82,
+    "max": 83,
+    "rango": "82-83",
+    "texto": "Un sacerdote humano perdido hace 15 años ofrece curación a los PJ."
+   },
+   {
+    "min": 84,
+    "max": 85,
+    "rango": "84-85",
+    "texto": "Antiguos esqueletos mohosos se fusionan en una naga ósea que sisea."
+   },
+   {
+    "min": 86,
+    "max": 87,
+    "rango": "86-87",
+    "texto": "Una sombra emerge de la sombra de un PJ y lo ataca."
+   },
+   {
+    "min": 88,
+    "max": 89,
+    "rango": "88-89",
+    "texto": "2d6 drow esquivan los ataques de 3d6 hombres lagarto albinos."
+   },
+   {
+    "min": 90,
+    "max": 91,
+    "rango": "90-91",
+    "texto": "2d6 enanos mineros cubiertos de hollín excavan a través del muro."
+   },
+   {
+    "min": 92,
+    "max": 93,
+    "rango": "92-93",
+    "texto": "2d20 motas de luz zigzagueantes curan 1 PG cada una si se atrapan."
+   },
+   {
+    "min": 94,
+    "max": 95,
+    "rango": "94-95",
+    "texto": "Una saga de la noche cabalga sobre un escorpión gigante transparente."
+   },
+   {
+    "min": 96,
+    "max": 97,
+    "rango": "96-97",
+    "texto": "El Mercader Errante se escurre por una grieta estrecha entre las rocas."
+   },
+   {
+    "min": 98,
+    "max": 99,
+    "rango": "98-99",
+    "texto": "Tira dos encuentros y combina los resultados (vuelve a tirar 98-99)."
+   },
+   {
+    "min": 100,
+    "max": 100,
+    "rango": "00",
+    "texto": "Un cofre de tesoro ancestral contiene un objeto mágico aleatorio."
+   }
+  ]
+ }
+}

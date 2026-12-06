@@ -1,0 +1,252 @@
+import { useState } from 'react'
+import gmData from './gmData.json'
+import { nombres } from './data'
+
+const d = (n) => 1 + Math.floor(Math.random() * n)
+const pick = (a) => a[Math.floor(Math.random() * a.length)]
+const buscarD100 = (arr, r) => arr.find((x) => r >= x.min && r <= x.max) || arr[0]
+
+const PNJ_EDAD = ['Niño', 'Adolescente', 'Adulto', 'Adulto', 'Maduro', 'Maduro', 'Senior', 'Anciano']
+const PNJ_RIQ = ['Pobre', 'Modesto', 'Modesto', 'Adinerado', 'Adinerado', 'Rico']
+const PNJ_AL = ['Legal', 'Legal', 'Neutral', 'Neutral', 'Caótico', 'Caótico']
+const PNJ_OFICIO = ['Sepulturero', 'Carpintero', 'Erudito', 'Herrero', 'Recaudador', 'Agricultor', 'Cantinero', 'Mendigo', 'Panadero', 'Cocinero', 'Marinero', 'Carnicero', 'Cerrajero', 'Zapatero', 'Monje/Monja', 'Mercader']
+const PNJ_APAR = ['Calvo', 'Robusto', 'Muy alto', 'Lunar', 'Tuerto', 'Cabello trenzado', 'Musculoso', 'Cabello blanco', 'Cicatriz en la cara', 'Esbelto', 'Sudoroso', 'Barbilla hendida', 'Frágil', 'Cejas grandes', 'Tatuado', 'Sombrero flexible', 'Diente de oro', 'Seis dedos', 'Muy bajo', 'Nariz grande']
+const PNJ_MANIA = ['Escupe', 'Siempre comiendo', 'Se mueve rápido', 'Hace trucos de cartas', 'Reza en voz alta', 'Escribe en un diario', 'Arrepentido', 'Da palmadas en la espalda', 'Deja caer cosas', 'Hace juramentos', 'Juegos de palabras', 'Acento raro', 'Se asusta fácil', 'Olvidadizo', 'Habla en voz baja', 'Espasmódico', 'Se mueve despacio', 'Habla fuerte', 'Fanfarrón', 'Fuma en pipa']
+const PNJ_SEC = ['Esconde a un fugitivo', 'Adora los cachorros', 'Obsesionado con el fuego', 'Pertenece a una secta religiosa', 'Es medio demonio', 'Fue aprendiz de mago', 'Cleptómano', 'Tiene una identidad falsa', 'Miedo a las tormentas', 'Tiene branquias funcionales', 'Grandes deudas de juego', 'Contrabandista', 'Es un hombre lobo', 'Puede oler las mentiras', 'Su rica familia lo expulsó', 'Enamorado de un camarero', 'Dejó el gremio de ladrones', 'Mejor amigo de un príncipe', 'Incursor retirado', 'Tiene un basilisco mascota']
+
+const TAB_N1 = ['Rata', 'Bailarina', 'Perro', 'Anguila', 'Cáliz', 'Canto', 'Jabalí', 'Daga', 'Rueda', 'Capitán', 'Alegre', 'Sabio', 'Capa', 'Real', 'Campana', 'Espada', 'Borracho', 'Copa', 'Yunque', 'Rana']
+const TAB_N2 = ['Carmesí', 'Moza', 'Linterna', 'Oxidado', 'Demonio', 'Tridente', 'Vela', 'Plata', 'Sucio', 'Cerdo', 'Serpiente', 'Camello', 'Dragón', 'Hacha', 'Dorado', 'Jarra', 'Escudo', 'Espada', 'Enjoyado', 'Bardo']
+const TAB_FAMA = ['Apuestas de alto riesgo', 'Venta ilícita de veneno', 'Clientes magos', 'Rituales de culto en el sótano', 'Comidas y bebidas exóticas', 'Concursos de baile', 'Peleas violentas', 'Antiguos túneles en el sótano', 'Matones a sueldo', 'Espías del Gremio de Ladrones', 'Hostilidad hacia conjuradores', 'Clientes de la Guardia', 'Luchas subterráneas en el foso', 'Actuaciones de bardos famosos', 'Reuniones traicioneras', 'Prohibición de todas las armas', 'Hostilidad hacia los no habituales', 'Colección de taxidermia exótica', 'Clientes piratas y contrabandistas', 'Concursos de bebida']
+const MENU_POBRE = ['Repollo hervido', 'Dátiles y aceitunas', 'Estofado de cabra', 'Huevos en escabeche', 'Queso y pan', 'Caldo sustancioso', 'Pastel de carne', 'Kebab de champiñones', 'Pichón asado', 'Pan de ajo', 'Muslo de pavo', 'Rata al espeto']
+const MENU_NORM = ['Filete de caimán', 'Jamón al romero', 'Pez maza crudo', 'Venado braseado', 'Avestruz al horno', 'Ternera al curry', 'Ancas de rana saladas', 'Caracoles a las finas hierbas', 'Anguila a la brasa', 'Jabalí al espeto', 'Pato al azafrán', 'Pudín carmesí']
+const MENU_RIC = ['Ojos de basilisco fritos', 'Filete de serpiente gigante', 'Huevos de grifo', 'Escarabajos confitados', 'Huesos de trol', 'Alas de cocatriz', 'Gusanos de seda asados', 'Murciélago a la parrilla', 'Cola de langosta gigante', 'Lengua de guiverno', 'Algas chillonas', 'Contramuslo de dragón']
+const BEBIDAS = [
+  'Grog de percebe (1 mc · CON CD 9 o ceguera 1 hora)',
+  'Agua del mendigo (3 mc · tóxica, −1 CON, 1 hora)',
+  'Vino avinagrado (5 mc · tiñe los dientes de morado, −1 CAR, 1 hora)',
+  'Cerveza agria (5 mc · adormece los sentidos, −1 SAB, 1 hora)',
+  'Espíritu limpio (1 mp · quema, elimina 1 efecto negativo de otra bebida)',
+  'Cerveza de la casa (2 mp · fresca y limpia, la primera jarra es gratis)',
+  'Hidromiel de otoño (3 mp · floral, duplica el efecto de la siguiente bebida)',
+  'Tinto de verano (5 mp · espumoso, +1 CAR, 1 hora)',
+  'Brandy élfico (5 mp · especiado, +1 INT, 1 hora)',
+  'Cerveza dorada enana (5 mo · muy fría, recupera 1d4 PG por jarra)',
+  'Vino real añejo (2 mo · suave y rico, +1 SAB, 1 hora)',
+  'Whisky Van Dinkle (20 mo el sorbo · solo existen 5 botellas, +1 PX)',
+]
+
+const TIENDAS = {
+  pobre: ['Panadería sucia', 'Equipo de aventura usado', 'Recolector de cadáveres', 'Casa de empeños / perista', 'Prestamista', 'Recolector de estiércol', 'Curtiduría', 'Cirujano clandestino', 'Cazador de ratas', 'Pescadería', 'Casa de juego', 'Narcotraficante'],
+  normal: ['Cervecero', 'Carnicero', 'Sastre', 'Herrero común', 'Equipo de aventurero', 'Peletero', 'Carpintero de ribera', 'Cantero', 'Pregonero', 'Ganadero'],
+  acaudalada: ['Sastre de alta costura', 'Soplador de vidrio', 'Joyero', 'Boticario', 'Artista', 'Escriba', 'Casa del Gremio', 'Orfebre', 'Maestro herrero', 'Antigüedades'],
+}
+
+const ENVS = Object.keys(gmData.encuentros)
+
+function uniqPick(arr, n) {
+  return [...arr].sort(() => Math.random() - 0.5).slice(0, n)
+}
+
+function genPNJ() {
+  const rL = d(12)
+  const linKey = rL <= 4 ? 'humano' : rL <= 6 ? 'elfo' : rL <= 8 ? 'enano' : rL <= 10 ? 'mediano' : rL === 11 ? 'semiorco' : 'goblin'
+  const linLabel = { humano: 'Humano', elfo: 'Elfo', enano: 'Enano', mediano: 'Mediano', semiorco: 'Semiorco', goblin: 'Goblin' }[linKey]
+  return {
+    nombre: pick(nombres[linKey]),
+    linaje: linLabel,
+    alineamiento: pick(PNJ_AL),
+    edad: pick(PNJ_EDAD),
+    riqueza: pick(PNJ_RIQ),
+    oficio: pick(PNJ_OFICIO),
+    apariencia: pick(PNJ_APAR),
+    mania: pick(PNJ_MANIA),
+    secreto: pick(PNJ_SEC),
+  }
+}
+
+function genTaberna(nivel) {
+  const nombre = `${pick(TAB_N1)} y ${pick(TAB_N2)}`
+  const fama = pick(TAB_FAMA)
+  let platos = [], bebidas = []
+  if (nivel === 'pobre') {
+    platos = uniqPick(MENU_POBRE, 3).map((x) => `${x} (${d(4)} mc)`)
+    bebidas = uniqPick(BEBIDAS.slice(0, 6), 2)
+  } else if (nivel === 'normal') {
+    platos = [`${pick(MENU_POBRE)} (${d(4)} mc)`, ...uniqPick(MENU_NORM, 2).map((x) => `${x} (${d(6)} mp)`)]
+    bebidas = uniqPick(BEBIDAS, 3)
+  } else {
+    platos = [`${pick(MENU_NORM)} (${d(6)} mp)`, ...uniqPick(MENU_RIC, 2).map((x) => `${x} (${d(8)} mo)`)]
+    bebidas = uniqPick(BEBIDAS.slice(4), 3)
+  }
+  return { nombre, fama, nivel, platos, bebidas }
+}
+
+export default function GMTools() {
+  const [tab, setTab] = useState('encuentros')
+  const [env, setEnv] = useState('Túneles')
+  const [encRoll, setEncRoll] = useState(null)
+  const [pnj, setPnj] = useState(() => genPNJ())
+  const [tabNivel, setTabNivel] = useState('normal')
+  const [taberna, setTaberna] = useState(() => genTaberna('normal'))
+  const [tienda, setTienda] = useState(null)
+  const [rumoresRoll, setRumoresRoll] = useState([])
+
+  const tirarEncuentro = () => {
+    const r = d(100)
+    setEncRoll({ roll: r, fila: buscarD100(gmData.encuentros[env], r) })
+  }
+
+  const tirarRumores = (cant = 1) => {
+    const out = []
+    for (let i = 0; i < cant; i++) {
+      const r = d(100)
+      out.push({ roll: r, fila: buscarD100(gmData.rumores, r) })
+    }
+    setRumoresRoll(out)
+  }
+
+  return (
+    <section className="lib">
+      <h1 className="ctitle">Generadores de MJ</h1>
+      <p className="hint">Tablas de improvisación de «Sombraoscura 0.6b»: {ENVS.length} entornos (1.100 encuentros), PNJs, Tabernas, Tiendas y Rumores.</p>
+
+      <div className="seg rules-tabs">
+        {[
+          ['encuentros', '⚔ Encuentros (22)'],
+          ['pnj', '🧑 PNJs'],
+          ['tabernas', '🍺 Tabernas y Tiendas'],
+          ['rumores', '🗣 Rumores (50)'],
+        ].map(([k, lbl]) => (
+          <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{lbl}</button>
+        ))}
+      </div>
+
+      {tab === 'encuentros' && (
+        <div>
+          <div className="filters">
+            <select aria-label="Entorno de encuentro" value={env} onChange={(e) => { setEnv(e.target.value); setEncRoll(null) }}>
+              {ENVS.map((e) => <option key={e} value={e}>{e}</option>)}
+            </select>
+            <button className="btn" onClick={tirarEncuentro}>🎲 Tirar encuentro (d100)</button>
+          </div>
+
+          {encRoll && (
+            <div className="panel mon-pick">
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <h3 style={{ margin: 0 }}>{env} — d100: {encRoll.roll === 100 ? '00' : String(encRoll.roll).padStart(2, '0')}</h3>
+                <button className="btn ghost sm" onClick={() => setEncRoll(null)}>✕</button>
+              </div>
+              <p style={{ margin: '8px 0 2px', fontSize: '1.1rem' }}><b>{encRoll.fila.texto}</b></p>
+            </div>
+          )}
+
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th style={{ width: 76 }}>d100</th><th>Encuentros en {env}</th></tr></thead>
+              <tbody>
+                {gmData.encuentros[env].map((r) => {
+                  const hit = encRoll && encRoll.roll >= r.min && encRoll.roll <= r.max
+                  return <tr key={r.rango} className={hit ? 'hl' : ''}><td><b>{r.rango}</b></td><td>{r.texto}</td></tr>
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === 'pnj' && (
+        <div className="panel">
+          <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+            <h2 style={{ margin: 0 }}>{pnj.nombre}</h2>
+            <button className="btn" onClick={() => setPnj(genPNJ())}>🎲 Nuevo PNJ</button>
+          </div>
+          <p className="lead">{pnj.linaje} · {pnj.oficio} · {pnj.edad} · {pnj.alineamiento} · {pnj.riqueza}</p>
+          <dl>
+            <div><dt>Apariencia</dt><dd>{pnj.apariencia}</dd></div>
+            <div><dt>Peculiaridad</dt><dd>{pnj.mania}</dd></div>
+            <div><dt>Secreto</dt><dd>{pnj.secreto}</dd></div>
+          </dl>
+        </div>
+      )}
+
+      {tab === 'tabernas' && (
+        <div className="rule-grid">
+          <div className="panel">
+            <h2>Taberna</h2>
+            <div className="row" style={{ marginBottom: 12 }}>
+              <div className="seg">
+                {[['pobre', 'Pobre'], ['normal', 'Normal'], ['acaudalada', 'Acaudalada']].map(([k, l]) => (
+                  <button key={k} className={tabNivel === k ? 'on' : ''} onClick={() => { setTabNivel(k); setTaberna(genTaberna(k)) }}>{l}</button>
+                ))}
+              </div>
+              <button className="btn sm" onClick={() => setTaberna(genTaberna(tabNivel))}>🎲 Nueva taberna</button>
+            </div>
+            <h3>«{taberna.nombre}»</h3>
+            <p><b>Conocida por:</b> {taberna.fama}.</p>
+            <p><b>Menú:</b></p>
+            <ul>{taberna.platos.map((p) => <li key={p}>{p}</li>)}</ul>
+            <p><b>Bebidas:</b></p>
+            <ul>{taberna.bebidas.map((b) => <li key={b}>{b}</li>)}</ul>
+          </div>
+
+          <div className="panel">
+            <h2>Tiendas</h2>
+            <p className="hint">Tirá una tienda aleatoria según la riqueza del distrito:</p>
+            <div className="row" style={{ marginBottom: 12 }}>
+              <button className="btn ghost sm" onClick={() => setTienda({ tipo: 'Pobre', nombre: pick(TIENDAS.pobre) })}>🎲 Barrio pobre</button>
+              <button className="btn ghost sm" onClick={() => setTienda({ tipo: 'Normal', nombre: pick(TIENDAS.normal) })}>🎲 Barrio normal</button>
+              <button className="btn ghost sm" onClick={() => setTienda({ tipo: 'Acaudalado', nombre: pick(TIENDAS.acaudalada) })}>🎲 Barrio acaudalado</button>
+            </div>
+            {tienda && (
+              <div className="panel mon-pick">
+                <span className="tag">{tienda.tipo}</span>
+                <h3 style={{ margin: '6px 0 0' }}>{tienda.nombre}</h3>
+              </div>
+            )}
+            <details className="spell"><summary>Ver todas las tiendas</summary>
+              <p><b>Pobre:</b> {TIENDAS.pobre.join(', ')}.{'\n'}<b>Normal:</b> {TIENDAS.normal.join(', ')}.{'\n'}<b>Acaudalada:</b> {TIENDAS.acaudalada.join(', ')}.</p>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {tab === 'rumores' && (
+        <div>
+          <div className="filters">
+            <button className="btn" onClick={() => tirarRumores(1)}>🎲 Tirar rumor (d100)</button>
+            <button className="btn ghost" onClick={() => tirarRumores(3)}>🎲 Taberna (×3 rumores)</button>
+          </div>
+
+          {rumoresRoll.length > 0 && (
+            <div className="panel mon-pick">
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <h3 style={{ margin: 0 }}>Rumores escuchados</h3>
+                <button className="btn ghost sm" onClick={() => setRumoresRoll([])}>✕</button>
+              </div>
+              <ul style={{ margin: '10px 0 2px', paddingLeft: 20 }}>
+                {rumoresRoll.map((r, i) => (
+                  <li key={i} style={{ margin: '5px 0' }}>
+                    <span className="tag">{r.roll === 100 ? '00' : String(r.roll).padStart(2, '0')}</span>{' '}
+                    <b>{r.fila.texto}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th style={{ width: 76 }}>d100</th><th>Rumor</th></tr></thead>
+              <tbody>
+                {gmData.rumores.map((r) => {
+                  const hit = rumoresRoll.length === 1 && rumoresRoll[0].roll >= r.min && rumoresRoll[0].roll <= r.max
+                  return <tr key={r.rango} className={hit ? 'hl' : ''}><td><b>{r.rango}</b></td><td>{r.texto}</td></tr>
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
