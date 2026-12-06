@@ -610,51 +610,52 @@ tr.hl td{background:#c9a24a26;border-color:var(--accent);color:#fff}
     background:#fff;
     box-sizing:border-box;
   }
-  .sd-col-left,.sd-col-mid,.sd-col-right{display:flex;flex-direction:column;gap:3mm;min-height:0}
-  .sd-logo{font-family:'UnifrakturCook',serif;font-size:34pt;line-height:1;text-align:center;color:#000;padding:1mm 0 2mm}
+  .sd-col-left,.sd-col-mid,.sd-col-right{display:flex;flex-direction:column;gap:2.6mm;min-height:0}
+  .sd-logo{font-family:'UnifrakturCook',serif;font-size:35pt;line-height:1;text-align:center;color:#000;padding:1mm 0 1.8mm}
   .sd-box{border:2px solid #000;background:#fff;box-sizing:border-box}
-  .sd-lbl{display:block;font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#000;padding:1.5mm 2.5mm 0}
+  .sd-lbl{display:block;font-family:Arial,Helvetica,sans-serif;font-size:8.8pt;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#000;padding:1.4mm 2.5mm 0}
   .sd-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm}
-  .sd-stat{padding-bottom:2mm}
-  .sd-stat-vals{display:flex;align-items:flex-end;justify-content:center;gap:2mm;padding:1mm 2.5mm 0;font-size:14pt;font-weight:700}
-  .sd-line{flex:1;border-bottom:1.5px solid #000;text-align:center;min-height:15pt;line-height:1.1}
-  .sd-slash{font-size:15pt;font-weight:700;line-height:1}
+  .sd-stat{padding-bottom:1.8mm}
+  .sd-stat-vals{display:flex;align-items:flex-end;justify-content:center;gap:2mm;padding:.8mm 2.5mm 0;font-size:16.5pt;font-weight:700}
+  .sd-line{flex:1;border-bottom:1.5px solid #000;text-align:center;min-height:17pt;line-height:1.1}
+  .sd-slash{font-size:17pt;font-weight:700;line-height:1}
   .sd-vitals-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm}
   .sd-dark-box{display:flex;flex-direction:column}
-  .sd-bar{background:#000!important;color:#fff!important;font-family:Arial,Helvetica,sans-serif;font-size:8.5pt;font-weight:900;letter-spacing:.8px;text-transform:uppercase;padding:1.5mm 3mm;display:inline-block;align-self:flex-start;min-width:45%}
+  .sd-bar{background:#000!important;color:#fff!important;font-family:Arial,Helvetica,sans-serif;font-size:9.8pt;font-weight:900;letter-spacing:.8px;text-transform:uppercase;padding:1.5mm 3mm;display:inline-block;align-self:flex-start;min-width:45%}
   .sd-vitals-grid .sd-bar{width:100%;box-sizing:border-box}
-  .sd-big{font-size:26pt;font-weight:700;text-align:center;padding:3mm 0 4mm;line-height:1}
+  .sd-big{font-size:30pt;font-weight:700;text-align:center;padding:2.5mm 0 3.5mm;line-height:1}
   .sd-attacks{flex:1;min-height:0}
   .sd-attacks .sd-bar{width:65%}
-  .sd-box-body{padding:2.5mm 3mm;font-size:10.5pt;line-height:1.35;overflow:hidden}
+  .sd-box-body{padding:2.5mm 3mm;font-size:12.5pt;line-height:1.36;overflow:hidden}
   .sd-box-body p{margin:0 0 2.2mm}
 
-  .sd-field{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:1.5mm}
+  .sd-field{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:1.4mm}
   .sd-name{flex:1.15}
-  .sd-val-lg{font-size:15pt;font-weight:700;text-align:center;padding:0 2mm}
-  .sd-val{font-size:12pt;font-weight:700;text-align:center;padding:0 2mm}
+  .sd-val-lg{font-size:18pt;font-weight:700;text-align:center;padding:0 2mm;line-height:1.1}
+  .sd-val{font-size:14.5pt;font-weight:700;text-align:center;padding:0 2mm;line-height:1.12}
   .sd-lvl-row{display:grid;grid-template-columns:36% 1fr;gap:2.5mm;flex:1}
-  .sd-xp .sd-stat-vals{font-size:11.5pt;padding-bottom:1mm}
+  .sd-xp .sd-stat-vals{font-size:14pt;padding-bottom:.8mm}
 
   .sd-talents{flex:1;min-height:0}
-  .sd-talents .sd-bar{width:48%}
-  .sd-tal-body{font-size:9.8pt;line-height:1.3}
+  .sd-talents .sd-bar{width:50%}
+  .sd-tal-body{font-size:12pt;line-height:1.34}
+  .sd-tal-body.compact{font-size:10.5pt;line-height:1.28}
   .sd-tal-body p{margin:0 0 2mm}
 
   .sd-gear{flex:1.1;min-height:0}
   .sd-gear-head{display:flex;align-items:center;justify-content:space-between;padding-right:3mm}
   .sd-gear-head .sd-bar{width:28%}
-  .sd-coins{display:flex;gap:4mm;font-family:Arial,Helvetica,sans-serif;font-size:8pt;font-weight:900}
-  .sd-coins b{display:inline-block;min-width:9mm;border-bottom:1.5px solid #000;text-align:center;font-family:'Crimson Text',Georgia,serif;font-size:10pt}
+  .sd-coins{display:flex;gap:4mm;font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;font-weight:900}
+  .sd-coins b{display:inline-block;min-width:10mm;border-bottom:1.5px solid #000;text-align:center;font-family:'Crimson Text',Georgia,serif;font-size:12.5pt}
   .sd-gear-grid{display:grid;grid-template-columns:1fr 1fr 27%;gap:3mm;padding:2mm 3mm 2.5mm;flex:1;min-height:0}
-  .sd-gear-col{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;font-size:9pt}
+  .sd-gear-col{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;font-size:11pt}
   .sd-gear-col li{display:flex;align-items:flex-end;gap:1.5mm}
-  .sd-gear-col span{font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;font-weight:900;min-width:5.5mm;text-align:right}
-  .sd-gear-col div{flex:1;border-bottom:1px solid #000;min-height:11pt;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:1mm}
+  .sd-gear-col span{font-family:Arial,Helvetica,sans-serif;font-size:8.8pt;font-weight:900;min-width:6mm;text-align:right}
+  .sd-gear-col div{flex:1;border-bottom:1px solid #000;min-height:13pt;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:1mm}
   .sd-gear-col li.locked div{text-align:center;color:#555!important}
   .sd-free{border:1.5px solid #000;display:flex;flex-direction:column}
-  .sd-free-bar{background:#000!important;color:#fff!important;font-family:Arial,Helvetica,sans-serif;font-size:7pt;font-weight:900;text-align:center;padding:1.2mm 1mm;letter-spacing:.4px}
-  .sd-free-body{padding:2mm;font-size:9pt;line-height:1.3}
+  .sd-free-bar{background:#000!important;color:#fff!important;font-family:Arial,Helvetica,sans-serif;font-size:8.2pt;font-weight:900;text-align:center;padding:1.2mm 1mm;letter-spacing:.4px}
+  .sd-free-body{padding:2mm;font-size:11pt;line-height:1.32}
   .sd-free-body p{margin:0 0 1.5mm}
 }
 
@@ -677,17 +678,17 @@ tr.hl td{background:#c9a24a26;border-color:var(--accent);color:#fff}
   .sd-print-p2.split{grid-template-columns:42% 1fr}
   .sd-p2-art{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2.5px solid #000;padding:4mm;background:#fff;height:100%;box-sizing:border-box}
   .sd-print-p2.full .sd-p2-art{max-width:140mm;width:100%}
-  .sd-p2-art img{width:100%;height:158mm;object-fit:contain;filter:grayscale(1) contrast(1.15);display:block}
+  .sd-p2-art img{width:100%;height:156mm;object-fit:contain;filter:grayscale(1) contrast(1.15);display:block}
   .sd-p2-cap{text-align:center;margin-top:3mm;border-top:1.5px solid #000;padding-top:2mm;width:100%}
-  .sd-p2-cap b{display:block;font-family:'UnifrakturCook',serif;font-size:20pt;line-height:1.1;color:#000}
-  .sd-p2-cap span{font-family:Arial,Helvetica,sans-serif;font-size:8.5pt;letter-spacing:.8px;text-transform:uppercase;color:#333!important}
+  .sd-p2-cap b{display:block;font-family:'UnifrakturCook',serif;font-size:22pt;line-height:1.1;color:#000}
+  .sd-p2-cap span{font-family:Arial,Helvetica,sans-serif;font-size:9.8pt;letter-spacing:.8px;text-transform:uppercase;color:#333!important}
   .sd-p2-lore{height:100%;min-height:0}
   .sd-p2-lore .sd-bar{width:52%}
-  .sd-p2-body{font-size:9.2pt;line-height:1.32;overflow:hidden}
-  .sd-p2-hist{border-left:2px solid #000;padding-left:2.5mm;margin:0 0 3mm!important;font-size:9.8pt}
+  .sd-p2-body{font-size:11pt;line-height:1.35;overflow:hidden}
+  .sd-p2-hist{border-left:2px solid #000;padding-left:2.5mm;margin:0 0 3mm!important;font-size:11.5pt}
   .sd-p2-spell{margin-bottom:2.8mm}
-  .sd-p2-spell b{font-size:10pt}
-  .sd-p2-meta{font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#444!important}
+  .sd-p2-spell b{font-size:11.5pt}
+  .sd-p2-meta{font-family:Arial,Helvetica,sans-serif;font-size:8.8pt;color:#444!important}
   .sd-p2-spell p{margin:.8mm 0 0;white-space:pre-line}
   .sd-p2-notes{margin-top:3mm!important;padding-top:2mm;border-top:1px dashed #000;white-space:pre-line}
 }

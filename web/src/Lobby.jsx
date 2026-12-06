@@ -960,7 +960,15 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     savePlay({ ...play, gastados: [] })
   }
 
-  const eqRaw = String(p.equipo || '').split(/\s*,\s*/).map((s) => s.trim()).filter(Boolean)
+  const eqRaw = String(p.equipo || '')
+    .split(/\s*,\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .reduce((acc, cur) => {
+      if (acc.length && /^\d+\s*m\b/i.test(cur)) acc[acc.length - 1] += `, ${cur}`
+      else acc.push(cur)
+      return acc
+    }, [])
   const gratisRe = /^(mochila|s[ií]mbolo sagrado|ganz[uú]as|herramientas)/i
   const gratis = eqRaw.filter((x) => gratisRe.test(x))
   const equipo = eqRaw.filter((x) => !gratisRe.test(x))

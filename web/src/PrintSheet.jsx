@@ -134,7 +134,7 @@ export default function PrintSheet({ data }) {
       <div className="sd-col-right">
         <div className="sd-box sd-dark-box sd-talents">
           <div className="sd-bar">TALENTOS / CONJUROS</div>
-          <div className="sd-box-body sd-tal-body">
+          <div className={`sd-box-body sd-tal-body${talentos.filter(Boolean).length > 8 ? ' compact' : ''}`}>
             {talentos.filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}
           </div>
         </div>
