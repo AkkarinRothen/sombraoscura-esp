@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { clases, linajes, trasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas, armadurasPermitidas, fmtPrecio, fmtOro, tituloDe } from './data'
 import spells from './spells.json'
+import treasures from './treasures.json'
 import PrintSheet from './PrintSheet'
 import { LOBBY_CONFIG } from './lobbyConfig'
 
@@ -154,11 +155,22 @@ function slotsIdioma(pj) {
   return s
 }
 
-export const itemInfo = (it) => (it.k === 'kit' ? kitIncursor : it.k === 'arma' ? armas.find((x) => x.id === it.id) : it.k === 'armadura' ? armaduras.find((x) => x.id === it.id) : equipoBasico.find((x) => x.id === it.id))
+export const itemInfo = (it) => {
+  if (it.k === 'kit') return kitIncursor
+  if (it.k === 'arma') return armas.find((x) => x.id === it.id)
+  if (it.k === 'armadura') return armaduras.find((x) => x.id === it.id)
+  if (it.k === 'custom') return { nombre: it.nombre, espacios: it.esp ?? 1, precio: 0, gratis: (it.esp ?? 1) === 0 }
+  if (it.k === 'magico') {
+    const m = treasures.magic.find((x) => x.id === it.id)
+    return m ? { nombre: `✨ ${m.nombre}`, espacios: 1, precio: 0, magic: m } : null
+  }
+  return equipoBasico.find((x) => x.id === it.id)
+}
 function espaciosItem(it) {
   const i = itemInfo(it); if (!i) return 0
   if (it.k === 'kit') return 7 * it.cant
   if (it.k === 'basico') return Math.max(0, Math.ceil(it.cant / i.por) - (i.gratis ? 1 : 0))
+  if (it.k === 'custom') return (it.esp ?? 1) * it.cant
   return (i.espacios || 1) * it.cant
 }
 const precioItem = (it) => (it.gratis ? 0 : (itemInfo(it)?.precio || 0) * it.cant)
@@ -646,6 +658,8 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
         if (!equipoGratis.includes('Mochila')) equipoGratis.push('Mochila')
         else equipoSlots.push('Mochila')
       }
+    } else if (it.k === 'custom' && (it.esp ?? 1) === 0) {
+      equipoGratis.push(`${inf.nombre}${it.cant > 1 ? ` ×${it.cant}` : ''}`)
     } else if (it.k === 'basico' && inf.gratis && !equipoGratis.includes(inf.nombre)) {
       equipoGratis.push(inf.nombre)
       for (let k = 1; k < it.cant; k++) equipoSlots.push(inf.nombre)
@@ -658,6 +672,7 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
   }
   const retratoUrl = resolverRetrato(pj.imagen, D.cl?.imagen)
   const conjBonus = D.atributoConj ? D.m[D.atributoConj] + (pj.linaje === 'elfo' ? 1 : 0) + (D.bonos.conj || 0) : 0
+  const magicosPj = (pj.items || []).filter((it) => it.k === 'magico').map((it) => treasures.magic.find((m) => m.id === it.id)).filter(Boolean)
   const printData = {
     nombre: pj.nombre || 'Sin nombre',
     linaje: D.lin?.nombre || '',
@@ -685,9 +700,10 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
     espaciosMax: D.espacios,
     oro: oroRest == null ? {} : { mo: Math.floor(oroRest / 100), mp: Math.floor((oroRest % 100) / 10) || '', mc: (oroRest % 10) || '' },
     imagen: retratoUrl,
-    conjurosDetalle: D.atributoConj
-      ? conjurosDe(pj).map((s) => ({ nombre: s.nombre, meta: `${s.circulo}º · ${s.alcance} · ${s.duracion}`, desc: s.desc }))
-      : [],
+    conjurosDetalle: [
+      ...(D.atributoConj ? conjurosDe(pj).map((s) => ({ nombre: s.nombre, meta: `${s.circulo}º · ${s.alcance} · ${s.duracion}`, desc: s.desc })) : []),
+      ...magicosPj.map((m) => ({ nombre: `✨ ${m.nombre}`, meta: 'Objeto mágico', desc: [m.desc, ...m.rasgos].filter(Boolean).join('\n') })),
+    ],
     notas: pj.notas || '',
   }
 
@@ -851,6 +867,8 @@ function Hoja({ pj, set, D, subirNivel, lvlUpInfo, cerrarLvlUp, irPaso }) {
           {D.atributoConj && <><h3>Conjuros</h3>
             <p>Prueba de lanzamiento: d20 {sgn(conjBonus)} ({D.atributoConj.toUpperCase()}{pj.linaje === 'elfo' ? ', +1 elfo' : ''}{D.bonos.conj ? `, +${D.bonos.conj} talentos` : ''}) · CD 10 + círculo</p>
             {conjurosDe(pj).map((sp) => <details key={sp.id} open className="spell"><summary><b>{sp.nombre}</b> <span className="hint">· {sp.circulo}º · {sp.alcance} · {sp.duracion}</span></summary><p>{sp.desc}</p></details>)}</>}
+          {magicosPj.length > 0 && <><h3>Objetos mágicos</h3>
+            {magicosPj.map((m) => <details key={m.id} open className="spell"><summary><b>✨ {m.nombre}</b></summary><p>{m.desc}{'\n'}{m.rasgos.join('\n')}</p></details>)}</>}
           <h3>Notas</h3>
           <textarea className="notas noprint" rows="4" value={pj.notas || ''} onChange={(e) => set({ notas: e.target.value })} placeholder="Conjuros de pergamino, detalles de talentos, notas de campaña…" />
           {pj.notas && <p className="print-only">{pj.notas}</p>}
@@ -883,7 +901,21 @@ function armasEquipo(pj, D) {
 }
 
 function Equipo({ pj, set, D }) {
+  const [cNombre, setCNombre] = useState('')
+  const [cEsp, setCEsp] = useState(1)
+  const [mQuery, setMQuery] = useState('')
   const items = pj.items || []
+  const addCustom = (e) => {
+    e.preventDefault()
+    if (!cNombre.trim()) return
+    set({ items: [...items, { k: 'custom', id: uid(), nombre: cNombre.trim(), esp: cEsp, cant: 1, gratis: true }] })
+    setCNombre('')
+  }
+  const addMagico = (id) => {
+    if (!id) return
+    set({ items: [...items, { k: 'magico', id, cant: 1, gratis: true }] })
+  }
+  const magFiltrados = treasures.magic.filter((m) => !mQuery.trim() || m.nombre.toLowerCase().includes(mQuery.trim().toLowerCase()))
   const pAr = armasPermitidas[pj.clase], pAm = armadurasPermitidas[pj.clase]
   const armasOk = armas.filter((a) => !pAr || pAr.includes(a.id))
   const armadOk = armaduras.filter((a) => !pAm || pAm.includes(a.id) || (a.escudo && pj.clase !== 'ladron' && pj.clase !== 'mago'))
@@ -949,6 +981,26 @@ function Equipo({ pj, set, D }) {
       <table><thead><tr><th></th><th>Objeto</th><th>Precio</th></tr></thead><tbody>
         <tr><td><button className="btn ghost" disabled={pj.oro0 == null || kitIncursor.precio > oro} onClick={() => add('kit', 'kit')}>+</button></td><td><b>{kitIncursor.nombre}</b> <span className="hint">({kitIncursor.contenido.join(', ')}; 7 espacios)</span></td><td>{fmtPrecio(kitIncursor.precio)}</td></tr>
         {equipoBasico.map((e) => <tr key={e.id}><td><button className="btn ghost" disabled={pj.oro0 == null || e.precio > oro} onClick={() => add('basico', e.id)}>+</button></td><td>{e.nombre}{e.gratis ? ' (la primera no ocupa espacio)' : ''}</td><td>{fmtPrecio(e.precio)}</td></tr>)}</tbody></table>
+
+      <h3>Objeto personalizado (tesoro, botín, objeto de misión)</h3>
+      <form className="row" onSubmit={addCustom}>
+        <input value={cNombre} onChange={(e) => setCNombre(e.target.value)} placeholder="Ej: Llave oxidada, Rubí (60 mo)…" style={{ flex: 1, minWidth: 200 }} />
+        <select value={cEsp} onChange={(e) => setCEsp(+e.target.value)} style={{ width: 130 }}>
+          <option value={0}>0 espacios</option>
+          <option value={1}>1 espacio</option>
+          <option value={2}>2 espacios</option>
+        </select>
+        <button type="submit" className="btn ghost" disabled={!cNombre.trim()}>+ Agregar</button>
+      </form>
+
+      <h3>Objetos mágicos del manual ({treasures.magic.length})</h3>
+      <div className="row">
+        <input value={mQuery} onChange={(e) => setMQuery(e.target.value)} placeholder="Filtrar objeto mágico…" style={{ width: 220 }} />
+        <select value="" onChange={(e) => addMagico(e.target.value)} style={{ flex: 1, minWidth: 220 }}>
+          <option value="">— elegir objeto mágico para añadir —</option>
+          {magFiltrados.map((m) => <option key={m.id} value={m.id}>✨ {m.nombre}</option>)}
+        </select>
+      </div>
     </section>
   )
 }
