@@ -406,8 +406,10 @@ export function derivados(pj) {
   const maesBonus = maestrias.length ? 1 + Math.floor(nivel / 2) : 0
   const maesArma = maestrias.map((id) => armas.find((a) => a.id === id)?.nombre).filter(Boolean).join(', ')
   const penalArmadura = cuerpo?.id === 'malla' ? 'Cota de malla: desventaja en sigilo y natación.' : cuerpo?.id === 'placas' ? 'Placas metálicas: desventaja en sigilo, imposible nadar.' : ''
-  const tiene2M = items.some((it) => it.k === 'arma' && armas.find((a) => a.id === it.id)?.prop.includes('A dos manos'))
-  const avisoEscudo2M = !!escudo && tiene2M
+  const armasPj = items.filter((it) => it.k === 'arma').map((it) => armas.find((a) => a.id === it.id)).filter(Boolean)
+  const armas2M = [...new Set(armasPj.filter((a) => a.prop.includes('A dos manos')).map((a) => a.nombre))]
+  const tieneArma1M = armasPj.some((a) => !a.prop.includes('A dos manos'))
+  const avisoEscudo2M = !!escudo && armas2M.length > 0 && !tieneArma1M ? armas2M : []
   const usadosItems = items.reduce((s, it) => s + espaciosItem(it), 0)
   const gastado = items.reduce((s, it) => s + precioItem(it), 0)
   const oroRest = pj.oro0 == null ? 0 : Math.max(0, pj.oro0 - gastado)
@@ -1298,10 +1300,10 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
         <div className="stat"><label>CA</label><div className="val">{D.ca}</div></div>
         <div className="stat"><label>Espacios</label><div className="val">{D.espacios}</div></div>
       </div>
-      {(D.penalArmadura || D.avisoEscudo2M) && (
+      {(D.penalArmadura || D.avisoEscudo2M.length > 0) && (
         <p className="hint noprint" style={{ color: '#f2b86b', margin: '0 0 12px' }}>
           {D.penalArmadura && <>⚠ {D.penalArmadura} </>}
-          {D.avisoEscudo2M && <>🛡 Llevás un escudo equipado junto con un arma a dos manos (el escudo ocupa una mano al usarlo).</>}
+          {D.avisoEscudo2M.length > 0 && <>🛡 Llevás escudo equipado, pero {D.avisoEscudo2M.length === 1 ? 'tu única arma requiere' : 'todas tus armas requieren'} dos manos ({D.avisoEscudo2M.join(', ')}) — no podés usarlos a la vez.</>}
         </p>
       )}
       <div className="cols">
