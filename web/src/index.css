@@ -910,6 +910,25 @@ button,a,summary{touch-action:manipulation}
 .btn-top{position:fixed;left:16px;bottom:16px;z-index:55;width:44px;height:44px;border-radius:50%;background:#16141aee;border:1px solid var(--line);color:var(--accent);font-size:1.2rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 20px #000a;animation:rise .16s both}
 .btn-top:hover{border-color:var(--accent)}
 
+/* tirador táctil de armas y conjuros */
+.play-atqs{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.patq-btn,.patq-dual,.patq-plain{background:#110f14;border:1px solid #352e3f;padding:10px 12px;color:var(--text);font:inherit}
+.patq-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.patq-btn:hover,.patq-btn:active{border-color:var(--accent);background:#1b1721}
+.patq-btn b,.patq-name b{color:var(--accent)}
+.patq-meta{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.patq-dual{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.patq-name{display:inline-flex;align-items:baseline;gap:6px}
+.patq-name small{color:var(--muted)}
+.pspell-row{display:flex;align-items:stretch;gap:6px}
+.pspell-row .pspell{flex:1;min-width:0}
+.pspell-cast{flex-shrink:0;white-space:nowrap}
+.roll-dmg{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:#201812;border:1px solid #c9a24a66;color:#f5d896;font-size:.9rem}
+.roll-dmg small{color:var(--muted);font-size:.8rem}
+.roll-warn{margin:6px 0 0;color:#ff9e9e;font-size:.88rem;font-weight:700}
+.spell.lost{opacity:.55;border-color:#5a282e}
+.spell-cast-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
 @media(max-width:760px){
   .desk-only{display:none!important}
   .mob-only{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}

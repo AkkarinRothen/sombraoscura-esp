@@ -5,6 +5,7 @@ import spells from './spells.json'
 import treasures from './treasures.json'
 import PrintSheet from './PrintSheet'
 import { LOBBY_CONFIG } from './lobbyConfig'
+import { fmtMod, getHapticPref, rollAttack, rollD20, rollSpell, setHapticPref, splitDamageOptions, vibrate } from './dice'
 
 const STATS = [['fue', 'Fuerza'], ['des', 'Destreza'], ['con', 'Constitución'], ['int', 'Inteligencia'], ['sab', 'Sabiduría'], ['car', 'Carisma']]
 const KEY = 'sombraoscura_pj_v1'
@@ -1144,6 +1145,54 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   const [askPass, setAskPass] = useState(false)
   const [pass, setPass] = useState('')
   const [pubState, setPubState] = useState({ busy: false, ok: false, err: '' })
+  const [modoTirada, setModoTirada] = useState('norm')
+  const [rolls, setRolls] = useState([])
+  const [suerte, setSuerte] = useState(false)
+  const [gastados, setGastados] = useState([])
+  const [haptic, setHaptic] = useState(getHapticPref)
+  const rollRef = useRef(null)
+
+  const toggleHaptic = () => {
+    const next = !haptic
+    setHaptic(next)
+    setHapticPref(next)
+    if (next) vibrate('tap', true)
+  }
+
+  const pushRoll = (entry) => {
+    vibrate(entry.crit ? 'crit' : entry.fumble ? 'fumble' : 'tap', haptic)
+    setRolls((r) => [entry, ...r].slice(0, 5))
+    requestAnimationFrame(() => rollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
+  }
+
+  const tirarStat = (label, modNum) => {
+    const r = rollD20(modoTirada)
+    const total = r.usado + modNum
+    const sMod = fmtMod(modNum)
+    const detalle = r.d2 == null ? `d20 (${r.d1}) ${sMod}` : `2d20 (${r.d1}, ${r.d2} → ${r.usado}) ${sMod}`
+    pushRoll({ id: Date.now() + Math.random(), tipo: 'stat', label, modNum, total, detalle, crit: r.crit, fumble: r.fumble })
+  }
+
+  const tirarAtaque = (nombre, atqMod, dado) => {
+    pushRoll(rollAttack({ nombre, atqMod, dado, modo: modoTirada }))
+  }
+
+  const tirarConjuro = (sp) => {
+    pushRoll(rollSpell({ nombre: sp.nombre, circulo: sp.circulo || 1, bonus: conjBonus, clase: D.cl?.nombre || '', modo: modoTirada }))
+  }
+
+  const toggleGastado = (nombre) => {
+    setGastados((g) => (g.includes(nombre) ? g.filter((x) => x !== nombre) : [...g, nombre]))
+  }
+
+  const usarSuerte = () => {
+    if (!suerte || !rolls.length) return
+    const last = rolls[0]
+    setSuerte(false)
+    if (last.tipo === 'ataque') tirarAtaque(`${last.label} (🍀 Suerte)`, last.atqMod, last.dado)
+    else if (last.tipo === 'conjuro') pushRoll(rollSpell({ nombre: last.spellName, circulo: last.circulo, bonus: last.bonus, clase: last.clase, modo: modoTirada }))
+    else tirarStat(`${last.label} (🍀 Suerte)`, last.modNum)
+  }
 
   const scriptUrl = (() => {
     try { return JSON.parse(localStorage.getItem('sombraoscura_lobby_cfg_v1'))?.scriptUrl || LOBBY_CONFIG.scriptUrl } catch { return LOBBY_CONFIG.scriptUrl }
@@ -1312,9 +1361,67 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
           </div>
         )}
       </div>
-      <div className="stats">
-        {STATS.map(([k, n]) => <div key={k} className="stat"><label>{n}</label><div className="val">{pj.stats[k]}</div><div className="mod">{sgn(D.m[k])}</div></div>)}
+      <div className="roll-toolbar noprint">
+        <span className="hint">🎲 Tocá atributos, armas o conjuros para tirar:</span>
+        <div className="row" style={{ gap: 6 }}>
+          <div className="seg">
+            <button type="button" className={modoTirada === 'norm' ? 'on' : ''} onClick={() => setModoTirada('norm')}>Normal</button>
+            <button type="button" className={modoTirada === 'vent' ? 'on' : ''} onClick={() => setModoTirada('vent')}>Ventaja</button>
+            <button type="button" className={modoTirada === 'desv' ? 'on' : ''} onClick={() => setModoTirada('desv')}>Desventaja</button>
+          </div>
+          <button type="button" className={`btn ghost sm${suerte ? ' sel' : ''}`} onClick={() => setSuerte((s) => !s)} title="Activar o gastar Ficha de Suerte">
+            🍀 {suerte ? 'Suerte' : '—'}
+          </button>
+          <button type="button" className={`btn ghost sm${haptic ? ' sel' : ''}`} onClick={toggleHaptic} title="Vibración táctil al tirar dados">
+            {haptic ? '📳' : '🔕'}
+          </button>
+        </div>
       </div>
+      <div className="stats">
+        {STATS.map(([k, n]) => (
+          <button key={k} type="button" className="stat stat-btn" onClick={() => tirarStat(k.toUpperCase(), D.m[k])} title={`Tirar prueba de ${n} (${sgn(D.m[k])})`}>
+            <label>{n}</label>
+            <div className="val">{pj.stats[k]}</div>
+            <div className="mod">{sgn(D.m[k])}</div>
+          </button>
+        ))}
+      </div>
+      {rolls.length > 0 && (
+        <div ref={rollRef} className="roll-log noprint">
+          <div className={`roll-latest ${rolls[0].crit ? 'crit' : rolls[0].fumble ? 'fumble' : ''}`}>
+            <span><b>{rolls[0].label}:</b> {rolls[0].detalle} = </span>
+            <strong className="roll-total">{rolls[0].total}</strong>
+            {rolls[0].tipo === 'ataque' && rolls[0].dmg && (
+              <span className="roll-dmg">⚔ Daño: <b>{rolls[0].dmg.total}</b> <small>({rolls[0].dmg.detalle})</small></span>
+            )}
+            {rolls[0].tipo === 'conjuro' && (
+              <span className={`mstatus ${rolls[0].exito ? 'avail' : 'taken'}`}>
+                {rolls[0].exito ? `✓ ÉXITO (CD ${rolls[0].cd})` : `✕ FALLO (CD ${rolls[0].cd})`}
+              </span>
+            )}
+            {rolls[0].crit && <span className="tag">¡20 NATURAL!{rolls[0].tipo === 'ataque' ? ' (daño ×2)' : ''}</span>}
+            {rolls[0].fumble && <span className="mstatus taken">¡1 NATURAL!</span>}
+            {rolls[0].tipo === 'conjuro' && !rolls[0].exito && !gastados.includes(rolls[0].spellName) && (
+              <button type="button" className="btn ghost sm" onClick={() => toggleGastado(rolls[0].spellName)}>
+                ✕ Marcar perdido
+              </button>
+            )}
+            {suerte && (
+              <button type="button" className="btn ghost sm" onClick={usarSuerte} style={{ marginLeft: 'auto' }}>
+                🍀 Repetir con Suerte
+              </button>
+            )}
+          </div>
+          {rolls[0].aviso1 && <p className="roll-warn">{rolls[0].aviso1}</p>}
+          {rolls.length > 1 && (
+            <div className="roll-prev">
+              {rolls.slice(1).map((r) => (
+                <span key={r.id}>{r.label}: <b>{r.total}</b></span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       <div className="stats vitals">
         <div className="stat"><label>PG</label><div className="val">{pj.pg || '—'}</div></div>
         <div className="stat"><label>CA</label><div className="val">{D.ca}</div></div>
@@ -1347,13 +1454,49 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
             {!(pj.items || []).length && pj.clase !== 'ladron' && pj.clase !== 'sacerdote' && <li>—</li>}
           </ul>
           <p>Oro restante: {pj.oro0 == null ? '—' : fmtOro(Math.max(0, pj.oro0 - D.gastado))}</p>
-          {armasEquipo(pj, D).length > 0 && <><h3>Ataques</h3><table><thead><tr><th>Arma</th><th>Ataque</th><th>Daño</th></tr></thead><tbody>
-            {armasEquipo(pj, D).map((a, i) => <tr key={i}><td>{a.nombre}{a.maestra && ' ★'}</td><td>{a.atq}</td><td>{a.dado}{a.dmg}</td></tr>)}</tbody></table>
+          {armasEquipo(pj, D).length > 0 && <><h3>Ataques <span className="hint noprint">(tocá para tirar ataque + daño)</span></h3>
+            <div className="play-atqs noprint">
+              {armasEquipo(pj, D).map((a, i) => (
+                a.dados.length > 1 ? (
+                  <div key={i} className="patq-dual">
+                    <span className="patq-name"><b>{a.nombre}{a.maestra && ' ★'}</b> <small>{a.atq}</small></span>
+                    <div className="row" style={{ gap: 6 }}>
+                      {a.dados.map((dd, j) => (
+                        <button key={j} type="button" className="btn ghost sm" onClick={() => tirarAtaque(`${a.nombre} (${j === 0 ? '1M' : '2M'})`, a.atqNum, dd)}>
+                          🎲 {j === 0 ? '1M' : '2M'} ({dd})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <button key={i} type="button" className="patq-btn" onClick={() => tirarAtaque(a.nombre, a.atqNum, a.dados[0] || '')}>
+                    <span>⚔ <b>{a.nombre}{a.maestra && ' ★'}</b></span>
+                    <span className="patq-meta">{a.atq} · {a.dado}{a.dmg}</span>
+                  </button>
+                )
+              ))}
+            </div>
             {D.dadosFurtivo > 0 && <p className="hint"><b>Ataque furtivo (Nv. {D.nivel}):</b> +{D.dadosFurtivo} {D.dadosFurtivo === 1 ? 'dado' : 'dados'} de daño de arma contra criaturas desprevenidas.</p>}
           </>}
-          {D.atributoConj && <><h3>Conjuros</h3>
+          {D.atributoConj && <><h3>Conjuros {gastados.length > 0 && <button type="button" className="btn ghost sm noprint" style={{ marginLeft: 8 }} onClick={() => setGastados([])}>🏕 Recuperar todos</button>}</h3>
             <p>Prueba de lanzamiento: d20 {sgn(conjBonus)} ({D.atributoConj.toUpperCase()}{D.agudezaEf === 'conjuros' ? ', +1 elfo' : ''}{D.bonos.conj ? `, +${D.bonos.conj} talentos` : ''}) · CD 10 + círculo</p>
-            {conjurosDe(pj).map((sp) => <details key={sp.id} open className="spell"><summary><b>{sp.nombre}</b> <span className="hint">· {sp.circulo}º · {sp.alcance} · {sp.duracion}</span></summary><p>{sp.desc}</p></details>)}</>}
+            {conjurosDe(pj).map((sp) => {
+              const lost = gastados.includes(sp.nombre)
+              return (
+                <details key={sp.id} open className={`spell${lost ? ' lost' : ''}`}>
+                  <summary className="spell-cast-sum">
+                    <span><b>{lost ? '✕ ' : ''}{sp.nombre}</b> <span className="hint">· {sp.circulo}º · {sp.alcance} · {sp.duracion}</span></span>
+                    <span className="row noprint" style={{ gap: 6 }} onClick={(e) => e.stopPropagation()}>
+                      <button type="button" className="btn ghost sm" disabled={lost} onClick={() => tirarConjuro(sp)}>🎲 CD {10 + sp.circulo}</button>
+                      <button type="button" className="btn ghost sm" onClick={() => toggleGastado(sp.nombre)} title={lost ? 'Recuperar conjuro' : 'Marcar como perdido'}>
+                        {lost ? '↺' : '✕'}
+                      </button>
+                    </span>
+                  </summary>
+                  <p>{sp.desc}</p>
+                </details>
+              )
+            })}</>}
           {magicosPj.length > 0 && <><h3>Objetos mágicos</h3>
             {magicosPj.map((m) => <details key={m.id} open className="spell"><summary><b>✨ {m.nombre}</b></summary><p>{m.desc}{'\n'}{m.rasgos.join('\n')}</p></details>)}</>}
           <h3>Notas</h3>
@@ -1380,10 +1523,13 @@ function armasEquipo(pj, D) {
     const sutil = a.prop.includes('Sutil')
     const mm = sutil ? Math.max(D.m.fue, D.m.des) : D.m.fue
     const partes = []
-    if (melee) partes.push(`CC ${sgn(mm + semi + bAtq + mB)}`)
-    if (dist) partes.push(`Dist ${sgn((a.tipo === 'AD' ? D.m.des : D.m.fue) + elfoDist + bAtq + mB)}`)
+    const meleeNum = mm + semi + bAtq + mB
+    const distNum = (a.tipo === 'AD' ? D.m.des : D.m.fue) + elfoDist + bAtq + mB
+    if (melee) partes.push(`CC ${sgn(meleeNum)}`)
+    if (dist) partes.push(`Dist ${sgn(distNum)}`)
     const dm = (melee ? semi : 0) + mB
-    return { ...a, maestra, atq: partes.join(' / '), dmg: dm ? ` ${sgn(dm)}` : '' }
+    const dmgStr = dm ? ` ${sgn(dm)}` : ''
+    return { ...a, maestra, atq: partes.join(' / '), atqNum: melee ? meleeNum : distNum, dmg: dmgStr, dados: splitDamageOptions(`${a.dado}${dmgStr}`) }
   })
 }
 

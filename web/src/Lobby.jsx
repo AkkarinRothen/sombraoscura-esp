@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
 import spells from './spells.json'
 import { clases, dadoVida, mod as calcMod } from './data'
+import { getHapticPref, parseAttackEntry, rollAttack, rollD20, rollSpell, setHapticPref, vibrate } from './dice'
 
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
@@ -875,12 +876,27 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
   const jug = String(p.jugador || '').trim()
   const [modoTirada, setModoTirada] = useState('norm') // 'norm' | 'vent' | 'desv'
   const [rolls, setRolls] = useState([])
+  const [haptic, setHaptic] = useState(getHapticPref)
+  const rollRef = useRef(null)
   const [play, setPlay] = useState(() => {
     try {
       const all = JSON.parse(localStorage.getItem(PLAY_KEY)) || {}
       return all[p.nombre] || { suerte: false, gastados: [] }
     } catch { return { suerte: false, gastados: [] } }
   })
+
+  const toggleHaptic = () => {
+    const next = !haptic
+    setHaptic(next)
+    setHapticPref(next)
+    if (next) vibrate('tap', true)
+  }
+
+  const pushRoll = (entry) => {
+    vibrate(entry.crit ? 'crit' : entry.fumble ? 'fumble' : 'tap', haptic)
+    setRolls((r) => [entry, ...r].slice(0, 5))
+    requestAnimationFrame(() => rollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
+  }
 
   const savePlay = (next) => {
     setPlay(next)
@@ -893,28 +909,43 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
 
   const tirarStat = (label, rawStat) => {
     const mod = parseStat(rawStat).num
-    const d1 = 1 + Math.floor(Math.random() * 20)
-    const d2 = modoTirada === 'norm' ? null : 1 + Math.floor(Math.random() * 20)
-    const usado = modoTirada === 'vent' ? Math.max(d1, d2) : modoTirada === 'desv' ? Math.min(d1, d2) : d1
-    const total = usado + mod
-    const sMod = mod >= 0 ? `+${mod}` : `${mod}`
-    const detalle = d2 == null ? `d20 (${d1}) ${sMod}` : `2d20 (${d1}, ${d2} → ${usado}) ${sMod}`
-    setRolls((r) => [{
+    const r = rollD20(modoTirada)
+    const total = r.usado + mod
+    const sMod = fmtMod(mod)
+    const detalle = r.d2 == null ? `d20 (${r.d1}) ${sMod}` : `2d20 (${r.d1}, ${r.d2} → ${r.usado}) ${sMod}`
+    pushRoll({
       id: Date.now() + Math.random(),
+      tipo: 'stat',
       label,
       modStr: rawStat,
       total,
       detalle,
-      crit: usado === 20,
-      fumble: usado === 1,
-    }, ...r].slice(0, 5))
+      crit: r.crit,
+      fumble: r.fumble,
+    })
+  }
+
+  const tirarAtaque = (nombre, atqMod, dado) => {
+    pushRoll(rollAttack({ nombre, atqMod, dado, modo: modoTirada }))
+  }
+
+  const conjBonus = /sacerdote/i.test(p.clase || '')
+    ? parseStat(p.sab).num
+    : /mago/i.test(p.clase || '')
+      ? parseStat(p.int).num
+      : Math.max(parseStat(p.int).num, parseStat(p.sab).num)
+
+  const tirarConjuro = (sp) => {
+    pushRoll(rollSpell({ nombre: sp.nombre, circulo: sp.circulo || 1, bonus: conjBonus, clase: p.clase || '', modo: modoTirada }))
   }
 
   const usarSuerte = () => {
     if (!play.suerte || !rolls.length) return
     const last = rolls[0]
     savePlay({ ...play, suerte: false })
-    tirarStat(`${last.label} (🍀 Suerte)`, last.modStr)
+    if (last.tipo === 'ataque') tirarAtaque(`${last.label} (🍀 Suerte)`, last.atqMod, last.dado)
+    else if (last.tipo === 'conjuro') pushRoll(rollSpell({ nombre: last.spellName, circulo: last.circulo, bonus: last.bonus, clase: last.clase, modo: modoTirada }))
+    else tirarStat(`${last.label} (🍀 Suerte)`, last.modStr)
   }
 
   const toggleConjuro = (nombre) => {
@@ -937,10 +968,11 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
     const found = spells.find((sp) => norm(sp.nombre) === norm(name))
     if (found) {
       const c = found.circulos[norm(p.clase)] || Object.values(found.circulos)[0]
-      return { nombre: found.nombre, meta: `${c}º · ${found.alcance} · ${found.duracion}`, desc: found.desc }
+      return { nombre: found.nombre, circulo: c || 1, meta: `${c}º · ${found.alcance} · ${found.duracion}`, desc: found.desc }
     }
-    return { nombre: name, meta: '', desc: '' }
+    return { nombre: name, circulo: 1, meta: '', desc: '' }
   })
+  const ataquesLista = String(p.ataques || '').split(/\s*[·\n]\s*/).map((s) => parseAttackEntry(s)).filter(Boolean)
   const oroStr = String(p.oro || '')
   const oroObj = {
     mo: oroStr.match(/(\d+)\s*mo/i)?.[1] || (/^\d+$/.test(oroStr.trim()) ? oroStr.trim() : ''),
@@ -1009,11 +1041,16 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
         </div>
 
         <div className="roll-toolbar noprint">
-          <span className="hint">🎲 Tocá una característica para tirar 1d20 + mod:</span>
-          <div className="seg">
-            <button type="button" className={modoTirada === 'norm' ? 'on' : ''} onClick={() => setModoTirada('norm')}>Normal</button>
-            <button type="button" className={modoTirada === 'vent' ? 'on' : ''} onClick={() => setModoTirada('vent')}>Ventaja</button>
-            <button type="button" className={modoTirada === 'desv' ? 'on' : ''} onClick={() => setModoTirada('desv')}>Desventaja</button>
+          <span className="hint">🎲 Tocá atributos, armas o conjuros para tirar:</span>
+          <div className="row" style={{ gap: 6 }}>
+            <div className="seg">
+              <button type="button" className={modoTirada === 'norm' ? 'on' : ''} onClick={() => setModoTirada('norm')}>Normal</button>
+              <button type="button" className={modoTirada === 'vent' ? 'on' : ''} onClick={() => setModoTirada('vent')}>Ventaja</button>
+              <button type="button" className={modoTirada === 'desv' ? 'on' : ''} onClick={() => setModoTirada('desv')}>Desventaja</button>
+            </div>
+            <button type="button" className={`btn ghost sm${haptic ? ' sel' : ''}`} onClick={toggleHaptic} title="Vibración táctil al tirar dados">
+              {haptic ? '📳' : '🔕'}
+            </button>
           </div>
         </div>
 
@@ -1031,18 +1068,32 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
         </div>
 
         {rolls.length > 0 && (
-          <div className="roll-log noprint">
+          <div ref={rollRef} className="roll-log noprint">
             <div className={`roll-latest ${rolls[0].crit ? 'crit' : rolls[0].fumble ? 'fumble' : ''}`}>
               <span><b>{rolls[0].label}:</b> {rolls[0].detalle} = </span>
               <strong className="roll-total">{rolls[0].total}</strong>
-              {rolls[0].crit && <span className="tag">¡20 NATURAL!</span>}
+              {rolls[0].tipo === 'ataque' && rolls[0].dmg && (
+                <span className="roll-dmg">⚔ Daño: <b>{rolls[0].dmg.total}</b> <small>({rolls[0].dmg.detalle})</small></span>
+              )}
+              {rolls[0].tipo === 'conjuro' && (
+                <span className={`mstatus ${rolls[0].exito ? 'avail' : 'taken'}`}>
+                  {rolls[0].exito ? `✓ ÉXITO (CD ${rolls[0].cd})` : `✕ FALLO (CD ${rolls[0].cd})`}
+                </span>
+              )}
+              {rolls[0].crit && <span className="tag">¡20 NATURAL!{rolls[0].tipo === 'ataque' ? ' (daño ×2)' : ''}</span>}
               {rolls[0].fumble && <span className="mstatus taken">¡1 NATURAL!</span>}
+              {rolls[0].tipo === 'conjuro' && !rolls[0].exito && !(play.gastados || []).includes(rolls[0].spellName) && (
+                <button type="button" className="btn ghost sm" onClick={() => toggleConjuro(rolls[0].spellName)}>
+                  ✕ Marcar perdido
+                </button>
+              )}
               {play.suerte && (
                 <button type="button" className="btn ghost sm" onClick={usarSuerte} style={{ marginLeft: 'auto' }}>
                   🍀 Repetir con Suerte
                 </button>
               )}
             </div>
+            {rolls[0].aviso1 && <p className="roll-warn">{rolls[0].aviso1}</p>}
             {rolls.length > 1 && (
               <div className="roll-prev">
                 {rolls.slice(1).map((r) => (
@@ -1081,24 +1132,61 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
           <div>
             <h3>Rasgos y Talentos</h3>
             <p>{p.rasgo || '—'}</p>
-            {p.ataques && <><h3>Ataques</h3><p>{p.ataques}</p></>}
+            {ataquesLista.length > 0 && (
+              <>
+                <h3>Ataques <span className="hint">(tocá para tirar ataque + daño)</span></h3>
+                <div className="play-atqs noprint">
+                  {ataquesLista.map((a, i) => (
+                    a.atqMod === null ? (
+                      <div key={i} className="patq-plain">{a.raw}</div>
+                    ) : a.dados.length > 1 ? (
+                      <div key={i} className="patq-dual">
+                        <span className="patq-name"><b>{a.nombre}</b> <small>{fmtMod(a.atqMod)}</small></span>
+                        <div className="row" style={{ gap: 6 }}>
+                          {a.dados.map((dd, j) => (
+                            <button key={j} type="button" className="btn ghost sm" onClick={() => tirarAtaque(`${a.nombre} (${j === 0 ? '1M' : '2M'})`, a.atqMod, dd)}>
+                              🎲 {j === 0 ? '1M' : '2M'} ({dd})
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <button key={i} type="button" className="patq-btn" onClick={() => tirarAtaque(a.nombre, a.atqMod, a.dados[0] || '')}>
+                        <span>⚔ <b>{a.nombre}</b></span>
+                        <span className="patq-meta">{fmtMod(a.atqMod)}{a.dados[0] ? ` · ${a.dados[0]}` : ''}</span>
+                      </button>
+                    )
+                  ))}
+                </div>
+              </>
+            )}
             {conjurosDetalle.length > 0 && (
               <>
-                <h3>Conjuros <span className="hint">(tocá para marcar perdido hasta descanso)</span></h3>
+                <h3>Conjuros <span className="hint">(🎲 lanzar d20 {fmtMod(conjBonus)} · tocá el nombre para marcar perdido)</span></h3>
                 <div className="play-spells">
                   {conjurosDetalle.map((sp) => {
                     const lost = (play.gastados || []).includes(sp.nombre)
                     return (
-                      <button
-                        key={sp.nombre}
-                        type="button"
-                        className={`pspell${lost ? ' lost' : ''}`}
-                        onClick={() => toggleConjuro(sp.nombre)}
-                        title={sp.desc || 'Marcar como perdido o disponible'}
-                      >
-                        <span>{lost ? '✕' : '✦'} <b>{sp.nombre}</b></span>
-                        {sp.meta && <small>{sp.meta}</small>}
-                      </button>
+                      <div key={sp.nombre} className={`pspell-row${lost ? ' lost' : ''}`}>
+                        <button
+                          type="button"
+                          className={`pspell${lost ? ' lost' : ''}`}
+                          onClick={() => toggleConjuro(sp.nombre)}
+                          title={sp.desc || 'Marcar como perdido o disponible'}
+                        >
+                          <span>{lost ? '✕' : '✦'} <b>{sp.nombre}</b></span>
+                          {sp.meta && <small>{sp.meta}</small>}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn ghost sm pspell-cast noprint"
+                          disabled={lost}
+                          onClick={() => tirarConjuro(sp)}
+                          title={`Lanzar ${sp.nombre} (CD ${10 + (sp.circulo || 1)})`}
+                        >
+                          🎲 CD {10 + (sp.circulo || 1)}
+                        </button>
+                      </div>
                     )
                   })}
                 </div>
