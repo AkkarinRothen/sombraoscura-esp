@@ -6,9 +6,9 @@ const HOUR = 60 * 60 * 1000
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY))
-    if (s && typeof s.rem === 'number') return { open: false, muted: false, ...s }
+    if (s && typeof s.rem === 'number') return { open: false, muted: false, keepAwake: true, ...s }
   } catch {}
-  return { running: false, rem: HOUR, endAt: null, open: false, muted: false }
+  return { running: false, rem: HOUR, endAt: null, open: false, muted: false, keepAwake: true }
 }
 
 function beep(kind) {
@@ -49,13 +49,54 @@ function fmt(ms) {
 export default function TorchTimer() {
   const [st, setSt] = useState(load)
   const [now, setNow] = useState(Date.now)
+  const [wakeActive, setWakeActive] = useState(false)
   const warnedRef = useRef({ five: false, zero: false })
+  const wakeRef = useRef(null)
+  const canWake = typeof navigator !== 'undefined' && 'wakeLock' in navigator
 
   const left = st.running && st.endAt ? Math.max(0, st.endAt - now) : st.rem
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify({ running: st.running, rem: st.rem, endAt: st.endAt, muted: st.muted }))
-  }, [st.running, st.rem, st.endAt, st.muted])
+    localStorage.setItem(KEY, JSON.stringify({ running: st.running, rem: st.rem, endAt: st.endAt, muted: st.muted, keepAwake: st.keepAwake }))
+  }, [st.running, st.rem, st.endAt, st.muted, st.keepAwake])
+
+  useEffect(() => {
+    if (!canWake) return
+    let cancelled = false
+    const acquire = async () => {
+      if (!st.running || !st.keepAwake || document.visibilityState !== 'visible') return
+      try {
+        const sentinel = await navigator.wakeLock.request('screen')
+        if (cancelled) { sentinel.release().catch(() => {}); return }
+        wakeRef.current = sentinel
+        setWakeActive(true)
+        sentinel.addEventListener('release', () => {
+          if (wakeRef.current === sentinel) wakeRef.current = null
+          setWakeActive(false)
+        })
+      } catch {
+        setWakeActive(false)
+      }
+    }
+    const release = () => {
+      if (wakeRef.current) {
+        wakeRef.current.release().catch(() => {})
+        wakeRef.current = null
+      }
+      setWakeActive(false)
+    }
+    if (st.running && st.keepAwake) acquire()
+    else release()
+    const onVis = () => {
+      if (document.visibilityState === 'visible' && st.running && st.keepAwake) acquire()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      cancelled = true
+      document.removeEventListener('visibilitychange', onVis)
+      release()
+    }
+  }, [st.running, st.keepAwake, canWake])
 
   useEffect(() => {
     if (!st.running) return
@@ -130,7 +171,7 @@ export default function TorchTimer() {
               : state === 'low'
                 ? 'La llama parpadea… queda poca luz.'
                 : st.running
-                  ? 'Ardiendo en tiempo real'
+                  ? `Ardiendo en tiempo real${wakeActive ? ' · ☀ pantalla activa' : ''}`
                   : 'En pausa'}
           </div>
 
@@ -145,6 +186,16 @@ export default function TorchTimer() {
             <button type="button" className="btn ghost" onClick={() => shift(5)}>+5m</button>
             <button type="button" className="btn ghost" onClick={rollTravel} title="Tirar tiempo restante (regla de viaje)">🎲 1d6×10m</button>
           </div>
+          {canWake && (
+            <button
+              type="button"
+              className={`btn ghost sm torch-wake${st.keepAwake ? ' on' : ''}`}
+              onClick={() => setSt((x) => ({ ...x, keepAwake: !x.keepAwake }))}
+              title="Evita que se apague la pantalla del celular mientras la antorcha está corriendo"
+            >
+              {st.keepAwake ? '☀ Mantener pantalla encendida: Sí' : '🌙 Mantener pantalla encendida: No'}
+            </button>
+          )}
         </div>
       )}
 

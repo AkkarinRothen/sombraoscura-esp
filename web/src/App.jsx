@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { HashRouter, Routes, Route, Link, NavLink, useLocation, useParams, Navigate } from 'react-router-dom'
 import { clases, linajes } from './data'
 import Creator from './Creator'
@@ -22,17 +23,21 @@ const COMPENDIO = [
 ]
 
 function Layout({ children }) {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [compOpen, setCompOpen] = useState(false)
   const [dropOpen, setDropOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [installEvt, setInstallEvt] = useState(null)
+  const [iosGuide, setIosGuide] = useState(false)
   const [swWaiting, setSwWaiting] = useState(null)
   const dropRef = useRef(null)
   const { pathname } = useLocation()
   const enCompendio = COMPENDIO.some(([p]) => pathname.startsWith(p))
+  const isStandalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator?.standalone === true)
+  const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent)
+  const puedeInstalar = !isStandalone && (!!installEvt || isIos)
 
   useEffect(() => {
-    setMenuOpen(false)
+    setCompOpen(false)
     setDropOpen(false)
   }, [pathname])
 
@@ -105,10 +110,14 @@ function Layout({ children }) {
   }, [])
 
   const instalarApp = async () => {
-    if (!installEvt) return
-    installEvt.prompt()
-    try { await installEvt.userChoice } catch {}
-    setInstallEvt(null)
+    setCompOpen(false)
+    if (installEvt) {
+      installEvt.prompt()
+      try { await installEvt.userChoice } catch {}
+      setInstallEvt(null)
+    } else if (isIos) {
+      setIosGuide(true)
+    }
   }
 
   const actualizarApp = () => {
@@ -150,58 +159,88 @@ function Layout({ children }) {
             🔍 <kbd>Ctrl K</kbd>
           </button>
         </nav>
-
-        <div className="nav-mob-actions">
-          <button
-            type="button"
-            className="nav-search-mob"
-            aria-label="Buscar en el compendio"
-            onClick={() => setSearchOpen(true)}
-          >
-            🔍
-          </button>
-          <button
-            type="button"
-            className="nav-burger"
-            aria-label="Abrir menú"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            {menuOpen ? '✕' : '☰ Menú'}
-          </button>
-        </div>
       </header>
-
-      {menuOpen && (
-        <nav className="nav-mob" aria-label="Menú móvil">
-          <div className="nav-mob-main">
-            <NavLink to="/" end>⚔ Mesa</NavLink>
-            <NavLink to="/creador">✍ Creador</NavLink>
-            <NavLink to="/mj">🎲 MJ</NavLink>
-          </div>
-          <span className="nav-mob-lbl">Compendio</span>
-          <div className="nav-mob-grid">
-            {COMPENDIO.map(([to, lbl]) => <NavLink key={to} to={to}>{lbl}</NavLink>)}
-          </div>
-          {installEvt && (
-            <button type="button" className="btn sm" style={{ width: '100%', marginTop: 12 }} onClick={instalarApp}>
-              📲 Instalar app en el celular
-            </button>
-          )}
-        </nav>
-      )}
 
       <main>{children}</main>
       <footer>
         Proyecto de fans basado en el manual «Sombraoscura 0.6b». Ilustraciones © sus autores.
-        {installEvt && (
+        {puedeInstalar && (
           <button type="button" className="btn ghost sm" style={{ marginLeft: 12 }} onClick={instalarApp}>
             📲 Instalar app
           </button>
         )}
       </footer>
+
+      {compOpen && (
+        <div className="comp-sheet-back noprint" onClick={() => setCompOpen(false)}>
+          <nav className="comp-sheet" aria-label="Compendio" onClick={(e) => e.stopPropagation()}>
+            <div className="comp-sheet-head">
+              <b>📖 Compendio</b>
+              <button type="button" className="btn ghost sm" onClick={() => setCompOpen(false)} aria-label="Cerrar compendio">✕</button>
+            </div>
+            <div className="nav-mob-grid">
+              {COMPENDIO.map(([to, lbl]) => <NavLink key={to} to={to}>{lbl}</NavLink>)}
+            </div>
+            {puedeInstalar && (
+              <button type="button" className="btn sm" style={{ width: '100%', marginTop: 12 }} onClick={instalarApp}>
+                📲 Instalar app en el celular
+              </button>
+            )}
+          </nav>
+        </div>
+      )}
+
+      <nav className="bnav noprint" aria-label="Navegación inferior">
+        <NavLink to="/" end className="bnav-item">
+          <span aria-hidden="true">⚔</span>
+          <span>Mesa</span>
+        </NavLink>
+        <button
+          type="button"
+          className={`bnav-item${enCompendio || compOpen ? ' active' : ''}`}
+          onClick={() => setCompOpen((v) => !v)}
+          aria-expanded={compOpen}
+        >
+          <span aria-hidden="true">📖</span>
+          <span>Compendio</span>
+        </button>
+        <button
+          type="button"
+          className={`bnav-item${searchOpen ? ' active' : ''}`}
+          onClick={() => { setCompOpen(false); setSearchOpen(true) }}
+        >
+          <span aria-hidden="true">🔍</span>
+          <span>Buscar</span>
+        </button>
+        <NavLink to="/creador" className="bnav-item">
+          <span aria-hidden="true">✍</span>
+          <span>Creador</span>
+        </NavLink>
+        <NavLink to="/mj" className="bnav-item">
+          <span aria-hidden="true">🎲</span>
+          <span>MJ</span>
+        </NavLink>
+      </nav>
+
       <TorchTimer />
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {iosGuide && createPortal(
+        <div className="gs-back" role="dialog" aria-modal="true" aria-label="Instalar Sombraoscura en iPhone" onClick={() => setIosGuide(false)}>
+          <div className="ios-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="comp-sheet-head">
+              <b>📲 Instalar en iPhone / iPad</b>
+              <button type="button" className="btn ghost sm" onClick={() => setIosGuide(false)} aria-label="Cerrar">✕</button>
+            </div>
+            <p className="hint" style={{ margin: '6px 0 12px' }}>Safari no muestra el botón automático, pero se instala en 2 pasos y funciona sin internet:</p>
+            <ol className="ios-steps">
+              <li>Tocá el botón <b>Compartir</b> (<b>⎋</b>, cuadrado con flecha hacia arriba) en la barra inferior de Safari.</li>
+              <li>Deslizá hacia abajo y elegí <b>«Agregar a inicio»</b> (<b>＋</b>), luego tocá <b>Agregar</b>.</li>
+            </ol>
+            <button type="button" className="btn sm" style={{ width: '100%', marginTop: 12 }} onClick={() => setIosGuide(false)}>¡Entendido!</button>
+          </div>
+        </div>,
+        document.body
+      )}
       {swWaiting && (
         <div className="pwa-toast noprint" role="status">
           <span>✨ Nueva versión disponible</span>
