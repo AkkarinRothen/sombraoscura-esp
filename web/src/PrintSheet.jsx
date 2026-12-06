@@ -78,7 +78,7 @@ export default function PrintSheet({ data }) {
 
         <div className="sd-box sd-dark-box sd-attacks">
           <div className="sd-bar">ATAQUES</div>
-          <div className="sd-box-body">
+          <div className={`sd-box-body sd-atq-body${ataques.length > 5 ? ' compact' : ''}`}>
             {ataques.map((a, i) => <p key={i}>{a}</p>)}
           </div>
         </div>
@@ -134,7 +134,7 @@ export default function PrintSheet({ data }) {
       <div className="sd-col-right">
         <div className="sd-box sd-dark-box sd-talents">
           <div className="sd-bar">TALENTOS / CONJUROS</div>
-          <div className={`sd-box-body sd-tal-body${talentos.filter(Boolean).length > 8 ? ' compact' : ''}`}>
+          <div className={`sd-box-body sd-tal-body${talentos.filter(Boolean).length > 8 ? ' dense' : talentos.filter(Boolean).length > 4 ? ' med' : ''}`}>
             {talentos.filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}
           </div>
         </div>
