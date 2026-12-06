@@ -48,7 +48,58 @@ function cargarLista() {
   try { const a = JSON.parse(localStorage.getItem(ROSTER_KEY)); return Array.isArray(a) ? a : [] } catch { return [] }
 }
 
+const EQUIPO_NV0 = [
+  { k: 'basico', id: 'abrojos' },
+  { k: 'basico', id: 'aceite' },
+  { k: 'basico', id: 'antorcha' },
+  { k: 'custom', nombre: 'Arco corto y 5 flechas', esp: 1 },
+  { k: 'basico', id: 'clavos' },
+  { k: 'basico', id: 'cuerda' },
+  { k: 'arma', id: 'daga' },
+  { k: 'basico', id: 'gancho' },
+  { k: 'arma', id: 'garrote' },
+  { k: 'basico', id: 'palanca' },
+  { k: 'basico', id: 'pedernal' },
+  { k: 'basico', id: 'pertiga' },
+]
+
+function generarNivel0() {
+  let stats
+  do { stats = Object.fromEntries(STATS.map(([k]) => [k, rollStat()])) } while (Math.max(...Object.values(stats)) <= 14)
+  const m = Object.fromEntries(STATS.map(([k]) => [k, mod(stats[k])]))
+  const rLin = d(12)
+  const linaje = rLin <= 4 ? 'humano' : rLin <= 6 ? 'elfo' : rLin <= 8 ? 'enano' : rLin <= 10 ? 'mediano' : rLin === 11 ? 'semiorco' : 'goblin'
+  const nombre = pick(nombres[linaje])
+  const trasfondo = pick(trasfondos).nombre
+  const alineamiento = pick(alineamientos).nombre
+  const enano = linaje === 'enano'
+  const pg = Math.max(1, 1 + m.con) + (enano ? 2 : 0)
+  const cantObj = d(4)
+  const items = []
+  for (let i = 0; i < cantObj; i++) {
+    const it = pick(EQUIPO_NV0)
+    if (it.k === 'custom') items.push({ k: 'custom', id: uid(), nombre: it.nombre, esp: 1, cant: 1, gratis: true })
+    else {
+      const ex = items.find((x) => x.k === it.k && x.id === it.id)
+      if (ex) ex.cant += 1
+      else items.push({ k: it.k, id: it.id, cant: 1, gratis: true })
+    }
+  }
+  const ya = new Set(idiomasBase[linaje] || [])
+  const idiomas = linaje === 'humano' ? [pick(idiomasPopulares.filter((o) => !ya.has(o)))] : []
+  return {
+    ...nuevo(),
+    paso: 6,
+    modo: 'dados',
+    stats, tirados: true,
+    linaje, clase: '', nombre, trasfondo, alineamiento, deidad: '',
+    nivel: 0, pg, pgHist: [], pgLog: `Nivel 0: 1 ${sgn(m.con)} CON${enano ? ' +2 enano' : ''} = ${pg} · ${cantObj} objeto${cantObj > 1 ? 's' : ''} (1d4)`,
+    talentos: [], idiomas, oro0: 0, items, conjuros: [],
+  }
+}
+
 function generarAzar(nivel = 1) {
+  if (nivel === 0) return generarNivel0()
   // 3d6 en orden (re-tira automáticamente si ningún valor supera 14, como el manual)
   let stats
   do { stats = Object.fromEntries(STATS.map(([k]) => [k, rollStat()])) } while (Math.max(...Object.values(stats)) <= 14)
@@ -211,10 +262,11 @@ const precioItem = (it) => (it.gratis ? 0 : (itemInfo(it)?.precio || 0) * it.can
 export function derivados(pj) {
   const m = Object.fromEntries(STATS.map(([k]) => [k, mod(pj.stats[k])]))
   const cl = clases.find((c) => c.id === pj.clase)
-  const nivel = pj.nivel || 1
-  const nTal = Math.ceil(nivel / 2) + (pj.linaje === 'humano' ? 1 : 0)
-  const conocidos = cl?.conjuros ? cl.conjuros.filas[nivel - 1].slice(1).map((x) => (x === '-' ? 0 : x)) : [0, 0, 0, 0, 0]
-  const atributoConj = pj.clase === 'mago' ? 'int' : pj.clase === 'sacerdote' ? 'sab' : null
+  const nivel = pj.nivel ?? 1
+  const esNv0 = nivel === 0 || !pj.clase
+  const nTal = esNv0 ? 0 : Math.ceil(nivel / 2) + (pj.linaje === 'humano' ? 1 : 0)
+  const conocidos = !esNv0 && cl?.conjuros ? cl.conjuros.filas[nivel - 1].slice(1).map((x) => (x === '-' ? 0 : x)) : [0, 0, 0, 0, 0]
+  const atributoConj = esNv0 ? null : pj.clase === 'mago' ? 'int' : pj.clase === 'sacerdote' ? 'sab' : null
   const items = pj.items || []
   const arm = items.map((it) => ({ it, a: armaduras.find((x) => x.id === it.id) })).filter((x) => x.it.k === 'armadura' && x.it.eq && x.a)
   const cuerpo = arm.find((x) => !x.a.escudo)?.a
@@ -226,9 +278,9 @@ export function derivados(pj) {
   const usados = items.reduce((s, it) => s + espaciosItem(it), 0)
   const gastado = items.reduce((s, it) => s + precioItem(it), 0)
   return {
-    m, cl, nTal, nivel, conocidos, atributoConj, usados, gastado, ca, bonos, maesBonus, maesArma,
+    m, cl, nTal, nivel, esNv0, conocidos, atributoConj, usados, gastado, ca, bonos, maesBonus, maesArma,
     espacios: Math.max(10, pj.stats.fue) + (pj.clase === 'guerrero' ? Math.max(0, m.con) : 0),
-    titulo: pj.clase && pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nivel) : '',
+    titulo: esNv0 ? 'Campesino' : (pj.clase && pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nivel) : ''),
     lin: linajes.find((l) => l.id === pj.linaje),
   }
 }
@@ -260,6 +312,11 @@ export default function Creator() {
       })
     }
     return { talentos: pj.talentos.slice(0, nT), conjuros: conj }
+  }
+
+  const ascenderNivel1 = () => {
+    set({ nivel: 1, paso: 2, pg: 0, pgHist: [], pgLog: '' })
+    flash('⚔ ¡Sobreviviste al embudo! Elegí tu clase para ascender a Nivel 1')
   }
 
   const subirNivel = () => {
@@ -373,7 +430,7 @@ export default function Creator() {
   const actual = pasos[paso]
   const tieneMax = Math.max(...Object.values(pj.stats)) > 14
   const puede = [
-    pj.modo === 'manual' || pj.tirados, !!pj.linaje, !!pj.clase,
+    pj.modo === 'manual' || pj.tirados, !!pj.linaje, !!pj.clase || D.nivel === 0,
     !!(pj.trasfondo && pj.alineamiento && (pj.clase !== 'sacerdote' || pj.deidad)),
     true, true, true, true,
   ]
@@ -390,9 +447,10 @@ export default function Creator() {
               onChange={(e) => set({ nivel: +e.target.value })}
               style={{ width: 88 }}
             >
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>Nv. {n}</option>)}
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>Nv. {n}</option>)}
             </select>
             <button className="btn" onClick={() => setPj(generarAzar(D.nivel))}>⚡ Generar PJ al azar</button>
+            <button className="btn ghost" onClick={() => setPj(generarNivel0())} title="Crear campesino de Nivel 0 para un Embudo (Gauntlet)">💀 Nivel 0</button>
           </div>
         </div>
         <div className="roster-bar">
@@ -451,7 +509,7 @@ export default function Creator() {
       {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} />}
       {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} />}
       {actual === 'Conjuros' && <Conjuros pj={pj} set={set} D={D} />}
-      {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} copiarEnlace={copiarEnlace} lvlUpInfo={lvlUpInfo} cerrarLvlUp={() => setLvlUpInfo(null)} irPaso={(nombre) => { const idx = pasos.indexOf(nombre); if (idx >= 0) set({ paso: idx }) }} />}
+      {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} ascenderNivel1={ascenderNivel1} copiarEnlace={copiarEnlace} lvlUpInfo={lvlUpInfo} cerrarLvlUp={() => setLvlUpInfo(null)} irPaso={(nombre) => { const idx = pasos.indexOf(nombre); if (idx >= 0) set({ paso: idx }) }} />}
       </div>
 
       <div className="wizard-nav noprint">
@@ -519,7 +577,7 @@ function Clase({ pj, set }) {
       if (it.k === 'armadura') return !pAm || pAm.includes(it.id) || (it.id === 'escudo' && id !== 'ladron' && id !== 'mago')
       return true
     })
-    set({ clase: id, idiomas: [], talentos: [], pg: 0, pgLog: '', deidad: '', conjuros: [], items })
+    set({ clase: id, nivel: pj.nivel === 0 ? 1 : pj.nivel, idiomas: [], talentos: [], pg: 0, pgHist: [], pgLog: '', deidad: '', conjuros: [], items })
   }
   return (
     <section className="panel">
@@ -600,6 +658,15 @@ function Identidad({ pj, set }) {
 
 function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
   const cl = D.cl
+  if (!cl) {
+    return (
+      <section className="panel">
+        <h2>Personaje de Nivel 0 (Embudo)</h2>
+        <p>Los campesinos de Nivel 0 no tienen clase ni talentos todavía. Sus PG son <b>1 + mod. CON</b> (mínimo 1{pj.linaje === 'enano' ? ', +2 por enano' : ''}): <b>{pj.pg} PG</b>.</p>
+        <p className="hint">Cuando sobreviva al embudo, volvé al paso <b>Clase</b> o tocá <b>«⚔ Ascender a Nivel 1»</b> en la Hoja.</p>
+      </section>
+    )
+  }
   const slots = slotsIdioma(pj)
   const tirarTalento = () => {
     const r = d(6) + d(6)
@@ -733,7 +800,7 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
   )
 }
 
-function Hoja({ pj, set, D, subirNivel, bajarNivel, copiarEnlace, lvlUpInfo, cerrarLvlUp, irPaso }) {
+function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace, lvlUpInfo, cerrarLvlUp, irPaso }) {
   const idiomas = [...new Set([...(idiomasBase[pj.linaje] || []), ...pj.idiomas.filter(Boolean)])]
   const totalConj = D.conocidos.reduce((a, b) => a + b, 0)
   const falta = []
@@ -768,7 +835,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, copiarEnlace, lvlUpInfo, cer
       for (let k = 1; k < esp; k++) equipoSlots.push('↳ (ocupa 2º esp.)')
     }
   }
-  const retratoUrl = resolverRetrato(pj.imagen, D.cl?.imagen)
+  const retratoUrl = resolverRetrato(pj.imagen, D.cl?.imagen || D.lin?.imagen)
   const conjBonus = D.atributoConj ? D.m[D.atributoConj] + (pj.linaje === 'elfo' ? 1 : 0) + (D.bonos.conj || 0) : 0
   const magicosPj = (pj.items || []).filter((it) => it.k === 'magico').map((it) => treasures.magic.find((m) => m.id === it.id)).filter(Boolean)
   const printData = {
@@ -874,10 +941,13 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, copiarEnlace, lvlUpInfo, cer
       <div className="noprint sheet-actions">
         <button className="btn" onClick={() => window.print()}>🖨 Imprimir / guardar PDF</button>
         <button className="btn ghost" onClick={copiarEnlace}>🔗 Copiar enlace del PJ</button>
-        {D.nivel > 1 && pj.clase && (
+        {D.esNv0 && (
+          <button className="btn" onClick={ascenderNivel1}>⚔ ¡Sobrevivió! Ascender a Nivel 1</button>
+        )}
+        {!D.esNv0 && D.nivel > 1 && pj.clase && (
           <button className="btn ghost" onClick={bajarNivel}>⬇ Bajar a Nv. {D.nivel - 1}</button>
         )}
-        {D.nivel < 10 && pj.clase && (
+        {!D.esNv0 && D.nivel < 10 && pj.clase && (
           <button className="btn ghost" onClick={subirNivel}>⬆ Subir a Nv. {D.nivel + 1}</button>
         )}
         {scriptUrl && (
@@ -939,8 +1009,9 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, copiarEnlace, lvlUpInfo, cer
       <div className="sheet-head">
         <div>
           <h1>{pj.nombre || 'Sin nombre'}</h1>
-          <p className="lead">{D.lin?.nombre} {D.cl?.nombre}{D.titulo && ` · ${D.titulo}`} · Nivel {D.nivel} · {pj.alineamiento}{pj.deidad && ` · ${pj.deidad}`}</p>
+          <p className="lead">{D.lin?.nombre} {D.esNv0 ? 'Campesino' : D.cl?.nombre}{!D.esNv0 && D.titulo && ` · ${D.titulo}`} · Nivel {D.nivel} · {pj.alineamiento}{pj.deidad && ` · ${pj.deidad}`}</p>
           <p><b>Trasfondo:</b> {pj.trasfondo} — {trasfondos.find((t) => t.nombre === pj.trasfondo)?.detalle}</p>
+          {D.esNv0 && <p className="hint">{pj.pgLog || 'Personaje de Nivel 0 (Embudo): puede usar cualquier armadura hasta ascender a Nivel 1.'}</p>}
         </div>
         {retratoUrl && (
           <div className="sheet-img-wrap">
@@ -1062,7 +1133,7 @@ function Equipo({ pj, set, D }) {
   return (
     <section className="panel">
       <h2>Equipo</h2>
-      <p>Los personajes de nivel 1 empiezan con 2d6 × 5 monedas de oro. Usa solo el equipo permitido para tu clase ({D.cl.nombre}). Cada objeto ocupa un espacio salvo que se indique.</p>
+      <p>Los personajes de nivel 1 empiezan con 2d6 × 5 monedas de oro{D.esNv0 ? ' (en Nivel 0 empezás con 1d4 objetos aleatorios)' : ''}. Usa solo el equipo permitido para tu clase ({D.cl?.nombre || 'Nivel 0: cualquier armadura'}).</p>
       <p className="row">
         <button className="btn" onClick={tirarOro}>🎲 Tirar oro (2d6×5)</button>
         <button className="btn ghost" onClick={rapido}>Equipo rápido (kit + arma + armadura, 5 mo)</button>
