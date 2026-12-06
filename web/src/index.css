@@ -4476,3 +4476,73 @@ summary {
     bottom: calc(70px + env(safe-area-inset-bottom))
   }
 }
+
+/* tienda de equipo mejorada en el Creador */
+.shop-panel {
+  overflow: visible
+}
+
+.shop-hud {
+  position: sticky;
+  top: 64px;
+  z-index: 16;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #100e14f5;
+  backdrop-filter: blur(8px);
+  border: 1px solid #c9a24a55;
+  padding: 8px 10px;
+  margin: 10px 0 12px;
+  box-shadow: 0 8px 24px #0009
+}
+
+.shop-hud-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center
+}
+
+.shop-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 12px
+}
+
+.shop-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0
+}
+
+.shop-filters {
+  gap: 8px
+}
+
+.shop-owned-row {
+  background: #1d1812 !important
+}
+
+.gear-card.owned {
+  border-color: #c9a24a88;
+  background: #1a1612
+}
+
+@media(max-width:760px) {
+  .shop-hud {
+    top: 0;
+    margin: 8px -14px 12px;
+    border-left: 0;
+    border-right: 0
+  }
+
+  .shop-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%
+  }
+}

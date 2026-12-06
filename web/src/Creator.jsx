@@ -1607,6 +1607,10 @@ function Equipo({ pj, set, D }) {
   const [cNombre, setCNombre] = useState('')
   const [cEsp, setCEsp] = useState(1)
   const [mQuery, setMQuery] = useState('')
+  const [shopTab, setShopTab] = useState('armas') // 'armas' | 'armaduras' | 'basico' | 'magicos'
+  const [shopQ, setShopQ] = useState('')
+  const [soloPagables, setSoloPagables] = useState(false)
+  const [modoGratis, setModoGratis] = useState(false)
   const [undo, setUndo] = useState(null)
   const undoTimer = useRef(null)
   const items = pj.items || []
@@ -1627,12 +1631,22 @@ function Equipo({ pj, set, D }) {
   const armadOk = armaduras.filter((a) => !pAm || pAm.includes(a.id) || (a.escudo && pj.clase !== 'ladron' && pj.clase !== 'mago'))
   const oro = pj.oro0 == null ? 0 : pj.oro0 - D.gastado
   const tirarOro = () => set({ oro0: (d(6) + d(6)) * 5 * 100, items: [] })
+  const puedePagar = (precio) => modoGratis || (pj.oro0 != null && (precio || 0) <= oro)
+  const cantDe = (k, id) => items.filter((x) => x.k === k && x.id === id).reduce((s, x) => s + (x.cant || 1), 0)
+
   const add = (k, id, extra = {}) => {
     const info = itemInfo({ k, id })
-    if (pj.oro0 == null || (info.precio || 0) > oro) return
-    const ex = items.findIndex((x) => x.k === k && x.id === id && !x.gratis)
+    if (!info) return
+    const esGratis = modoGratis || !!extra.gratis
+    if (!esGratis && (pj.oro0 == null || (info.precio || 0) > oro)) return
+    const ex = items.findIndex((x) => x.k === k && x.id === id && !!x.gratis === esGratis)
     if (ex >= 0 && k !== 'armadura') set({ items: items.map((x, i) => (i === ex ? { ...x, cant: x.cant + 1 } : x)) })
-    else set({ items: [...items, { k, id, cant: 1, eq: k === 'armadura' && !items.some((x) => x.k === 'armadura' && x.eq && !!armaduras.find((a) => a.id === x.id)?.escudo === !!info.escudo), ...extra }] })
+    else set({ items: [...items, { k, id, cant: 1, ...(esGratis ? { gratis: true } : {}), eq: k === 'armadura' && !items.some((x) => x.k === 'armadura' && x.eq && !!armaduras.find((a) => a.id === x.id)?.escudo === !!info.escudo), ...extra }] })
+  }
+  const quitarPorId = (k, id) => {
+    const idx = [...items].reverse().findIndex((x) => x.k === k && x.id === id)
+    if (idx < 0) return
+    quitar(items.length - 1 - idx)
   }
   const quitar = (i) => {
     const inf = itemInfo(items[i])
@@ -1666,29 +1680,91 @@ function Equipo({ pj, set, D }) {
     if (j === i) return { ...x, eq: !x.eq }
     return !!a?.escudo === !!b?.escudo && !items[i].eq ? { ...x, eq: false } : x
   }) })
+
+  const qNorm = shopQ.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const matchShop = (txt, precio) => {
+    if (soloPagables && !puedePagar(precio)) return false
+    if (!qNorm) return true
+    return txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(qNorm)
+  }
+  const armasFilt = armasOk.filter((a) => matchShop(`${a.nombre} ${a.prop} ${a.alc} ${a.dado}`, a.precio))
+  const armadFilt = armadOk.filter((a) => matchShop(`${a.nombre} ${a.prop}`, a.precio))
+  const basicoFilt = equipoBasico.filter((e) => matchShop(e.nombre, e.precio))
+  const showKit = matchShop(`${kitIncursor.nombre} ${kitIncursor.contenido.join(' ')}`, kitIncursor.precio)
+  const tieneKit = items.some((x) => x.k === 'kit' && x.cant > 0)
+
   return (
-    <section className="panel">
+    <section className="panel shop-panel">
       <h2>Equipo</h2>
       <p>Los personajes de nivel 1 empiezan con 2d6 × 5 monedas de oro{D.esNv0 ? ' (en Nivel 0 empezás con 1d4 objetos aleatorios)' : ''}. Usa solo el equipo permitido para tu clase ({D.cl?.nombre || 'Nivel 0: cualquier armadura'}).</p>
-      <p className="row">
-        <button className="btn" onClick={tirarOro}>🎲 Tirar oro (2d6×5)</button>
+      <div className="row" style={{ marginBottom: 10 }}>
+        <button className="btn" onClick={tirarOro}><IconD20 size={15} /> Tirar oro (2d6×5)</button>
         <button className="btn ghost" onClick={rapido}>Equipo rápido (kit + arma + armadura, 5 mo)</button>
-        {pj.oro0 != null && <b>Oro: {fmtOro(Math.max(0, oro))}</b>}
-        <span className="hint">Espacios: {D.usados}/{D.espacios}{D.usados > D.espacios ? ' ⚠ sobrecargado' : ''}</span>
-      </p>
-      <p className="row"><label>Oro inicial manual (mo): <input type="number" inputMode="numeric" min="0" style={{ width: 90 }} value={pj.oro0 == null ? '' : pj.oro0 / 100} onChange={(e) => set({ oro0: Math.max(0, +e.target.value || 0) * 100 })} /></label></p>
+        <label className="row" style={{ gap: 6 }}>
+          <span className="hint">Oro manual (mo):</span>
+          <input type="number" inputMode="numeric" min="0" style={{ width: 84 }} value={pj.oro0 == null ? '' : pj.oro0 / 100} onChange={(e) => set({ oro0: Math.max(0, +e.target.value || 0) * 100 })} />
+        </label>
+      </div>
 
-      <h3>Tu equipo</h3>
+      <div className="shop-hud">
+        <div className="shop-hud-stats">
+          <span className="meta-pill">
+            Oro: <b>{pj.oro0 == null ? 'Sin tirar' : fmtOro(Math.max(0, oro))}</b>
+          </span>
+          <span className={`meta-pill${D.usados > D.espacios ? ' full' : ''}`}>
+            Espacios: <b>{D.usados}/{D.espacios}</b>{D.usados > D.espacios ? ' ⚠' : ''}
+          </span>
+          <span className="meta-pill">CA: <b>{D.ca}</b></span>
+        </div>
+        <button
+          type="button"
+          className={`btn ghost sm${modoGratis ? ' sel' : ''}`}
+          onClick={() => setModoGratis((v) => !v)}
+          title="Permite añadir cualquier objeto sin gastar oro (útil para botín o PJ de nivel 2+)"
+        >
+          {modoGratis ? '✓ Modo botín (0 mo)' : '+ Modo botín (gratis)'}
+        </button>
+      </div>
+
+      {(D.penalArmadura || D.avisoEscudo2M.length > 0) && (
+        <p className="hint" style={{ color: '#f2b86b', margin: '6px 0 10px' }}>
+          {D.penalArmadura && <>⚠ {D.penalArmadura} </>}
+          {D.avisoEscudo2M.length > 0 && <>🛡 Llevás escudo equipado, pero {D.avisoEscudo2M.length === 1 ? 'tu única arma requiere' : 'todas tus armas requieren'} dos manos ({D.avisoEscudo2M.join(', ')}).</>}
+        </p>
+      )}
+
+      <h3>Tu equipo ({items.length})</h3>
       <ul className="tal tal-gear">
         {items.map((it, i) => {
           const inf = itemInfo(it)
           if (!inf) return null
-          const tieneKit = items.some((x) => x.k === 'kit' && x.cant > 0)
-          return <li key={i}><span style={{ flex: 1 }}>{inf.nombre}{it.cant > 1 && ` ×${it.cant}`} <span className="hint">· {espaciosItem(it, tieneKit && it.k === 'basico')} esp.{it.gratis ? ' · gratis' : ''}</span></span>
-            {it.k === 'armadura' && <button className={`btn ghost ${it.eq ? 'sel' : ''}`} onClick={() => equipar(i)}>{it.eq ? 'Equipado ✓' : 'Equipar'}</button>}
-            <button className="btn ghost" aria-label={`Quitar ${inf.nombre}`} onClick={() => quitar(i)}>−</button></li>
+          return (
+            <li key={i}>
+              <span style={{ flex: 1 }}>
+                {inf.nombre}{it.cant > 1 && ` ×${it.cant}`}{' '}
+                <span className="hint">· {espaciosItem(it, tieneKit && it.k === 'basico')} esp.{it.gratis ? ' · gratis' : ''}</span>
+              </span>
+              {it.k === 'armadura' && (
+                <button className={`btn ghost sm ${it.eq ? 'sel' : ''}`} onClick={() => equipar(i)}>
+                  {it.eq ? 'Equipado ✓' : 'Equipar'}
+                </button>
+              )}
+              {(it.k === 'basico' || it.k === 'kit') && (
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  aria-label={`Sumar otro ${inf.nombre}`}
+                  disabled={!it.gratis && !puedePagar(inf.precio)}
+                  onClick={() => add(it.k, it.id, it.gratis ? { gratis: true } : {})}
+                >
+                  +
+                </button>
+              )}
+              <button className="btn ghost sm" aria-label={`Quitar ${inf.nombre}`} onClick={() => quitar(i)}>−</button>
+            </li>
+          )
         })}
-        {!items.length && <li className="hint">Nada todavía.</li>}
+        {!items.length && <li className="hint">Nada todavía. Elegí equipo en la tienda abajo.</li>}
       </ul>
       {undo && createPortal(
         <div className="undo-bar" role="status">
@@ -1700,101 +1776,229 @@ function Equipo({ pj, set, D }) {
         </div>,
         document.body
       )}
-      <p>CA actual: <b>{D.ca}</b></p>
 
-      <h3>Armas</h3>
-      <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Arma</th><th>Precio</th><th>Daño</th><th>Alcance</th><th>Propiedades</th></tr></thead><tbody>
-        {armasOk.map((a) => <tr key={a.id}><td><button className="btn ghost" disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('arma', a.id)}>+</button></td><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.dado}</td><td>{a.alc}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
-      <div className="gear-cards mob-only">
-        {armasOk.map((a) => (
-          <div key={a.id} className="gear-card">
-            <div className="gear-top">
-              <b>{a.nombre}</b>
-              <div className="gear-right">
-                <span className="gear-price">{fmtPrecio(a.precio)}</span>
-                <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${a.nombre}`} disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('arma', a.id)}>+</button>
-              </div>
-            </div>
-            <div className="gear-meta">
-              <span className="tag">{a.dado}</span>
-              <span className="tag mon-al">{a.alc}</span>
-              {a.prop !== '-' && <span className="gear-prop">{a.prop}</span>}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {armadOk.length > 0 ? <>
-        <h3>Armaduras y escudos</h3>
-        <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Armadura</th><th>Precio</th><th>Esp.</th><th>Propiedades</th></tr></thead><tbody>
-          {armadOk.map((a) => <tr key={a.id}><td><button className="btn ghost" disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('armadura', a.id)}>+</button></td><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.espacios}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
-        <div className="gear-cards mob-only">
-          {armadOk.map((a) => (
-            <div key={a.id} className="gear-card">
-              <div className="gear-top">
-                <b>{a.nombre}</b>
-                <div className="gear-right">
-                  <span className="gear-price">{fmtPrecio(a.precio)}</span>
-                  <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${a.nombre}`} disabled={pj.oro0 == null || a.precio > oro} onClick={() => add('armadura', a.id)}>+</button>
-                </div>
-              </div>
-              <div className="gear-meta">
-                <span className="tag">{a.espacios} esp.</span>
-                <span className="gear-prop">{a.prop}</span>
-              </div>
-            </div>
-          ))}
+      <div className="shop-bar">
+        <div className="seg shop-tabs">
+          <button type="button" className={shopTab === 'armas' ? 'on' : ''} onClick={() => setShopTab('armas')}>Armas ({armasOk.length})</button>
+          <button type="button" className={shopTab === 'armaduras' ? 'on' : ''} onClick={() => setShopTab('armaduras')}>Armaduras ({armadOk.length})</button>
+          <button type="button" className={shopTab === 'basico' ? 'on' : ''} onClick={() => setShopTab('basico')}>Básico</button>
+          <button type="button" className={shopTab === 'magicos' ? 'on' : ''} onClick={() => setShopTab('magicos')}>Mágicos y Botín</button>
         </div>
-      </> : <p className="hint">Los magos no pueden usar armadura.</p>}
-
-      <h3>Equipo básico</h3>
-      <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Objeto</th><th>Precio</th></tr></thead><tbody>
-        <tr><td><button className="btn ghost" disabled={pj.oro0 == null || kitIncursor.precio > oro} onClick={() => add('kit', 'kit')}>+</button></td><td><b>{kitIncursor.nombre}</b> <span className="hint">({kitIncursor.contenido.join(', ')}; 7 espacios)</span></td><td>{fmtPrecio(kitIncursor.precio)}</td></tr>
-        {equipoBasico.map((e) => <tr key={e.id}><td><button className="btn ghost" disabled={pj.oro0 == null || e.precio > oro} onClick={() => add('basico', e.id)}>+</button></td><td>{e.nombre}{e.gratis ? ' (la primera no ocupa espacio)' : ''}</td><td>{fmtPrecio(e.precio)}</td></tr>)}</tbody></table></div>
-      <div className="gear-cards mob-only">
-        <div className="gear-card">
-          <div className="gear-top">
-            <b>{kitIncursor.nombre}</b>
-            <div className="gear-right">
-              <span className="gear-price">{fmtPrecio(kitIncursor.precio)}</span>
-              <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${kitIncursor.nombre}`} disabled={pj.oro0 == null || kitIncursor.precio > oro} onClick={() => add('kit', 'kit')}>+</button>
-            </div>
+        {shopTab !== 'magicos' && (
+          <div className="row shop-filters">
+            <input
+              type="search"
+              value={shopQ}
+              onChange={(e) => setShopQ(e.target.value)}
+              placeholder="Filtrar tienda…"
+              style={{ flex: 1, minWidth: 160 }}
+              aria-label="Filtrar artículos de la tienda"
+            />
+            {!modoGratis && (
+              <button
+                type="button"
+                className={`btn ghost sm${soloPagables ? ' sel' : ''}`}
+                onClick={() => setSoloPagables((v) => !v)}
+              >
+                {soloPagables ? '✓ Solo alcanzables' : 'Solo alcanzables'}
+              </button>
+            )}
           </div>
-          <div className="gear-meta"><span className="tag">7 esp.</span><span className="gear-prop">{kitIncursor.contenido.join(', ')}</span></div>
-        </div>
-        {equipoBasico.map((e) => (
-          <div key={e.id} className="gear-card">
-            <div className="gear-top">
-              <b>{e.nombre}</b>
-              <div className="gear-right">
-                <span className="gear-price">{fmtPrecio(e.precio)}</span>
-                <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${e.nombre}`} disabled={pj.oro0 == null || e.precio > oro} onClick={() => add('basico', e.id)}>+</button>
+        )}
+      </div>
+
+      {shopTab === 'armas' && (
+        <>
+          {!armasFilt.length ? <p className="hint">No hay armas que coincidan con el filtro.</p> : (
+            <>
+              <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Arma</th><th>Precio</th><th>Daño</th><th>Alcance</th><th>Propiedades</th></tr></thead><tbody>
+                {armasFilt.map((a) => {
+                  const n = cantDe('arma', a.id)
+                  return (
+                    <tr key={a.id} className={n ? 'shop-owned-row' : ''}>
+                      <td>
+                        <div className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
+                          {n > 0 && <button type="button" className="btn ghost sm" aria-label={`Quitar ${a.nombre}`} onClick={() => quitarPorId('arma', a.id)}>−</button>}
+                          <button type="button" className="btn ghost sm" aria-label={`Añadir ${a.nombre}`} disabled={!puedePagar(a.precio)} onClick={() => add('arma', a.id)}>+</button>
+                        </div>
+                      </td>
+                      <td><b>{a.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</td>
+                      <td>{modoGratis ? 'Gratis' : fmtPrecio(a.precio)}</td>
+                      <td>{a.dado}</td>
+                      <td>{a.alc}</td>
+                      <td>{a.prop}</td>
+                    </tr>
+                  )
+                })}</tbody></table></div>
+              <div className="gear-cards mob-only">
+                {armasFilt.map((a) => {
+                  const n = cantDe('arma', a.id)
+                  return (
+                    <div key={a.id} className={`gear-card${n ? ' owned' : ''}`}>
+                      <div className="gear-top">
+                        <span><b>{a.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</span>
+                        <div className="gear-right">
+                          <span className="gear-price">{modoGratis ? 'Gratis' : fmtPrecio(a.precio)}</span>
+                          {n > 0 && <button type="button" className="btn ghost gear-add" aria-label={`Quitar ${a.nombre}`} onClick={() => quitarPorId('arma', a.id)}>−</button>}
+                          <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${a.nombre}`} disabled={!puedePagar(a.precio)} onClick={() => add('arma', a.id)}>+</button>
+                        </div>
+                      </div>
+                      <div className="gear-meta">
+                        <span className="tag">{a.dado}</span>
+                        <span className="tag mon-al">{a.alc}</span>
+                        {a.prop !== '-' && <span className="gear-prop">{a.prop}</span>}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
+            </>
+          )}
+        </>
+      )}
+
+      {shopTab === 'armaduras' && (
+        armadOk.length === 0 ? <p className="hint">Los magos no pueden usar armadura ni escudos.</p> :
+        !armadFilt.length ? <p className="hint">No hay armaduras que coincidan con el filtro.</p> : (
+          <>
+            <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Armadura</th><th>Precio</th><th>Esp.</th><th>Propiedades</th></tr></thead><tbody>
+              {armadFilt.map((a) => {
+                const n = cantDe('armadura', a.id)
+                return (
+                  <tr key={a.id} className={n ? 'shop-owned-row' : ''}>
+                    <td>
+                      <div className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
+                        {n > 0 && <button type="button" className="btn ghost sm" aria-label={`Quitar ${a.nombre}`} onClick={() => quitarPorId('armadura', a.id)}>−</button>}
+                        <button type="button" className="btn ghost sm" aria-label={`Añadir ${a.nombre}`} disabled={!puedePagar(a.precio)} onClick={() => add('armadura', a.id)}>+</button>
+                      </div>
+                    </td>
+                    <td><b>{a.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</td>
+                    <td>{modoGratis ? 'Gratis' : fmtPrecio(a.precio)}</td>
+                    <td>{a.espacios}</td>
+                    <td>{a.prop}</td>
+                  </tr>
+                )
+              })}</tbody></table></div>
+            <div className="gear-cards mob-only">
+              {armadFilt.map((a) => {
+                const n = cantDe('armadura', a.id)
+                return (
+                  <div key={a.id} className={`gear-card${n ? ' owned' : ''}`}>
+                    <div className="gear-top">
+                      <span><b>{a.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</span>
+                      <div className="gear-right">
+                        <span className="gear-price">{modoGratis ? 'Gratis' : fmtPrecio(a.precio)}</span>
+                        {n > 0 && <button type="button" className="btn ghost gear-add" aria-label={`Quitar ${a.nombre}`} onClick={() => quitarPorId('armadura', a.id)}>−</button>}
+                        <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${a.nombre}`} disabled={!puedePagar(a.precio)} onClick={() => add('armadura', a.id)}>+</button>
+                      </div>
+                    </div>
+                    <div className="gear-meta">
+                      <span className="tag">{a.espacios} esp.</span>
+                      <span className="gear-prop">{a.prop}</span>
+                    </div>
+                  </div>
+                )
+              })}
             </div>
-            {e.gratis && <div className="gear-meta"><span className="gear-prop">La primera no ocupa espacio</span></div>}
+          </>
+        )
+      )}
+
+      {shopTab === 'basico' && (
+        (!showKit && !basicoFilt.length) ? <p className="hint">No hay objetos que coincidan con el filtro.</p> : (
+          <>
+            <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Objeto</th><th>Precio</th></tr></thead><tbody>
+              {showKit && (() => {
+                const n = cantDe('kit', 'kit')
+                return (
+                  <tr className={n ? 'shop-owned-row' : ''}>
+                    <td>
+                      <div className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
+                        {n > 0 && <button type="button" className="btn ghost sm" aria-label={`Quitar ${kitIncursor.nombre}`} onClick={() => quitarPorId('kit', 'kit')}>−</button>}
+                        <button type="button" className="btn ghost sm" aria-label={`Añadir ${kitIncursor.nombre}`} disabled={!puedePagar(kitIncursor.precio)} onClick={() => add('kit', 'kit')}>+</button>
+                      </div>
+                    </td>
+                    <td><b>{kitIncursor.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>} <span className="hint">({kitIncursor.contenido.join(', ')}; 7 espacios)</span></td>
+                    <td>{modoGratis ? 'Gratis' : fmtPrecio(kitIncursor.precio)}</td>
+                  </tr>
+                )
+              })()}
+              {basicoFilt.map((e) => {
+                const n = cantDe('basico', e.id)
+                return (
+                  <tr key={e.id} className={n ? 'shop-owned-row' : ''}>
+                    <td>
+                      <div className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
+                        {n > 0 && <button type="button" className="btn ghost sm" aria-label={`Quitar ${e.nombre}`} onClick={() => quitarPorId('basico', e.id)}>−</button>}
+                        <button type="button" className="btn ghost sm" aria-label={`Añadir ${e.nombre}`} disabled={!puedePagar(e.precio)} onClick={() => add('basico', e.id)}>+</button>
+                      </div>
+                    </td>
+                    <td>{e.nombre}{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}{e.gratis && <span className="hint"> (la primera no ocupa espacio)</span>}</td>
+                    <td>{modoGratis ? 'Gratis' : fmtPrecio(e.precio)}</td>
+                  </tr>
+                )
+              })}</tbody></table></div>
+            <div className="gear-cards mob-only">
+              {showKit && (() => {
+                const n = cantDe('kit', 'kit')
+                return (
+                  <div className={`gear-card${n ? ' owned' : ''}`}>
+                    <div className="gear-top">
+                      <span><b>{kitIncursor.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</span>
+                      <div className="gear-right">
+                        <span className="gear-price">{modoGratis ? 'Gratis' : fmtPrecio(kitIncursor.precio)}</span>
+                        {n > 0 && <button type="button" className="btn ghost gear-add" aria-label={`Quitar ${kitIncursor.nombre}`} onClick={() => quitarPorId('kit', 'kit')}>−</button>}
+                        <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${kitIncursor.nombre}`} disabled={!puedePagar(kitIncursor.precio)} onClick={() => add('kit', 'kit')}>+</button>
+                      </div>
+                    </div>
+                    <div className="gear-meta"><span className="tag">7 esp.</span><span className="gear-prop">{kitIncursor.contenido.join(', ')}</span></div>
+                  </div>
+                )
+              })()}
+              {basicoFilt.map((e) => {
+                const n = cantDe('basico', e.id)
+                return (
+                  <div key={e.id} className={`gear-card${n ? ' owned' : ''}`}>
+                    <div className="gear-top">
+                      <span><b>{e.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</span>
+                      <div className="gear-right">
+                        <span className="gear-price">{modoGratis ? 'Gratis' : fmtPrecio(e.precio)}</span>
+                        {n > 0 && <button type="button" className="btn ghost gear-add" aria-label={`Quitar ${e.nombre}`} onClick={() => quitarPorId('basico', e.id)}>−</button>}
+                        <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${e.nombre}`} disabled={!puedePagar(e.precio)} onClick={() => add('basico', e.id)}>+</button>
+                      </div>
+                    </div>
+                    {e.gratis && <div className="gear-meta"><span className="gear-prop">La primera no ocupa espacio</span></div>}
+                  </div>
+                )
+              })}
+            </div>
+          </>
+        )
+      )}
+
+      {shopTab === 'magicos' && (
+        <>
+          <h3>Objeto personalizado (tesoro, botín, objeto de misión)</h3>
+          <form className="row" onSubmit={addCustom}>
+            <input value={cNombre} onChange={(e) => setCNombre(e.target.value)} placeholder="Ej: Llave oxidada, Rubí (60 mo)…" style={{ flex: 1, minWidth: 200 }} />
+            <select value={cEsp} onChange={(e) => setCEsp(+e.target.value)} style={{ width: 130 }}>
+              <option value={0}>0 espacios</option>
+              <option value={1}>1 espacio</option>
+              <option value={2}>2 espacios</option>
+            </select>
+            <button type="submit" className="btn ghost" disabled={!cNombre.trim()}>+ Agregar</button>
+          </form>
+
+          <h3>Objetos mágicos ({magLista.length})</h3>
+          <div className="row">
+            <input value={mQuery} onChange={(e) => setMQuery(e.target.value)} placeholder="Filtrar objeto mágico…" style={{ width: 220 }} />
+            <select value="" onChange={(e) => addMagico(e.target.value)} style={{ flex: 1, minWidth: 220 }}>
+              <option value="">— elegir objeto mágico para añadir —</option>
+              {magFiltrados.map((m) => <option key={m.id} value={m.id}>{m.homebrew ? '★ ' : '✨ '}{m.nombre}</option>)}
+            </select>
           </div>
-        ))}
-      </div>
-
-      <h3>Objeto personalizado (tesoro, botín, objeto de misión)</h3>
-      <form className="row" onSubmit={addCustom}>
-        <input value={cNombre} onChange={(e) => setCNombre(e.target.value)} placeholder="Ej: Llave oxidada, Rubí (60 mo)…" style={{ flex: 1, minWidth: 200 }} />
-        <select value={cEsp} onChange={(e) => setCEsp(+e.target.value)} style={{ width: 130 }}>
-          <option value={0}>0 espacios</option>
-          <option value={1}>1 espacio</option>
-          <option value={2}>2 espacios</option>
-        </select>
-        <button type="submit" className="btn ghost" disabled={!cNombre.trim()}>+ Agregar</button>
-      </form>
-
-      <h3>Objetos mágicos ({magLista.length})</h3>
-      <div className="row">
-        <input value={mQuery} onChange={(e) => setMQuery(e.target.value)} placeholder="Filtrar objeto mágico…" style={{ width: 220 }} />
-        <select value="" onChange={(e) => addMagico(e.target.value)} style={{ flex: 1, minWidth: 220 }}>
-          <option value="">— elegir objeto mágico para añadir —</option>
-          {magFiltrados.map((m) => <option key={m.id} value={m.id}>{m.homebrew ? '★ ' : '✨ '}{m.nombre}</option>)}
-        </select>
-      </div>
+        </>
+      )}
     </section>
   )
 }
