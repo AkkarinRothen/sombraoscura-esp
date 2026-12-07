@@ -166,16 +166,23 @@ function MonsterCard({ item, format, showHpBoxes, includeDesc, showExtras }) {
   )
 }
 
-function MonsterCardBack({ format }) {
+function MonsterCardBack({ item, format }) {
+  const m = item?.monster
   return (
     <div className={`mc-card mc-card-back fmt-${format}`} aria-hidden="true">
       <div className="mc-back-inner">
         <div className="mc-back-orn">✦</div>
         <div className="mc-back-emblem">
-          <IconTorch size={format === 'poker' ? 28 : 38} />
+          <IconTorch size={format === 'poker' ? 24 : 34} />
         </div>
         <div className="mc-back-title">SOMBRAOSCURA</div>
         <div className="mc-back-sub">BESTIARIO</div>
+        {m?.nombre && (
+          <div className="mc-back-name">
+            {m.nombre}
+            {item.copyTotal > 1 && <span className="mc-back-copy"> #{item.copyIndex}/{item.copyTotal}</span>}
+          </div>
+        )}
         <div className="mc-back-orn">✦</div>
       </div>
     </div>
@@ -258,7 +265,7 @@ function SheetPages({ pages, format, showHpBoxes, showCutLines, includeBacks, in
           <div className={`mc-sheet mc-sheet-back fmt-${format}${showCutLines ? ' with-cut' : ''}`}>
             {backSlots.map((item, sIdx) => (
               <div key={item ? `b-${item.key}` : `b-empty-${sIdx}`} className={`mc-slot${item ? '' : ' empty'}`}>
-                {item && <MonsterCardBack format={format} />}
+                {item && <MonsterCardBack item={item} format={format} />}
               </div>
             ))}
           </div>
@@ -821,7 +828,7 @@ export default function MonsterCardsModal({
                               key={item ? `pb-${item.key}` : `pb-e-${sIdx}`}
                               className={`mc-slot${item ? '' : ' empty'}`}
                             >
-                              {item && <MonsterCardBack format={format} />}
+                              {item && <MonsterCardBack item={item} format={format} />}
                             </div>
                           ))}
                         </div>

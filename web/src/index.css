@@ -6060,3 +6060,38 @@ summary {
   font-size: 0.86rem;
   color: #c4a5a5;
 }
+
+/* ==================== MONSTER CARD BACK CREATURE NAME ==================== */
+.mc-back-name {
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-top: 1px solid rgba(214, 158, 46, 0.45);
+  border-bottom: 1px solid rgba(214, 158, 46, 0.45);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: center;
+  color: #f3e8d2;
+  max-width: 92%;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.mc-card-back.fmt-poker .mc-back-name {
+  margin-top: 5px;
+  padding: 3px 6px;
+  font-size: 0.78rem;
+}
+
+.mc-back-copy {
+  font-size: 0.78em;
+  opacity: 0.78;
+}
+
+@media print {
+  .mc-back-name {
+    color: #111 !important;
+    border-color: #333 !important;
+  }
+}
