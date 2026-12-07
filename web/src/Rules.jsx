@@ -368,47 +368,16 @@ export default function Rules() {
         </div>
       )}
 
-      {supps.cs2 && show('combate', 'heridas persistentes venenos combates de foso arena thraxis cs2 desierto djurum monturas') && (
+      {supps.cs2 && show('combate', 'heridas persistentes venenos cs2 lesiones raiz aminiita yerba azul polvo somnoliento eter matarreyes nuzule verdad leng') && (
         <div className="rule-block">
-          <h2>Reglas de Arenas Rojas <span className="tag cs2">CS2</span></h2>
-          <div className="rule-grid">
-            <div className="panel">
-              <h3>Combates de Foso (Tiempo muerto)</h3>
-              <p>Durante el tiempo de inactividad, los PJ pueden combatir en arenas por tesoros, PX y fama. Se tira <b>Lugar (2d6)</b>, <b>Apuestas (NMG + 1d6)</b> y <b>Giro Inesperado (2d6)</b>.</p>
-              <p><b>Peligro Bajo:</b> hasta mitad de PG o inconsciencia. <b>Medio:</b> inconsciencia o rara vez muerte. <b>Alto/Épico:</b> luchar a muerte es habitual.</p>
-              <p><b>Venenos:</b> usar un veneno requiere superar <b>DES CD 12</b> o te envenenas por error (los entrenados solo con 1 natural). Solo afecta a criaturas vivas de NV 10 o menor.</p>
-            </div>
-            <div className="panel">
-              <h3>Viajar por las Arenas (El Djurum)</h3>
-              <p>Tira cada día <b>Temperatura (2d6)</b> y <b>Viento (2d6)</b>. Viajar de día es <i>inseguro</i> (encuentro cada 3 h); de noche es <i>arriesgado</i> (cada 2 h, visibilidad cercana).</p>
-              <p><b>Calor:</b> consume 1 ración extra al día. <b>Abrasador:</b> 1d6 de daño por hora. <b>Huracanado:</b> mitad de velocidad y navegación +1 paso más difícil. <b>Tormenta de arena:</b> dura 1d4 días, viajar imposible, sin visibilidad.</p>
-              <button
-                type="button"
-                className="btn sm"
-                onClick={() => {
-                  const t = d(6) + d(6)
-                  const v = d(6) + d(6)
-                  const matchRange = (rows, val) => rows.find(([rg]) => { const [a, b] = rg.split('-').map(Number); return val >= a && val <= (b ?? a) })
-                  setClimaRoll({ t, v, temp: matchRange(cs2Djurum.temperatura, t), viento: matchRange(cs2Djurum.viento, v) })
-                }}
-              >
-                🎲 Tirar clima del desierto (2×2d6)
-              </button>
-              {climaRoll && (
-                <p className="hint" style={{ marginTop: 8, marginBottom: 0 }}>
-                  <b>Temp (2d6={climaRoll.t}):</b> Día {climaRoll.temp[1]} / Noche {climaRoll.temp[2]} · <b>Viento (2d6={climaRoll.v}):</b> Día {climaRoll.viento[1]} / Noche {climaRoll.viento[2]}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="panel" style={{ marginTop: 14 }}>
+          <h2>Heridas persistentes y venenos <span className="tag cs2">CS2</span></h2>
+          <div className="panel" style={{ marginBottom: 14 }}>
             <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
               <h3 style={{ margin: 0 }}>Tabla de Heridas Persistentes (d20) <span className="tag cs2">CS2</span></h3>
               <button type="button" className="btn sm" onClick={() => setHeridaRoll(d(20))}>🎲 Tirar d20</button>
             </div>
             <p className="hint" style={{ marginTop: 0 }}>
-              Si un PJ sobrevive tras caer a 0 PG por una lesión grave, debe superar <b>CON CD 12</b> o tirar en esta tabla.
+              Si un PJ sobrevive tras caer a 0 PG por una lesión grave, debe superar <b>CON CD 12</b> o tirar en esta tabla para sufrir un efecto inmediato.
             </p>
             {heridaRoll && (
               <p className="hint" style={{ marginTop: 0 }}>
@@ -424,6 +393,98 @@ export default function Rules() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <div className="panel">
+            <h3>Venenos (d8) <span className="tag cs2">CS2</span></h3>
+            <p className="hint" style={{ marginTop: 0 }}>
+              Usar un veneno requiere superar <b>DES CD 12</b> o te envenenas por error (los entrenados solo con 1 natural). Solo afecta a criaturas vivas de <b>NV 10 o inferior</b>.
+            </p>
+            <div className="tablewrap">
+              <table>
+                <thead><tr><th style={{ width: 50 }}>d8</th><th>Veneno</th><th>Rareza</th><th>Uso</th><th>Efecto</th></tr></thead>
+                <tbody>
+                  {cs2Venenos.map((v) => (
+                    <tr key={v.d8}><td><b>{v.d8}</b></td><td><b>{v.nombre}</b></td><td>{v.rareza}</td><td>{v.uso}</td><td>{v.efecto}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {supps.cs2 && show('viaje', 'combates de foso arena thraxis tiempo muerto apuestas lugar giro inesperado monturas viajar por las arenas djurum desierto temperatura viento tormenta calor abrasador cs2') && (
+        <div className="rule-block">
+          <h2>Arenas Rojas: Combates de foso, monturas y El Djurum <span className="tag cs2">CS2</span></h2>
+          <div className="rule-grid">
+            <div className="panel">
+              <h3>Combates de Foso (Tiempo muerto)</h3>
+              <p>Durante el tiempo de inactividad, los PJ pueden combatir en arenas por tesoros, PX y fama. Se tira <b>Lugar (2d6)</b>, <b>Apuestas (NMG + 1d6)</b> y <b>Giro Inesperado (2d6)</b>.</p>
+              <p><b>Peligro Bajo:</b> hasta mitad de PG o inconsciencia. <b>Medio:</b> inconsciencia o rara vez muerte. <b>Alto/Épico:</b> luchar a muerte es habitual.</p>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 70 }}>2d6</th><th>Lugar</th></tr></thead>
+                  <tbody>
+                    {cs2CombatesFoso.lugar.map(([r, l]) => <tr key={r}><td><b>{r}</b></td><td>{l}</td></tr>)}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="panel">
+              <h3>Monturas en viaje y combate</h3>
+              <p><b>Ranuras de equipo:</b> igual a FUE o CON de la montura (la mayor). Llevar jinete ocupa la mitad.</p>
+              <p><b>Combate:</b> usas la velocidad de tu montura; puede moverse mientras tú actúas, o realizar un ataque en su lugar. <b>Forzar montura:</b> doble velocidad por un día (consume 1 ración extra y requiere descanso).</p>
+              <p><b>Permanecer montado:</b> tras daño o embestida, DES o FUE CD 10. <b>Espantarse:</b> monturas asustadizas hacen moral (SAB CD 12) al sufrir daño o terror.</p>
+              <p><b>Comida y agua:</b> 1 ración y 1 odre/día (el doble en calor). Los camellos aguantan hasta <b>5 días</b> sin agua.</p>
+            </div>
+          </div>
+
+          <div className="panel" style={{ marginTop: 14 }}>
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+              <h3 style={{ margin: 0 }}>Viajar por las Arenas (El Djurum) <span className="tag cs2">CS2</span></h3>
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => {
+                  const t = d(6) + d(6)
+                  const v = d(6) + d(6)
+                  const matchRange = (rows, val) => rows.find(([rg]) => { const [a, b] = rg.split('-').map(Number); return val >= a && val <= (b ?? a) })
+                  setClimaRoll({ t, v, temp: matchRange(cs2Djurum.temperatura, t), viento: matchRange(cs2Djurum.viento, v) })
+                }}
+              >
+                🎲 Tirar clima del desierto (2×2d6)
+              </button>
+            </div>
+            <p>Tira cada día <b>Temperatura (2d6)</b> y <b>Viento (2d6)</b>. Viajar de día es <i>inseguro</i> (encuentro cada 3 h); de noche es <i>arriesgado</i> (cada 2 h, visibilidad cercana).</p>
+            <p><b>Calor:</b> consume 1 ración extra al día. <b>Abrasador:</b> 1d6 de daño por hora. <b>Huracanado:</b> mitad de velocidad y navegación +1 paso más difícil. <b>Tormenta de arena:</b> dura 1d4 días, viajar imposible, sin visibilidad.</p>
+            {climaRoll && (
+              <p className="hint" style={{ marginTop: 6 }}>
+                <b>Temp (2d6={climaRoll.t}):</b> Día <b>{climaRoll.temp[1]}</b> / Noche <b>{climaRoll.temp[2]}</b> · <b>Viento (2d6={climaRoll.v}):</b> Día <b>{climaRoll.viento[1]}</b> / Noche <b>{climaRoll.viento[2]}</b>
+              </p>
+            )}
+            <div className="rule-grid" style={{ marginTop: 10 }}>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th>2d6</th><th>Temp. Día</th><th>Temp. Noche</th></tr></thead>
+                  <tbody>
+                    {cs2Djurum.temperatura.map(([r, dia, noche]) => (
+                      <tr key={r} className={climaRoll?.temp?.[0] === r ? 'hl' : ''}><td><b>{r}</b></td><td>{dia}</td><td>{noche}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th>2d6</th><th>Viento Día</th><th>Viento Noche</th></tr></thead>
+                  <tbody>
+                    {cs2Djurum.viento.map(([r, dia, noche]) => (
+                      <tr key={r} className={climaRoll?.viento?.[0] === r ? 'hl' : ''}><td><b>{r}</b></td><td>{dia}</td><td>{noche}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>

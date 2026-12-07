@@ -31,6 +31,8 @@ import {
 } from './cs2Data'
 import cs2Monsters from './cs2Monsters.json'
 import { mesaRowToCreatorPj } from './mesaToCreator'
+import { rollAttack, rollDiceExpr, splitDamageOptions } from './dice'
+import { buildCreatorMesaPreset, isCs2EnabledForTable, tituloExt } from './lobbyAdmin'
 
 describe('Cursed Scroll 2 (Arenas Rojas) — data & supplements integration', () => {
   beforeEach(() => {
@@ -150,5 +152,27 @@ describe('Cursed Scroll 2 (Arenas Rojas) — data & supplements integration', ()
     expect(pj.items.some((it) => it.k === 'magico' && it.id === 'cs2-desolladora')).toBe(true)
     expect(pj.idiomas).toContain('Élfico')
     expect(pj.idiomas).not.toContain('Infernal')
+  })
+
+  it('supports flat damage weapons (Cerbatana = 1, crit = 2) and non-damage weapons (Boleadoras = —) in dice.js', () => {
+    expect(splitDamageOptions('1')).toEqual(['1'])
+    expect(splitDamageOptions('—')).toEqual([])
+    const normHit = rollDiceExpr('1', 1)
+    expect(normHit?.total).toBe(1)
+    const critHit = rollDiceExpr('1', 2)
+    expect(critHit?.total).toBe(2)
+    const atk = rollAttack({ nombre: 'Cerbatana', atqMod: 2, dado: '1' }, () => 0.99)
+    expect(atk.crit).toBe(true)
+    expect(atk.dmg?.total).toBe(2)
+  })
+
+  it('supports CS2 titles and table flags in lobbyAdmin.js', () => {
+    expect(tituloExt('jinete-desierto', 'Legal', 1)).toBe('Explorador')
+    expect(tituloExt('luchador-foso', 'Caótico', 5)).toBe('Rufián')
+    expect(tituloExt('ras-godai', 'Neutral', 9)).toBe('Loto Rojo')
+    expect(isCs2EnabledForTable({ cs2: 'si' })).toBe(true)
+    expect(isCs2EnabledForTable({ cs2: '' })).toBe(false)
+    const preset = buildCreatorMesaPreset({ id: 'm1', titulo: 'Djurum', cs2: 'si' })
+    expect(preset.cs2).toBe(true)
   })
 })

@@ -47,7 +47,17 @@ export function fmtMod(n) {
 export function rollDiceExpr(expr, mult = 1, rng = Math.random) {
   const clean = String(expr || '').trim().replace(/\s+/g, '')
   const m = clean.match(/^(\d*)d(\d+)([+-]\d+)?$/i)
-  if (!m) return null
+  if (!m) {
+    // Support flat damage expressions like "1" or "1+2" (e.g. Cerbatana)
+    const flat = clean.match(/^(\d+)([+-]\d+)?$/)
+    if (!flat) return null
+    const base = parseInt(flat[1], 10)
+    const bonus = flat[2] ? parseInt(flat[2], 10) : 0
+    const scaled = base * Math.max(1, mult)
+    const total = Math.max(1, scaled + bonus)
+    const detalle = mult > 1 ? `${base}×${mult}${bonus ? ` ${fmtMod(bonus)}` : ''}` : `${base}${bonus ? ` ${fmtMod(bonus)}` : ''}`
+    return { total, rolls: [scaled], bonus, count: 0, faces: 0, detalle }
+  }
   const baseCount = Math.max(1, parseInt(m[1] || '1', 10))
   const faces = Math.max(2, parseInt(m[2], 10))
   const bonus = m[3] ? parseInt(m[3], 10) : 0
@@ -73,7 +83,7 @@ export function splitDamageOptions(raw) {
     const b = shared[3] ? shared[3].replace(/\s+/g, '') : ''
     return [`${shared[1]}${b}`, `${shared[2]}${b}`]
   }
-  return s.split(/\s*\/\s*/).map((p) => p.trim()).filter((p) => /\d*d\d+/i.test(p))
+  return s.split(/\s*\/\s*/).map((p) => p.trim()).filter((p) => /\d*d\d+/i.test(p) || /^\d+(\s*[+-]\s*\d+)?$/.test(p))
 }
 
 /**

@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
-import { armaduras, armas, dadoVida as coreDadoVida, equipoBasico, fmtOro, linajes, mod as calcMod } from './data'
+import { armaduras, dadoVida as coreDadoVida, equipoBasico, fmtOro, linajes, mod as calcMod } from './data'
 import { cs1DadoVida } from './cs1Data'
-import { getAllClases, getMagicItems, getSpells, loadSupplements, saveSupplements } from './supplements'
+import { cs2DadoVida } from './cs2Data'
+import { getAllArmas, getAllClases, getMagicItems, getSpells, loadSupplements, saveSupplements } from './supplements'
 import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic, saveTableHomebrewMagic } from './homebrew'
 import { getHapticPref, parseAttackEntry, rollAttack, rollD20, rollSpell, setHapticPref, vibrate } from './dice'
 import { copperToOroObj, mesaRowToCreatorPj, parseOroToCopper } from './mesaToCreator'
@@ -24,6 +25,7 @@ import {
   duplicateCharacterPayload,
   formatTorchCountdown,
   isCs1EnabledForTable,
+  isCs2EnabledForTable,
   isFallenCharacter,
   isHiddenCharacter,
   isPendingCharacter,
@@ -41,8 +43,9 @@ import {
 } from './lobbyAdmin'
 
 const clases = getAllClases()
+const armas = getAllArmas()
 const spells = getSpells({ cs1: true })
-const dadoVida = { ...coreDadoVida, ...cs1DadoVida }
+const dadoVida = { ...coreDadoVida, ...cs1DadoVida, ...cs2DadoVida }
 import { IconBellOff, IconBook, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCoins, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconQuill, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconUndo, IconVibrate } from './Icons'
 import { characterSpellDeck } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
@@ -722,6 +725,7 @@ export default function Lobby() {
   const partida = { ...cfg.partida, ...(partidaSheet || {}) }
   const mesaBloqueada = isTableLocked(partida)
   const mesaCs1 = isCs1EnabledForTable(partida)
+  const mesaCs2 = isCs2EnabledForTable(partida)
   const enviosHabilitados = arePlayerSubmissionsEnabled(partida)
   const nivelInicio = parseNivelInicio(partida)
   const clasesPermMesa = parseAllowedClasses(partida)
@@ -761,10 +765,11 @@ export default function Lobby() {
   }
 
   useEffect(() => {
-    if (mesaCs1 && !loadSupplements().cs1) {
-      saveSupplements({ ...loadSupplements(), cs1: true })
+    const cur = loadSupplements()
+    if ((mesaCs1 && !cur.cs1) || (mesaCs2 && !cur.cs2)) {
+      saveSupplements({ ...cur, ...(mesaCs1 ? { cs1: true } : {}), ...(mesaCs2 ? { cs2: true } : {}) })
     }
-  }, [mesaCs1])
+  }, [mesaCs1, mesaCs2])
 
   useEffect(() => {
     saveTableHomebrewMagic(tableMagic)
@@ -774,8 +779,9 @@ export default function Lobby() {
     try {
       sessionStorage.setItem(MESA_PRESET_KEY, JSON.stringify(buildCreatorMesaPreset(partida)))
     } catch {}
-    if (mesaCs1 && !loadSupplements().cs1) {
-      saveSupplements({ ...loadSupplements(), cs1: true })
+    const cur = loadSupplements()
+    if ((mesaCs1 && !cur.cs1) || (mesaCs2 && !cur.cs2)) {
+      saveSupplements({ ...cur, ...(mesaCs1 ? { cs1: true } : {}), ...(mesaCs2 ? { cs2: true } : {}) })
     }
     navigate('/creador')
   }
@@ -916,6 +922,7 @@ export default function Lobby() {
                 : <><IconTorch size={14} /> {disponibles} de {personajes.length} disponibles</>}
           </span>
           {mesaCs1 && <span className="meta-pill" style={{ borderColor: '#b76ee8', color: '#e6beff' }}>✦ Cursed Scroll 1 habilitado</span>}
+          {mesaCs2 && <span className="meta-pill" style={{ borderColor: '#e66b5b', color: '#ffb8ad' }}>🏜 Cursed Scroll 2 habilitado</span>}
           {torchMs !== null && (
             <span className={`meta-pill torch-pill${torchMs === 0 ? ' out' : torchMs < 10 * 60 * 1000 ? ' low' : ''}`} role="timer">
               {torchMs === 0 ? '💀 ¡Antorcha de mesa apagada!' : `🔥 Antorcha de mesa: ${formatTorchCountdown(torchMs)}`}
@@ -1477,7 +1484,7 @@ function FichaModal({ p, partida, hp, setHp, isAdmin = false, savingAdmin = fals
       ? armaduras.map((a) => a.nombre)
       : lootCat === 'basico'
         ? equipoBasico.map((e) => e.nombre)
-        : [...mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()), ...getMagicItems({ cs1: true })].map((m) => m.nombre)
+        : [...mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()), ...getMagicItems({ cs1: true, cs2: true })].map((m) => m.nombre)
 
   const darObjeto = async (nombreObj) => {
     const clean = String(nombreObj || '').trim()
@@ -2222,7 +2229,7 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
                     }}
                     style={{ width: 'auto', minHeight: 'auto' }}
                   />
-                  <span>{c.nombre}{c.source === 'cs1' ? ' (CS1)' : ''}</span>
+                  <span>{c.nombre}{c.source === 'cs1' ? ' (CS1)' : c.source === 'cs2' ? ' (CS2)' : ''}</span>
                 </label>
               )
             })}
@@ -2248,6 +2255,15 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
                 style={{ width: 'auto', minHeight: 'auto' }}
               />
               <span>🟣 Habilitar Cursed Scroll 1 (¡Diablería!) en esta mesa</span>
+            </span>
+            <span className="row" style={{ gap: 8, marginTop: 6 }}>
+              <input
+                type="checkbox"
+                checked={isCs2EnabledForTable(partida)}
+                onChange={(e) => setPartida({ ...partida, cs2: e.target.checked ? 'si' : '' })}
+                style={{ width: 'auto', minHeight: 'auto' }}
+              />
+              <span>🏜 Habilitar Cursed Scroll 2 (Arenas Rojas) en esta mesa</span>
             </span>
             <span className="row" style={{ gap: 8, marginTop: 6 }}>
               <input

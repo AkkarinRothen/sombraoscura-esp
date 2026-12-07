@@ -820,6 +820,7 @@ export default function Creator() {
               ⚔ Creando personaje para <b>«{mesaPreset.titulo}»</b>
               {mesaPreset.nivel != null && <> · <span className="tag">Nivel {mesaPreset.nivel}</span></>}
               {mesaPreset.cs1 && <> <span className="tag cs1">CS1</span></>}
+              {mesaPreset.cs2 && <> <span className="tag cs2">CS2</span></>}
               {mesaPreset.clasesPermitidas?.length > 0 && <> · <span className="hint">Clases permitidas: {mesaPreset.clasesPermitidas.length}</span></>}
             </span>
             <div className="row" style={{ gap: 6 }}>
@@ -1387,6 +1388,17 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
           <p className="hint" style={{ marginTop: 0 }}>
             A nivel 1 ingieres un pétalo del loto negro y tiras 1d12. Puedes repetir o conservar duplicados.
           </p>
+          <details className="spell" style={{ marginBottom: 10 }}>
+            <summary>Ver tabla de Dones del Loto Negro (d12)</summary>
+            <div className="tablewrap">
+              <table>
+                <thead><tr><th style={{ width: 54 }}>d12</th><th>Don del Loto Negro</th></tr></thead>
+                <tbody>
+                  {cs2DonesLotoNegro.map(([n, ef]) => <tr key={n}><td><b>{n}</b></td><td>{ef}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+          </details>
           <div className="row" style={{ marginBottom: 8 }}>
             <button
               type="button"
@@ -1544,6 +1556,8 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   if (pj.clase === 'brujo' && !pj.patron) falta.push({ txt: 'Patrón del Brujo', paso: 'Identidad' })
   if (pj.clase === 'brujo' && !(pj.bendiciones || []).length) falta.push({ txt: 'Bendición Patronal inicial', paso: 'Talentos y PG' })
   if (pj.clase === 'bruja' && !pj.familiar) falta.push({ txt: 'Familiar (cuervo/rata/rana)', paso: 'Identidad' })
+  if (pj.clase === 'jinete-desierto' && !pj.montura) falta.push({ txt: 'Montura (Camello/Caballo)', paso: 'Identidad' })
+  if (pj.clase === 'ras-godai' && !(pj.donesLoto || []).length) falta.push({ txt: 'Don del Loto Negro inicial', paso: 'Talentos y PG' })
   if (!D.esNv0 && slotsId.length > 0 && idElegidos < slotsId.length) falta.push({ txt: `idiomas (${idElegidos}/${slotsId.length})`, paso: 'Talentos y PG' })
   if (D.atributoConj && (pj.conjuros || []).length < totalConj) falta.push({ txt: `conjuros (${(pj.conjuros || []).length}/${totalConj})`, paso: 'Conjuros' })
   if (D.usados > D.espacios) falta.push({ txt: `sobrecargado (${D.usados}/${D.espacios} esp.)`, paso: 'Equipo' })
@@ -1630,6 +1644,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   const [pubState, setPubState] = useState({ busy: false, ok: false, pending: false, err: '' })
   const [modoTirada, setModoTirada] = useState('norm')
   const [posesionActiva, setPosesionActiva] = useState(false)
+  const [multDañoActivo, setMultDañoActivo] = useState(false)
   const [rolls, setRolls] = useState([])
   const [suerte, setSuerte] = useState(false)
   const [gastados, setGastados] = useState([])
@@ -1669,7 +1684,31 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
         labelFinal = `${nombre} (🔥 Posesión +${D.posesionBonus})`
       }
     }
-    pushRoll(rollAttack({ nombre: labelFinal, atqMod, dado: dadoFinal, modo: modoTirada }))
+    const res = rollAttack({ nombre: labelFinal, atqMod, dado: dadoFinal, modo: modoTirada })
+    if (multDañoActivo && res.dmg && (pj.clase === 'jinete-desierto' || pj.clase === 'ras-godai')) {
+      const tieneTriple = pj.clase === 'ras-godai' && (pj.donesLoto || []).some((b) => /triple da[nñ]o/i.test(b.texto || ''))
+      const mult = tieneTriple ? 3 : 2
+      const tagTxt = pj.clase === 'jinete-desierto' ? '⚡ Carga ×2' : `🗡 Asesino ×${mult}`
+      res.label = `${res.label} (${tagTxt})`
+      res.dmg = { ...res.dmg, total: res.dmg.total * mult, detalle: `${res.dmg.detalle} ×${mult}` }
+    }
+    pushRoll(res)
+  }
+
+  const tirarFloritura = () => {
+    const extra = (pj.talentos || []).filter((t) => /floritura.*\+1d6/i.test(t.texto || '')).length
+    const nDados = 1 + extra
+    const tiradas = Array.from({ length: nDados }, () => d(6))
+    const total = tiradas.reduce((a, b) => a + b, 0)
+    pushRoll({
+      id: Date.now() + Math.random(),
+      tipo: 'stat',
+      label: `🩸 Floritura (${nDados}d6 PG)`,
+      total,
+      detalle: `${nDados}d6 (${tiradas.join('+')}) PG recuperados`,
+      crit: false,
+      fumble: false,
+    })
   }
 
   const tirarConjuro = (sp) => {
@@ -2022,7 +2061,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       )}
       <div className="stats vitals">
         <div className="stat"><label>PG</label><div className="val">{pj.pg || '—'}</div></div>
-        <div className="stat"><label>CA</label><div className="val">{D.ca}</div></div>
+        <div className="stat"><label>CA{D.monturaBonusCA > 0 ? ` (${D.ca + D.monturaBonusCA} 🐎)` : ''}</label><div className="val">{D.ca}</div></div>
         <div className="stat"><label>Espacios</label><div className="val">{D.espacios}</div></div>
       </div>
       {(D.penalArmadura || D.avisoEscudo2M.length > 0) && (
@@ -2067,6 +2106,42 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
                   title="Sumar automáticamente la bonificación de daño de Posesión Demoníaca a tus ataques"
                 >
                   🔥 Posesión Demoníaca ({posesionActiva ? 'ACTIVA' : '3/día'} · +{D.posesionBonus} daño)
+                </button>
+              </div>
+            )}
+            {pj.clase === 'jinete-desierto' && !D.esNv0 && (
+              <div className="row noprint" style={{ marginBottom: 8 }}>
+                <button
+                  type="button"
+                  className={`btn ghost sm${multDañoActivo ? ' sel' : ''}`}
+                  onClick={() => setMultDañoActivo((v) => !v)}
+                  title="Duplicar el daño cuerpo a cuerpo al cargar (3/día)"
+                >
+                  ⚡ Carga ({multDañoActivo ? 'ACTIVA' : '3/día'} · ×2 daño CC)
+                </button>
+              </div>
+            )}
+            {pj.clase === 'ras-godai' && !D.esNv0 && (
+              <div className="row noprint" style={{ marginBottom: 8 }}>
+                <button
+                  type="button"
+                  className={`btn ghost sm${multDañoActivo ? ' sel' : ''}`}
+                  onClick={() => setMultDañoActivo((v) => !v)}
+                  title="Multiplicar el daño contra objetivos desprevenidos"
+                >
+                  🗡 Asesino ({multDañoActivo ? 'ACTIVO' : 'desprevenidos'} · {(pj.donesLoto || []).some((b) => /triple da[nñ]o/i.test(b.texto || '')) ? '×3' : '×2'} daño)
+                </button>
+              </div>
+            )}
+            {pj.clase === 'luchador-foso' && !D.esNv0 && (
+              <div className="row noprint" style={{ marginBottom: 8 }}>
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  onClick={tirarFloritura}
+                  title="3/día, recuperas 1d6 PG al impactar con un ataque cuerpo a cuerpo"
+                >
+                  🩸 Floritura (3/día · recuperar PG)
                 </button>
               </div>
             )}

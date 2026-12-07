@@ -1,5 +1,6 @@
 import { fmtOro, idiomasBase, linajes, mod } from './data'
 import { cs1TitulosNivel } from './cs1Data'
+import { cs2TitulosNivel } from './cs2Data'
 import { getAllClases, getSpells } from './supplements'
 import { tituloDe as coreTituloDe } from './data'
 import { parseOroToCopper } from './mesaToCreator'
@@ -18,6 +19,10 @@ export function isTableLocked(partida) {
 
 export function isCs1EnabledForTable(partida) {
   return isTruthyFlag(partida?.cs1)
+}
+
+export function isCs2EnabledForTable(partida) {
+  return isTruthyFlag(partida?.cs2)
 }
 
 export function arePlayerSubmissionsEnabled(partida) {
@@ -70,10 +75,11 @@ export function duplicateCharacterPayload(p) {
 
 export function tituloExt(claseId, al, nivel) {
   if (!claseId || !al) return ''
-  if (cs1TitulosNivel[claseId]) {
+  const tabla = cs1TitulosNivel[claseId] || cs2TitulosNivel[claseId]
+  if (tabla) {
     const col = al === 'Legal' ? 0 : al === 'Neutral' ? 1 : 2
     const idx = Math.min(4, Math.max(0, Math.floor((nivel - 1) / 2)))
-    return cs1TitulosNivel[claseId][idx]?.[col] || ''
+    return tabla[idx]?.[col] || ''
   }
   return coreTituloDe(claseId, al, nivel)
 }
@@ -231,6 +237,7 @@ export function buildCreatorMesaPreset(partida) {
     titulo: String(partida?.titulo || 'Mesa actual').trim(),
     nivel: parseNivelInicio(partida),
     cs1: isCs1EnabledForTable(partida),
+    cs2: isCs2EnabledForTable(partida),
     envios_pj: arePlayerSubmissionsEnabled(partida),
     clasesPermitidas: parseAllowedClasses(partida),
   }
