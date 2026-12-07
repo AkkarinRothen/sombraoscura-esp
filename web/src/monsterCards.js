@@ -6,6 +6,7 @@ const SAVED_EVT = 'sombraoscura:saved-decks'
 export const CARD_FORMATS = {
   a6: { id: 'a6', label: '4 / hoja (A6)', cols: 2, rows: 2, perPage: 4 },
   poker: { id: 'poker', label: '9 / hoja (Poker)', cols: 3, rows: 3, perPage: 9 },
+  tent: { id: 'tent', label: '2 / hoja (Carpa MJ)', cols: 1, rows: 2, perPage: 2 },
 }
 
 export const AL_LABEL = { L: 'Legal', N: 'Neutral', C: 'Caótico' }
@@ -395,6 +396,12 @@ export function cardDensity(monster, formatId = 'a6', includeDesc = true, extras
     if (score > 820) return 'micro'
     if (score > 500) return 'ultra'
     if (score > 290) return 'compact'
+    return 'normal'
+  }
+  if (formatId === 'tent') {
+    if (score > 1150) return 'micro'
+    if (score > 780) return 'ultra'
+    if (score > 480) return 'compact'
     return 'normal'
   }
   if (score > 1300) return 'micro'

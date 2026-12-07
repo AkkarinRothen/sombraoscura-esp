@@ -182,17 +182,67 @@ function MonsterCardBack({ format }) {
   )
 }
 
+function MonsterTentCard({ item, showHpBoxes, includeDesc, showExtras }) {
+  const { monster: m, copyIndex, copyTotal, image } = item
+  const activeImage = showExtras ? image : ''
+  return (
+    <div className="mc-tent-card">
+      <div className="mc-tent-player">
+        <div className="mc-tent-player-inner">
+          {activeImage ? (
+            <div className="mc-tent-art">
+              <img src={activeImage} alt={m.nombre} />
+            </div>
+          ) : (
+            <div className="mc-tent-emblem" aria-hidden="true">
+              <IconTorch size={32} />
+            </div>
+          )}
+          <div className="mc-tent-pinfo">
+            <div className="mc-tent-kicker">SOMBRAOSCURA</div>
+            <h3 className="mc-tent-pname">{m.nombre}</h3>
+            {copyTotal > 1 && <div className="mc-tent-pcopy">#{copyIndex} / {copyTotal}</div>}
+          </div>
+        </div>
+      </div>
+
+      <div className="mc-tent-fold" aria-hidden="true">
+        <span>✂ DOBLAR POR AQUÍ ✂</span>
+      </div>
+
+      <div className="mc-tent-gm">
+        <MonsterCard
+          item={{ ...item, image: '' }}
+          format="tent"
+          showHpBoxes={showHpBoxes}
+          includeDesc={includeDesc}
+          showExtras={showExtras}
+        />
+      </div>
+    </div>
+  )
+}
+
 function SheetPages({ pages, format, showHpBoxes, showCutLines, includeBacks, includeDesc, showExtras }) {
   const fmt = CARD_FORMATS[format] || CARD_FORMATS.a6
+  const isTent = format === 'tent'
+  const withBacks = includeBacks && !isTent
   return pages.map((pageCards, pIdx) => {
     const slots = Array.from({ length: fmt.perPage }, (_, i) => pageCards[i] || null)
-    const backSlots = includeBacks ? mirrorRowSlots(pageCards, fmt.cols, fmt.perPage) : null
+    const backSlots = withBacks ? mirrorRowSlots(pageCards, fmt.cols, fmt.perPage) : null
     return (
       <div key={pIdx} className="mc-sheet-pair">
         <div className={`mc-sheet fmt-${format}${showCutLines ? ' with-cut' : ''}`}>
           {slots.map((item, sIdx) => (
             <div key={item ? item.key : `empty-${sIdx}`} className={`mc-slot${item ? '' : ' empty'}`}>
-              {item && (
+              {item && (isTent ? (
+                <MonsterTentCard
+                  item={item}
+                  showHpBoxes={showHpBoxes}
+                  includeDesc={includeDesc}
+                  showExtras={showExtras}
+                />
+              ) : (
                 <MonsterCard
                   item={item}
                   format={format}
@@ -200,11 +250,11 @@ function SheetPages({ pages, format, showHpBoxes, showCutLines, includeBacks, in
                   includeDesc={includeDesc}
                   showExtras={showExtras}
                 />
-              )}
+              ))}
             </div>
           ))}
         </div>
-        {includeBacks && backSlots && (
+        {withBacks && backSlots && (
           <div className={`mc-sheet mc-sheet-back fmt-${format}${showCutLines ? ' with-cut' : ''}`}>
             {backSlots.map((item, sIdx) => (
               <div key={item ? `b-${item.key}` : `b-empty-${sIdx}`} className={`mc-slot${item ? '' : ' empty'}`}>
@@ -251,7 +301,9 @@ export default function MonsterCardsModal({
   const cards = useMemo(() => expandDeckCards(deck, allMonsters), [deck, allMonsters])
   const pages = useMemo(() => paginateCards(cards, format), [cards, format])
   const byId = useMemo(() => new Map(allMonsters.map((m) => [m.id, m])), [allMonsters])
-  const totalSheets = pages.length * (includeBacks ? 2 : 1)
+  const isTent = format === 'tent'
+  const effectiveBacks = includeBacks && !isTent
+  const totalSheets = pages.length * (effectiveBacks ? 2 : 1)
   const editingEntry = useMemo(() => deck.find((d) => d.id === editingId) || null, [deck, editingId])
   const editingMonster = editingEntry ? byId.get(editingEntry.id) : null
 
@@ -370,7 +422,7 @@ export default function MonsterCardsModal({
               <p className="hint" style={{ margin: 0 }}>
                 {cards.length} {cards.length === 1 ? 'tarjeta' : 'tarjetas'} · {totalSheets}{' '}
                 {totalSheets === 1 ? 'hoja A4' : 'hojas A4'}
-                {includeBacks ? ' (frente + reverso)' : ''}
+                {effectiveBacks ? ' (frente + reverso)' : isTent ? ' (carpas plegables)' : ''}
               </p>
             </div>
             <div className="row" style={{ gap: '.45rem' }}>
@@ -440,14 +492,16 @@ export default function MonsterCardsModal({
                 />
                 <span>Líneas de corte</span>
               </label>
-              <label className="mc-check">
-                <input
-                  type="checkbox"
-                  checked={includeBacks}
-                  onChange={(e) => setIncludeBacks(e.target.checked)}
-                />
-                <span>Reverso doble faz</span>
-              </label>
+              {!isTent && (
+                <label className="mc-check">
+                  <input
+                    type="checkbox"
+                    checked={includeBacks}
+                    onChange={(e) => setIncludeBacks(e.target.checked)}
+                  />
+                  <span>Reverso doble faz</span>
+                </label>
+              )}
               <label className="mc-check">
                 <input
                   type="checkbox"
@@ -591,7 +645,13 @@ export default function MonsterCardsModal({
             </div>
           )}
 
-          {includeBacks && (
+          {isTent && (
+            <p className="hint mc-duplex-note">
+              <b>Carpa MJ (una sola faz):</b> recortá cada tarjeta y doblala por la línea central. La mitad superior (rotada 180°) mira a los jugadores sin revelar stats; la inferior queda frente al MJ.
+            </p>
+          )}
+
+          {effectiveBacks && (
             <p className="hint mc-duplex-note">
               Los reversos se espejan por fila automáticamente. Al imprimir doble faz elegí{' '}
               <b>Voltear por el borde largo</b>.
@@ -715,7 +775,7 @@ export default function MonsterCardsModal({
               {pages.map((pageCards, pIdx) => (
                 <div key={pIdx} className="mc-preview-group">
                   <div className="mc-preview-label">
-                    Hoja {pIdx + 1} · Frentes ({pageCards.length}/{CARD_FORMATS[format].perPage})
+                    Hoja {pIdx + 1} · {isTent ? 'Carpas MJ' : 'Frentes'} ({pageCards.length}/{CARD_FORMATS[format].perPage})
                   </div>
                   <div className="mc-preview-page">
                     <div className={`mc-sheet fmt-${format}${showCutLines ? ' with-cut' : ''}`}>
@@ -723,7 +783,14 @@ export default function MonsterCardsModal({
                         const item = pageCards[sIdx] || null
                         return (
                           <div key={item ? item.key : `p-${sIdx}`} className={`mc-slot${item ? '' : ' empty'}`}>
-                            {item && (
+                            {item && (isTent ? (
+                              <MonsterTentCard
+                                item={item}
+                                showHpBoxes={showHpBoxes}
+                                includeDesc={includeDesc}
+                                showExtras={showExtras}
+                              />
+                            ) : (
                               <MonsterCard
                                 item={item}
                                 format={format}
@@ -731,14 +798,14 @@ export default function MonsterCardsModal({
                                 includeDesc={includeDesc}
                                 showExtras={showExtras}
                               />
-                            )}
+                            ))}
                           </div>
                         )
                       })}
                     </div>
                   </div>
 
-                  {includeBacks && (
+                  {effectiveBacks && (
                     <>
                       <div className="mc-preview-label">
                         Hoja {pIdx + 1} · Reversos (espejado doble faz)

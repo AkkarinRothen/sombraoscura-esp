@@ -1,6 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import spells from './spells.json'
 import { armas, armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
+import { IconPrint } from './Icons'
+import { addToTypedDeck, clearTypedDeck, loadTypedDeck, onTypedDeckChange, setTypedDeckQty } from './cardDeck'
+import ItemCardsModal from './ItemCardsModal'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
@@ -8,6 +12,14 @@ export function Conjuros() {
   const [q, setQ] = useState('')
   const [clase, setClase] = useState('todas')
   const [circ, setCirc] = useState(0)
+  const [deck, setDeck] = useState(() => loadTypedDeck('spells'))
+  const [cardsOpen, setCardsOpen] = useState(false)
+
+  useEffect(() => onTypedDeckChange('spells', () => setDeck(loadTypedDeck('spells'))), [])
+
+  const qtyById = useMemo(() => new Map(deck.map((d) => [d.id, d.qty])), [deck])
+  const totalCards = useMemo(() => deck.reduce((acc, d) => acc + d.qty, 0), [deck])
+
   const lista = useMemo(() => spells.filter((s) => {
     const cs = Object.keys(s.circulos)
     if (clase !== 'todas' && !cs.includes(clase)) return false
@@ -19,25 +31,83 @@ export function Conjuros() {
       <h1 className="ctitle">Conjuros</h1>
       <div className="filters sticky-search">
         <input type="search" placeholder="Buscar conjuro o texto…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar" />
+        <button
+          type="button"
+          className={`btn${totalCards ? '' : ' ghost'}`}
+          onClick={() => setCardsOpen(true)}
+        >
+          <IconPrint size={15} /> Tarjetas{totalCards ? ` (${totalCards})` : ''}
+        </button>
       </div>
       <div className="filters">
         <div className="seg">{[['todas', 'Todos'], ['mago', 'Mago'], ['sacerdote', 'Sacerdote']].map(([k, n]) => <button key={k} className={clase === k ? 'on' : ''} onClick={() => setClase(k)}>{n}</button>)}</div>
         <div className="seg">{[0, 1, 2, 3, 4, 5].map((c) => <button key={c} className={circ === c ? 'on' : ''} onClick={() => setCirc(c)}>{c ? `${c}º` : 'Todos'}</button>)}</div>
       </div>
-      <p className="hint">{lista.length} conjuros</p>
+      <p className="hint">{lista.length} conjuros · Tocá <b>+ Carta</b> para armar hojas imprimibles</p>
       <div className="spell-grid">
-        {lista.map((s) => (
-          <details key={s.id} className="spell">
-            <summary>
-              <b>{s.nombre}</b>{' '}
-              {Object.entries(s.circulos).map(([c, n]) => <span key={c} className={`tag ${c}`}>{c === 'mago' ? 'Mago' : 'Sac.'} {n}º</span>)}
-              <span className="hint"> · {s.alcance} · {s.duracion}</span>
-            </summary>
-            <p>{s.desc}</p>
-          </details>
-        ))}
+        {lista.map((s) => {
+          const qty = qtyById.get(s.id) || 0
+          return (
+            <details key={s.id} className={`spell mon${qty ? ' in-deck' : ''}`}>
+              <summary className="mon-sum">
+                <span className="mon-sum-main">
+                  <b>{s.nombre}</b>{' '}
+                  {Object.entries(s.circulos).map(([c, n]) => <span key={c} className={`tag ${c}`}>{c === 'mago' ? 'Mago' : 'Sac.'} {n}º</span>)}
+                  <span className="hint"> · {s.alcance} · {s.duracion}</span>
+                </span>
+                <button
+                  type="button"
+                  className={`mc-add-btn${qty ? ' on' : ''}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    setDeck(addToTypedDeck('spells', s.id, 1))
+                  }}
+                  title={qty ? `Sumar otra copia de ${s.nombre}` : `Agregar ${s.nombre} a tarjetas de conjuros`}
+                >
+                  {qty ? `✓ ×${qty}` : '+ Carta'}
+                </button>
+              </summary>
+              <p>{s.desc}</p>
+            </details>
+          )
+        })}
         {!lista.length && <p className="hint">Sin resultados.</p>}
       </div>
+
+      {totalCards > 0 && !cardsOpen &&
+        createPortal(
+          <div className="mc-dock noprint" role="region" aria-label="Mazo de tarjetas de conjuros">
+            <div className="mc-dock-info">
+              <b>{totalCards} {totalCards === 1 ? 'tarjeta' : 'tarjetas'} de conjuros</b>
+              <span>{deck.length} {deck.length === 1 ? 'conjuro' : 'conjuros'}</span>
+            </div>
+            <div className="mc-dock-actions">
+              <button type="button" className="btn sm" onClick={() => setCardsOpen(true)}>
+                <IconPrint size={14} /> Vista previa / Imprimir
+              </button>
+              <button
+                type="button"
+                className="btn ghost sm"
+                onClick={() => setDeck(clearTypedDeck('spells'))}
+                aria-label="Vaciar mazo de conjuros"
+              >
+                ✕
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      <ItemCardsModal
+        open={cardsOpen}
+        onClose={() => setCardsOpen(false)}
+        kind="spells"
+        deck={deck}
+        catalog={spells}
+        onChangeQty={(id, qty) => setDeck(setTypedDeckQty('spells', id, qty))}
+        onClear={() => setDeck(clearTypedDeck('spells'))}
+      />
     </section>
   )
 }
