@@ -107,11 +107,16 @@ describe('Cursed Scroll 2 (Arenas Rojas) — data & supplements integration', ()
     expect(cs2Monsters.find((m) => m.id === 'cs2-el-azote')?.nv).toBe(18)
   })
 
-  it('exposes 7 CS2 magic items when cs2 is enabled', () => {
+  it('exposes 7 CS2 magic items when cs2 is enabled with valid desc and rasgos arrays', () => {
     const core = getMagicItems({ cs1: false, cs2: false })
     const withCs2 = getMagicItems({ cs1: false, cs2: true })
     expect(cs2MagicItems).toHaveLength(7)
     expect(withCs2.length).toBe(core.length + 7)
+    for (const m of cs2MagicItems) {
+      expect(typeof m.desc).toBe('string')
+      expect(Array.isArray(m.rasgos)).toBe(true)
+      expect(m.rasgos.length).toBeGreaterThan(0)
+    }
     expect(withCs2.some((m) => m.id === 'cs2-desolladora')).toBe(true)
     expect(withCs2.some((m) => m.id === 'cs2-thorgol-yunque')).toBe(true)
   })
