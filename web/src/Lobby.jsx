@@ -3,16 +3,34 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
-import { armaduras, armas, dadoVida as coreDadoVida, fmtOro, mod as calcMod } from './data'
+import { armaduras, armas, dadoVida as coreDadoVida, equipoBasico, fmtOro, linajes, mod as calcMod } from './data'
 import { cs1DadoVida } from './cs1Data'
-import { getAllClases, getSpells } from './supplements'
+import { getAllClases, getMagicItems, getSpells, loadSupplements, saveSupplements } from './supplements'
+import { loadHomebrew } from './homebrew'
 import { getHapticPref, parseAttackEntry, rollAttack, rollD20, rollSpell, setHapticPref, vibrate } from './dice'
+import { copperToOroObj, mesaRowToCreatorPj, parseOroToCopper } from './mesaToCreator'
+import {
+  appendItemToEquipo,
+  applyGroupRewards,
+  arePlayerSubmissionsEnabled,
+  buildAssignCharacterPayload,
+  buildLockPartidaPatch,
+  buildTableBackup,
+  creatorJsonToMesaRow,
+  duplicateCharacterPayload,
+  isCs1EnabledForTable,
+  isHiddenCharacter,
+  isPendingCharacter,
+  isTableLocked,
+  occupiedCharacters,
+  parsePxNumber,
+  parseTableBackup,
+  tituloExt,
+} from './lobbyAdmin'
 
 const clases = getAllClases()
 const spells = getSpells({ cs1: true })
 const dadoVida = { ...coreDadoVida, ...cs1DadoVida }
-import { copperToOroObj, mesaRowToCreatorPj, parseOroToCopper } from './mesaToCreator'
-import { buildAssignCharacterPayload, buildLockPartidaPatch, isTableLocked, occupiedCharacters } from './lobbyAdmin'
 import { IconBellOff, IconBook, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCoins, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconQuill, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconUndo, IconVibrate } from './Icons'
 import { characterSpellDeck } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
@@ -161,6 +179,8 @@ export default function Lobby() {
   const [asigTxt, setAsigTxt] = useState('')
   const [bulkBusy, setBulkBusy] = useState(false)
   const [adminMsg, setAdminMsg] = useState('')
+  const [verOcultos, setVerOcultos] = useState(false)
+  const [repartoOpen, setRepartoOpen] = useState(false)
   const [liberando, setLiberando] = useState(null)
   const [confirmTxt, setConfirmTxt] = useState('')
   const [showSetup, setShowSetup] = useState(false)
@@ -380,6 +400,135 @@ export default function Lobby() {
     }
   }
 
+  const toggleOcultarPj = async (p) => {
+    const nextHidden = !isHiddenCharacter(p)
+    const payload = { ...p, oculto: nextHidden ? 'si' : '' }
+    await guardarPersonajeRemote(payload, { silentClose: true })
+    flashAdmin(nextHidden ? `👁 ${p.nombre} archivado (oculto para jugadores)` : `👁 ${p.nombre} visible nuevamente`)
+  }
+
+  const duplicarPj = (p) => {
+    setEditPj(duplicateCharacterPayload(p))
+  }
+
+  const aprobarPendiente = async (p) => {
+    const payload = { ...p, estado: '', oculto: '' }
+    await guardarPersonajeRemote(payload, { silentClose: true })
+    flashAdmin(`✓ ${p.nombre} aprobado y publicado en la mesa`)
+  }
+
+  const aplicarRepartoGrupal = async (changes) => {
+    if (!changes.length) return
+    setErr('')
+    if (modo !== 'script') {
+      const byId = new Map(changes.map((c) => [c.id, c.updated]))
+      const next = personajes.map((x) => byId.get(x.id) || x)
+      setPersonajes(next)
+      localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+      setRepartoOpen(false)
+      flashAdmin(`🏆 Recompensas aplicadas a ${changes.length} personajes`)
+      return
+    }
+    setBulkBusy(true)
+    try {
+      for (const ch of changes) {
+        const res = await fetch(cfg.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'guardar_personaje', clave: adminKey, id: ch.id, personaje: ch.updated }),
+        })
+        const data = await res.json()
+        if (!data.ok) throw new Error(data.error || `Error actualizando a ${ch.updated.nombre}`)
+      }
+      setRepartoOpen(false)
+      await cargarSheet(cfg)
+      flashAdmin(`🏆 Recompensas guardadas en Google Sheet para ${changes.length} personajes`)
+    } catch (ex) {
+      setErr(ex.message)
+      await cargarSheet(cfg)
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
+  const importarPjJson = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result)
+        const row = creatorJsonToMesaRow(parsed)
+        setEditPj(row)
+        flashAdmin(`📥 "${row.nombre}" cargado desde JSON — revisá y tocá Guardar`)
+      } catch (ex) {
+        setErr(ex.message || 'El archivo JSON no es un personaje válido')
+      }
+    }
+    reader.readAsText(file)
+    e.target.value = ''
+  }
+
+  const exportarBackupMesa = () => {
+    const payload = buildTableBackup(partida, personajes)
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    const slug = (partida.titulo || 'mesa').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
+    a.download = `${slug}-backup.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+    flashAdmin(`💾 Backup exportado (${personajes.length} personajes)`)
+  }
+
+  const restaurarBackupMesa = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = async () => {
+      try {
+        const bk = parseTableBackup(reader.result)
+        if (!confirm(`¿Restaurar backup con ${bk.personajes.length} personajes${bk.partida?.titulo ? ` («${bk.partida.titulo}»)` : ''}? En Google Sheet se actualizará Partida y se agregarán los personajes del backup.`)) return
+        if (modo !== 'script') {
+          if (bk.partida) guardarCfg({ ...cfg, partida: { ...cfg.partida, ...bk.partida } })
+          const restored = bk.personajes.map((p, i) => ({ ...p, id: Date.now() + i }))
+          setPersonajes(restored)
+          localStorage.setItem(DEMO_KEY, JSON.stringify(restored))
+          flashAdmin(`♻ Backup restaurado (${restored.length} personajes)`)
+          return
+        }
+        setBulkBusy(true)
+        if (bk.partida) {
+          await guardarPartidaRemote({ ...partida, ...bk.partida }, cfg.scriptUrl)
+        }
+        for (const pjRow of bk.personajes) {
+          const res = await fetch(cfg.scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'guardar_personaje', clave: adminKey, id: null, personaje: pjRow }),
+          })
+          const data = await res.json()
+          if (!data.ok) throw new Error(data.error || `Error restaurando ${pjRow.nombre}`)
+        }
+        await cargarSheet(cfg)
+        flashAdmin(`♻ Backup restaurado en Google Sheet (${bk.personajes.length} personajes)`)
+      } catch (ex) {
+        setErr(ex.message || 'No se pudo leer el backup')
+      } finally {
+        setBulkBusy(false)
+      }
+    }
+    reader.readAsText(file)
+    e.target.value = ''
+  }
+
+  const guardarDesdeFicha = async (pjOriginal, patch) => {
+    const updated = { ...pjOriginal, ...patch }
+    await guardarPersonajeRemote(updated, { silentClose: true })
+    setFicha(updated)
+    flashAdmin(`💾 Cambios de ${updated.nombre} guardados en el Sheet`)
+  }
+
   const guardarPartidaRemote = async (nuevaPartida, nuevaUrl) => {
     setErr('')
     const nextCfg = { ...cfg, scriptUrl: nuevaUrl, partida: nuevaPartida }
@@ -406,7 +555,7 @@ export default function Lobby() {
     }
   }
 
-  const guardarPersonajeRemote = async (pjForm) => {
+  const guardarPersonajeRemote = async (pjForm, { silentClose = false } = {}) => {
     setErr('')
     if (modo !== 'script') {
       const next = pjForm.id
@@ -414,7 +563,7 @@ export default function Lobby() {
         : [...personajes, { ...pjForm, id: Date.now() }]
       setPersonajes(next)
       localStorage.setItem(DEMO_KEY, JSON.stringify(next))
-      setEditPj(null)
+      if (!silentClose) setEditPj(null)
       return
     }
     setSavingAdmin(true)
@@ -426,7 +575,7 @@ export default function Lobby() {
       })
       const data = await res.json()
       if (!data.ok) throw new Error(data.error || 'No se pudo guardar el personaje')
-      setEditPj(null)
+      if (!silentClose) setEditPj(null)
       await cargarSheet(cfg)
     } catch (ex) {
       setErr(ex.message)
@@ -546,13 +695,25 @@ export default function Lobby() {
     setTimeout(() => setCopiado(''), 2000)
   }
 
-  const confirmados = personajes.filter((p) => !!String(p.jugador || '').trim())
+  const pendientes = personajes.filter(isPendingCharacter)
+  const ocultos = personajes.filter((p) => !isPendingCharacter(p) && isHiddenCharacter(p))
+  const activos = personajes.filter((p) => !isPendingCharacter(p) && !isHiddenCharacter(p))
+  const confirmados = occupiedCharacters(personajes)
   const tomados = confirmados.length
-  const disponibles = personajes.length - tomados
-  const lista = soloDisp ? personajes.filter((p) => !String(p.jugador || '').trim()) : personajes
+  const disponibles = activos.length - tomados
+  const visiblesBase = personajes.filter((p) => !isPendingCharacter(p) && (!isHiddenCharacter(p) || (isAdmin && verOcultos)))
+  const lista = soloDisp ? visiblesBase.filter((p) => !String(p.jugador || '').trim()) : visiblesBase
   const partida = { ...cfg.partida, ...(partidaSheet || {}) }
   const mesaBloqueada = isTableLocked(partida)
+  const mesaCs1 = isCs1EnabledForTable(partida)
+  const enviosHabilitados = arePlayerSubmissionsEnabled(partida)
   const cupoMax = parseInt(partida.cupo, 10) || 0
+
+  useEffect(() => {
+    if (mesaCs1 && !loadSupplements().cs1) {
+      saveSupplements({ ...loadSupplements(), cs1: true })
+    }
+  }, [mesaCs1])
   const mesaLlena = cupoMax > 0 ? tomados >= cupoMax : disponibles === 0
   const lugaresLibres = cupoMax > 0 ? Math.max(0, cupoMax - tomados) : disponibles
   const totalSlots = cupoMax > 0 ? Math.max(cupoMax, tomados) : Math.max(4, tomados)
@@ -682,6 +843,7 @@ export default function Lobby() {
                   : <><IconTorch size={14} /> Cupo: {tomados}/{cupoMax} jugadores ({lugaresLibres} {lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})</>)
                 : <><IconTorch size={14} /> {disponibles} de {personajes.length} disponibles</>}
           </span>
+          {mesaCs1 && <span className="meta-pill" style={{ borderColor: '#b76ee8', color: '#e6beff' }}>✦ Cursed Scroll 1 habilitado</span>}
           {!conectado && <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
         </div>
         <div className="lobby-actions">
@@ -708,6 +870,11 @@ export default function Lobby() {
       </section>
 
       {err && <div className="lobby-err">{err}</div>}
+      {partida.anuncio && (
+        <div className="lobby-announcement" role="note">
+          <b>📢 Aviso del MJ:</b> {partida.anuncio}
+        </div>
+      )}
       {offlineAt && (
         <div className="offline-banner">
           📡 Sin conexión — mostrando última copia guardada ({offlineAt}). Las reservas y cambios requieren internet.
@@ -758,6 +925,36 @@ export default function Lobby() {
             >
               {bulkBusy ? 'Liberando…' : `🧹 Liberar todos${tomados > 0 ? ` (${tomados})` : ''}`}
             </button>
+            <button
+              type="button"
+              className="btn ghost sm"
+              disabled={activos.length === 0 || bulkBusy}
+              onClick={() => setRepartoOpen(true)}
+              title="Repartir PX y/o oro a varios personajes del grupo en un paso"
+            >
+              🏆 Repartir PX / Oro
+            </button>
+            <label className="btn ghost sm file-btn" title="Importar un personaje exportado (.shadowdark.json) desde el Creador">
+              📥 Importar PJ
+              <input type="file" accept=".json,application/json" onChange={importarPjJson} hidden />
+            </label>
+            {ocultos.length > 0 && (
+              <button
+                type="button"
+                className={`btn ghost sm${verOcultos ? ' sel' : ''}`}
+                onClick={() => setVerOcultos((v) => !v)}
+                title="Mostrar u ocultar personajes archivados"
+              >
+                👁 Ocultos ({ocultos.length})
+              </button>
+            )}
+            <button type="button" className="btn ghost sm" onClick={exportarBackupMesa} title="Descargar copia de seguridad completa de Partida + Personajes en JSON">
+              💾 Backup
+            </button>
+            <label className="btn ghost sm file-btn" title="Restaurar una copia de seguridad JSON de la mesa">
+              ♻ Restaurar
+              <input type="file" accept=".json,application/json" onChange={restaurarBackupMesa} hidden />
+            </label>
             {cfg.sheetUrl && <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">📊 Abrir Sheet ↗</a>}
             <button type="button" className="btn ghost sm" onClick={() => copiar('gs', APPS_SCRIPT_CODE)}>
               {copiado === 'gs' ? '✓ Apps Script copiado' : '📋 Apps Script'}
@@ -780,13 +977,45 @@ export default function Lobby() {
         />
       )}
 
-      {(partida.briefing || partida.tono || partida.duracion) && (
+      {isAdmin && pendientes.length > 0 && (
+        <section className="panel admin-pending" aria-label="Solicitudes de personajes pendientes">
+          <h3 style={{ margin: '0 0 8px' }}>📥 Solicitudes de personajes pendientes de aprobación ({pendientes.length})</h3>
+          <div className="pending-list">
+            {pendientes.map((p) => (
+              <div key={p.id} className="pending-row">
+                <div>
+                  <b>{p.nombre}</b>{' '}
+                  <span className="hint">
+                    {[p.linaje, p.clase, p.nivel && `Nv. ${p.nivel}`].filter(Boolean).join(' · ')}
+                    {p.jugador ? ` · Jugador: ${p.jugador}` : ''}
+                  </span>
+                </div>
+                <div className="row" style={{ gap: 6 }}>
+                  <button type="button" className="btn ghost sm" onClick={() => setFicha(p)}>👁 Ver ficha</button>
+                  <button type="button" className="btn sm" disabled={savingAdmin} onClick={() => aprobarPendiente(p)}>✓ Aprobar</button>
+                  <button type="button" className="btn ghost sm" disabled={busyId === p.id} onClick={() => borrarPersonajeRemote(p)}>✕ Rechazar</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {isAdmin && partida.notas_mj && (
+        <details className="panel admin-notes">
+          <summary><b>🔒 Notas privadas del MJ</b> <span className="hint">(solo visibles en modo Admin)</span></summary>
+          <p style={{ whiteSpace: 'pre-line', margin: '8px 0 0' }}>{partida.notas_mj}</p>
+        </details>
+      )}
+
+      {(partida.briefing || partida.tono || partida.duracion || partida.reglas_casa) && (
         <details className="briefing" open={typeof window === 'undefined' ? true : window.innerWidth > 760}>
           <summary>
             <b><IconScroll size={15} /> Briefing y reglas de la mesa</b>
             <span className="briefing-tags">
               {partida.tono && <span className="tag">{partida.tono}</span>}
               {partida.duracion && <span className="tag mon-al">⏱ {partida.duracion}</span>}
+              {enviosHabilitados && <span className="tag cs1">📥 Envíos PJ activos</span>}
             </span>
           </summary>
           {partida.briefing && (
@@ -795,6 +1024,16 @@ export default function Lobby() {
                 <li key={i}>{item}</li>
               ))}
             </ul>
+          )}
+          {partida.reglas_casa && (
+            <div className="house-rules">
+              <b>📜 Reglas de la casa:</b>
+              <ul>
+                {String(partida.reglas_casa).split(/\s*\|\s*|\n+/).map((item) => item.trim()).filter(Boolean).map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </details>
       )}
@@ -851,15 +1090,17 @@ export default function Lobby() {
       <section className="mesa-grid" aria-label="Personajes pregenerados">
         {lista.map((p, idx) => {
           const tomado = !!String(p.jugador || '').trim()
+          const oculto = isHiddenCharacter(p)
           const pidiendo = abierto === p.id
           return (
-            <article key={p.id || idx} className={`mcard ${tomado ? 'taken' : 'avail'}`} style={{ '--i': idx }}>
+            <article key={p.id || idx} className={`mcard ${tomado ? 'taken' : 'avail'}${oculto ? ' is-hidden' : ''}`} style={{ '--i': idx }}>
               <div className="mcard-top clickable" onClick={() => setFicha(p)} title="Ver ficha completa e imprimir">
                 <img src={resolverImagen(p)} alt={p.nombre} loading="lazy" decoding="async" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackImagen(p) }} />
                 <div className="mcard-info">
                   <span className={`mstatus ${tomado ? 'taken' : 'avail'}`}>
                     {tomado ? 'NO DISPONIBLE' : 'DISPONIBLE'}
                   </span>
+                  {oculto && <span className="tag" style={{ marginLeft: 4 }}>👁 Oculto</span>}
                   <h3>{p.nombre}</h3>
                   <p className="msub">
                     {[p.linaje, p.clase, p.nivel && `Nv. ${p.nivel}`, p.trasfondo].filter(Boolean).join(' · ')}
@@ -882,6 +1123,8 @@ export default function Lobby() {
                 {isAdmin && (
                   <span className="madmin-btns">
                     <button type="button" className="t-icon" title="Editar personaje" onClick={() => setEditPj({ ...p })}><IconEdit size={14} /></button>
+                    <button type="button" className="t-icon" title="Duplicar personaje" onClick={() => duplicarPj(p)}>📋</button>
+                    <button type="button" className="t-icon" title={oculto ? 'Mostrar a los jugadores' : 'Ocultar / Archivar personaje'} disabled={savingAdmin} onClick={() => toggleOcultarPj(p)}>{oculto ? '👁‍🗨' : '👁'}</button>
                     <button type="button" className="t-icon" title="Eliminar personaje" disabled={busyId === p.id} onClick={() => borrarPersonajeRemote(p)}><IconTrash size={14} /></button>
                   </span>
                 )}
@@ -994,7 +1237,19 @@ export default function Lobby() {
           partida={partida}
           hp={hpMap[ficha.nombre] ?? (parseInt(ficha.pg, 10) || 0)}
           setHp={(v) => setHp(ficha, v)}
+          isAdmin={isAdmin}
+          savingAdmin={savingAdmin}
+          onGuardarFicha={(patch) => guardarDesdeFicha(ficha, patch)}
           cerrar={() => setFicha(null)}
+        />
+      )}
+
+      {isAdmin && repartoOpen && (
+        <RepartoGrupalModal
+          personajes={activos}
+          busy={bulkBusy}
+          onApply={aplicarRepartoGrupal}
+          cerrar={() => setRepartoOpen(false)}
         />
       )}
 
@@ -1039,25 +1294,45 @@ export default function Lobby() {
   )
 }
 
-function FichaModal({ p, partida, hp, setHp, cerrar }) {
+function FichaModal({ p, partida, hp, setHp, isAdmin = false, savingAdmin = false, onGuardarFicha, cerrar }) {
   const navigate = useNavigate()
   const maxPg = parseInt(p.pg, 10) || 1
   const nivelNum = Math.max(1, parseInt(p.nivel, 10) || 1)
   const pxMax = nivelNum * 10
   const baseOroCopper = parseOroToCopper(p.oro)
+  const basePx = parsePxNumber(p.px)
   const jug = String(p.jugador || '').trim()
   const [modoTirada, setModoTirada] = useState('norm') // 'norm' | 'vent' | 'desv'
   const [rolls, setRolls] = useState([])
   const [haptic, setHaptic] = useState(getHapticPref)
+  const [lootOpen, setLootOpen] = useState(false)
+  const [lootCat, setLootCat] = useState('magicos')
+  const [lootPick, setLootPick] = useState('')
+  const [lootCustom, setLootCustom] = useState('')
   const rollRef = useRef(null)
   const [play, setPlay] = useState(() => {
     try {
       const all = JSON.parse(localStorage.getItem(PLAY_KEY)) || {}
-      return all[p.nombre] || { suerte: false, gastados: [], px: 0, oro: baseOroCopper }
-    } catch { return { suerte: false, gastados: [], px: 0, oro: baseOroCopper } }
+      return all[p.nombre] || { suerte: false, gastados: [], px: basePx, oro: baseOroCopper }
+    } catch { return { suerte: false, gastados: [], px: basePx, oro: baseOroCopper } }
   })
   const playPx = Math.max(0, Number(play.px) || 0)
   const playOro = play.oro != null ? Math.max(0, Number(play.oro) || 0) : baseOroCopper
+  const lootOptions = lootCat === 'armas'
+    ? armas.map((a) => a.nombre)
+    : lootCat === 'armaduras'
+      ? armaduras.map((a) => a.nombre)
+      : lootCat === 'basico'
+        ? equipoBasico.map((e) => e.nombre)
+        : [...loadHomebrew().magic, ...getMagicItems({ cs1: true })].map((m) => m.nombre)
+
+  const darObjeto = async (nombreObj) => {
+    const clean = String(nombreObj || '').trim()
+    if (!clean || !onGuardarFicha) return
+    await onGuardarFicha({ equipo: appendItemToEquipo(p.equipo, clean) })
+    setLootPick('')
+    setLootCustom('')
+  }
 
   const abrirEnCreador = () => {
     try {
@@ -1256,6 +1531,17 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
         <div className="modal-bar noprint">
           <span className="hint">{partida.titulo}</span>
           <div className="row">
+            {isAdmin && onGuardarFicha && (
+              <button
+                type="button"
+                className="btn ghost sm"
+                disabled={savingAdmin}
+                onClick={() => onGuardarFicha({ pg: String(hp), oro: fmtOro(playOro), px: String(playPx) })}
+                title="Guardar PG actual, Oro y PX directamente en Google Sheet"
+              >
+                {savingAdmin ? 'Guardando…' : '💾 Guardar al Sheet'}
+              </button>
+            )}
             <button type="button" className="btn ghost sm" onClick={abrirEnCreador} title="Abrir este personaje en el Creador para editar o subir de nivel">
               <IconQuill size={15} /> Creador
             </button>
@@ -1484,8 +1770,35 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
             )}
           </div>
           <div>
-            <h3>Equipo</h3>
+            <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ margin: 0 }}>Equipo</h3>
+              {isAdmin && onGuardarFicha && (
+                <button type="button" className={`btn ghost sm noprint${lootOpen ? ' sel' : ''}`} onClick={() => setLootOpen((v) => !v)}>
+                  🎁 + Dar objeto
+                </button>
+              )}
+            </div>
             <p>{p.equipo || '—'}</p>
+            {isAdmin && lootOpen && (
+              <div className="panel noprint" style={{ padding: '10px 12px', marginTop: 8 }}>
+                <div className="seg" style={{ marginBottom: 8 }}>
+                  {[['magicos', 'Mágicos'], ['armas', 'Armas'], ['armaduras', 'Armaduras'], ['basico', 'Básico']].map(([k, l]) => (
+                    <button key={k} type="button" className={lootCat === k ? 'on' : ''} onClick={() => { setLootCat(k); setLootPick('') }}>{l}</button>
+                  ))}
+                </div>
+                <div className="row" style={{ gap: 6, marginBottom: 6 }}>
+                  <select value={lootPick} onChange={(e) => setLootPick(e.target.value)} style={{ flex: 1 }}>
+                    <option value="">— elegir objeto —</option>
+                    {lootOptions.map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                  <button type="button" className="btn sm" disabled={!lootPick || savingAdmin} onClick={() => darObjeto(lootPick)}>+ Dar</button>
+                </div>
+                <div className="row" style={{ gap: 6 }}>
+                  <input value={lootCustom} onChange={(e) => setLootCustom(e.target.value)} placeholder="O escribir objeto / botín libre…" style={{ flex: 1 }} />
+                  <button type="button" className="btn ghost sm" disabled={!lootCustom.trim() || savingAdmin} onClick={() => darObjeto(lootCustom)}>+ Sumar</button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -1527,9 +1840,10 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
     const gain = enano ? Math.max(a, b) : a // En Shadowdark, CON solo se suma en Nv. 1
     const curPg = parseInt(f.pg, 10) || 0
     const newPg = curPg + gain
-    setF((x) => ({ ...x, nivel: String(nextN), pg: String(newPg) }))
+    const nextTit = clObj && f.alineamiento ? tituloExt(clObj.id, f.alineamiento, nextN) : f.titulo
+    setF((x) => ({ ...x, nivel: String(nextN), pg: String(newPg), ...(nextTit ? { titulo: nextTit } : {}) }))
     const extra = nextN % 2 === 1 ? ' · ¡Nivel impar: podés tirar un talento 2d6!' : ''
-    setLog(`⬆ Subido a Nv. ${nextN}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} = +${gain} PG (total ${newPg})${extra}`)
+    setLog(`⬆ Subido a Nv. ${nextN}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} = +${gain} PG (total ${newPg})${nextTit && nextTit !== f.titulo ? ` · Título: ${nextTit}` : ''}${extra}`)
   }
 
   const bajarNivel = () => {
@@ -1538,7 +1852,8 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
     const curPg = parseInt(f.pg, 10) || 1
     const restar = Math.max(1, Math.ceil(dv / 2))
     const newPg = Math.max(1, curPg - restar)
-    setF((x) => ({ ...x, nivel: String(nextN), pg: String(newPg) }))
+    const nextTit = clObj && f.alineamiento ? tituloExt(clObj.id, f.alineamiento, nextN) : f.titulo
+    setF((x) => ({ ...x, nivel: String(nextN), pg: String(newPg), ...(nextTit ? { titulo: nextTit } : {}) }))
     setLog(`⬇ Bajado a Nv. ${nextN} (−${restar} PG estimados → ${newPg} PG; podés ajustarlo o re-tirar PG)`)
   }
 
@@ -1579,8 +1894,14 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
         </div>
         <div className="mj-cols">
           <label className="f">Nombre *<input required value={f.nombre || ''} onChange={(e) => upd('nombre', e.target.value)} /></label>
-          <label className="f">Linaje<input value={f.linaje || ''} onChange={(e) => upd('linaje', e.target.value)} placeholder="Enano, Elfo, Humano…" /></label>
-          <label className="f">Clase<input value={f.clase || ''} onChange={(e) => upd('clase', e.target.value)} placeholder="Guerrero, Ladrón, Mago, Sacerdote" /></label>
+          <label className="f">Linaje
+            <input list="sd-linajes-list" value={f.linaje || ''} onChange={(e) => upd('linaje', e.target.value)} placeholder="Enano, Elfo, Humano…" />
+            <datalist id="sd-linajes-list">{linajes.map((l) => <option key={l.id} value={l.nombre} />)}</datalist>
+          </label>
+          <label className="f">Clase
+            <input list="sd-clases-list" value={f.clase || ''} onChange={(e) => upd('clase', e.target.value)} placeholder="Guerrero, Ladrón, Mago, Sacerdote, Bruja…" />
+            <datalist id="sd-clases-list">{clases.map((c) => <option key={c.id} value={c.nombre} />)}</datalist>
+          </label>
           <label className="f">Nivel<input type="number" min="1" max="10" value={f.nivel || '1'} onChange={(e) => upd('nivel', e.target.value)} /></label>
           <label className="f">Título<input value={f.titulo || ''} onChange={(e) => upd('titulo', e.target.value)} placeholder="Paje, Escudero, Acólito…" /></label>
           <label className="f">Alineamiento
@@ -1629,7 +1950,7 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
                 style={{ marginTop: 4 }}
               >
                 <option value="">+ Añadir conjuro de {clObj.nombre} (hasta {maxCirculo}º)…</option>
-                {conjClase.map((s) => <option key={s.id} value={s.nombre}>{s.circulos[clObj.id]}º · {s.nombre}</option>)}
+                {conjClase.map((s) => <option key={s.id} value={s.nombre}>{s.circulos[spKey]}º · {s.nombre}</option>)}
               </select>
             )}
           </label>
@@ -1724,7 +2045,7 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
             <input type="number" min="0" value={partida.cupo ?? ''} onChange={(e) => setPartida({ ...partida, cupo: e.target.value })} placeholder="4" />
           </label>
           <label className="f" style={{ justifyContent: 'center' }}>
-            <span>Estado de inscripciones</span>
+            <span>Estado y permisos de mesa</span>
             <span className="row" style={{ gap: 8, marginTop: 6 }}>
               <input
                 type="checkbox"
@@ -1734,8 +2055,29 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
               />
               <span>🔒 Bloquear inscripciones de jugadores</span>
             </span>
+            <span className="row" style={{ gap: 8, marginTop: 6 }}>
+              <input
+                type="checkbox"
+                checked={isCs1EnabledForTable(partida)}
+                onChange={(e) => setPartida({ ...partida, cs1: e.target.checked ? 'si' : '' })}
+                style={{ width: 'auto', minHeight: 'auto' }}
+              />
+              <span>🟣 Habilitar Cursed Scroll 1 (¡Diablería!) en esta mesa</span>
+            </span>
+            <span className="row" style={{ gap: 8, marginTop: 6 }}>
+              <input
+                type="checkbox"
+                checked={arePlayerSubmissionsEnabled(partida)}
+                onChange={(e) => setPartida({ ...partida, envios_pj: e.target.checked ? 'si' : '' })}
+                style={{ width: 'auto', minHeight: 'auto' }}
+              />
+              <span>📥 Permitir que jugadores envíen PJs desde el Creador (requiere aprobación del MJ)</span>
+            </span>
           </label>
         </div>
+        <label className="f">📢 Anuncio / Banner de sesión (visible para todos arriba de la mesa)
+          <input value={partida.anuncio || ''} onChange={(e) => setPartida({ ...partida, anuncio: e.target.value })} placeholder="Ej: Sesión 3 este viernes 21 hs · ¡Traer lápiz y dados!" />
+        </label>
         <label className="f">Descripción / Gancho de aventura
           <textarea className="notas" rows="2" value={partida.descripcion} onChange={(e) => setPartida({ ...partida, descripcion: e.target.value })} />
         </label>
@@ -1758,6 +2100,12 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
         <label className="f">Briefing / Reglas de la mesa (separá cada punto con « | » o salto de línea)
           <textarea className="notas" rows="2" value={partida.briefing || ''} onChange={(e) => setPartida({ ...partida, briefing: e.target.value })} />
         </label>
+        <label className="f">📜 Reglas de la casa (opcional; separá con « | » o salto de línea)
+          <textarea className="notas" rows="2" value={partida.reglas_casa || ''} onChange={(e) => setPartida({ ...partida, reglas_casa: e.target.value })} placeholder="Ej: Descanso corto recupera 1d4 PG | Se permiten clases de CS1" />
+        </label>
+        <label className="f">🔒 Notas privadas del MJ (solo visibles cuando estás logueado como Admin)
+          <textarea className="notas" rows="2" value={partida.notas_mj || ''} onChange={(e) => setPartida({ ...partida, notas_mj: e.target.value })} placeholder="Resumen de sesión, tesoros pendientes, recordatorios secretos…" />
+        </label>
         <div className="row">
           <button type="submit" className="btn" disabled={saving}>{saving ? 'Guardando en Google Sheet…' : '💾 Guardar partida en Google Sheet'}</button>
           {shareUrl && (
@@ -1769,5 +2117,85 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
         </div>
       </form>
     </section>
+  )
+}
+
+function RepartoGrupalModal({ personajes, busy, onApply, cerrar }) {
+  const activosConJug = personajes.filter((p) => !!String(p.jugador || '').trim()).map((p) => p.id)
+  const [selIds, setSelIds] = useState(() => (activosConJug.length ? activosConJug : personajes.map((p) => p.id)))
+  const [pxAdd, setPxAdd] = useState(0)
+  const [goldMo, setGoldMo] = useState(0)
+  const [splitGold, setSplitGold] = useState(true)
+
+  const toggle = (id) => setSelIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
+  const preview = applyGroupRewards(personajes, selIds, { pxAdd, goldMo, splitGold })
+  const hayCambios = (Number(pxAdd) > 0 || Number(goldMo) > 0) && preview.length > 0
+
+  return createPortal(
+    <div className="modal-bg" onClick={cerrar} role="dialog" aria-modal="true" aria-label="Repartir PX y Oro al grupo">
+      <div className="modal-sheet" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620 }}>
+        <div className="modal-bar">
+          <h2 style={{ margin: 0, color: 'var(--accent)' }}>🏆 Repartir PX y Oro al grupo</h2>
+          <button type="button" className="btn ghost sm" onClick={cerrar}>✕ Cerrar</button>
+        </div>
+
+        <div className="row" style={{ gap: 8, margin: '10px 0' }}>
+          <button type="button" className="btn ghost sm" onClick={() => setSelIds(activosConJug)}>Solo con jugador ({activosConJug.length})</button>
+          <button type="button" className="btn ghost sm" onClick={() => setSelIds(personajes.map((p) => p.id))}>Todos ({personajes.length})</button>
+          <button type="button" className="btn ghost sm" onClick={() => setSelIds([])}>Ninguno</button>
+        </div>
+
+        <div className="reparto-list">
+          {personajes.map((p) => {
+            const on = selIds.includes(p.id)
+            return (
+              <label key={p.id} className={`reparto-item${on ? ' on' : ''}`}>
+                <input type="checkbox" checked={on} onChange={() => toggle(p.id)} style={{ width: 'auto', minHeight: 'auto' }} />
+                <span><b>{p.nombre}</b>{p.jugador ? ` (${p.jugador})` : ''}</span>
+                <span className="hint" style={{ marginLeft: 'auto' }}>PX: {parsePxNumber(p.px)} · {p.oro || '0 mo'}</span>
+              </label>
+            )
+          })}
+        </div>
+
+        <div className="mj-cols" style={{ marginTop: 12 }}>
+          <label className="f">+ PX para cada seleccionado
+            <input type="number" min="0" value={pxAdd} onChange={(e) => setPxAdd(Math.max(0, parseInt(e.target.value, 10) || 0))} />
+          </label>
+          <label className="f">Oro a repartir (mo)
+            <input type="number" min="0" step="0.5" value={goldMo} onChange={(e) => setGoldMo(Math.max(0, parseFloat(e.target.value) || 0))} />
+          </label>
+        </div>
+
+        <label className="row" style={{ gap: 8, margin: '6px 0 12px', cursor: 'pointer' }}>
+          <input type="checkbox" checked={splitGold} onChange={(e) => setSplitGold(e.target.checked)} style={{ width: 'auto', minHeight: 'auto' }} />
+          <span>Dividir el pozo de oro equitativamente entre los {selIds.length} seleccionados (si se desmarca, cada uno recibe el monto entero)</span>
+        </label>
+
+        {hayCambios && (
+          <div className="panel" style={{ padding: '10px 12px', marginBottom: 12 }}>
+            <b>Vista previa:</b>
+            <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+              {preview.map((ch) => (
+                <li key={ch.id}>
+                  <b>{ch.updated.nombre}:</b>{' '}
+                  {Number(pxAdd) > 0 && `PX ${ch.pxBefore} → ${ch.pxAfter}`}
+                  {Number(pxAdd) > 0 && Number(goldMo) > 0 && ' · '}
+                  {Number(goldMo) > 0 && `Oro ${fmtOro(ch.oroBefore)} → ${fmtOro(ch.oroAfter)}`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="row">
+          <button type="button" className="btn" disabled={!hayCambios || busy} onClick={() => onApply(preview)}>
+            {busy ? 'Guardando en Google Sheet…' : `💾 Aplicar a ${preview.length} personajes`}
+          </button>
+          <button type="button" className="btn ghost" onClick={cerrar}>Cancelar</button>
+        </div>
+      </div>
+    </div>,
+    document.body
   )
 }

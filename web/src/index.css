@@ -5905,3 +5905,81 @@ summary {
   margin-right: 0 !important;
   backdrop-filter: blur(4px);
 }
+
+/* ==================== ADMIN BLOQUES 2-4 & APPROVAL QUEUE ==================== */
+.lobby-announcement {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 179, 84, 0.55);
+  background: rgba(226, 179, 84, 0.12);
+  color: #f7e6bf;
+  font-size: 0.94rem;
+}
+
+.admin-pending {
+  margin: 0 0 14px;
+  border-color: #d69e2e !important;
+  background: rgba(214, 158, 46, 0.08);
+}
+
+.pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pending-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.admin-notes {
+  margin: 0 0 14px;
+  border-color: rgba(183, 110, 232, 0.45) !important;
+}
+
+.admin-notes summary {
+  cursor: pointer;
+}
+
+.house-rules {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.mcard.is-hidden {
+  opacity: 0.58;
+  border-style: dashed;
+}
+
+.reparto-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.reparto-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.reparto-item.on {
+  border-color: var(--accent);
+  background: rgba(214, 158, 46, 0.1);
+}

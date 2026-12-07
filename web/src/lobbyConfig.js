@@ -15,6 +15,11 @@ export const LOBBY_CONFIG = {
     fecha: 'Por definir',
     cupo: '4',
     bloqueada: '',
+    cs1: '',
+    envios_pj: '',
+    anuncio: '',
+    reglas_casa: '',
+    notas_mj: '',
     clave_mj: '',
     tono: 'Fantasía oscura · Exploración letal · OSR',
     duracion: '1 sesión (~3–4 horas)',
@@ -150,6 +155,11 @@ mj_imagen,
 fecha,Por definir
 cupo,4
 bloqueada,
+cs1,
+envios_pj,
+anuncio,
+reglas_casa,
+notas_mj,
 clave_mj,
 tono,Fantasía oscura · Exploración letal · OSR
 duracion,1 sesión (~3–4 horas)
@@ -232,6 +242,36 @@ function doPost(e) {
       }
       cell.setValue('');
       return json({ ok: true });
+    }
+
+    // Solicitud de personaje enviada por un jugador (requiere envios_pj=si y aprobación del MJ)
+    if (body.action === 'solicitar_personaje') {
+      var shP2 = ss.getSheetByName('Partida');
+      var enviosOk = false;
+      if (shP2) {
+        var pr2 = shP2.getDataRange().getValues();
+        for (var q = 1; q < pr2.length; q++) {
+          var k2 = String(pr2[q][0] || '').trim().toLowerCase();
+          if (k2 === 'envios_pj' && /^(si|sí|true|1)$/i.test(String(pr2[q][1] || '').trim())) enviosOk = true;
+        }
+      }
+      if (!enviosOk) return json({ ok: false, error: 'El MJ no habilitó el envío directo de personajes en esta mesa.' });
+      var pjSol = body.personaje || {};
+      pjSol.estado = 'pendiente';
+      pjSol.oculto = '';
+      Object.keys(pjSol).forEach(function (k) {
+        var kl = k.toLowerCase();
+        if (headers.indexOf(kl) === -1) {
+          headers.push(kl);
+          sh.getRange(1, headers.length).setValue(k);
+        }
+      });
+      var rowSol = headers.map(function (h) {
+        var val = pjSol[h];
+        return val === undefined || val === null ? '' : String(val);
+      });
+      sh.appendRow(rowSol);
+      return json({ ok: true, pending: true });
     }
 
     // Acciones exclusivas de Admin (MJ)

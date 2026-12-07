@@ -1439,8 +1439,10 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   }
 
   const [askPass, setAskPass] = useState(false)
+  const [mesaModo, setMesaModo] = useState('jugador') // 'jugador' | 'mj'
+  const [jugNombre, setJugNombre] = useState('')
   const [pass, setPass] = useState('')
-  const [pubState, setPubState] = useState({ busy: false, ok: false, err: '' })
+  const [pubState, setPubState] = useState({ busy: false, ok: false, pending: false, err: '' })
   const [modoTirada, setModoTirada] = useState('norm')
   const [posesionActiva, setPosesionActiva] = useState(false)
   const [rolls, setRolls] = useState([])
@@ -1506,17 +1508,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     try { return JSON.parse(localStorage.getItem('sombraoscura_lobby_cfg_v1'))?.scriptUrl || LOBBY_CONFIG.scriptUrl } catch { return LOBBY_CONFIG.scriptUrl }
   })()
 
-  const mandarMesa = async (claveUsar) => {
-    if (!scriptUrl) {
-      setPubState({ busy: false, ok: false, err: 'No hay Apps Script configurado para la mesa.' })
-      return
-    }
-    const clave = claveUsar || sessionStorage.getItem('sombraoscura_mj_key') || ''
-    if (!clave) {
-      setAskPass(true)
-      return
-    }
-    setPubState({ busy: true, ok: false, err: '' })
+  const buildMesaPersonaje = (jugadorStr = '', estadoStr = '') => {
     const rasgosTxt = [
       D.lin && `${D.lin.rasgo[0]}${pj.linaje === 'elfo' ? ` (+1 ${D.agudezaEf})` : ''} (${D.lin.rasgo[1]})`,
       D.maesArma && `Maestría: ${D.maesArma} (+${D.maesBonus})`,
@@ -1531,7 +1523,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       const inf = itemInfo(it)
       return inf ? `${inf.nombre}${it.cant > 1 ? ` ×${it.cant}` : ''}` : ''
     }).filter(Boolean).join(', ')
-    const personaje = {
+    return {
       nombre: pj.nombre || `${D.lin?.nombre || 'Aventurero'} ${D.cl?.nombre || ''}`.trim(),
       linaje: D.lin?.nombre || '',
       clase: D.esNv0 ? 'Nivel 0' : (D.cl?.nombre || ''),
@@ -1542,6 +1534,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       trasfondo: pj.trasfondo || '',
       idiomas: idiomas.join(', '),
       oro: oroRest == null ? '' : fmtOro(oroRest),
+      px: '0',
       rasgo: rasgosTxt,
       fue: `${pj.stats.fue} / ${sgn(D.m.fue)}`,
       des: `${pj.stats.des} / ${sgn(D.m.des)}`,
@@ -1559,8 +1552,64 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       equipo: equipoTxt,
       historia: pj.notas || '',
       imagen: /^https?:\/\//i.test(pj.imagen || '') ? pj.imagen.trim() : (pj.clase || pj.linaje || 'guerrero'),
-      jugador: '',
+      jugador: jugadorStr,
+      estado: estadoStr,
+      oculto: '',
     }
+  }
+
+  const descargarJsonJugador = () => {
+    const blob = new Blob([JSON.stringify(pj, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    const slug = (pj.nombre || 'personaje').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
+    a.download = `${slug}.shadowdark.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
+  const solicitarMesa = async () => {
+    if (!scriptUrl) {
+      setPubState({ busy: false, ok: false, pending: false, err: 'No hay mesa conectada.' })
+      return
+    }
+    const jug = jugNombre.trim()
+    if (!jug) return
+    setPubState({ busy: true, ok: false, pending: false, err: '' })
+    const personaje = buildMesaPersonaje(jug, 'pendiente')
+    try {
+      const res = await fetch(scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'solicitar_personaje', personaje }),
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error || 'El MJ todavía no habilitó el envío directo en esta mesa.')
+      setAskPass(false)
+      setPubState({ busy: false, ok: true, pending: true, err: '' })
+    } catch (ex) {
+      setPubState({
+        busy: false,
+        ok: false,
+        pending: false,
+        err: `${ex.message} Podés descargar el archivo .json abajo y mandárselo al MJ para que lo apruebe con «📥 Importar PJ».`,
+      })
+    }
+  }
+
+  const mandarMesa = async (claveUsar) => {
+    if (!scriptUrl) {
+      setPubState({ busy: false, ok: false, pending: false, err: 'No hay Apps Script configurado para la mesa.' })
+      return
+    }
+    const clave = claveUsar || sessionStorage.getItem('sombraoscura_mj_key') || ''
+    if (!clave) {
+      setMesaModo('mj')
+      setAskPass(true)
+      return
+    }
+    setPubState({ busy: true, ok: false, pending: false, err: '' })
+    const personaje = buildMesaPersonaje('', '')
     try {
       const res = await fetch(scriptUrl, {
         method: 'POST',
@@ -1572,9 +1621,9 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       sessionStorage.setItem('sombraoscura_mj_key', clave)
       setAskPass(false)
       setPass('')
-      setPubState({ busy: false, ok: true, err: '' })
+      setPubState({ busy: false, ok: true, pending: false, err: '' })
     } catch (ex) {
-      setPubState({ busy: false, ok: false, err: ex.message })
+      setPubState({ busy: false, ok: false, pending: false, err: ex.message })
     }
   }
 
@@ -1603,8 +1652,16 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
           <button className="btn ghost" onClick={subirNivel}>⬆ Subir a Nv. {D.nivel + 1}</button>
         )}
         {scriptUrl && (
-          <button className="btn ghost" disabled={pubState.busy} onClick={() => mandarMesa()}>
-            {pubState.busy ? 'Subiendo…' : '➕ Mandar a la mesa (MJ)'}
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={pubState.busy}
+            onClick={() => {
+              setPubState({ busy: false, ok: false, pending: false, err: '' })
+              setAskPass((v) => !v)
+            }}
+          >
+            {pubState.busy ? 'Enviando…' : '📤 Enviar a la mesa'}
           </button>
         )}
         {falta.length > 0 && (
@@ -1649,19 +1706,48 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
         </div>
       )}
       {askPass && (
-        <form className="panel admin-login noprint" onSubmit={(e) => { e.preventDefault(); if (pass.trim()) mandarMesa(pass.trim()) }}>
-          <div className="row">
-            <b>🔒 Clave de MJ para subir a la mesa:</b>
-            <input autoFocus type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Clave de MJ…" />
-            <button type="submit" className="btn sm" disabled={!pass.trim() || pubState.busy}>Subir</button>
+        <div className="panel admin-login noprint" style={{ marginBottom: 14 }}>
+          <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+            <div className="seg">
+              <button type="button" className={mesaModo === 'jugador' ? 'on' : ''} onClick={() => setMesaModo('jugador')}>👤 Jugador (pedir aprobación)</button>
+              <button type="button" className={mesaModo === 'mj' ? 'on' : ''} onClick={() => setMesaModo('mj')}>🔒 MJ (subir directo)</button>
+            </div>
             <button type="button" className="btn ghost sm" onClick={() => setAskPass(false)}>✕</button>
           </div>
-        </form>
+          {mesaModo === 'jugador' ? (
+            <form onSubmit={(e) => { e.preventDefault(); if (jugNombre.trim()) solicitarMesa() }}>
+              <p className="hint" style={{ margin: '0 0 8px' }}>
+                Tu personaje llegará como <b>pendiente</b> y aparecerá en la mesa en cuanto el MJ lo apruebe.
+              </p>
+              <div className="row" style={{ gap: 8 }}>
+                <input autoFocus value={jugNombre} onChange={(e) => setJugNombre(e.target.value)} placeholder="Tu nombre o apodo…" maxLength={32} />
+                <button type="submit" className="btn sm" disabled={!jugNombre.trim() || pubState.busy}>
+                  {pubState.busy ? 'Enviando…' : '📨 Enviar solicitud al MJ'}
+                </button>
+                <button type="button" className="btn ghost sm" onClick={descargarJsonJugador} title="Descargar archivo .json para pasarle al MJ">
+                  ⬇ Descargar .json
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={(e) => { e.preventDefault(); if (pass.trim()) mandarMesa(pass.trim()) }}>
+              <div className="row" style={{ gap: 8 }}>
+                <b>🔒 Clave de MJ para publicar directo:</b>
+                <input autoFocus type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Clave de MJ…" />
+                <button type="submit" className="btn sm" disabled={!pass.trim() || pubState.busy}>Subir</button>
+              </div>
+            </form>
+          )}
+        </div>
       )}
       {pubState.err && <div className="lobby-err noprint">{pubState.err}</div>}
       {pubState.ok && (
         <div className="panel noprint" style={{ borderColor: '#34a862', marginBottom: 14 }}>
-          <span style={{ color: '#8ee6ae' }}>✓ ¡<b>{pj.nombre || 'Personaje'}</b> subido a tu Google Sheet!</span>{' '}
+          <span style={{ color: '#8ee6ae' }}>
+            {pubState.pending
+              ? <>✓ ¡Solicitud enviada! <b>{pj.nombre || 'Tu personaje'}</b> quedó en espera de aprobación del MJ.</>
+              : <>✓ ¡<b>{pj.nombre || 'Personaje'}</b> publicado en tu Google Sheet!</>}
+          </span>{' '}
           <Link to="/" className="btn ghost sm" style={{ marginLeft: 8 }}>Ver en la Mesa →</Link>
         </div>
       )}
