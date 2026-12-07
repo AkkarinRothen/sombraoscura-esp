@@ -5,19 +5,26 @@ import {
   arePlayerSubmissionsEnabled,
   buildAssignCharacterPayload,
   buildCreatorMesaPreset,
+  buildFallenCharacterPayload,
   buildLockPartidaPatch,
+  buildReviveCharacterPayload,
   buildTableBackup,
   canPlayerReserve,
   creatorJsonToMesaRow,
   duplicateCharacterPayload,
+  formatTorchCountdown,
   isCs1EnabledForTable,
+  isFallenCharacter,
   isHiddenCharacter,
   isPendingCharacter,
   isTableLocked,
   occupiedCharacters,
+  parseAllowedClasses,
   parseNivelInicio,
   parseTableBackup,
   parseTableMagicItems,
+  parseTorchRemainingMs,
+  serializeAllowedClasses,
   serializeTableMagicItems,
   tituloExt,
 } from './lobbyAdmin'
@@ -136,7 +143,7 @@ describe('Lobby Admin — Bloques 1 a 4 y Solicitudes con Aprobación', () => {
     expect(parseNivelInicio({ nivel_inicio: '99' })).toBeNull()
 
     const preset = buildCreatorMesaPreset({ titulo: 'Rey Goblin', nivel_inicio: '2', cs1: 'si', envios_pj: 'si' })
-    expect(preset).toEqual({ titulo: 'Rey Goblin', nivel: 2, cs1: true, envios_pj: true })
+    expect(preset).toEqual({ titulo: 'Rey Goblin', nivel: 2, cs1: true, envios_pj: true, clasesPermitidas: null })
 
     const items = [
       { id: 'hb-espada-sol', nombre: 'Espada del Sol', desc: 'Hoja dorada.', rasgos: ['Facultad. +1 al ataque.'] },
@@ -153,5 +160,30 @@ describe('Lobby Admin — Bloques 1 a 4 y Solicitudes con Aprobación', () => {
       back
     )
     expect(merged).toHaveLength(1)
+  })
+
+  it('handles Bloque 8: allowed classes, synchronized torch countdown, and Fallen Hall lifecycle', () => {
+    expect(parseAllowedClasses({})).toBeNull()
+    expect(parseAllowedClasses({ clases_permitidas: 'guerrero, bruja, invalida, bruja' })).toEqual(['guerrero', 'bruja'])
+    expect(serializeAllowedClasses(['bruja', 'brujo', 'bruja'])).toBe('bruja,brujo')
+
+    const preset = buildCreatorMesaPreset({ titulo: 'Diablería', nivel_inicio: '1', cs1: 'si', clases_permitidas: 'bruja,brujo' })
+    expect(preset.clasesPermitidas).toEqual(['bruja', 'brujo'])
+
+    const now = 1_700_000_000_000
+    expect(parseTorchRemainingMs({}, now)).toBeNull()
+    expect(parseTorchRemainingMs({ antorcha_fin: String(now + 125_000) }, now)).toBe(125_000)
+    expect(parseTorchRemainingMs({ antorcha_fin: String(now - 5000) }, now)).toBe(0)
+    expect(formatTorchCountdown(125_000)).toBe('02:05')
+    expect(formatTorchCountdown(0)).toBe('00:00')
+
+    const fallen = buildFallenCharacterPayload({ id: 9, nombre: 'Torbin', jugador: 'Rurik' }, 'Aplastado por una trampa', '07/12/2026')
+    expect(isFallenCharacter(fallen)).toBe(true)
+    expect(fallen.causa_muerte).toBe('Aplastado por una trampa')
+    expect(occupiedCharacters([fallen])).toHaveLength(0)
+
+    const revived = buildReviveCharacterPayload(fallen)
+    expect(isFallenCharacter(revived)).toBe(false)
+    expect(revived.causa_muerte).toBe('')
   })
 })

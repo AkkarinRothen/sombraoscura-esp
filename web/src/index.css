@@ -5983,3 +5983,80 @@ summary {
   border-color: var(--accent);
   background: rgba(214, 158, 46, 0.1);
 }
+
+/* ==================== ADMIN BLOQUE 8 (TORCH & FALLEN HALL) ==================== */
+.torch-pill {
+  border-color: rgba(242, 169, 59, 0.65) !important;
+  color: #ffd88a !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.torch-pill.low {
+  border-color: #e05252 !important;
+  background: rgba(224, 82, 82, 0.16) !important;
+  color: #ffb8b8 !important;
+}
+
+.torch-pill.out {
+  border-color: #8c2f2f !important;
+  background: rgba(140, 47, 47, 0.22) !important;
+  color: #ff9c9c !important;
+}
+
+.fallen-section {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.fallen-section h2 {
+  margin: 0 0 6px;
+  color: #c9beb0;
+}
+
+.fallen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.fallen-card {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #3a2d33;
+  background: rgba(18, 14, 18, 0.72);
+}
+
+.fallen-card img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  filter: grayscale(100%) contrast(1.1);
+  opacity: 0.78;
+}
+
+.fallen-info {
+  min-width: 0;
+}
+
+.fallen-info b {
+  display: block;
+  color: #e5ddd1;
+}
+
+.fallen-info small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.fallen-cause {
+  margin: 6px 0 0;
+  font-style: italic;
+  font-size: 0.86rem;
+  color: #c4a5a5;
+}

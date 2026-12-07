@@ -16,19 +16,26 @@ import {
   arePlayerSubmissionsEnabled,
   buildAssignCharacterPayload,
   buildCreatorMesaPreset,
+  buildFallenCharacterPayload,
   buildLockPartidaPatch,
+  buildReviveCharacterPayload,
   buildTableBackup,
   creatorJsonToMesaRow,
   duplicateCharacterPayload,
+  formatTorchCountdown,
   isCs1EnabledForTable,
+  isFallenCharacter,
   isHiddenCharacter,
   isPendingCharacter,
   isTableLocked,
   occupiedCharacters,
+  parseAllowedClasses,
   parseNivelInicio,
   parsePxNumber,
   parseTableBackup,
   parseTableMagicItems,
+  parseTorchRemainingMs,
+  serializeAllowedClasses,
   serializeTableMagicItems,
   tituloExt,
 } from './lobbyAdmin'
@@ -188,6 +195,7 @@ export default function Lobby() {
   const [verOcultos, setVerOcultos] = useState(false)
   const [repartoOpen, setRepartoOpen] = useState(false)
   const [hbModalOpen, setHbModalOpen] = useState(false)
+  const [torchNow, setTorchNow] = useState(() => Date.now())
   const [liberando, setLiberando] = useState(null)
   const [confirmTxt, setConfirmTxt] = useState('')
   const [showSetup, setShowSetup] = useState(false)
@@ -703,20 +711,54 @@ export default function Lobby() {
   }
 
   const pendientes = personajes.filter(isPendingCharacter)
-  const ocultos = personajes.filter((p) => !isPendingCharacter(p) && isHiddenCharacter(p))
-  const activos = personajes.filter((p) => !isPendingCharacter(p) && !isHiddenCharacter(p))
+  const caidos = personajes.filter((p) => !isPendingCharacter(p) && isFallenCharacter(p))
+  const ocultos = personajes.filter((p) => !isPendingCharacter(p) && !isFallenCharacter(p) && isHiddenCharacter(p))
+  const activos = personajes.filter((p) => !isPendingCharacter(p) && !isFallenCharacter(p) && !isHiddenCharacter(p))
   const confirmados = occupiedCharacters(personajes)
   const tomados = confirmados.length
   const disponibles = activos.length - tomados
-  const visiblesBase = personajes.filter((p) => !isPendingCharacter(p) && (!isHiddenCharacter(p) || (isAdmin && verOcultos)))
+  const visiblesBase = personajes.filter((p) => !isPendingCharacter(p) && !isFallenCharacter(p) && (!isHiddenCharacter(p) || (isAdmin && verOcultos)))
   const lista = soloDisp ? visiblesBase.filter((p) => !String(p.jugador || '').trim()) : visiblesBase
   const partida = { ...cfg.partida, ...(partidaSheet || {}) }
   const mesaBloqueada = isTableLocked(partida)
   const mesaCs1 = isCs1EnabledForTable(partida)
   const enviosHabilitados = arePlayerSubmissionsEnabled(partida)
   const nivelInicio = parseNivelInicio(partida)
+  const clasesPermMesa = parseAllowedClasses(partida)
   const tableMagic = parseTableMagicItems(partida.homebrew_magicos)
+  const torchMs = parseTorchRemainingMs(partida, torchNow)
   const cupoMax = parseInt(partida.cupo, 10) || 0
+
+  useEffect(() => {
+    if (!partida.antorcha_fin) return
+    setTorchNow(Date.now())
+    const id = setInterval(() => setTorchNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [partida.antorcha_fin])
+
+  const encenderAntorchaMesa = async () => {
+    const fin = String(Date.now() + 60 * 60 * 1000)
+    await guardarPartidaRemote({ ...partida, antorcha_fin: fin }, cfg.scriptUrl)
+    setTorchNow(Date.now())
+    flashAdmin('🔥 Antorcha de mesa encendida (1 hora real sincronizada)')
+  }
+
+  const apagarAntorchaMesa = async () => {
+    await guardarPartidaRemote({ ...partida, antorcha_fin: '' }, cfg.scriptUrl)
+    flashAdmin('🧯 Antorcha de mesa apagada')
+  }
+
+  const marcarCaido = async (p) => {
+    const causa = prompt(`¿Cómo cayó "${p.nombre}" en la oscuridad? (opcional)`, 'Cayó en la oscuridad')
+    if (causa === null) return
+    await guardarPersonajeRemote(buildFallenCharacterPayload(p, causa), { silentClose: true })
+    flashAdmin(`💀 ${p.nombre} pasó al Salón de los Caídos`)
+  }
+
+  const revivirCaido = async (p) => {
+    await guardarPersonajeRemote(buildReviveCharacterPayload(p), { silentClose: true })
+    flashAdmin(`✨ ${p.nombre} regresó a la lista de personajes vivos`)
+  }
 
   useEffect(() => {
     if (mesaCs1 && !loadSupplements().cs1) {
@@ -874,6 +916,11 @@ export default function Lobby() {
                 : <><IconTorch size={14} /> {disponibles} de {personajes.length} disponibles</>}
           </span>
           {mesaCs1 && <span className="meta-pill" style={{ borderColor: '#b76ee8', color: '#e6beff' }}>✦ Cursed Scroll 1 habilitado</span>}
+          {torchMs !== null && (
+            <span className={`meta-pill torch-pill${torchMs === 0 ? ' out' : torchMs < 10 * 60 * 1000 ? ' low' : ''}`} role="timer">
+              {torchMs === 0 ? '💀 ¡Antorcha de mesa apagada!' : `🔥 Antorcha de mesa: ${formatTorchCountdown(torchMs)}`}
+            </span>
+          )}
           {!conectado && <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
         </div>
         <div className="lobby-actions">
@@ -967,6 +1014,20 @@ export default function Lobby() {
             >
               🏆 Repartir PX / Oro
             </button>
+            <button
+              type="button"
+              className={`btn ghost sm${torchMs !== null && torchMs > 0 ? ' sel' : ''}`}
+              disabled={savingAdmin}
+              onClick={encenderAntorchaMesa}
+              title="Encender o reiniciar la antorcha oficial de 1 hora sincronizada para toda la mesa"
+            >
+              🔥 {torchMs !== null && torchMs > 0 ? 'Reiniciar antorcha (1h)' : 'Antorcha 1h'}
+            </button>
+            {torchMs !== null && (
+              <button type="button" className="btn ghost sm" disabled={savingAdmin} onClick={apagarAntorchaMesa} title="Apagar el contador de antorcha de la mesa">
+                🧯 Apagar
+              </button>
+            )}
             <button
               type="button"
               className={`btn ghost sm${tableMagic.length ? ' sel' : ''}`}
@@ -1179,6 +1240,7 @@ export default function Lobby() {
                     <button type="button" className="t-icon" title="Editar personaje" onClick={() => setEditPj({ ...p })}><IconEdit size={14} /></button>
                     <button type="button" className="t-icon" title="Duplicar personaje" onClick={() => duplicarPj(p)}>📋</button>
                     <button type="button" className="t-icon" title={oculto ? 'Mostrar a los jugadores' : 'Ocultar / Archivar personaje'} disabled={savingAdmin} onClick={() => toggleOcultarPj(p)}>{oculto ? '👁‍🗨' : '👁'}</button>
+                    <button type="button" className="t-icon" title="Mover al Salón de los Caídos" disabled={savingAdmin} onClick={() => marcarCaido(p)}>💀</button>
                     <button type="button" className="t-icon" title="Eliminar personaje" disabled={busyId === p.id} onClick={() => borrarPersonajeRemote(p)}><IconTrash size={14} /></button>
                   </span>
                 )}
@@ -1284,6 +1346,34 @@ export default function Lobby() {
         })}
         {!lista.length && <p className="hint">No quedan personajes disponibles.</p>}
       </section>
+
+      {caidos.length > 0 && (
+        <section className="fallen-section" aria-label="Salón de los Caídos">
+          <h2>💀 Salón de los Caídos ({caidos.length})</h2>
+          <p className="hint" style={{ marginTop: 0 }}>Incursores que perecieron en la oscuridad de esta campaña.</p>
+          <div className="fallen-grid">
+            {caidos.map((p) => (
+              <article key={p.id} className="fallen-card">
+                <img src={resolverImagen(p)} alt={p.nombre} loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = fallbackImagen(p) }} />
+                <div className="fallen-info">
+                  <b>{p.nombre}</b>
+                  <small>{[p.linaje, p.clase, p.nivel && `Nv. ${p.nivel}`, p.jugador && `(${p.jugador})`].filter(Boolean).join(' · ')}</small>
+                  <p className="fallen-cause">«{p.causa_muerte || 'Cayó en la oscuridad'}»{p.fecha_muerte ? ` · ${p.fecha_muerte}` : ''}</p>
+                  <div className="row" style={{ gap: 6, marginTop: 6 }}>
+                    <button type="button" className="btn ghost sm" onClick={() => setFicha(p)}>👁 Ficha</button>
+                    {isAdmin && (
+                      <>
+                        <button type="button" className="btn ghost sm" disabled={savingAdmin} onClick={() => revivirCaido(p)}>✨ Revivir</button>
+                        <button type="button" className="btn ghost sm" disabled={busyId === p.id} onClick={() => borrarPersonajeRemote(p)}>🗑</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {ficha && (
         <FichaModal
@@ -2114,6 +2204,31 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={String(n)}>Nivel {n}</option>)}
             </select>
           </label>
+        </div>
+        <div className="f" style={{ marginBottom: 10 }}>
+          <span>Clases permitidas al crear PJ para esta mesa (sin tildar = todas permitidas)</span>
+          <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
+            {clases.map((c) => {
+              const cur = parseAllowedClasses(partida) || []
+              const on = cur.includes(c.id)
+              return (
+                <label key={c.id} className="row" style={{ gap: 5, cursor: 'pointer', padding: '4px 8px', border: '1px solid var(--line)', borderRadius: 8 }}>
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => {
+                      const next = on ? cur.filter((x) => x !== c.id) : [...cur, c.id]
+                      setPartida({ ...partida, clases_permitidas: serializeAllowedClasses(next) })
+                    }}
+                    style={{ width: 'auto', minHeight: 'auto' }}
+                  />
+                  <span>{c.nombre}{c.source === 'cs1' ? ' (CS1)' : ''}</span>
+                </label>
+              )
+            })}
+          </div>
+        </div>
+        <div className="mj-cols">
           <label className="f" style={{ justifyContent: 'center' }}>
             <span>Estado y permisos de mesa</span>
             <span className="row" style={{ gap: 8, marginTop: 6 }}>

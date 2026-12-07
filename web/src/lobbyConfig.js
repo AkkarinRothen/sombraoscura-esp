@@ -15,6 +15,8 @@ export const LOBBY_CONFIG = {
     fecha: 'Por definir',
     cupo: '4',
     nivel_inicio: '',
+    clases_permitidas: '',
+    antorcha_fin: '',
     homebrew_magicos: '',
     bloqueada: '',
     cs1: '',
@@ -157,6 +159,8 @@ mj_imagen,
 fecha,Por definir
 cupo,4
 nivel_inicio,
+clases_permitidas,
+antorcha_fin,
 homebrew_magicos,
 bloqueada,
 cs1,

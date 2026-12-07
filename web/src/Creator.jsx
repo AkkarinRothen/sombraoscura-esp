@@ -50,20 +50,22 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)]
 const sgn = (n) => (n >= 0 ? `+${n}` : `${n}`)
 const rollStat = () => d(6) + d(6) + d(6)
 
-function recomendarSegunStats(stats, includeCs1 = false) {
-  const puntClase = [
+function recomendarSegunStats(stats, includeCs1 = false, allowedClasses = null) {
+  const puntClaseAll = [
     { id: 'guerrero', score: Math.max(stats.fue, stats.des) + (stats.con - 10) * 0.25, razon: stats.fue >= stats.des ? `FUE ${stats.fue}` : `DES ${stats.des}` },
     { id: 'ladron', score: stats.des + (stats.car - 10) * 0.15, razon: `DES ${stats.des}` },
     { id: 'mago', score: stats.int + 0.1, razon: `INT ${stats.int}` },
     { id: 'sacerdote', score: stats.sab + (stats.fue - 10) * 0.1, razon: `SAB ${stats.sab}` },
-    ...(includeCs1
+    ...(includeCs1 || (allowedClasses && allowedClasses.some((id) => ['caballero-san-ydris', 'brujo', 'bruja'].includes(id)))
       ? [
           { id: 'caballero-san-ydris', score: stats.fue + (stats.car - 10) * 0.25, razon: `FUE ${stats.fue} · CAR ${stats.car}` },
           { id: 'brujo', score: Math.max(stats.fue, stats.des, stats.car) + (stats.con - 10) * 0.15, razon: `CAR ${stats.car}` },
           { id: 'bruja', score: stats.car + 0.15, razon: `CAR ${stats.car}` },
         ]
       : []),
-  ].sort((a, b) => b.score - a.score)
+  ]
+  const puntClase = (allowedClasses?.length ? puntClaseAll.filter((c) => allowedClasses.includes(c.id)) : puntClaseAll)
+    .sort((a, b) => b.score - a.score)
 
   const mejorClase = puntClase[0].id
   const clasesRec = new Set(puntClase.filter((c) => c.score >= puntClase[0].score - 1).map((c) => c.id))
@@ -86,10 +88,10 @@ function recomendarSegunStats(stats, includeCs1 = false) {
   }
 }
 
-function completarSegunStats(pjActual, nivel = 1, includeCs1 = false) {
+function completarSegunStats(pjActual, nivel = 1, includeCs1 = false, allowedClasses = null) {
   const stats = { ...pjActual.stats }
   const m = Object.fromEntries(STATS.map(([k]) => [k, mod(stats[k])]))
-  const rec = recomendarSegunStats(stats, includeCs1)
+  const rec = recomendarSegunStats(stats, includeCs1, allowedClasses)
   const clase = rec.mejorClase
   const linaje = pick(rec.topLinajes)
   const cl = clases.find((c) => c.id === clase)
@@ -283,7 +285,7 @@ function generarNivel0() {
   }
 }
 
-function generarAzar(nivel = 1, includeCs1 = false) {
+function generarAzar(nivel = 1, includeCs1 = false, allowedClasses = null) {
   if (nivel === 0) return generarNivel0()
   // 3d6 en orden (re-tira automáticamente si ningún valor supera 14, como el manual)
   let stats
@@ -293,7 +295,9 @@ function generarAzar(nivel = 1, includeCs1 = false) {
   // Tabla d12 de linaje del manual (1-4 Humano, 5-6 Elfo, 7-8 Enano, 9-10 Mediano, 11 Semiorco, 12 Goblin)
   const rLin = d(12)
   const linaje = rLin <= 4 ? 'humano' : rLin <= 6 ? 'elfo' : rLin <= 8 ? 'enano' : rLin <= 10 ? 'mediano' : rLin === 11 ? 'semiorco' : 'goblin'
-  const clasePool = includeCs1 ? clases.map((c) => c.id) : coreClases.map((c) => c.id)
+  const clasePool = allowedClasses?.length
+    ? allowedClasses
+    : (includeCs1 ? clases.map((c) => c.id) : coreClases.map((c) => c.id))
   const clase = pick(clasePool)
   const cl = clases.find((c) => c.id === clase)
   const alineamiento = pick(alineamientos).nombre
@@ -743,7 +747,7 @@ export default function Creator() {
             >
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>Nv. {n}</option>)}
             </select>
-            <button className="btn" onClick={() => setPj(generarAzar(genNivel, !!supps.cs1))}><IconSparkles size={15} /> Generar PJ al azar</button>
+            <button className="btn" onClick={() => setPj(generarAzar(genNivel, !!supps.cs1, mesaPreset?.clasesPermitidas || null))}><IconSparkles size={15} /> Generar PJ al azar</button>
             <button className="btn ghost" onClick={() => setPj(generarNivel0())} title="Crear campesino de Nivel 0 para un Embudo (Gauntlet)"><IconSkull size={15} /> Nivel 0</button>
           </div>
         </div>
@@ -773,6 +777,7 @@ export default function Creator() {
               ⚔ Creando personaje para <b>«{mesaPreset.titulo}»</b>
               {mesaPreset.nivel != null && <> · <span className="tag">Nivel {mesaPreset.nivel}</span></>}
               {mesaPreset.cs1 && <> <span className="tag cs1">CS1</span></>}
+              {mesaPreset.clasesPermitidas?.length > 0 && <> · <span className="hint">Clases permitidas: {mesaPreset.clasesPermitidas.length}</span></>}
             </span>
             <div className="row" style={{ gap: 6 }}>
               {mesaPreset.nivel != null && pj.nivel !== mesaPreset.nivel && (
@@ -828,14 +833,23 @@ export default function Creator() {
           tieneMax={tieneMax}
           completar={() => {
             const niv = Math.max(1, genNivel || D.nivel || 1)
-            const built = completarSegunStats(pj, niv, !!supps.cs1)
+            const built = completarSegunStats(pj, niv, !!supps.cs1, mesaPreset?.clasesPermitidas || null)
             setPj(built)
             flash(`✨ Personaje armado según tus características: ${linajes.find((l) => l.id === built.linaje)?.nombre} ${clases.find((c) => c.id === built.clase)?.nombre} (Nv. ${niv})`)
           }}
         />
       )}
-      {actual === 'Linaje' && <Linaje pj={pj} set={set} rec={recomendarSegunStats(pj.stats, !!supps.cs1)} />}
-      {actual === 'Clase' && <Clase pj={pj} set={set} rec={recomendarSegunStats(pj.stats, !!supps.cs1)} supps={supps} />}
+      {actual === 'Linaje' && <Linaje pj={pj} set={set} rec={recomendarSegunStats(pj.stats, !!supps.cs1, mesaPreset?.clasesPermitidas || null)} />}
+      {actual === 'Clase' && (
+        <Clase
+          pj={pj}
+          set={set}
+          rec={recomendarSegunStats(pj.stats, !!supps.cs1, mesaPreset?.clasesPermitidas || null)}
+          supps={supps}
+          allowedClasses={mesaPreset?.clasesPermitidas || null}
+          onClearAllowed={() => setMesaPreset((cur) => (cur ? { ...cur, clasesPermitidas: null } : null))}
+        />
+      )}
       {actual === 'Identidad' && <Identidad pj={pj} set={set} supps={supps} />}
       {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} />}
       {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} supps={supps} />}
@@ -946,8 +960,9 @@ function Linaje({ pj, set, rec }) {
   )
 }
 
-function Clase({ pj, set, rec, supps }) {
-  const clasesDisp = getClases(supps)
+function Clase({ pj, set, rec, supps, allowedClasses = null, onClearAllowed }) {
+  const clasesBase = allowedClasses?.length ? clases.filter((c) => allowedClasses.includes(c.id)) : getClases(supps)
+  const clasesDisp = clasesBase.length ? clasesBase : getClases(supps)
   const elegir = (id) => {
     if (id === pj.clase) return
     const pAr = armasPermitidas[id], pAm = armadurasPermitidas[id]
@@ -980,6 +995,12 @@ function Clase({ pj, set, rec, supps }) {
   return (
     <section className="panel">
       <h2>Elige tu clase</h2>
+      {allowedClasses?.length > 0 && (
+        <p className="hint" style={{ marginTop: 0 }}>
+          Mostrando solo las {clasesDisp.length} clases habilitadas por el MJ para esta mesa.{' '}
+          {onClearAllowed && <button type="button" className="btn ghost sm" onClick={onClearAllowed}>Ver todas</button>}
+        </p>
+      )}
       <div className="grid mini">
         {clasesDisp.map((c) => (
           <button key={c.id} className={`card pick ${pj.clase === c.id ? 'sel' : ''}`} onClick={() => elegir(c.id)}>

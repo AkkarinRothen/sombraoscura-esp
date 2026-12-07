@@ -35,7 +35,7 @@ export function isPendingCharacter(p) {
 export function occupiedCharacters(personajes) {
   if (!Array.isArray(personajes)) return []
   return personajes.filter(
-    (p) => !isHiddenCharacter(p) && !isPendingCharacter(p) && !!String(p?.jugador || '').trim()
+    (p) => !isHiddenCharacter(p) && !isPendingCharacter(p) && !isFallenCharacter(p) && !!String(p?.jugador || '').trim()
   )
 }
 
@@ -232,6 +232,7 @@ export function buildCreatorMesaPreset(partida) {
     nivel: parseNivelInicio(partida),
     cs1: isCs1EnabledForTable(partida),
     envios_pj: arePlayerSubmissionsEnabled(partida),
+    clasesPermitidas: parseAllowedClasses(partida),
   }
 }
 
@@ -265,5 +266,60 @@ export function parseTableMagicItems(raw) {
       }))
   } catch {
     return []
+  }
+}
+
+export function isFallenCharacter(p) {
+  return /^ca[ií]do$/i.test(String(p?.estado || '').trim())
+}
+
+export function parseAllowedClasses(partida) {
+  const raw = String(partida?.clases_permitidas || '').trim()
+  if (!raw) return null // null = sin restricción (todas las clases disponibles)
+  const validIds = new Set(allClases.map((c) => c.id))
+  const list = raw
+    .split(/\s*,\s*/)
+    .map((s) => s.trim().toLowerCase())
+    .filter((id) => validIds.has(id))
+  return list.length ? [...new Set(list)] : null
+}
+
+export function serializeAllowedClasses(ids) {
+  if (!Array.isArray(ids) || !ids.length) return ''
+  return [...new Set(ids)].join(',')
+}
+
+export function parseTorchRemainingMs(partida, nowMs = Date.now()) {
+  const raw = String(partida?.antorcha_fin || '').trim()
+  if (!raw) return null // null = antorcha apagada / sin usar
+  const endMs = /^\d+$/.test(raw) ? parseInt(raw, 10) : Date.parse(raw)
+  if (Number.isNaN(endMs)) return null
+  return Math.max(0, endMs - nowMs)
+}
+
+export function formatTorchCountdown(ms) {
+  const totalSec = Math.max(0, Math.ceil((Number(ms) || 0) / 1000))
+  const min = Math.floor(totalSec / 60)
+  const sec = totalSec % 60
+  return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`
+}
+
+export function buildFallenCharacterPayload(p, causa = '', fecha = '') {
+  const hoy = fecha || new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return {
+    ...(p || {}),
+    estado: 'caido',
+    oculto: '',
+    causa_muerte: String(causa || '').trim() || 'Cayó en la oscuridad',
+    fecha_muerte: hoy,
+  }
+}
+
+export function buildReviveCharacterPayload(p) {
+  return {
+    ...(p || {}),
+    estado: '',
+    causa_muerte: '',
+    fecha_muerte: '',
   }
 }
