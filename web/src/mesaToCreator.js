@@ -1,10 +1,12 @@
-import { armaduras, armas, equipoBasico, idiomasBase, linajes, mod as calcMod } from './data'
+import { armaduras, equipoBasico, idiomasBase, linajes, mod as calcMod } from './data'
 import treasures from './treasures.json'
 import { cs1Familiares, cs1MagicItems, cs1Patrones } from './cs1Data'
-import { getAllClases, getSpells } from './supplements'
+import { cs2MagicItems } from './cs2Data'
+import { getAllArmas, getAllClases, getSpells } from './supplements'
 import { loadHomebrew } from './homebrew'
 
 const clases = getAllClases()
+const armas = getAllArmas()
 const spells = getSpells({ cs1: true })
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
@@ -127,7 +129,7 @@ export function mesaRowToCreatorPj(p, opts = {}) {
     }, [])
 
   const items = []
-  const allMagic = [...(loadHomebrew().magic || []), ...(treasures.magic || []), ...cs1MagicItems]
+  const allMagic = [...(loadHomebrew().magic || []), ...(treasures.magic || []), ...cs1MagicItems, ...cs2MagicItems]
   let cuerpoEq = false
   let escudoEq = false
 
@@ -178,8 +180,8 @@ export function mesaRowToCreatorPj(p, opts = {}) {
     if (!conjuros.includes(sp.id)) conjuros.push(sp.id)
   }
 
-  // Idiomas adicionales (quitando los base del linaje y los fijos de clase CS1)
-  const fijosClase = clase === 'caballero-san-ydris' ? ['Infernal'] : clase === 'bruja' ? ['Infernal', 'Primordial', 'Silvano'] : []
+  // Idiomas adicionales (quitando los base del linaje y los fijos de clase CS1/CS2)
+  const fijosClase = clase === 'caballero-san-ydris' || clase === 'ras-godai' ? ['Infernal'] : clase === 'bruja' ? ['Infernal', 'Primordial', 'Silvano'] : []
   const baseLangs = new Set([...(idiomasBase[linaje] || []), ...fijosClase].map(norm))
   const idiomas = String(p.idiomas || '')
     .split(/\s*,\s*/)

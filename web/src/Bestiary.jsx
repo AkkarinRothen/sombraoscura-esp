@@ -50,7 +50,8 @@ export default function Bestiary() {
   useEffect(() => onDeckChange(() => setDeck(loadDeck())), [])
   useEffect(() => {
     if (!supps.cs1 && fuente === 'cs1') setFuente('todos')
-  }, [supps.cs1, fuente])
+    if (!supps.cs2 && fuente === 'cs2') setFuente('todos')
+  }, [supps.cs1, supps.cs2, fuente])
 
   useEffect(() => {
     if (searchParams.get('cards') === '1') {
@@ -77,8 +78,9 @@ export default function Bestiary() {
     const nq = norm(q)
     const f = todosMonstruos.filter((m) => {
       if (soloPropios && !m.homebrew) return false
-      if (fuente === 'core' && (m.source === 'cs1' || m.homebrew)) return false
+      if (fuente === 'core' && (m.source === 'cs1' || m.source === 'cs2' || m.homebrew)) return false
       if (fuente === 'cs1' && m.source !== 'cs1') return false
+      if (fuente === 'cs2' && m.source !== 'cs2') return false
       if (!enRango(m.nv, rango)) return false
       if (al !== 'todos' && m.al !== al) return false
       if (!nq) return true
@@ -105,8 +107,9 @@ export default function Bestiary() {
       </div>
       <p className="hint">
         {todosMonstruos.length} criaturas
-        {supps.cs1 ? ' (Manual + Cursed Scroll 1' : ' de «Sombraoscura 0.6b»'}
-        {hbMonsters.length ? `${supps.cs1 ? ' + ' : ' (+ '}${hbMonsters.length} propias)` : supps.cs1 ? ')' : ''}.
+        {supps.cs1 || supps.cs2
+          ? ` (Manual${supps.cs1 ? ' + CS1' : ''}${supps.cs2 ? ' + CS2' : ''}${hbMonsters.length ? ` + ${hbMonsters.length} propias` : ''})`
+          : ` de «Sombraoscura 0.6b»${hbMonsters.length ? ` (+ ${hbMonsters.length} propias)` : ''}`}.
       </p>
 
       <div className="filters sticky-search">
@@ -144,9 +147,14 @@ export default function Bestiary() {
           <button className={orden === 'nombre' ? 'on' : ''} onClick={() => setOrden('nombre')}>A–Z</button>
           <button className={orden === 'nivel' ? 'on' : ''} onClick={() => setOrden('nivel')}>Por NV</button>
         </div>
-        {supps.cs1 && (
+        {(supps.cs1 || supps.cs2) && (
           <div className="seg">
-            {[['todos', 'Todos'], ['core', 'Core'], ['cs1', 'CS1']].map(([k, n]) => (
+            {[
+              ['todos', 'Todos'],
+              ['core', 'Core'],
+              ...(supps.cs1 ? [['cs1', 'CS1']] : []),
+              ...(supps.cs2 ? [['cs2', 'CS2']] : []),
+            ].map(([k, n]) => (
               <button key={k} className={fuente === k ? 'on' : ''} onClick={() => setFuente(k)}>{n}</button>
             ))}
           </div>
@@ -187,6 +195,7 @@ export default function Bestiary() {
                 <span className="mon-sum-main">
                   <b>{m.nombre}</b>{' '}
                   {m.source === 'cs1' && <span className="tag cs1">CS1</span>}
+                  {m.source === 'cs2' && <span className="tag cs2">CS2</span>}
                   {m.homebrew && <span className="tag hb-tag">★ Propio</span>}
                   <span className="tag">NV {m.nv}</span>
                   <span className="tag mon-al">{AL_LABEL[m.al] || m.al}</span>

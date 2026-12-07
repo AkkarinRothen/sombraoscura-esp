@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { clases as coreClases, trasfondos as coreTrasfondos } from './data';
+import { clases as coreClases, trasfondos as coreTrasfondos, armas as coreArmas } from './data';
 import coreSpells from './spells.json';
 import coreMonsters from './monsters.json';
 import coreTreasures from './treasures.json';
@@ -11,6 +11,12 @@ import {
 } from './cs1Data';
 import cs1Spells from './cs1Spells.json';
 import cs1Monsters from './cs1Monsters.json';
+import {
+  cs2Clases,
+  cs2Armas,
+  cs2MagicItems,
+} from './cs2Data';
+import cs2Monsters from './cs2Monsters.json';
 
 export const SUPPLEMENTS_STORAGE_KEY = 'sombraoscura_supplements_v1';
 const SUPPLEMENTS_EVENT = 'sombraoscura-supplements-changed';
@@ -23,9 +29,16 @@ export const SUPPLEMENTS = [
     subtitle: '¡Diablería!',
     description: '3 clases (Caballero de San Ydris, Brujo, Bruja), 6 patrones, 46 conjuros de bruja, 14 monstruos, 20 antecedentes, percances y tablas de El Crepúsculo.',
   },
+  {
+    id: 'cs2',
+    shortLabel: 'CS2',
+    name: 'Cursed Scroll 2',
+    subtitle: 'Arenas Rojas',
+    description: '3 clases (Jinete del Desierto, Luchador de Foso, Ras-Godai), 9 armas, 8 venenos, 8 monturas, combates de foso, heridas persistentes, 14 monstruos y tablas de El Djurum.',
+  },
 ];
 
-export const DEFAULT_SUPPLEMENTS = { cs1: false };
+export const DEFAULT_SUPPLEMENTS = { cs1: false, cs2: false };
 
 export function loadSupplements() {
   try {
@@ -83,11 +96,22 @@ export function useSupplements() {
 }
 
 export function getClases(supps = DEFAULT_SUPPLEMENTS) {
-  return supps?.cs1 ? [...coreClases, ...cs1Clases] : coreClases;
+  const out = [...coreClases];
+  if (supps?.cs1) out.push(...cs1Clases);
+  if (supps?.cs2) out.push(...cs2Clases);
+  return out;
 }
 
 export function getAllClases() {
-  return [...coreClases, ...cs1Clases];
+  return [...coreClases, ...cs1Clases, ...cs2Clases];
+}
+
+export function getArmas(supps = DEFAULT_SUPPLEMENTS) {
+  return supps?.cs2 ? [...coreArmas, ...cs2Armas] : coreArmas;
+}
+
+export function getAllArmas() {
+  return [...coreArmas, ...cs2Armas];
 }
 
 export function getTrasfondos(supps = DEFAULT_SUPPLEMENTS) {
@@ -110,12 +134,18 @@ export function getSpells(supps = DEFAULT_SUPPLEMENTS) {
 }
 
 export function getMonsters(supps = DEFAULT_SUPPLEMENTS) {
-  if (!supps?.cs1) return coreMonsters;
-  return [...coreMonsters, ...cs1Monsters].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const out = [...coreMonsters];
+  if (supps?.cs1) out.push(...cs1Monsters);
+  if (supps?.cs2) out.push(...cs2Monsters);
+  if (!supps?.cs1 && !supps?.cs2) return coreMonsters;
+  return out.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 }
 
 export function getMagicItems(supps = DEFAULT_SUPPLEMENTS) {
   const base = coreTreasures.magic || [];
-  if (!supps?.cs1) return base;
-  return [...base, ...cs1MagicItems].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  if (!supps?.cs1 && !supps?.cs2) return base;
+  const out = [...base];
+  if (supps?.cs1) out.push(...cs1MagicItems);
+  if (supps?.cs2) out.push(...cs2MagicItems);
+  return out.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 }

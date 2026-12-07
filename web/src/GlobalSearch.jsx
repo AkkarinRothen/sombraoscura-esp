@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { linajes, armas, armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
-import { getClases, getMagicItems, getMonsters, getSpells, useSupplements } from './supplements'
+import { linajes, armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
+import { getArmas, getClases, getMagicItems, getMonsters, getSpells, useSupplements } from './supplements'
 import { cs1Patrones } from './cs1Data'
+import { cs2DonesLotoNegro, cs2Monturas, cs2Venenos } from './cs2Data'
 import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic, onHomebrewChange } from './homebrew'
 import { IconBook, IconClose, IconCoins, IconDragon, IconSearch, IconShield, IconSparkles, IconSword } from './Icons'
 
@@ -166,19 +167,21 @@ export default function GlobalSearch({ open, onClose }) {
   const index = useMemo(() => {
     const out = []
     const clasesList = getClases(supps)
+    const armasList = getArmas(supps)
     const spellsList = getSpells(supps)
     const monstersList = getMonsters(supps)
     const magicList = getMagicItems(supps)
 
     for (const c of clasesList) {
+      const tag = c.source === 'cs1' ? 'CS1' : c.source === 'cs2' ? 'CS2' : ''
       out.push({
         id: `cl-${c.id}`,
         cat: 'base',
-        titulo: c.source === 'cs1' ? `${c.nombre} [CS1]` : c.nombre,
-        sub: `Clase${c.source === 'cs1' ? ' · CS1' : ''} · ` + c.resumen,
+        titulo: tag ? `${c.nombre} [${tag}]` : c.nombre,
+        sub: `Clase${tag ? ` · ${tag}` : ''} · ` + c.resumen,
         ruta: `/clases/${c.id}`,
         rutaLbl: 'Ver clase completa',
-        search: norm(`${c.nombre} ${c.source === 'cs1' ? 'cs1 cursed scroll diableria ' : ''}clase ${c.resumen} ${c.habilidades.map((h) => h.join(' ')).join(' ')}`),
+        search: norm(`${c.nombre} ${c.source === 'cs1' ? 'cs1 cursed scroll diableria ' : c.source === 'cs2' ? 'cs2 cursed scroll arenas rojas desierto ' : ''}clase ${c.resumen} ${c.habilidades.map((h) => h.join(' ')).join(' ')}`),
         tipo: 'clase',
         data: c,
       })
@@ -199,6 +202,49 @@ export default function GlobalSearch({ open, onClose }) {
             sub: 'Patrón del Brujo (CS1)',
             cuerpo: [p.desc, ...p.bendiciones.map(([r, ef]) => `2d6 ${r}: ${ef}`)],
           },
+        })
+      }
+    }
+    if (supps.cs2) {
+      out.push({
+        id: 'cs2-loto-negro',
+        cat: 'base',
+        titulo: 'Dones del Loto Negro (d12) [CS2]',
+        sub: 'Tabla de dones místicos del Ras-Godai',
+        ruta: '/clases/ras-godai',
+        rutaLbl: 'Ver en Ras-Godai',
+        search: norm(`loto negro ras-godai dones cs2 ${cs2DonesLotoNegro.map((d) => d.join(' ')).join(' ')}`),
+        tipo: 'regla',
+        data: {
+          titulo: 'Dones del Loto Negro (d12)',
+          sub: 'Ras-Godai (CS2 · Arenas Rojas)',
+          cuerpo: cs2DonesLotoNegro.map(([n, ef]) => `d12 ${n}: ${ef}`),
+        },
+      })
+      for (const v of cs2Venenos) {
+        out.push({
+          id: `ven-${v.d8}`,
+          cat: 'equipo',
+          titulo: `${v.nombre} [CS2]`,
+          sub: `Veneno (${v.rareza}) · ${v.uso} · ${v.efecto}`,
+          ruta: '/equipo',
+          rutaLbl: 'Ver Venenos en Equipo',
+          search: norm(`${v.nombre} veneno cs2 ${v.rareza} ${v.uso} ${v.efecto}`),
+          tipo: 'regla',
+          data: { titulo: v.nombre, sub: `Veneno · ${v.rareza} · ${v.uso} (CS2)`, cuerpo: [v.efecto] },
+        })
+      }
+      for (const m of cs2Monturas) {
+        out.push({
+          id: `mnt-${m.id}`,
+          cat: 'equipo',
+          titulo: `${m.nombre} (Montura) [CS2]`,
+          sub: `Montura (${m.rareza}) · ${m.coste} · ¿Se asusta?: ${m.seAsusta}`,
+          ruta: '/equipo',
+          rutaLbl: 'Ver Monturas en Equipo',
+          search: norm(`${m.nombre} montura cs2 ${m.rareza} ${m.coste} ${m.prop}`),
+          tipo: 'regla',
+          data: { titulo: m.nombre, sub: `Montura · ${m.coste} · ${m.rareza} (CS2)`, cuerpo: [`¿Se asusta?: ${m.seAsusta}`, m.prop] },
         })
       }
     }
@@ -230,14 +276,15 @@ export default function GlobalSearch({ open, onClose }) {
       })
     }
     for (const m of [...hb.monsters, ...monstersList]) {
+      const mTag = m.source === 'cs1' ? 'CS1' : m.source === 'cs2' ? 'CS2' : ''
       out.push({
         id: `mn-${m.id}`,
         cat: 'monstruo',
-        titulo: m.homebrew ? `★ ${m.nombre}` : m.source === 'cs1' ? `${m.nombre} [CS1]` : m.nombre,
-        sub: `${m.homebrew ? 'Propio · ' : m.source === 'cs1' ? 'CS1 · ' : ''}NV ${m.nv} · CA ${m.ca} · PG ${m.pg} · AL ${m.al}`,
+        titulo: m.homebrew ? `★ ${m.nombre}` : mTag ? `${m.nombre} [${mTag}]` : m.nombre,
+        sub: `${m.homebrew ? 'Propio · ' : mTag ? `${mTag} · ` : ''}NV ${m.nv} · CA ${m.ca} · PG ${m.pg} · AL ${m.al}`,
         ruta: '/bestiario',
         rutaLbl: 'Ir al Bestiario',
-        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : m.source === 'cs1' ? 'cs1 cursed scroll ' : ''}${m.desc} ${m.stats} ${(m.rasgos || []).join(' ')}`),
+        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : mTag ? `${mTag.toLowerCase()} cursed scroll ` : ''}${m.desc} ${m.stats} ${(m.rasgos || []).join(' ')}`),
         tipo: 'monstruo',
         data: m,
       })
@@ -255,15 +302,15 @@ export default function GlobalSearch({ open, onClose }) {
         data: r,
       })
     }
-    for (const a of armas) {
+    for (const a of armasList) {
       out.push({
         id: `ar-${a.id}`,
         cat: 'equipo',
-        titulo: a.nombre,
-        sub: `Arma · ${a.dado} · ${a.alc} · ${fmtPrecio(a.precio)}`,
+        titulo: a.source === 'cs2' ? `${a.nombre} [CS2]` : a.nombre,
+        sub: `Arma${a.source === 'cs2' ? ' · CS2' : ''} · ${a.dado} · ${a.alc} · ${fmtPrecio(a.precio)}`,
         ruta: '/equipo',
         rutaLbl: 'Ir a Equipo',
-        search: norm(`${a.nombre} arma ${a.tipo} ${a.alc} ${a.dado} ${a.prop}`),
+        search: norm(`${a.nombre} ${a.source === 'cs2' ? 'cs2 cursed scroll ' : ''}arma ${a.tipo} ${a.alc} ${a.dado} ${a.prop}`),
         tipo: 'arma',
         data: a,
       })
@@ -306,14 +353,15 @@ export default function GlobalSearch({ open, onClose }) {
       })
     }
     for (const m of [...mergeHomebrewMagic(hb.magic, loadTableHomebrewMagic()), ...magicList]) {
+      const mTag = m.source === 'cs1' ? 'CS1' : m.source === 'cs2' ? 'CS2' : ''
       out.push({
         id: `mg-${m.id}`,
         cat: 'magico',
-        titulo: m.homebrew ? `★ ${m.nombre}` : m.source === 'cs1' ? `${m.nombre} [CS1]` : m.nombre,
-        sub: m.homebrew ? 'Objeto mágico · Propio' : m.source === 'cs1' ? 'Objeto mágico · CS1' : 'Objeto mágico',
+        titulo: m.homebrew ? `★ ${m.nombre}` : mTag ? `${m.nombre} [${mTag}]` : m.nombre,
+        sub: m.homebrew ? 'Objeto mágico · Propio' : mTag ? `Objeto mágico · ${mTag}` : 'Objeto mágico',
         ruta: '/tesoros',
         rutaLbl: 'Ir a Tesoros y Mágicos',
-        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : m.source === 'cs1' ? 'cs1 cursed scroll ' : ''}magico tesoro ${m.desc} ${(m.rasgos || []).join(' ')}`),
+        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : mTag ? `${mTag.toLowerCase()} cursed scroll ` : ''}magico tesoro ${m.desc || m.resumen || ''} ${(m.rasgos || []).join(' ')}`),
         tipo: 'magico',
         data: m,
       })

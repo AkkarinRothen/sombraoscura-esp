@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import data from './treasures.json'
 import { cs1TesoroDiabolico } from './cs1Data'
+import { cs2Djurum } from './cs2Data'
 import { getMagicItems, useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic, onHomebrewChange } from './homebrew'
@@ -26,6 +27,7 @@ export default function Treasures() {
   const [tier, setTier] = useState('0-3')
   const [botin, setBotin] = useState([]) // [{ roll, fila }]
   const [diabRoll, setDiabRoll] = useState(null)
+  const [banditRoll, setBanditRoll] = useState(null)
   const [q, setQ] = useState('')
   const [filtro, setFiltro] = useState('todos')
   const [hbMagic, setHbMagic] = useState(() => mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()))
@@ -38,7 +40,8 @@ export default function Treasures() {
   useEffect(() => onTypedDeckChange('magic', () => setDeck(loadTypedDeck('magic'))), [])
   useEffect(() => {
     if (!supps.cs1 && filtro === 'cs1') setFiltro('todos')
-  }, [supps.cs1, filtro])
+    if (!supps.cs2 && filtro === 'cs2') setFiltro('todos')
+  }, [supps.cs1, supps.cs2, filtro])
 
   useEffect(() => {
     if (searchParams.get('vista') === 'magicos' || searchParams.get('cards') === '1') {
@@ -75,6 +78,7 @@ export default function Treasures() {
       const joined = (m.rasgos || []).join(' ')
       if (filtro === 'propios' && !m.homebrew) return false
       if (filtro === 'cs1' && m.source !== 'cs1') return false
+      if (filtro === 'cs2' && m.source !== 'cs2') return false
       if (filtro === 'maldicion' && !/Maldición/i.test(joined)) return false
       if (filtro === 'personalidad' && !/Personalidad/i.test(joined)) return false
       if (filtro === 'equipo' && !/Bonificación/i.test(joined)) return false
@@ -91,7 +95,7 @@ export default function Treasures() {
         <h1 className="ctitle">Tesoros y Objetos Mágicos</h1>
         <SupplementToggle compact />
       </div>
-      <p className="hint">Tablas de botín por nivel y los {officialMagic.length} objetos mágicos{supps.cs1 ? ' (Manual + Cursed Scroll 1)' : ' de «Sombraoscura 0.6b»'}.</p>
+      <p className="hint">Tablas de botín por nivel y los {officialMagic.length} objetos mágicos{supps.cs1 || supps.cs2 ? ` (Manual${supps.cs1 ? ' + CS1' : ''}${supps.cs2 ? ' + CS2' : ''})` : ' de «Sombraoscura 0.6b»'}.</p>
 
       <div className="seg" style={{ marginBottom: 16 }}>
         <button className={vista === 'botin' ? 'on' : ''} onClick={() => setVista('botin')}><IconCoins size={15} /> Tablas de Tesoro (d100)</button>
@@ -183,6 +187,41 @@ export default function Treasures() {
               </div>
             </div>
           )}
+
+          {supps.cs2 && (
+            <div className="panel" style={{ marginTop: 20 }}>
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                <h2 style={{ margin: 0 }}>
+                  En la mano de un bandido muerto encuentras… (d20) <span className="tag cs2">CS2</span>
+                </h2>
+                <button
+                  type="button"
+                  className="btn sm"
+                  onClick={() => setBanditRoll(1 + Math.floor(Math.random() * 20))}
+                >
+                  🎲 Tirar d20
+                </button>
+              </div>
+              {banditRoll && (
+                <p className="hint" style={{ marginTop: 0 }}>
+                  Resultado d20: <b>{banditRoll}</b> — {cs2Djurum.manoBandidoMuerto[banditRoll - 1]}
+                </p>
+              )}
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 60 }}>d20</th><th>Objeto hallado</th></tr></thead>
+                  <tbody>
+                    {cs2Djurum.manoBandidoMuerto.map((obj, idx) => (
+                      <tr key={idx + 1} className={banditRoll === idx + 1 ? 'hl' : ''}>
+                        <td><b>{idx + 1}</b></td>
+                        <td>{obj}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -222,6 +261,7 @@ export default function Treasures() {
                 ['maldicion', 'Con maldición'],
                 ['personalidad', 'Con personalidad'],
                 ...(supps.cs1 ? [['cs1', 'CS1']] : []),
+                ...(supps.cs2 ? [['cs2', 'CS2']] : []),
                 ...(hbMagic.length ? [['propios', `★ Propios (${hbMagic.length})`]] : []),
               ].map(([k, lbl]) => (
                 <button key={k} className={filtro === k ? 'on' : ''} onClick={() => setFiltro(k)}>{lbl}</button>
@@ -259,6 +299,7 @@ export default function Treasures() {
                     <span className="mon-sum-main">
                       <b>{m.nombre}</b>{' '}
                       {m.source === 'cs1' && <span className="tag cs1">CS1</span>}
+                      {m.source === 'cs2' && <span className="tag cs2">CS2</span>}
                       {m.tableShared ? <span className="tag hb-tag">★ Mesa</span> : m.homebrew && <span className="tag hb-tag">★ Propio</span>}
                       {/Bonificación/i.test(joined) && <span className="tag">+Bonif.</span>}
                       {/Maldición/i.test(joined) && <span className="mstatus taken" style={{ marginRight: 4 }}>Maldición</span>}

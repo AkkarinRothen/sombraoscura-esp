@@ -1,0 +1,197 @@
+[
+ {
+  "id": "cs2-burro",
+  "nombre": "Burro",
+  "source": "cs2",
+  "ca": 10,
+  "pg": 6,
+  "al": "N",
+  "nv": 1,
+  "desc": "Robustos primos orejudos del caballo; capaces porteadores y animales de carga del desierto.",
+  "stats": "CA 10, PG 6, ATQ 1 pezuña +3 (1d4), MV cerca, F +3, D +0, C +2, I -2, S +1, Ca -2, AL N, NV 1",
+  "rasgos": []
+ },
+ {
+  "id": "cs2-caballo-guerra",
+  "nombre": "Caballo de guerra",
+  "source": "cs2",
+  "ca": 11,
+  "pg": 15,
+  "al": "N",
+  "nv": 3,
+  "desc": "Musculosos corceles adiestrados para llevar guerreros al fragor del combate sin espantarse.",
+  "stats": "CA 11, PG 15, ATQ 1 pezuñas +4 (1d6), MV doble cerca, F +3, D +1, C +2, I -3, S +1, Ca -1, AL N, NV 3",
+  "rasgos": [
+   "Montura de guerra. No se espanta en combate y puede llevar armadura."
+  ]
+ },
+ {
+  "id": "cs2-camello-plateado",
+  "nombre": "Camello plateado",
+  "source": "cs2",
+  "ca": 10,
+  "pg": 13,
+  "al": "N",
+  "nv": 2,
+  "desc": "Camellos raros de pelaje suave y plateado y carácter afable, criados en secreto por los elfos Siruul.",
+  "stats": "CA 10, PG 13, ATQ 1 pezuña +3 (1d6) o 1 escupitajo (cerca) +0 (1d4), MV doble cerca, F +3, D +0, C +4, I -2, S +1, Ca +0, AL N, NV 2",
+  "rasgos": [
+   "Resistencia del desierto. No se espanta y puede pasar hasta 5 días sin beber agua."
+  ]
+ },
+ {
+  "id": "cs2-demonio-dunas",
+  "nombre": "Demonio de las dunas",
+  "source": "cs2",
+  "ca": 14,
+  "pg": 20,
+  "al": "C",
+  "nv": 4,
+  "desc": "Demonios surgidos del Valle de la Luna que parecen elfos de arcilla con bocas melladas y sin otros rasgos faciales.",
+  "stats": "CA 14, PG 20, ATQ 2 garras +4 (1d8) o 1 aullido, MV cerca, F +3, D +4, C +2, I +0, S +1, Ca +0, AL C, NV 4",
+  "rasgos": [
+   "Aullido. Criaturas descansando que lo oigan a distancia lejana: CAR CD 12 o no obtienen beneficios del descanso (inmunes 1 día si superan)."
+  ]
+ },
+ {
+  "id": "cs2-el-azote",
+  "nombre": "El Azote",
+  "source": "cs2",
+  "ca": 17,
+  "pg": 84,
+  "al": "C",
+  "nv": 18,
+  "desc": "Dragón del desierto ancestral que se retuerce y aúlla en agonía constante. Sus escamas de latón y lapislázuli tienen una pátina verde enfermiza y nubarrones de tormenta le siguen donde vuela.",
+  "stats": "CA 17, PG 84, ATQ 3 desgarros +10 (2d10) o 1 aliento de relámpagos, MV doble cerca (volar), F +6, D +3, C +3, I +4, S +4, Ca +5, AL C, NV 18",
+  "rasgos": [
+   "Sangre de tormenta. Inmune a la electricidad.",
+   "Corrupción. Se tragó el Escudo del Rey Brujo para poner fin a una guerra ancestral; el espíritu maligno en su interior tortura y corrompe al dragón.",
+   "Aliento de relámpagos. Línea recta (5' ancho) que se extiende doble distancia cercana. DES CD 15 o 5d8 de daño (DESV si porta armadura metálica).",
+   "Espejismo. 1/día, en vez de ataques. Crea 3 duplicados ilusorios que desaparecen al ser impactados. Determina aleatoriamente a cuál impacta un ataque."
+  ]
+ },
+ {
+  "id": "cs2-espejismo",
+  "nombre": "Espejismo",
+  "source": "cs2",
+  "ca": 6,
+  "pg": 32,
+  "al": "C",
+  "nv": 8,
+  "desc": "Siniestras ilusiones depredadoras nacidas de la fiebre y la desesperanza del desierto.",
+  "stats": "CA 6, PG 32, ATQ 1 drenar, MV cerca, F -4, D -4, C -4, I +2, S +1, Ca +4, AL C, NV 8",
+  "rasgos": [
+   "Engaño. Adopta la apariencia de lo que el observador espera o desea ver. INT CD 18 para percibir la ilusión.",
+   "Drenar. Un objetivo cercano: CAR CD 18 o 3d6 de daño. El espejismo crea una ilusión verosímil para justificar la herida."
+  ]
+ },
+ {
+  "id": "cs2-heroe",
+  "nombre": "Héroe",
+  "source": "cs2",
+  "ca": 16,
+  "pg": 25,
+  "al": "N",
+  "nv": 5,
+  "desc": "Gladiadores de alto rango de fama legendaria, curtidos en cientos de combates de foso.",
+  "stats": "CA 16 (cota de malla + escudo), PG 25, ATQ 3 espada bastarda +5 (1d8) o 1 lanza (cerca/lejos) +5 (1d6), MV cerca, F +3, D +1, C +3, I +0, S +1, Ca +1, AL N, NV 5",
+  "rasgos": []
+ },
+ {
+  "id": "cs2-novato",
+  "nombre": "Novato",
+  "source": "cs2",
+  "ca": 14,
+  "pg": 5,
+  "al": "N",
+  "nv": 1,
+  "desc": "Luchadores de foso inexpertos que buscan ganarse su primer puñado de monedas y el favor del público.",
+  "stats": "CA 14 (cuero + escudo), PG 5, ATQ 1 espada corta +1 (1d6) o 1 jabalina (cerca/lejos) +1 (1d4), MV cerca, F +1, D +1, C +1, I +0, S +0, Ca +0, AL N, NV 1",
+  "rasgos": []
+ },
+ {
+  "id": "cs2-ras-godai",
+  "nombre": "Ras-Godai",
+  "source": "cs2",
+  "ca": 13,
+  "pg": 13,
+  "al": "C",
+  "nv": 3,
+  "desc": "Asesinos vestidos de negro con máscaras de demonio que se mueven con rapidez entre ráfagas de humo.",
+  "stats": "CA 13 (cuero), PG 13, ATQ 1 cadena con púas (cerca) +4 (1d6), MV cerca (teletransporte), F +1, D +2, C +0, I +0, S +1, Ca +0, AL C, NV 3",
+  "rasgos": [
+   "Asesinar. Causa doble daño contra objetivos desprevenidos."
+  ]
+ },
+ {
+  "id": "cs2-remolino-polvo",
+  "nombre": "Remolino de polvo",
+  "source": "cs2",
+  "ca": 16,
+  "pg": 36,
+  "al": "C",
+  "nv": 8,
+  "desc": "Elementales giratorios de arena y viento cortante que barren las dunas sin piedad.",
+  "stats": "CA 16, PG 36, ATQ 2 lacerar +5 (2d8), MV doble cerca, F +4, D +4, C +0, I -2, S +0, Ca -2, AL C, NV 8",
+  "rasgos": [
+   "Inmune. Solo recibe daño de fuentes mágicas.",
+   "Lanzar. En vez de ataques, todos en distancia cercana: DES CD 15 o arrojados 1d100 pies en dirección aleatoria."
+  ]
+ },
+ {
+  "id": "cs2-scrag",
+  "nombre": "Scrag",
+  "source": "cs2",
+  "ca": 12,
+  "pg": 11,
+  "al": "N",
+  "nv": 2,
+  "desc": "Lagartos varanos de color canela tan grandes como vacas. Trepan muros con patas prensiles.",
+  "stats": "CA 12, PG 11, ATQ 1 garra +2 (1d6), MV cerca (escalar), F +2, D +2, C +2, I -2, S +1, Ca -3, AL N, NV 2",
+  "rasgos": []
+ },
+ {
+  "id": "cs2-scrag-guerra",
+  "nombre": "Scrag de guerra",
+  "source": "cs2",
+  "ca": 12,
+  "pg": 15,
+  "al": "N",
+  "nv": 3,
+  "desc": "Lagartos scrag gigantes adiestrados para el combate y capaces de portar armadura de montura.",
+  "stats": "CA 12, PG 15, ATQ 1 garra +3 (1d6), MV cerca (escalar), F +3, D +2, C +2, I -2, S +1, Ca -3, AL N, NV 3",
+  "rasgos": [
+   "Montura de guerra. No se espanta en combate y puede llevar armadura."
+  ]
+ },
+ {
+  "id": "cs2-simio-canon",
+  "nombre": "Simio del cañón",
+  "source": "cs2",
+  "ca": 13,
+  "pg": 29,
+  "al": "N",
+  "nv": 6,
+  "desc": "Simios con garras y pelo arenoso; cazadores carnívoros de emboscada que acechan en los riscos de Los Ecos.",
+  "stats": "CA 13, PG 29, ATQ 3 desgarros +6 (2d6), MV cerca (escalar), F +4, D +3, C +2, I -1, S +1, Ca -1, AL N, NV 6",
+  "rasgos": [
+   "Emboscada. Causa doble daño contra enemigos sorprendidos.",
+   "Acechar. VENT en pruebas de DES en montañas y cañones."
+  ]
+ },
+ {
+  "id": "cs2-siruul",
+  "nombre": "Siruul",
+  "source": "cs2",
+  "ca": 14,
+  "pg": 9,
+  "al": "N",
+  "nv": 2,
+  "desc": "Elfos nómadas que se deslizan por el ardiente desierto tan ligeros como el viento.",
+  "stats": "CA 14 (cuero), PG 9, ATQ 1 cimitarra +3 (1d6) o 1 arco largo (lejos) +3 (1d8), MV doble cerca (montura), F +0, D +3, C +0, I +1, S +1, Ca +1, AL N, NV 2",
+  "rasgos": [
+   "Nativo del desierto. VENT en pruebas de DES en el desierto.",
+   "Montura. Fiel camello plateado que rechaza a cualquier otro jinete."
+  ]
+ }
+]

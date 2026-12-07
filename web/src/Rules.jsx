@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cs1Percances } from './cs1Data'
+import { cs2CombatesFoso, cs2Djurum, cs2HeridasPersistentes, cs2Venenos } from './cs2Data'
 import { useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 
@@ -96,6 +97,8 @@ export default function Rules() {
   const [incRoll, setIncRoll] = useState(null)
   const [diabTab, setDiabTab] = useState('1-3')
   const [diabRoll, setDiabRoll] = useState(null)
+  const [heridaRoll, setHeridaRoll] = useState(null)
+  const [climaRoll, setClimaRoll] = useState(null)
   const [jBonus, setJBonus] = useState(0)
   const [jRoll, setJRoll] = useState(null)
 
@@ -114,7 +117,7 @@ export default function Rules() {
         <h1 className="ctitle">Reglas de juego</h1>
         <SupplementToggle compact />
       </div>
-      <p className="hint">Referencia rápida para la mesa basada en el manual «Sombraoscura 0.6b»{supps.cs1 ? ' + Cursed Scroll 1' : ''}.</p>
+      <p className="hint">Referencia rápida para la mesa basada en el manual «Sombraoscura 0.6b»{supps.cs1 ? ' + CS1' : ''}{supps.cs2 ? ' + CS2' : ''}.</p>
 
       <div className="filters">
         <input type="search" placeholder="Buscar regla (ej. muerte, antorcha, moral, penitencia)…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar reglas" />
@@ -358,6 +361,67 @@ export default function Rules() {
                     const hit = jRoll && (i === JUERGA_RES.length - 1 ? jRoll.total >= 14 : jRoll.total === i + 1)
                     return <tr key={n} className={hit ? 'hl' : ''}><td><b>{n}</b></td><td>{res}</td><td>{ben}</td></tr>
                   })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {supps.cs2 && show('combate', 'heridas persistentes venenos combates de foso arena thraxis cs2 desierto djurum monturas') && (
+        <div className="rule-block">
+          <h2>Reglas de Arenas Rojas <span className="tag cs2">CS2</span></h2>
+          <div className="rule-grid">
+            <div className="panel">
+              <h3>Combates de Foso (Tiempo muerto)</h3>
+              <p>Durante el tiempo de inactividad, los PJ pueden combatir en arenas por tesoros, PX y fama. Se tira <b>Lugar (2d6)</b>, <b>Apuestas (NMG + 1d6)</b> y <b>Giro Inesperado (2d6)</b>.</p>
+              <p><b>Peligro Bajo:</b> hasta mitad de PG o inconsciencia. <b>Medio:</b> inconsciencia o rara vez muerte. <b>Alto/Épico:</b> luchar a muerte es habitual.</p>
+              <p><b>Venenos:</b> usar un veneno requiere superar <b>DES CD 12</b> o te envenenas por error (los entrenados solo con 1 natural). Solo afecta a criaturas vivas de NV 10 o menor.</p>
+            </div>
+            <div className="panel">
+              <h3>Viajar por las Arenas (El Djurum)</h3>
+              <p>Tira cada día <b>Temperatura (2d6)</b> y <b>Viento (2d6)</b>. Viajar de día es <i>inseguro</i> (encuentro cada 3 h); de noche es <i>arriesgado</i> (cada 2 h, visibilidad cercana).</p>
+              <p><b>Calor:</b> consume 1 ración extra al día. <b>Abrasador:</b> 1d6 de daño por hora. <b>Huracanado:</b> mitad de velocidad y navegación +1 paso más difícil. <b>Tormenta de arena:</b> dura 1d4 días, viajar imposible, sin visibilidad.</p>
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => {
+                  const t = d(6) + d(6)
+                  const v = d(6) + d(6)
+                  const matchRange = (rows, val) => rows.find(([rg]) => { const [a, b] = rg.split('-').map(Number); return val >= a && val <= (b ?? a) })
+                  setClimaRoll({ t, v, temp: matchRange(cs2Djurum.temperatura, t), viento: matchRange(cs2Djurum.viento, v) })
+                }}
+              >
+                🎲 Tirar clima del desierto (2×2d6)
+              </button>
+              {climaRoll && (
+                <p className="hint" style={{ marginTop: 8, marginBottom: 0 }}>
+                  <b>Temp (2d6={climaRoll.t}):</b> Día {climaRoll.temp[1]} / Noche {climaRoll.temp[2]} · <b>Viento (2d6={climaRoll.v}):</b> Día {climaRoll.viento[1]} / Noche {climaRoll.viento[2]}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="panel" style={{ marginTop: 14 }}>
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+              <h3 style={{ margin: 0 }}>Tabla de Heridas Persistentes (d20) <span className="tag cs2">CS2</span></h3>
+              <button type="button" className="btn sm" onClick={() => setHeridaRoll(d(20))}>🎲 Tirar d20</button>
+            </div>
+            <p className="hint" style={{ marginTop: 0 }}>
+              Si un PJ sobrevive tras caer a 0 PG por una lesión grave, debe superar <b>CON CD 12</b> o tirar en esta tabla.
+            </p>
+            {heridaRoll && (
+              <p className="hint" style={{ marginTop: 0 }}>
+                Resultado d20: <b>{heridaRoll}</b> — {cs2HeridasPersistentes[heridaRoll - 1][1]}
+              </p>
+            )}
+            <div className="tablewrap">
+              <table>
+                <thead><tr><th style={{ width: 60 }}>d20</th><th>Efecto inmediato</th></tr></thead>
+                <tbody>
+                  {cs2HeridasPersistentes.map(([n, txt]) => (
+                    <tr key={n} className={heridaRoll === Number(n) ? 'hl' : ''}><td><b>{n}</b></td><td>{txt}</td></tr>
+                  ))}
                 </tbody>
               </table>
             </div>

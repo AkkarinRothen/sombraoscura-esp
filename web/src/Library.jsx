@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { armas, armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
-import { getSpells, useSupplements } from './supplements'
+import { armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
+import { cs2EquipoMonturas, cs2Monturas, cs2PersonalidadMontura, cs2Venenos } from './cs2Data'
+import { getArmas, getSpells, useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import { IconPrint } from './Icons'
 import { addToTypedDeck, clearTypedDeck, loadTypedDeck, onTypedDeckChange, setTypedDeckQty } from './cardDeck'
@@ -164,18 +165,25 @@ const descr = {
 }
 
 export function Equipo() {
+  const { supps } = useSupplements()
+  const listaArmas = useMemo(() => getArmas(supps), [supps])
+  const [poisonRoll, setPoisonRoll] = useState(null)
+
   return (
     <section className="lib">
-      <h1 className="ctitle">Equipo</h1>
+      <div className="gallery-head">
+        <h1 className="ctitle" style={{ margin: 0 }}>Equipo</h1>
+        <SupplementToggle compact only="cs2" />
+      </div>
       <p>Puedes llevar una cantidad de objetos igual a tu Fuerza o 10, lo que sea mayor. Todo el equipo ocupa un espacio salvo que se indique. 1 mo = 10 mp = 100 mc.</p>
 
-      <h2>Armas</h2>
+      <h2>Armas {supps.cs2 && <span className="tag cs2">+9 de CS2</span>}</h2>
       <div className="tablewrap desk-only"><table><thead><tr><th>Arma</th><th>Precio</th><th>Tipo</th><th>Alcance</th><th>Daño</th><th>Propiedades</th></tr></thead>
-        <tbody>{armas.map((a) => <tr key={a.id}><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.tipo}</td><td>{a.alc}</td><td>{a.dado}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
+        <tbody>{listaArmas.map((a) => <tr key={a.id}><td>{a.nombre} {a.source === 'cs2' && <span className="tag cs2">CS2</span>}</td><td>{fmtPrecio(a.precio)}</td><td>{a.tipo}</td><td>{a.alc}</td><td>{a.dado}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
       <div className="gear-cards mob-only">
-        {armas.map((a) => (
+        {listaArmas.map((a) => (
           <div key={a.id} className="gear-card">
-            <div className="gear-top"><b>{a.nombre}</b><span className="gear-price">{fmtPrecio(a.precio)}</span></div>
+            <div className="gear-top"><b>{a.nombre} {a.source === 'cs2' && <span className="tag cs2">CS2</span>}</b><span className="gear-price">{fmtPrecio(a.precio)}</span></div>
             <div className="gear-meta">
               <span className="tag">{a.dado}</span>
               <span className="tag mon-al">{a.tipo} · {a.alc}</span>
@@ -185,7 +193,7 @@ export function Equipo() {
         ))}
       </div>
       <details className="spell"><summary>Propiedades de las armas</summary>
-        <p><b>A dos manos (2M).</b> Debes usar esta arma con ambas manos.{'\n'}<b>Arrojadiza (Arr).</b> Puedes lanzar el arma para realizar un ataque a distancia usando la característica Fuerza.{'\n'}<b>Sutil (S).</b> Puedes usar tu Fuerza o Destreza al atacar con este arma.{'\n'}<b>Recarga (R).</b> Debes abstenerte de moverte para recargar esta arma.{'\n'}<b>Versátil (V).</b> Puedes usar este arma con una o dos manos. Usa el dado de daño más alto si la empuñas con dos manos.{'\n'}<b>Tipos:</b> cuerpo a cuerpo (CC) o a distancia (AD, hasta lejos).</p></details>
+        <p><b>A dos manos (2M).</b> Debes usar esta arma con ambas manos.{'\n'}<b>Arrojadiza (Arr).</b> Puedes lanzar el arma para realizar un ataque a distancia usando la característica Fuerza.{'\n'}<b>Sutil (S).</b> Puedes usar tu Fuerza o Destreza al atacar con este arma.{'\n'}<b>Recarga (R).</b> Debes abstenerte de moverte para recargar esta arma.{'\n'}<b>Versátil (V).</b> Puedes usar este arma con una o dos manos. Usa el dado de daño más alto si la empuñas con dos manos.{'\n'}<b>Azote (Az, CS2).</b> Al hacer un ataque a distancia con esta arma, no abandona tu mano.{'\n'}<b>Tipos:</b> cuerpo a cuerpo (CC) o a distancia (AD, hasta lejos).</p></details>
 
       <h2>Armaduras y escudos</h2>
       <div className="tablewrap desk-only"><table><thead><tr><th>Armadura</th><th>Precio</th><th>Espacios</th><th>Propiedades</th></tr></thead>
@@ -216,6 +224,74 @@ export function Equipo() {
 
       <h2>Kit de incursor</h2>
       <p>{fmtPrecio(kitIncursor.precio)} · {kitIncursor.espacios} espacios. Contiene: {kitIncursor.contenido.join(', ')}.</p>
+
+      {supps.cs2 && (
+        <>
+          <div className="row" style={{ justifyContent: 'space-between', marginTop: 28, marginBottom: 8 }}>
+            <h2 style={{ margin: 0 }}>Venenos (d8) <span className="tag cs2">CS2</span></h2>
+            <button type="button" className="btn sm" onClick={() => setPoisonRoll(1 + Math.floor(Math.random() * 8))}>🎲 Tirar veneno (d8)</button>
+          </div>
+          <p className="hint" style={{ marginTop: 0 }}>
+            Usar un veneno requiere superar DES CD 12 o te envenenas por error (los entrenados solo con 1 natural). Solo afecta a criaturas vivas de NV 10 o inferior.
+          </p>
+          {poisonRoll && (
+            <p className="hint" style={{ marginTop: 0 }}>
+              Resultado d8: <b>{poisonRoll}</b> — <b>{cs2Venenos[poisonRoll - 1].nombre}</b> ({cs2Venenos[poisonRoll - 1].uso}): {cs2Venenos[poisonRoll - 1].efecto}
+            </p>
+          )}
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th style={{ width: 50 }}>d8</th><th>Veneno</th><th>Rareza</th><th>Uso</th><th>Efecto</th></tr></thead>
+              <tbody>
+                {cs2Venenos.map((v) => (
+                  <tr key={v.d8} className={poisonRoll === v.d8 ? 'hl' : ''}>
+                    <td><b>{v.d8}</b></td>
+                    <td><b>{v.nombre}</b></td>
+                    <td>{v.rareza}</td>
+                    <td>{v.uso}</td>
+                    <td>{v.efecto}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h2 style={{ marginTop: 28 }}>Monturas y equipo de montura <span className="tag cs2">CS2</span></h2>
+          <p className="hint" style={{ marginTop: 0 }}>
+            Ranuras de carga = FUE o CON de la montura (la mayor); un jinete ocupa la mitad. Permanecer montado tras daño/embestida: DES o FUE CD 10. Consumen 1 ración y 1 odre de agua/día (doble en calor; camellos aguantan 5 días sin agua).
+          </p>
+          <div className="tablewrap" style={{ marginBottom: 14 }}>
+            <table>
+              <thead><tr><th>Montura</th><th>Coste</th><th>¿Se asusta?</th><th>Rareza</th><th>Propiedades</th></tr></thead>
+              <tbody>
+                {cs2Monturas.map((m) => (
+                  <tr key={m.id}><td><b>{m.nombre}</b></td><td>{m.coste}</td><td>{m.seAsusta}</td><td>{m.rareza}</td><td>{m.prop}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="tablewrap" style={{ marginBottom: 14 }}>
+            <table>
+              <thead><tr><th>Equipo para monturas</th><th>Coste</th><th>Propiedades</th></tr></thead>
+              <tbody>
+                {cs2EquipoMonturas.map((e) => (
+                  <tr key={e.nombre}><td><b>{e.nombre}</b></td><td>{e.coste}</td><td>{e.prop}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th style={{ width: 110 }}>2d6 + CAR</th><th style={{ width: 110 }}>Carácter</th><th>Comportamiento</th></tr></thead>
+              <tbody>
+                {cs2PersonalidadMontura.map(([r, c, d]) => (
+                  <tr key={r}><td><b>{r}</b></td><td><b>{c}</b></td><td>{d}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </section>
   )
 }

@@ -4,6 +4,7 @@ import { HashRouter, Routes, Route, Link, NavLink, useLocation, useParams, Navig
 import { clases, linajes } from './data'
 import { getAllClases, getClases, useSupplements } from './supplements'
 import { cs1Patrones } from './cs1Data'
+import { cs2DonesLotoNegro, cs2Monturas, cs2PersonalidadMontura } from './cs2Data'
 import SupplementToggle from './SupplementToggle'
 import { AccountButton, AuthProvider } from './auth'
 import TorchTimer from './TorchTimer'
@@ -115,8 +116,8 @@ function Layout({ children }) {
           }
         })
       })
-    }).catch(() => {})
-    const onFocus = () => regRef?.update().catch(() => {})
+    }).catch(() => { })
+    const onFocus = () => regRef?.update().catch(() => { })
     window.addEventListener('focus', onFocus)
     return () => {
       navigator.serviceWorker.removeEventListener('controllerchange', onCtrlChange)
@@ -128,7 +129,7 @@ function Layout({ children }) {
     setCompOpen(false)
     if (installEvt) {
       installEvt.prompt()
-      try { await installEvt.userChoice } catch {}
+      try { await installEvt.userChoice } catch { }
       setInstallEvt(null)
     } else if (isIos) {
       setIosGuide(true)
@@ -332,6 +333,7 @@ function Gallery({ titulo, items, base, headerExtra = null }) {
         {items.map((it, i) => (
           <Link key={it.id} to={`/${base}/${it.id}`} className="card" style={{ '--i': i }}>
             {it.source === 'cs1' && <span className="card-badge tag cs1">CS1</span>}
+            {it.source === 'cs2' && <span className="card-badge tag cs2">CS2</span>}
             <img src={it.imagen} alt={it.nombre} loading="lazy" />
             <div className="cap">
               <h3>{it.nombre}</h3>
@@ -421,6 +423,77 @@ function PatronesSection() {
   )
 }
 
+function DonesLotoNegroSection() {
+  const [roll, setRoll] = useState(null)
+  const tirarDon = () => setRoll(1 + Math.floor(Math.random() * 12))
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+        <h2 style={{ margin: 0 }}>Dones del Loto Negro (d12) <span className="tag cs2">CS2</span></h2>
+        <button type="button" className="btn sm" onClick={tirarDon}>🎲 Tirar Don (d12)</button>
+      </div>
+      <p className="hint" style={{ marginTop: 0 }}>
+        Puedes conservar o repetir resultados duplicados. Con un 1 obtienes dos dones (vuelve a tirar si sacas otro 1).
+      </p>
+      {roll && (
+        <p className="hint" style={{ marginBottom: 10 }}>
+          Tirada d12: <b>{roll}</b> — {cs2DonesLotoNegro[roll - 1][1]}
+        </p>
+      )}
+      <div className="tablewrap">
+        <table>
+          <thead><tr><th style={{ width: 60 }}>d12</th><th>Don del Loto Negro</th></tr></thead>
+          <tbody>
+            {cs2DonesLotoNegro.map(([n, ef]) => (
+              <tr key={n} className={roll === Number(n) ? 'hl' : ''}>
+                <td><b>{n}</b></td>
+                <td>{ef}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+function MonturaJineteSection() {
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <h2 style={{ marginTop: 0 }}>Monturas del Desierto y Carácter <span className="tag cs2">CS2</span></h2>
+      <p className="hint" style={{ marginTop: 0 }}>
+        Tu montura inicial es un camello o caballo común de carácter <strong>Fiable</strong> o <strong>Adorable</strong>. Acude al llamarlo y nunca se espanta.
+      </p>
+      <div className="tablewrap" style={{ marginBottom: 14 }}>
+        <table>
+          <thead><tr><th>Montura</th><th>Coste</th><th>¿Se asusta?</th><th>Rareza</th><th>Propiedades</th></tr></thead>
+          <tbody>
+            {cs2Monturas.map((m) => (
+              <tr key={m.id}>
+                <td><b>{m.nombre}</b></td>
+                <td>{m.coste}</td>
+                <td>{m.seAsusta}</td>
+                <td>{m.rareza}</td>
+                <td>{m.prop}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="tablewrap">
+        <table>
+          <thead><tr><th style={{ width: 110 }}>2d6 + CAR</th><th style={{ width: 110 }}>Carácter</th><th>Comportamiento</th></tr></thead>
+          <tbody>
+            {cs2PersonalidadMontura.map(([r, c, d]) => (
+              <tr key={r}><td><b>{r}</b></td><td><b>{c}</b></td><td>{d}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 function Tabla({ cabecera, filas }) {
   return (
     <table>
@@ -447,6 +520,7 @@ function Clase() {
           <h1>
             {c.nombre}{' '}
             {c.source === 'cs1' && <span className="tag cs1" style={{ verticalAlign: 'middle' }}>CS1 · ¡Diablería!</span>}
+            {c.source === 'cs2' && <span className="tag cs2" style={{ verticalAlign: 'middle' }}>CS2 · Arenas Rojas</span>}
           </h1>
           <p className="lead">{c.resumen}</p>
           <dl>{c.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -457,6 +531,8 @@ function Clase() {
       <h2>Talentos ({c.nombre}) (2d6)</h2>
       <Tabla cabecera={['2d6', 'Efecto']} filas={c.talentos} />
       {c.id === 'brujo' && <PatronesSection />}
+      {c.id === 'ras-godai' && <DonesLotoNegroSection />}
+      {c.id === 'jinete-desierto' && <MonturaJineteSection />}
       {c.conjuros && (
         <>
           <h2>{c.conjuros.titulo}</h2>

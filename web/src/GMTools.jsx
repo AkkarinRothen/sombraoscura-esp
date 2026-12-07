@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import gmData from './gmData.json'
 import { nombres } from './data'
 import { cs1CrepusculoEncuentros, cs1CrepusculoRumores, cs1CrepusculoZonas } from './cs1Data'
+import { cs2CombatesFoso, cs2Djurum } from './cs2Data'
 import { useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import HomebrewStudio from './HomebrewStudio'
@@ -93,6 +94,12 @@ export default function GMTools() {
   const [encRoll, setEncRoll] = useState(null)
   const [crepTerr, setCrepTerr] = useState('Bosque')
   const [crepRoll, setCrepRoll] = useState(null)
+  const [djurumTerr, setDjurumTerr] = useState('Desierto')
+  const [djurumRoll, setDjurumRoll] = useState(null)
+  const [fosoNmg, setFosoNmg] = useState(2)
+  const [fosoModo, setFosoModo] = useState('grupo')
+  const [fosoRoll, setFosoRoll] = useState(null)
+  const [djurumRumor, setDjurumRumor] = useState(null)
   const [pnj, setPnj] = useState(() => genPNJ())
   const [tabNivel, setTabNivel] = useState('normal')
   const [taberna, setTaberna] = useState(() => genTaberna('normal'))
@@ -107,6 +114,37 @@ export default function GMTools() {
     const eRoll = d(8)
     const texto = cs1CrepusculoEncuentros[cat][eRoll - 1]
     setCrepRoll({ terreno: crepTerr, zRoll, cat, eRoll, texto })
+  }
+
+  const tirarDjurum = () => {
+    const colIdx = { Desierto: 1, Cañón: 2, Montaña: 3, Salar: 4 }[djurumTerr] || 1
+    const zRoll = d(8)
+    const cat = cs2Djurum.zonasEncuentro[zRoll - 1][colIdx]
+    const key = cat.toLowerCase()
+    const eRoll = d(8)
+    const texto = cs2Djurum.encuentros[key][eRoll - 1]
+    setDjurumRoll({ terreno: djurumTerr, zRoll, cat, eRoll, texto })
+  }
+
+  const tirarCombateFoso = () => {
+    const matchRange = (rows, val) => rows.find(([rg]) => {
+      if (rg.endsWith('+')) return val >= parseInt(rg, 10)
+      const [a, b] = rg.split('-').map(Number)
+      return val >= a && val <= (b ?? a)
+    })
+    const rLug = d(6) + d(6)
+    const lugar = matchRange(cs2CombatesFoso.lugar, rLug)?.[1] || ''
+    const rApNiv = fosoNmg + d(6)
+    const apNiv = matchRange(cs2CombatesFoso.apuestasNivel, rApNiv)?.[1] || 'Bajas'
+    const apKey = apNiv === 'Bajas' ? 'bajas' : apNiv === 'Medias' ? 'medias' : apNiv === 'Altas' ? 'altas' : 'epicas'
+    const premio = cs2CombatesFoso.apuestas[apKey][d(4) - 1][1]
+    const rGiro = d(6) + d(6)
+    const giro = matchRange(cs2CombatesFoso.giroInesperado, rGiro)?.[1] || 'Ninguno'
+    const encKey = apKey === 'epicas' ? 'altas' : apKey
+    const tablaEnc = fosoModo === 'individual' ? cs2CombatesFoso.encuentrosIndividual[encKey] : cs2CombatesFoso.encuentrosGrupo[encKey]
+    const enc = tablaEnc[d(tablaEnc.length) - 1]
+    const publico = cs2CombatesFoso.publicoThraxis[d(8) - 1][1]
+    setFosoRoll({ rLug, lugar, rApNiv, apNiv, premio, rGiro, giro, enc, publico })
   }
 
   const tirarEncuentro = () => {
@@ -130,7 +168,7 @@ export default function GMTools() {
         <h1 className="ctitle">Generadores de MJ</h1>
         <SupplementToggle compact />
       </div>
-      <p className="hint">Tablas de improvisación de «Sombraoscura 0.6b»{supps.cs1 ? ' + El Crepúsculo (CS1)' : ''}: {ENVS.length} entornos (1.100 encuentros), PNJs, Tabernas, Tiendas y Rumores.</p>
+      <p className="hint">Tablas de improvisación de «Sombraoscura 0.6b»{supps.cs1 ? ' + El Crepúsculo (CS1)' : ''}{supps.cs2 ? ' + El Djurum y Combates de Foso (CS2)' : ''}: {ENVS.length} entornos (1.100 encuentros), PNJs, Tabernas, Tiendas y Rumores.</p>
 
       <div className="seg rules-tabs">
         {[
@@ -219,6 +257,81 @@ export default function GMTools() {
                 </table>
               </div>
             </div>
+          )}
+
+          {supps.cs2 && (
+            <>
+              <div className="panel" style={{ marginTop: 20 }}>
+                <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                  <h2 style={{ margin: 0 }}>
+                    Encuentros en El Djurum <span className="tag cs2">CS2</span>
+                  </h2>
+                  <button type="button" className="btn sm" onClick={tirarDjurum}>🎲 Tirar encuentro (2×d8)</button>
+                </div>
+                <div className="seg" style={{ marginBottom: 12 }}>
+                  {['Desierto', 'Cañón', 'Montaña', 'Salar'].map((t) => (
+                    <button key={t} type="button" className={djurumTerr === t ? 'on' : ''} onClick={() => setDjurumTerr(t)}>{t}</button>
+                  ))}
+                </div>
+                {djurumRoll && (
+                  <div className="panel mon-pick" style={{ marginBottom: 12 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}>
+                      <h3 style={{ margin: 0 }}>
+                        {djurumRoll.terreno} → {djurumRoll.cat} (zona d8: {djurumRoll.zRoll} · encuentro d8: {djurumRoll.eRoll})
+                      </h3>
+                      <button type="button" className="btn ghost sm" onClick={() => setDjurumRoll(null)}>✕</button>
+                    </div>
+                    <p style={{ margin: '8px 0 2px', fontSize: '1.05rem' }}><b>{djurumRoll.texto}</b></p>
+                  </div>
+                )}
+                <div className="tablewrap">
+                  <table>
+                    <thead><tr><th style={{ width: 46 }}>d8</th><th>Caminante</th><th>Volador</th><th>Excavador</th><th>Gente</th></tr></thead>
+                    <tbody>
+                      {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
+                        <tr key={idx}>
+                          <td><b>{idx + 1}</b></td>
+                          <td>{cs2Djurum.encuentros.caminante[idx]}</td>
+                          <td>{cs2Djurum.encuentros.volador[idx]}</td>
+                          <td>{cs2Djurum.encuentros.excavador[idx]}</td>
+                          <td>{cs2Djurum.encuentros.gente[idx]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="panel" style={{ marginTop: 20 }}>
+                <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                  <h2 style={{ margin: 0 }}>
+                    Generador de Combates de Foso <span className="tag cs2">CS2</span>
+                  </h2>
+                  <button type="button" className="btn sm" onClick={tirarCombateFoso}>⚔ Generar combate</button>
+                </div>
+                <div className="row" style={{ gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
+                  <label className="hint" style={{ margin: 0 }}>
+                    NMG del grupo:{' '}
+                    <select value={fosoNmg} onChange={(e) => setFosoNmg(+e.target.value)} style={{ width: 70 }}>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </label>
+                  <div className="seg">
+                    <button type="button" className={fosoModo === 'individual' ? 'on' : ''} onClick={() => setFosoModo('individual')}>Individual</button>
+                    <button type="button" className={fosoModo === 'grupo' ? 'on' : ''} onClick={() => setFosoModo('grupo')}>Grupo</button>
+                  </div>
+                </div>
+                {fosoRoll && (
+                  <div className="panel mon-pick">
+                    <p style={{ margin: '0 0 6px' }}><b>Lugar (2d6={fosoRoll.rLug}):</b> {fosoRoll.lugar}</p>
+                    <p style={{ margin: '0 0 6px' }}><b>Apuestas ({fosoRoll.apNiv}, NMG+1d6={fosoRoll.rApNiv}):</b> {fosoRoll.premio}</p>
+                    <p style={{ margin: '0 0 6px' }}><b>Oponentes ({fosoModo}):</b> {fosoRoll.enc[1]}{fosoRoll.enc[2] !== '—' ? ` + ${fosoRoll.enc[2]}` : ''}{fosoRoll.enc[3] !== '—' ? ` · Complicación: ${fosoRoll.enc[3]}` : ''}</p>
+                    <p style={{ margin: '0 0 6px' }}><b>Giro inesperado (2d6={fosoRoll.rGiro}):</b> {fosoRoll.giro}</p>
+                    <p style={{ margin: 0 }}><b>Público (Arena de Thraxis):</b> {fosoRoll.publico}</p>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
       )}
@@ -342,6 +455,110 @@ export default function GMTools() {
                 </table>
               </div>
             </div>
+          )}
+
+          {supps.cs2 && (
+            <div className="panel" style={{ marginTop: 20 }}>
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                <h2 style={{ margin: 0 }}>
+                  Rumores de El Djurum (d10) <span className="tag cs2">CS2</span>
+                </h2>
+                <button type="button" className="btn sm" onClick={() => setDjurumRumor(d(10))}>🎲 Tirar rumor (d10)</button>
+              </div>
+              {djurumRumor && (
+                <p className="hint" style={{ marginTop: 0 }}>
+                  Rumor #{djurumRumor}: <b>{cs2Djurum.rumores[djurumRumor - 1]}</b>
+                </p>
+              )}
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 60 }}>d10</th><th>Rumor de El Djurum</th></tr></thead>
+                  <tbody>
+                    {cs2Djurum.rumores.map((txt, idx) => (
+                      <tr key={idx + 1} className={djurumRumor === idx + 1 ? 'hl' : ''}>
+                        <td><b>{idx + 1}</b></td>
+                        <td>{txt}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {supps.cs2 && (
+            <>
+              <div className="panel" style={{ marginTop: 20 }}>
+                <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                  <h2 style={{ margin: 0 }}>
+                    Encuentros en El Djurum <span className="tag cs2">CS2</span>
+                  </h2>
+                  <button type="button" className="btn sm" onClick={tirarDjurum}>🎲 Tirar encuentro (2×d8)</button>
+                </div>
+                <div className="seg" style={{ marginBottom: 12 }}>
+                  {['Desierto', 'Cañón', 'Montaña', 'Salar'].map((t) => (
+                    <button key={t} type="button" className={djurumTerr === t ? 'on' : ''} onClick={() => setDjurumTerr(t)}>{t}</button>
+                  ))}
+                </div>
+                {djurumRoll && (
+                  <div className="panel mon-pick" style={{ marginBottom: 12 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}>
+                      <h3 style={{ margin: 0 }}>
+                        {djurumRoll.terreno} → {djurumRoll.cat} (zona d8: {djurumRoll.zRoll} · encuentro d8: {djurumRoll.eRoll})
+                      </h3>
+                      <button type="button" className="btn ghost sm" onClick={() => setDjurumRoll(null)}>✕</button>
+                    </div>
+                    <p style={{ margin: '8px 0 2px', fontSize: '1.05rem' }}><b>{djurumRoll.texto}</b></p>
+                  </div>
+                )}
+                <div className="tablewrap">
+                  <table>
+                    <thead><tr><th style={{ width: 46 }}>d8</th><th>Caminante</th><th>Volador</th><th>Excavador</th><th>Gente</th></tr></thead>
+                    <tbody>
+                      {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
+                        <tr key={idx}>
+                          <td><b>{idx + 1}</b></td>
+                          <td>{cs2Djurum.encuentros.caminante[idx]}</td>
+                          <td>{cs2Djurum.encuentros.volador[idx]}</td>
+                          <td>{cs2Djurum.encuentros.excavador[idx]}</td>
+                          <td>{cs2Djurum.encuentros.gente[idx]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="panel" style={{ marginTop: 20 }}>
+                <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                  <h2 style={{ margin: 0 }}>
+                    Generador de Combates de Foso <span className="tag cs2">CS2</span>
+                  </h2>
+                  <button type="button" className="btn sm" onClick={tirarCombateFoso}>⚔ Generar combate</button>
+                </div>
+                <div className="row" style={{ gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
+                  <label className="hint" style={{ margin: 0 }}>
+                    NMG del grupo:{' '}
+                    <select value={fosoNmg} onChange={(e) => setFosoNmg(+e.target.value)} style={{ width: 70 }}>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </label>
+                  <div className="seg">
+                    <button type="button" className={fosoModo === 'individual' ? 'on' : ''} onClick={() => setFosoModo('individual')}>Individual</button>
+                    <button type="button" className={fosoModo === 'grupo' ? 'on' : ''} onClick={() => setFosoModo('grupo')}>Grupo</button>
+                  </div>
+                </div>
+                {fosoRoll && (
+                  <div className="panel mon-pick">
+                    <p style={{ margin: '0 0 6px' }}><b>Lugar (2d6={fosoRoll.rLug}):</b> {fosoRoll.lugar}</p>
+                    <p style={{ margin: '0 0 6px' }}><b>Apuestas ({fosoRoll.apNiv}, NMG+1d6={fosoRoll.rApNiv}):</b> {fosoRoll.premio}</p>
+                    <p style={{ margin: '0 0 6px' }}><b>Oponentes ({fosoModo}):</b> {fosoRoll.enc[1]}{fosoRoll.enc[2] !== '—' ? ` + ${fosoRoll.enc[2]}` : ''}{fosoRoll.enc[3] !== '—' ? ` · Complicación: ${fosoRoll.enc[3]}` : ''}</p>
+                    <p style={{ margin: '0 0 6px' }}><b>Giro inesperado (2d6={fosoRoll.rGiro}):</b> {fosoRoll.giro}</p>
+                    <p style={{ margin: 0 }}><b>Público (Arena de Thraxis):</b> {fosoRoll.publico}</p>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
       )}
