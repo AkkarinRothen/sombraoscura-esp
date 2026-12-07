@@ -14,6 +14,7 @@ export const LOBBY_CONFIG = {
     mj_imagen: '',
     fecha: 'Por definir',
     cupo: '4',
+    bloqueada: '',
     clave_mj: '',
     tono: 'Fantasía oscura · Exploración letal · OSR',
     duracion: '1 sesión (~3–4 horas)',
@@ -148,6 +149,7 @@ mj_nota,Maestro de Juego · Árbitro de la oscuridad
 mj_imagen,
 fecha,Por definir
 cupo,4
+bloqueada,
 clave_mj,
 tono,Fantasía oscura · Exploración letal · OSR
 duracion,1 sesión (~3–4 horas)

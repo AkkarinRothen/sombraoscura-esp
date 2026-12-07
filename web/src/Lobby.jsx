@@ -12,6 +12,7 @@ const clases = getAllClases()
 const spells = getSpells({ cs1: true })
 const dadoVida = { ...coreDadoVida, ...cs1DadoVida }
 import { copperToOroObj, mesaRowToCreatorPj, parseOroToCopper } from './mesaToCreator'
+import { buildAssignCharacterPayload, buildLockPartidaPatch, isTableLocked, occupiedCharacters } from './lobbyAdmin'
 import { IconBellOff, IconBook, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCoins, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconQuill, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconUndo, IconVibrate } from './Icons'
 import { characterSpellDeck } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
@@ -156,6 +157,10 @@ export default function Lobby() {
   const [err, setErr] = useState('')
   const [abierto, setAbierto] = useState(null)
   const [nombreJug, setNombreJug] = useState('')
+  const [asignando, setAsignando] = useState(null)
+  const [asigTxt, setAsigTxt] = useState('')
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [adminMsg, setAdminMsg] = useState('')
   const [liberando, setLiberando] = useState(null)
   const [confirmTxt, setConfirmTxt] = useState('')
   const [showSetup, setShowSetup] = useState(false)
@@ -292,6 +297,87 @@ export default function Lobby() {
     setAdminKey('')
     setShowSetup(false)
     setEditPj(null)
+    setAsignando(null)
+    setAsigTxt('')
+    setAdminMsg('')
+  }
+
+  const flashAdmin = (msg) => {
+    setAdminMsg(msg)
+    setTimeout(() => setAdminMsg((cur) => (cur === msg ? '' : cur)), 4000)
+  }
+
+  const toggleBloqueoMesa = async () => {
+    const nextLocked = !isTableLocked(partida)
+    const patch = buildLockPartidaPatch(partida, nextLocked)
+    await guardarPartidaRemote(patch, cfg.scriptUrl)
+    flashAdmin(nextLocked ? '🔒 Inscripciones cerradas para jugadores' : '🔓 Inscripciones abiertas nuevamente')
+  }
+
+  const asignarJugadorAdmin = async (p, nuevoJugador) => {
+    const payload = buildAssignCharacterPayload(p, nuevoJugador)
+    setErr('')
+    if (modo !== 'script') {
+      const next = personajes.map((x) => (x.id === p.id ? payload : x))
+      setPersonajes(next)
+      localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+      setAsignando(null)
+      setAsigTxt('')
+      flashAdmin(payload.jugador ? `✓ ${p.nombre} asignado a ${payload.jugador}` : `✓ ${p.nombre} quedó disponible`)
+      return
+    }
+    setBusyId(p.id)
+    try {
+      const res = await fetch(cfg.scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'guardar_personaje', clave: adminKey, id: p.id, personaje: payload }),
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error || 'No se pudo asignar el jugador')
+      setAsignando(null)
+      setAsigTxt('')
+      await cargarSheet(cfg)
+      flashAdmin(payload.jugador ? `✓ ${p.nombre} asignado a ${payload.jugador}` : `✓ ${p.nombre} quedó disponible`)
+    } catch (ex) {
+      setErr(ex.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const liberarTodosAdmin = async () => {
+    const ocupados = occupiedCharacters(personajes)
+    if (!ocupados.length) return
+    const nombres = ocupados.map((p) => `${p.nombre} (${p.jugador})`).join(', ')
+    if (!confirm(`¿Liberar TODOS los personajes reservados (${ocupados.length})?\n\n${nombres}`)) return
+    setErr('')
+    if (modo !== 'script') {
+      const next = personajes.map((x) => ({ ...x, jugador: '' }))
+      setPersonajes(next)
+      localStorage.setItem(DEMO_KEY, JSON.stringify(next))
+      flashAdmin(`🧹 Se liberaron ${ocupados.length} personajes`)
+      return
+    }
+    setBulkBusy(true)
+    try {
+      for (const p of ocupados) {
+        const res = await fetch(cfg.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'liberar', id: p.id }),
+        })
+        const data = await res.json()
+        if (!data.ok) throw new Error(data.error || `Error liberando a ${p.nombre}`)
+      }
+      await cargarSheet(cfg)
+      flashAdmin(`🧹 Se liberaron ${ocupados.length} personajes`)
+    } catch (ex) {
+      setErr(ex.message)
+      await cargarSheet(cfg)
+    } finally {
+      setBulkBusy(false)
+    }
   }
 
   const guardarPartidaRemote = async (nuevaPartida, nuevaUrl) => {
@@ -381,6 +467,10 @@ export default function Lobby() {
   }
 
   const reservar = async (p) => {
+    if (!isAdmin && mesaBloqueada) {
+      setErr('Las inscripciones están cerradas por el MJ.')
+      return
+    }
     const jug = nombreJug.trim()
     if (!jug) return
     setErr('')
@@ -461,6 +551,7 @@ export default function Lobby() {
   const disponibles = personajes.length - tomados
   const lista = soloDisp ? personajes.filter((p) => !String(p.jugador || '').trim()) : personajes
   const partida = { ...cfg.partida, ...(partidaSheet || {}) }
+  const mesaBloqueada = isTableLocked(partida)
   const cupoMax = parseInt(partida.cupo, 10) || 0
   const mesaLlena = cupoMax > 0 ? tomados >= cupoMax : disponibles === 0
   const lugaresLibres = cupoMax > 0 ? Math.max(0, cupoMax - tomados) : disponibles
@@ -531,11 +622,13 @@ export default function Lobby() {
   })()
 
   const textoInvitacion = () => {
-    const cupoLinea = cupoMax > 0
-      ? (mesaLlena
-        ? `🔒 *Cupo:* Mesa completa (${tomados}/${cupoMax})`
-        : `🕯 *Cupo:* ${tomados}/${cupoMax} jugadores (${lugaresLibres} ${lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})`)
-      : `🕯 *Personajes:* ${disponibles} de ${personajes.length} disponibles`
+    const cupoLinea = mesaBloqueada
+      ? `🔒 *Inscripciones:* Cerradas por el MJ (${tomados}${cupoMax > 0 ? `/${cupoMax}` : ''} jugadores)`
+      : cupoMax > 0
+        ? (mesaLlena
+          ? `🔒 *Cupo:* Mesa completa (${tomados}/${cupoMax})`
+          : `🕯 *Cupo:* ${tomados}/${cupoMax} jugadores (${lugaresLibres} ${lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})`)
+        : `🕯 *Personajes:* ${disponibles} de ${personajes.length} disponibles`
     const lines = [
       `⚔ *${partida.titulo}*`,
       partida.subtitulo ? `_${partida.subtitulo}_` : '',
@@ -580,12 +673,14 @@ export default function Lobby() {
         <div className="lobby-meta">
           <span className="meta-pill"><IconSword size={14} /> MJ: <b>{partida.mj}</b></span>
           <span className="meta-pill"><IconCalendar size={14} /> {fechaFmt}</span>
-          <span className={`meta-pill ${!mesaLlena ? 'ok' : 'full'}`}>
-            {cupoMax > 0
-              ? (mesaLlena
-                ? <><IconLock size={14} /> Mesa completa ({tomados}/{cupoMax})</>
-                : <><IconTorch size={14} /> Cupo: {tomados}/{cupoMax} jugadores ({lugaresLibres} {lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})</>)
-              : <><IconTorch size={14} /> {disponibles} de {personajes.length} disponibles</>}
+          <span className={`meta-pill ${!mesaLlena && !mesaBloqueada ? 'ok' : 'full'}`}>
+            {mesaBloqueada
+              ? <><IconLock size={14} /> Inscripciones cerradas ({tomados}{cupoMax > 0 ? `/${cupoMax}` : ''})</>
+              : cupoMax > 0
+                ? (mesaLlena
+                  ? <><IconLock size={14} /> Mesa completa ({tomados}/{cupoMax})</>
+                  : <><IconTorch size={14} /> Cupo: {tomados}/{cupoMax} jugadores ({lugaresLibres} {lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})</>)
+                : <><IconTorch size={14} /> {disponibles} de {personajes.length} disponibles</>}
           </span>
           {!conectado && <span className="meta-pill demo">Modo vista previa (sin Sheet conectado)</span>}
         </div>
@@ -645,12 +740,31 @@ export default function Lobby() {
           <div className="row">
             <button type="button" className="btn sm" onClick={() => setShowSetup((v) => !v)}>✏ Editar partida</button>
             <button type="button" className="btn sm" onClick={() => setEditPj({ nombre: '', linaje: 'Humano', clase: 'Guerrero', nivel: '1', trasfondo: '', rasgo: '', fue: '+0', des: '+0', con: '+0', int: '+0', sab: '+0', car: '+0', pg: '6', ca: '12', ataques: '', conjuros: '', equipo: '', historia: '', imagen: '', jugador: '' })}>➕ Nuevo personaje</button>
+            <button
+              type="button"
+              className={`btn ghost sm${mesaBloqueada ? ' sel' : ''}`}
+              disabled={savingAdmin}
+              onClick={toggleBloqueoMesa}
+              title={mesaBloqueada ? 'Volver a abrir las reservas para jugadores' : 'Bloquear el botón Reservar para jugadores (el MJ sigue pudiendo asignar)'}
+            >
+              {mesaBloqueada ? '🔓 Abrir inscripciones' : '🔒 Bloquear mesa'}
+            </button>
+            <button
+              type="button"
+              className="btn ghost sm"
+              disabled={tomados === 0 || bulkBusy}
+              onClick={liberarTodosAdmin}
+              title="Vaciar todas las reservas actuales para iniciar una nueva mesa"
+            >
+              {bulkBusy ? 'Liberando…' : `🧹 Liberar todos${tomados > 0 ? ` (${tomados})` : ''}`}
+            </button>
             {cfg.sheetUrl && <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">📊 Abrir Sheet ↗</a>}
             <button type="button" className="btn ghost sm" onClick={() => copiar('gs', APPS_SCRIPT_CODE)}>
               {copiado === 'gs' ? '✓ Apps Script copiado' : '📋 Apps Script'}
             </button>
             <button type="button" className="btn ghost sm" onClick={logoutAdmin}>Salir MJ</button>
           </div>
+          {adminMsg && <span className="hint" role="status" style={{ width: '100%', color: '#8ee6ae' }}>{adminMsg}</span>}
         </div>
       )}
 
@@ -781,7 +895,22 @@ export default function Lobby() {
               )}
 
               <div className="mcard-foot">
-                {tomado ? (
+                {isAdmin && asignando === p.id ? (
+                  <form className="mform" onSubmit={(e) => { e.preventDefault(); asignarJugadorAdmin(p, asigTxt) }}>
+                    <input
+                      autoFocus
+                      placeholder="Nombre del jugador (vacío = liberar)…"
+                      value={asigTxt}
+                      onChange={(e) => setAsigTxt(e.target.value)}
+                      maxLength={32}
+                      aria-label={`Asignar jugador a ${p.nombre}`}
+                    />
+                    <button type="submit" className="btn sm" disabled={busyId === p.id}>
+                      {busyId === p.id ? '…' : 'Guardar'}
+                    </button>
+                    <button type="button" className="btn ghost sm" onClick={() => { setAsignando(null); setAsigTxt('') }}>✕</button>
+                  </form>
+                ) : tomado ? (
                   liberando === p.id ? (
                     <form className="mform" onSubmit={(e) => { e.preventDefault(); liberar(p, partida.clave_mj) }}>
                       <input
@@ -802,11 +931,20 @@ export default function Lobby() {
                       {modo === 'sheet' && cfg.sheetUrl
                         ? <a className="btn ghost sm" href={cfg.sheetUrl} target="_blank" rel="noreferrer">Ver Sheet ↗</a>
                         : isAdmin
-                          ? <button className="btn ghost sm" disabled={busyId === p.id} onClick={() => liberar(p, null, true)}>{busyId === p.id ? '…' : 'Liberar (MJ)'}</button>
+                          ? (
+                            <span className="row" style={{ gap: 4 }}>
+                              <button type="button" className="btn ghost sm" disabled={busyId === p.id} onClick={() => { setAsignando(p.id); setAsigTxt(p.jugador || ''); setLiberando(null); setAbierto(null) }} title="Cambiar jugador asignado">✎ Cambiar</button>
+                              <button type="button" className="btn ghost sm" disabled={busyId === p.id} onClick={() => liberar(p, null, true)}>{busyId === p.id ? '…' : 'Liberar (MJ)'}</button>
+                            </span>
+                          )
                           : <button className="btn ghost sm" disabled={busyId === p.id} onClick={() => { setLiberando(p.id); setConfirmTxt(''); setAbierto(null); setErr('') }}>Liberar</button>}
                     </div>
                   )
-                ) : mesaLlena ? (
+                ) : !isAdmin && mesaBloqueada ? (
+                  <button className="btn ghost mreserve-full" disabled>
+                    🔒 Inscripciones cerradas por el MJ
+                  </button>
+                ) : !isAdmin && mesaLlena ? (
                   <button className="btn ghost mreserve-full" disabled>
                     Mesa completa ({tomados}/{cupoMax || personajes.length})
                   </button>
@@ -814,6 +952,15 @@ export default function Lobby() {
                   <a className="btn mreserve" href={cfg.sheetUrl} target="_blank" rel="noreferrer" style={{ display: 'block', textAlign: 'center' }}>
                     Reservar en Google Sheet ↗
                   </a>
+                ) : isAdmin ? (
+                  <button
+                    type="button"
+                    className={`btn ${mesaBloqueada || mesaLlena ? 'ghost' : 'mreserve'}`}
+                    style={mesaBloqueada || mesaLlena ? { width: '100%' } : undefined}
+                    onClick={() => { setAsignando(p.id); setAsigTxt(''); setAbierto(null); setLiberando(null) }}
+                  >
+                    {mesaBloqueada || mesaLlena ? '👑 Asignar jugador (MJ)' : '👑 Asignar jugador'}
+                  </button>
                 ) : pidiendo ? (
                   <form className="mform" onSubmit={(e) => { e.preventDefault(); reservar(p) }}>
                     <input
@@ -1575,6 +1722,18 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
           </label>
           <label className="f">Cupo máximo de jugadores (0 = sin límite)
             <input type="number" min="0" value={partida.cupo ?? ''} onChange={(e) => setPartida({ ...partida, cupo: e.target.value })} placeholder="4" />
+          </label>
+          <label className="f" style={{ justifyContent: 'center' }}>
+            <span>Estado de inscripciones</span>
+            <span className="row" style={{ gap: 8, marginTop: 6 }}>
+              <input
+                type="checkbox"
+                checked={isTableLocked(partida)}
+                onChange={(e) => setPartida(buildLockPartidaPatch(partida, e.target.checked))}
+                style={{ width: 'auto', minHeight: 'auto' }}
+              />
+              <span>🔒 Bloquear inscripciones de jugadores</span>
+            </span>
           </label>
         </div>
         <label className="f">Descripción / Gancho de aventura
