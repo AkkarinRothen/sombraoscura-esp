@@ -126,8 +126,13 @@ export function rollSpell({ nombre, circulo = 1, bonus = 0, clase = '', modo = '
   const detalle = r.d2 == null ? `d20 (${r.d1}) ${sMod}` : `2d20 (${r.d1}, ${r.d2} → ${r.usado}) ${sMod}`
   const exito = r.crit || (!r.fumble && total >= cd)
   const esSacerdote = /sacerdote/i.test(clase)
+  const esDiabolico = /bruja|ydris/i.test(clase)
   const aviso1 = r.fumble
-    ? (esSacerdote ? '⛪ 1 natural: conjuro revocado hasta cumplir penitencia.' : '⚡ 1 natural: ¡Incidente arcano! Tirá 1d12 en Reglas.')
+    ? (esSacerdote
+        ? '⛪ 1 natural: conjuro revocado hasta cumplir penitencia.'
+        : esDiabolico
+          ? '🔥 1 natural: ¡Percance diabólico! Tirá 1d12 en Reglas (CS1).'
+          : '⚡ 1 natural: ¡Incidente arcano! Tirá 1d12 en Reglas.')
     : ''
   return {
     id: Date.now() + Math.random(),

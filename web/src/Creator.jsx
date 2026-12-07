@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { clases as coreClases, linajes, trasfondos as coreTrasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida as coreDadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas as coreArmasPermitidas, armadurasPermitidas as coreArmadurasPermitidas, fmtPrecio, fmtOro, tituloDe as coreTituloDe } from './data'
 import treasures from './treasures.json'
 import { cs1ArmadurasPermitidas, cs1ArmasPermitidas, cs1DadoVida, cs1Familiares, cs1MagicItems, cs1Patrones, cs1TitulosNivel, cs1Trasfondos } from './cs1Data'
-import { getAllClases, getClases, getSpells, useSupplements } from './supplements'
+import { getAllClases, getClases, getMagicItems, getSpells, useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import PrintSheet from './PrintSheet'
 import { LOBBY_CONFIG } from './lobbyConfig'
@@ -490,7 +490,8 @@ export function derivados(pj) {
         : pj.clase === 'bruja' || (pj.clase === 'caballero-san-ydris' && tieneConjuros)
           ? 'car'
           : null
-  const posesionBonus = pj.clase === 'caballero-san-ydris' && !esNv0 ? 1 + Math.floor(nivel / 2) : 0
+  const extraPosesion = (pj.talentos || []).filter((t) => /posesi[oó]n demon[ií]aca.*\+1/i.test(t.texto || '')).length
+  const posesionBonus = pj.clase === 'caballero-san-ydris' && !esNv0 ? 1 + Math.floor(nivel / 2) + extraPosesion : 0
   const patronObj = pj.clase === 'brujo' ? cs1Patrones.find((p) => p.id === pj.patron) || null : null
   const familiarObj = pj.clase === 'bruja' ? cs1Familiares.find((f) => f.id === pj.familiar) || null : null
   const items = pj.items || []
@@ -607,7 +608,11 @@ export default function Creator() {
       nuevosConj = Math.max(0, nextC - prevC)
     }
     const nuevoTit = pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nextN) : ''
-    set({ nivel: nextN, pg: newPg, pgHist: hist, pgLog: newLog })
+    const eraCaster = !!D.atributoConj
+    const seraCaster = pj.clase === 'mago' || pj.clase === 'sacerdote' || pj.clase === 'bruja' || (pj.clase === 'caballero-san-ydris' && nextN >= 3)
+    const patch = { nivel: nextN, pg: newPg, pgHist: hist, pgLog: newLog }
+    if (!eraCaster && seraCaster && pj.paso >= 6) patch.paso = pj.paso + 1
+    set(patch)
     setLvlUpInfo({ tipo: 'up', nivel: nextN, gain, entry, ganaTalento, nuevosConj, titulo: nuevoTit })
   }
 
@@ -798,7 +803,7 @@ export default function Creator() {
       {actual === 'Clase' && <Clase pj={pj} set={set} rec={recomendarSegunStats(pj.stats, !!supps.cs1)} supps={supps} />}
       {actual === 'Identidad' && <Identidad pj={pj} set={set} supps={supps} />}
       {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} />}
-      {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} />}
+      {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} supps={supps} />}
       {actual === 'Conjuros' && <Conjuros pj={pj} set={set} D={D} />}
       {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} ascenderNivel1={ascenderNivel1} copiarEnlace={copiarEnlace} lvlUpInfo={lvlUpInfo} cerrarLvlUp={() => setLvlUpInfo(null)} irPaso={(nombre) => { const idx = pasos.indexOf(nombre); if (idx >= 0) set({ paso: idx }) }} />}
       </div>
@@ -1318,20 +1323,22 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
         ))}
       </div>
 
-      {slots.length > 0 && <>
-        <h3>Idiomas adicionales</h3>
+      {(slots.length > 0 || idiomasFijosDe(pj).length > (idiomasBase[pj.linaje] || []).length) && <>
+        <h3>Idiomas{slots.length > 0 ? ' adicionales' : ' de linaje y clase'}</h3>
         <p>Idiomas fijos: {idiomasFijosDe(pj).join(', ')}.</p>
-        <div className="langs">{slots.map((s, i) => {
-          const ya = new Set([...idiomasFijosDe(pj), ...pj.idiomas.filter((x, j) => x && j !== i)])
-          return (
-            <label key={s.et} className="f">{s.et}
-              <select value={pj.idiomas[i] || ''} onChange={(e) => { const x = [...pj.idiomas]; x[i] = e.target.value; set({ idiomas: x }) }}>
-                <option value="">— elige —</option>
-                {s.op.filter((o) => !ya.has(o)).map((o) => <option key={o}>{o}</option>)}
-              </select>
-            </label>
-          )
-        })}</div>
+        {slots.length > 0 && (
+          <div className="langs">{slots.map((s, i) => {
+            const ya = new Set([...idiomasFijosDe(pj), ...pj.idiomas.filter((x, j) => x && j !== i)])
+            return (
+              <label key={s.et} className="f">{s.et}
+                <select value={pj.idiomas[i] || ''} onChange={(e) => { const x = [...pj.idiomas]; x[i] = e.target.value; set({ idiomas: x }) }}>
+                  <option value="">— elige —</option>
+                  {s.op.filter((o) => !ya.has(o)).map((o) => <option key={o}>{o}</option>)}
+                </select>
+              </label>
+            )
+          })}</div>
+        )}
       </>}
     </section>
   )
@@ -1396,13 +1403,14 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     titulo: D.titulo,
     alineamiento: pj.alineamiento,
     trasfondo: pj.trasfondo,
-    deidad: pj.deidad || '—',
+    deidad: pj.deidad || (D.patronObj ? `Patrón: ${D.patronObj.nombre}` : '—'),
     stats: Object.fromEntries(STATS.map(([k]) => [k, [pj.stats[k], sgn(D.m[k])]])),
     pg: pj.pg || '',
     ca: D.ca,
     ataques: [
       ...armasEquipo(pj, D).map((a) => `${a.nombre}${a.maestra ? ' ★' : ''}, ${a.atq}, ${a.dado}${a.dmg}`),
       ...(D.dadosFurtivo ? [`Ataque furtivo: +${D.dadosFurtivo} ${D.dadosFurtivo === 1 ? 'dado' : 'dados'} de arma`] : []),
+      ...(D.posesionBonus > 0 ? [`Posesión Demoníaca (3/día): +${D.posesionBonus} daño (3 rondas)`] : []),
     ],
     talentos: [
       D.lin && `${D.lin.rasgo[0]}${pj.linaje === 'elfo' ? ` (+1 ${D.agudezaEf})` : ''}. ${D.lin.rasgo[1]}`,
@@ -1434,6 +1442,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   const [pass, setPass] = useState('')
   const [pubState, setPubState] = useState({ busy: false, ok: false, err: '' })
   const [modoTirada, setModoTirada] = useState('norm')
+  const [posesionActiva, setPosesionActiva] = useState(false)
   const [rolls, setRolls] = useState([])
   const [suerte, setSuerte] = useState(false)
   const [gastados, setGastados] = useState([])
@@ -1462,7 +1471,18 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   }
 
   const tirarAtaque = (nombre, atqMod, dado) => {
-    pushRoll(rollAttack({ nombre, atqMod, dado, modo: modoTirada }))
+    let dadoFinal = dado
+    let labelFinal = nombre
+    if (posesionActiva && D.posesionBonus > 0 && dado) {
+      const m = String(dado).trim().match(/^(\d*d\d+)([+-]\d+)?$/i)
+      if (m) {
+        const curB = m[2] ? parseInt(m[2], 10) : 0
+        const nextB = curB + D.posesionBonus
+        dadoFinal = `${m[1]}${nextB ? (nextB > 0 ? `+${nextB}` : `${nextB}`) : ''}`
+        labelFinal = `${nombre} (🔥 Posesión +${D.posesionBonus})`
+      }
+    }
+    pushRoll(rollAttack({ nombre: labelFinal, atqMod, dado: dadoFinal, modo: modoTirada }))
   }
 
   const tirarConjuro = (sp) => {
@@ -1763,6 +1783,18 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
           </ul>
           <p>Oro restante: {pj.oro0 == null ? '—' : fmtOro(Math.max(0, pj.oro0 - D.gastado))}</p>
           {armasEquipo(pj, D).length > 0 && <><h3>Ataques <span className="hint noprint">(tocá para tirar ataque + daño)</span></h3>
+            {D.posesionBonus > 0 && (
+              <div className="row noprint" style={{ marginBottom: 8 }}>
+                <button
+                  type="button"
+                  className={`btn ghost sm${posesionActiva ? ' sel' : ''}`}
+                  onClick={() => setPosesionActiva((v) => !v)}
+                  title="Sumar automáticamente la bonificación de daño de Posesión Demoníaca a tus ataques"
+                >
+                  🔥 Posesión Demoníaca ({posesionActiva ? 'ACTIVA' : '3/día'} · +{D.posesionBonus} daño)
+                </button>
+              </div>
+            )}
             <div className="play-atqs noprint">
               {armasEquipo(pj, D).map((a, i) => (
                 a.dados.length > 1 ? (
@@ -1857,7 +1889,7 @@ export function armasEquipo(pj, D) {
   })
 }
 
-function Equipo({ pj, set, D }) {
+function Equipo({ pj, set, D, supps }) {
   const [cNombre, setCNombre] = useState('')
   const [cEsp, setCEsp] = useState(1)
   const [mQuery, setMQuery] = useState('')
@@ -1878,11 +1910,11 @@ function Equipo({ pj, set, D }) {
     if (!id) return
     set({ items: [...items, { k: 'magico', id, cant: 1, gratis: true }] })
   }
-  const magLista = todosMagicos()
+  const magLista = [...loadHomebrew().magic, ...getMagicItems(supps)]
   const magFiltrados = magLista.filter((m) => !mQuery.trim() || m.nombre.toLowerCase().includes(mQuery.trim().toLowerCase()))
   const pAr = armasPermitidas[pj.clase], pAm = armadurasPermitidas[pj.clase]
   const armasOk = armas.filter((a) => !pAr || pAr.includes(a.id))
-  const armadOk = armaduras.filter((a) => !pAm || pAm.includes(a.id) || (a.escudo && pj.clase !== 'ladron' && pj.clase !== 'mago'))
+  const armadOk = armaduras.filter((a) => !pAm || pAm.includes(a.id))
   const oro = pj.oro0 == null ? 0 : pj.oro0 - D.gastado
   const tirarOro = () => set({ oro0: (d(6) + d(6)) * 5 * 100, items: [] })
   const puedePagar = (precio) => modoGratis || (pj.oro0 != null && (precio || 0) <= oro)

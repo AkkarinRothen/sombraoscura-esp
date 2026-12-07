@@ -1,7 +1,11 @@
-import { armaduras, armas, clases, equipoBasico, idiomasBase, linajes, mod as calcMod } from './data'
-import spells from './spells.json'
+import { armaduras, armas, equipoBasico, idiomasBase, linajes, mod as calcMod } from './data'
 import treasures from './treasures.json'
+import { cs1Familiares, cs1MagicItems, cs1Patrones } from './cs1Data'
+import { getAllClases, getSpells } from './supplements'
 import { loadHomebrew } from './homebrew'
+
+const clases = getAllClases()
+const spells = getSpells({ cs1: true })
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 
@@ -60,6 +64,10 @@ export function mesaRowToCreatorPj(p, opts = {}) {
   const maestrias = []
   let audacia = ''
   let agudeza = ''
+  let patron = ''
+  const bendiciones = []
+  let familiar = ''
+  let familiarNombre = ''
   const bonos = { atq: 0, ca: 0, conj: 0 }
   const talentos = []
   const linRasgoNorm = linObj ? norm(linObj.rasgo[0]) : ''
@@ -83,6 +91,25 @@ export function mesaRowToCreatorPj(p, opts = {}) {
       audacia = mAud[1][0].toUpperCase() + mAud[1].slice(1).toLowerCase()
       continue
     }
+    const mPat = part.match(/^Patr[oó]n\s*:\s*(.+)$/i)
+    if (mPat) {
+      const found = cs1Patrones.find((x) => norm(x.nombre) === norm(mPat[1]) || x.id === norm(mPat[1]))
+      if (found) patron = found.id
+      continue
+    }
+    const mBend = part.match(/^Bendici[oó]n\s*:\s*(.+)$/i)
+    if (mBend) {
+      bendiciones.push({ tirada: null, texto: mBend[1].trim() })
+      continue
+    }
+    const mFam = part.match(/^Familiar\s*:\s*([^(]+?)(?:\s*\(([^)]+)\))?$/i)
+    if (mFam) {
+      const found = cs1Familiares.find((x) => norm(x.nombre) === norm(mFam[1]) || x.id === norm(mFam[1]))
+      if (found) familiar = found.id
+      if (mFam[2]) familiarNombre = mFam[2].trim()
+      continue
+    }
+    if (/^Posesi[oó]n Demon[ií]aca\b/i.test(part)) continue
     const mConj = part.match(/\+(\d+)\s*(?:en pruebas de |a )?lanzamiento de conjuros/i)
     if (mConj) bonos.conj += parseInt(mConj[1], 10) || 0
     talentos.push({ tirada: null, texto: part })
@@ -100,7 +127,7 @@ export function mesaRowToCreatorPj(p, opts = {}) {
     }, [])
 
   const items = []
-  const allMagic = [...(loadHomebrew().magic || []), ...(treasures.magic || [])]
+  const allMagic = [...(loadHomebrew().magic || []), ...(treasures.magic || []), ...cs1MagicItems]
   let cuerpoEq = false
   let escudoEq = false
 
@@ -151,15 +178,17 @@ export function mesaRowToCreatorPj(p, opts = {}) {
     if (!conjuros.includes(sp.id)) conjuros.push(sp.id)
   }
 
-  // Idiomas adicionales (quitando los base del linaje)
-  const baseLangs = new Set((idiomasBase[linaje] || []).map(norm))
+  // Idiomas adicionales (quitando los base del linaje y los fijos de clase CS1)
+  const fijosClase = clase === 'caballero-san-ydris' ? ['Infernal'] : clase === 'bruja' ? ['Infernal', 'Primordial', 'Silvano'] : []
+  const baseLangs = new Set([...(idiomasBase[linaje] || []), ...fijosClase].map(norm))
   const idiomas = String(p.idiomas || '')
     .split(/\s*,\s*/)
     .map((s) => s.trim())
     .filter((s) => s && !baseLangs.has(norm(s)))
 
   const oroCopper = opts.oroCopper != null ? Math.max(0, opts.oroCopper) : parseOroToCopper(p.oro)
-  const ultimoPaso = clObj?.conjuros ? 7 : 6
+  const tieneConjAhora = clObj?.conjuros && nivel >= 1 && clObj.conjuros.filas[nivel - 1].slice(1).some((x) => x !== '-')
+  const ultimoPaso = tieneConjAhora ? 7 : 6
 
   return {
     paso: ultimoPaso,
@@ -174,6 +203,10 @@ export function mesaRowToCreatorPj(p, opts = {}) {
     trasfondo: String(p.trasfondo || '').trim(),
     alineamiento: ['Legal', 'Neutral', 'Caótico'].includes(String(p.alineamiento || '').trim()) ? String(p.alineamiento).trim() : '',
     deidad: String(p.deidad || '').trim(),
+    patron,
+    bendiciones,
+    familiar,
+    familiarNombre,
     idiomas,
     talentos,
     maestria: maestrias[0] || '',

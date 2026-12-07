@@ -3,9 +3,14 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
-import spells from './spells.json'
-import { armaduras, armas, clases, dadoVida, fmtOro, mod as calcMod } from './data'
+import { armaduras, armas, dadoVida as coreDadoVida, fmtOro, mod as calcMod } from './data'
+import { cs1DadoVida } from './cs1Data'
+import { getAllClases, getSpells } from './supplements'
 import { getHapticPref, parseAttackEntry, rollAttack, rollD20, rollSpell, setHapticPref, vibrate } from './dice'
+
+const clases = getAllClases()
+const spells = getSpells({ cs1: true })
+const dadoVida = { ...coreDadoVida, ...cs1DadoVida }
 import { copperToOroObj, mesaRowToCreatorPj, parseOroToCopper } from './mesaToCreator'
 import { IconBellOff, IconBook, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCoins, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconQuill, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconUndo, IconVibrate } from './Icons'
 import { characterSpellDeck } from './cardDeck'
@@ -17,7 +22,7 @@ const DEMO_KEY = 'sombraoscura_lobby_demo_v1'
 const HP_KEY = 'sombraoscura_lobby_hp_v1'
 const PLAY_KEY = 'sombraoscura_lobby_play_v1'
 const ADMIN_KEY = 'sombraoscura_mj_key'
-const IMGS = new Set(['guerrero', 'ladron', 'mago', 'sacerdote', 'enano', 'elfo', 'goblin', 'humano', 'mediano', 'semiorco'])
+const IMGS = new Set(['guerrero', 'ladron', 'mago', 'sacerdote', 'caballero-san-ydris', 'brujo', 'bruja', 'enano', 'elfo', 'goblin', 'humano', 'mediano', 'semiorco'])
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 const fmtMod = (n) => (n >= 0 ? `+${n}` : `${n}`)
 
@@ -922,7 +927,7 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
       }
       const converted = mesaRowToCreatorPj(p, { oroCopper: playOro })
       sessionStorage.setItem('sombraoscura_import_pj_v1', JSON.stringify(converted))
-    } catch {}
+    } catch { }
     cerrar()
     navigate('/creador')
   }
@@ -981,9 +986,11 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
 
   const conjBonus = (/sacerdote/i.test(p.clase || '')
     ? parseStat(p.sab).num
-    : /mago/i.test(p.clase || '')
-      ? parseStat(p.int).num
-      : Math.max(parseStat(p.int).num, parseStat(p.sab).num)) + rasgoConjBonus
+    : /bruja|ydris/i.test(p.clase || '')
+      ? parseStat(p.car).num
+      : /mago/i.test(p.clase || '')
+        ? parseStat(p.int).num
+        : Math.max(parseStat(p.int).num, parseStat(p.sab).num)) + rasgoConjBonus
 
   const tirarConjuro = (sp) => {
     pushRoll(rollSpell({ nombre: sp.nombre, circulo: sp.circulo || 1, bonus: conjBonus, clase: p.clase || '', modo: modoTirada }))
@@ -1412,8 +1419,9 @@ function EditorPersonaje({ inicial, saving, guardar, cerrar }) {
     setLog(`🎲 ${nuevoTxt}`)
   }
 
-  const maxCirculo = clObj?.conjuros ? clObj.conjuros.filas[nv - 1].slice(1).reduce((m, v, idx) => (v !== '-' ? idx + 1 : m), 1) : 0
-  const conjClase = clObj?.conjuros ? spells.filter((s) => s.circulos[clObj.id] && s.circulos[clObj.id] <= maxCirculo) : []
+  const maxCirculo = clObj?.conjuros ? clObj.conjuros.filas[nv - 1].slice(1).reduce((m, v, idx) => (v !== '-' ? idx + 1 : m), 0) : 0
+  const spKey = clObj?.id === 'caballero-san-ydris' ? 'bruja' : clObj?.id
+  const conjClase = clObj?.conjuros && maxCirculo > 0 ? spells.filter((s) => s.circulos[spKey] && s.circulos[spKey] <= maxCirculo) : []
 
   return createPortal(
     <div className="modal-bg" onClick={cerrar} role="dialog" aria-modal="true" aria-label="Editor de personaje">
