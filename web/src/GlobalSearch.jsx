@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { linajes, armas, armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
 import { getClases, getMagicItems, getMonsters, getSpells, useSupplements } from './supplements'
 import { cs1Patrones } from './cs1Data'
-import { loadHomebrew, onHomebrewChange } from './homebrew'
+import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic, onHomebrewChange } from './homebrew'
 import { IconBook, IconClose, IconCoins, IconDragon, IconSearch, IconShield, IconSparkles, IconSword } from './Icons'
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -305,7 +305,7 @@ export default function GlobalSearch({ open, onClose }) {
         data: e,
       })
     }
-    for (const m of [...hb.magic, ...magicList]) {
+    for (const m of [...mergeHomebrewMagic(hb.magic, loadTableHomebrewMagic()), ...magicList]) {
       out.push({
         id: `mg-${m.id}`,
         cat: 'magico',

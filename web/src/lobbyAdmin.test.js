@@ -4,6 +4,7 @@ import {
   applyGroupRewards,
   arePlayerSubmissionsEnabled,
   buildAssignCharacterPayload,
+  buildCreatorMesaPreset,
   buildLockPartidaPatch,
   buildTableBackup,
   canPlayerReserve,
@@ -14,9 +15,13 @@ import {
   isPendingCharacter,
   isTableLocked,
   occupiedCharacters,
+  parseNivelInicio,
   parseTableBackup,
+  parseTableMagicItems,
+  serializeTableMagicItems,
   tituloExt,
 } from './lobbyAdmin'
+import { mergeHomebrewMagic } from './homebrew'
 
 describe('Lobby Admin — Bloques 1 a 4 y Solicitudes con Aprobación', () => {
   it('parses table flags (bloqueada, cs1, envios_pj, oculto, pendiente)', () => {
@@ -121,5 +126,32 @@ describe('Lobby Admin — Bloques 1 a 4 y Solicitudes con Aprobación', () => {
     expect(parsed.partida.cs1).toBe('si')
     expect(parsed.personajes).toHaveLength(1)
     expect(parsed.personajes[0].id).toBeUndefined()
+  })
+
+  it('parses campaign starting level, builds Creator preset, and round-trips shared Table Homebrew magic items', () => {
+    expect(parseNivelInicio({})).toBeNull()
+    expect(parseNivelInicio({ nivel_inicio: '' })).toBeNull()
+    expect(parseNivelInicio({ nivel_inicio: '0' })).toBe(0)
+    expect(parseNivelInicio({ nivel_inicio: '3' })).toBe(3)
+    expect(parseNivelInicio({ nivel_inicio: '99' })).toBeNull()
+
+    const preset = buildCreatorMesaPreset({ titulo: 'Rey Goblin', nivel_inicio: '2', cs1: 'si', envios_pj: 'si' })
+    expect(preset).toEqual({ titulo: 'Rey Goblin', nivel: 2, cs1: true, envios_pj: true })
+
+    const items = [
+      { id: 'hb-espada-sol', nombre: 'Espada del Sol', desc: 'Hoja dorada.', rasgos: ['Facultad. +1 al ataque.'] },
+    ]
+    const raw = serializeTableMagicItems(items)
+    const back = parseTableMagicItems(raw)
+    expect(back).toHaveLength(1)
+    expect(back[0].tableShared).toBe(true)
+    expect(back[0].homebrew).toBe(true)
+    expect(back[0].nombre).toBe('Espada del Sol')
+
+    const merged = mergeHomebrewMagic(
+      [{ id: 'hb-espada-sol', nombre: 'Espada del Sol', homebrew: true }],
+      back
+    )
+    expect(merged).toHaveLength(1)
   })
 })

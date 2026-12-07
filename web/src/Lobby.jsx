@@ -6,14 +6,16 @@ import PrintSheet from './PrintSheet'
 import { armaduras, armas, dadoVida as coreDadoVida, equipoBasico, fmtOro, linajes, mod as calcMod } from './data'
 import { cs1DadoVida } from './cs1Data'
 import { getAllClases, getMagicItems, getSpells, loadSupplements, saveSupplements } from './supplements'
-import { loadHomebrew } from './homebrew'
+import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic, saveTableHomebrewMagic } from './homebrew'
 import { getHapticPref, parseAttackEntry, rollAttack, rollD20, rollSpell, setHapticPref, vibrate } from './dice'
 import { copperToOroObj, mesaRowToCreatorPj, parseOroToCopper } from './mesaToCreator'
 import {
+  MESA_PRESET_KEY,
   appendItemToEquipo,
   applyGroupRewards,
   arePlayerSubmissionsEnabled,
   buildAssignCharacterPayload,
+  buildCreatorMesaPreset,
   buildLockPartidaPatch,
   buildTableBackup,
   creatorJsonToMesaRow,
@@ -23,8 +25,11 @@ import {
   isPendingCharacter,
   isTableLocked,
   occupiedCharacters,
+  parseNivelInicio,
   parsePxNumber,
   parseTableBackup,
+  parseTableMagicItems,
+  serializeTableMagicItems,
   tituloExt,
 } from './lobbyAdmin'
 
@@ -165,6 +170,7 @@ const ACCESOS = [
 ]
 
 export default function Lobby() {
+  const navigate = useNavigate()
   const [cfg, setCfg] = useState(leerCfg)
   const [partidaSheet, setPartidaSheet] = useState(null)
   const [personajes, setPersonajes] = useState(leerDemo)
@@ -181,6 +187,7 @@ export default function Lobby() {
   const [adminMsg, setAdminMsg] = useState('')
   const [verOcultos, setVerOcultos] = useState(false)
   const [repartoOpen, setRepartoOpen] = useState(false)
+  const [hbModalOpen, setHbModalOpen] = useState(false)
   const [liberando, setLiberando] = useState(null)
   const [confirmTxt, setConfirmTxt] = useState('')
   const [showSetup, setShowSetup] = useState(false)
@@ -707,6 +714,8 @@ export default function Lobby() {
   const mesaBloqueada = isTableLocked(partida)
   const mesaCs1 = isCs1EnabledForTable(partida)
   const enviosHabilitados = arePlayerSubmissionsEnabled(partida)
+  const nivelInicio = parseNivelInicio(partida)
+  const tableMagic = parseTableMagicItems(partida.homebrew_magicos)
   const cupoMax = parseInt(partida.cupo, 10) || 0
 
   useEffect(() => {
@@ -714,6 +723,27 @@ export default function Lobby() {
       saveSupplements({ ...loadSupplements(), cs1: true })
     }
   }, [mesaCs1])
+
+  useEffect(() => {
+    saveTableHomebrewMagic(tableMagic)
+  }, [partida.homebrew_magicos])
+
+  const crearPjParaMesa = () => {
+    try {
+      sessionStorage.setItem(MESA_PRESET_KEY, JSON.stringify(buildCreatorMesaPreset(partida)))
+    } catch {}
+    if (mesaCs1 && !loadSupplements().cs1) {
+      saveSupplements({ ...loadSupplements(), cs1: true })
+    }
+    navigate('/creador')
+  }
+
+  const publicarHomebrewMesa = async (selectedItems) => {
+    const serialized = serializeTableMagicItems(selectedItems)
+    await guardarPartidaRemote({ ...partida, homebrew_magicos: serialized }, cfg.scriptUrl)
+    setHbModalOpen(false)
+    flashAdmin(selectedItems.length ? `✨ ${selectedItems.length} objeto(s) mágico(s) publicados en la mesa` : '✨ Objetos mágicos propios quitados de la mesa')
+  }
   const mesaLlena = cupoMax > 0 ? tomados >= cupoMax : disponibles === 0
   const lugaresLibres = cupoMax > 0 ? Math.max(0, cupoMax - tomados) : disponibles
   const totalSlots = cupoMax > 0 ? Math.max(cupoMax, tomados) : Math.max(4, tomados)
@@ -852,6 +882,9 @@ export default function Lobby() {
               <IconD20 size={15} /> {partida.link_texto || 'Unirse a la partida'} ↗
             </a>
           )}
+          <button type="button" className="btn ghost sm" onClick={crearPjParaMesa} title="Abrir el Creador preconfigurado con el nivel y suplementos de esta mesa">
+            <IconQuill size={15} /> Crear PJ para esta mesa{nivelInicio != null ? ` (Nv. ${nivelInicio})` : ''}
+          </button>
           <button type="button" className="btn ghost sm" onClick={copiarInvitacion} title="Copia el texto de invitación con enlace listo para pegar en WhatsApp">
             {copiado === 'invitar' ? <><IconCheck size={15} /> Invitación copiada</> : <><IconShare size={15} /> Copiar invitación</>}
           </button>
@@ -933,6 +966,14 @@ export default function Lobby() {
               title="Repartir PX y/o oro a varios personajes del grupo en un paso"
             >
               🏆 Repartir PX / Oro
+            </button>
+            <button
+              type="button"
+              className={`btn ghost sm${tableMagic.length ? ' sel' : ''}`}
+              onClick={() => setHbModalOpen(true)}
+              title="Publicar objetos mágicos de tu estudio Homebrew para los jugadores de esta mesa"
+            >
+              ✨ Homebrew Mesa{tableMagic.length ? ` (${tableMagic.length})` : ''}
             </button>
             <label className="btn ghost sm file-btn" title="Importar un personaje exportado (.shadowdark.json) desde el Creador">
               📥 Importar PJ
@@ -1031,6 +1072,19 @@ export default function Lobby() {
               <ul>
                 {String(partida.reglas_casa).split(/\s*\|\s*|\n+/).map((item) => item.trim()).filter(Boolean).map((item, i) => (
                   <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {tableMagic.length > 0 && (
+            <div className="house-rules">
+              <b>✨ Objetos Mágicos propios de esta mesa ({tableMagic.length}):</b>
+              <ul>
+                {tableMagic.map((m) => (
+                  <li key={m.id}>
+                    <b>{m.nombre}</b>{m.desc ? ` — ${m.desc}` : ''}
+                    {m.rasgos?.length ? ` (${m.rasgos.join(' · ')})` : ''}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -1253,6 +1307,15 @@ export default function Lobby() {
         />
       )}
 
+      {isAdmin && hbModalOpen && (
+        <TableHomebrewModal
+          published={tableMagic}
+          saving={savingAdmin}
+          onSave={publicarHomebrewMesa}
+          cerrar={() => setHbModalOpen(false)}
+        />
+      )}
+
       {isAdmin && editPj && (
         <EditorPersonaje
           inicial={editPj}
@@ -1324,7 +1387,7 @@ function FichaModal({ p, partida, hp, setHp, isAdmin = false, savingAdmin = fals
       ? armaduras.map((a) => a.nombre)
       : lootCat === 'basico'
         ? equipoBasico.map((e) => e.nombre)
-        : [...loadHomebrew().magic, ...getMagicItems({ cs1: true })].map((m) => m.nombre)
+        : [...mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()), ...getMagicItems({ cs1: true })].map((m) => m.nombre)
 
   const darObjeto = async (nombreObj) => {
     const clean = String(nombreObj || '').trim()
@@ -2044,6 +2107,13 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
           <label className="f">Cupo máximo de jugadores (0 = sin límite)
             <input type="number" min="0" value={partida.cupo ?? ''} onChange={(e) => setPartida({ ...partida, cupo: e.target.value })} placeholder="4" />
           </label>
+          <label className="f">Nivel inicial para el Creador de personajes
+            <select value={partida.nivel_inicio ?? ''} onChange={(e) => setPartida({ ...partida, nivel_inicio: e.target.value })}>
+              <option value="">— sin definir (libre) —</option>
+              <option value="0">Nivel 0 (Embudo / Gauntlet)</option>
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={String(n)}>Nivel {n}</option>)}
+            </select>
+          </label>
           <label className="f" style={{ justifyContent: 'center' }}>
             <span>Estado y permisos de mesa</span>
             <span className="row" style={{ gap: 8, marginTop: 6 }}>
@@ -2192,6 +2262,64 @@ function RepartoGrupalModal({ personajes, busy, onApply, cerrar }) {
           <button type="button" className="btn" disabled={!hayCambios || busy} onClick={() => onApply(preview)}>
             {busy ? 'Guardando en Google Sheet…' : `💾 Aplicar a ${preview.length} personajes`}
           </button>
+          <button type="button" className="btn ghost" onClick={cerrar}>Cancelar</button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
+
+function TableHomebrewModal({ published, saving, onSave, cerrar }) {
+  const localMagic = loadHomebrew().magic || []
+  const pool = mergeHomebrewMagic(localMagic, published)
+  const [selIds, setSelIds] = useState(() => published.map((m) => m.id))
+
+  const toggle = (id) => setSelIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
+  const chosen = pool.filter((m) => selIds.includes(m.id))
+
+  return createPortal(
+    <div className="modal-bg" onClick={cerrar} role="dialog" aria-modal="true" aria-label="Publicar Objetos Mágicos Homebrew de la mesa">
+      <div className="modal-sheet" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 600 }}>
+        <div className="modal-bar">
+          <h2 style={{ margin: 0, color: 'var(--accent)' }}>✨ Objetos Mágicos Homebrew de la mesa</h2>
+          <button type="button" className="btn ghost sm" onClick={cerrar}>✕ Cerrar</button>
+        </div>
+        <p className="hint" style={{ margin: '8px 0 12px' }}>
+          Elegí qué objetos mágicos creados en <b>MJ → Homebrew</b> querés publicar en esta mesa. Se guardan en tu Google Sheet y aparecen automáticamente para tus jugadores en la Mesa, Tesoros y el Creador.
+        </p>
+
+        {pool.length === 0 ? (
+          <div className="panel" style={{ padding: '14px', marginBottom: 12 }}>
+            <p style={{ margin: 0 }}>Todavía no creaste objetos mágicos propios.</p>
+            <p className="hint" style={{ margin: '6px 0 0' }}>
+              Andá a <Link to="/mj" onClick={cerrar}>MJ → Homebrew</Link> para crear un objeto mágico y luego volvé acá para publicarlo en tu mesa.
+            </p>
+          </div>
+        ) : (
+          <div className="reparto-list" style={{ marginBottom: 14 }}>
+            {pool.map((m) => {
+              const on = selIds.includes(m.id)
+              return (
+                <label key={m.id} className={`reparto-item${on ? ' on' : ''}`}>
+                  <input type="checkbox" checked={on} onChange={() => toggle(m.id)} style={{ width: 'auto', minHeight: 'auto' }} />
+                  <div>
+                    <b>{m.nombre}</b>
+                    {m.desc && <div className="hint" style={{ fontSize: '.82rem' }}>{m.desc}</div>}
+                  </div>
+                </label>
+              )
+            })}
+          </div>
+        )}
+
+        <div className="row">
+          <button type="button" className="btn" disabled={saving || pool.length === 0} onClick={() => onSave(chosen)}>
+            {saving ? 'Publicando en Google Sheet…' : `💾 Publicar (${chosen.length}) en la mesa`}
+          </button>
+          {published.length > 0 && (
+            <button type="button" className="btn ghost" disabled={saving} onClick={() => onSave([])}>Quitar todos</button>
+          )}
           <button type="button" className="btn ghost" onClick={cerrar}>Cancelar</button>
         </div>
       </div>

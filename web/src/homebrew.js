@@ -1,4 +1,5 @@
 const KEY = 'sombraoscura_homebrew_v1'
+const TABLE_HB_KEY = 'sombraoscura_table_homebrew_v1'
 const EVT = 'sombraoscura:homebrew'
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)]
@@ -96,6 +97,54 @@ export function saveHomebrew(data) {
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVT))
   } catch {}
   return clean
+}
+
+export function loadTableHomebrewMagic() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(TABLE_HB_KEY) || '[]')
+    if (Array.isArray(raw)) {
+      return raw
+        .filter((m) => m && typeof m.nombre === 'string' && m.nombre.trim())
+        .map((m) => ({
+          id: m.id || `mesa-m-${slug(m.nombre)}`,
+          nombre: m.nombre.trim(),
+          desc: String(m.desc || '').trim(),
+          rasgos: Array.isArray(m.rasgos) ? m.rasgos.map((r) => String(r).trim()).filter(Boolean) : [],
+          homebrew: true,
+          tableShared: true,
+        }))
+    }
+  } catch {}
+  return []
+}
+
+export function saveTableHomebrewMagic(items) {
+  const clean = (Array.isArray(items) ? items : [])
+    .filter((m) => m && typeof m.nombre === 'string' && m.nombre.trim())
+    .map((m) => ({
+      id: m.id || `mesa-m-${slug(m.nombre)}`,
+      nombre: m.nombre.trim(),
+      desc: String(m.desc || '').trim(),
+      rasgos: Array.isArray(m.rasgos) ? m.rasgos.map((r) => String(r).trim()).filter(Boolean) : [],
+      homebrew: true,
+      tableShared: true,
+    }))
+  try {
+    localStorage.setItem(TABLE_HB_KEY, JSON.stringify(clean))
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVT))
+  } catch {}
+  return clean
+}
+
+export function mergeHomebrewMagic(localMagic = [], tableMagic = []) {
+  const seen = new Set()
+  const out = []
+  for (const m of [...(localMagic || []), ...(tableMagic || [])]) {
+    if (!m || !m.id || seen.has(m.id)) continue
+    seen.add(m.id)
+    out.push(m)
+  }
+  return out
 }
 
 export function onHomebrewChange(fn) {

@@ -5,7 +5,7 @@ import data from './treasures.json'
 import { cs1TesoroDiabolico } from './cs1Data'
 import { getMagicItems, useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
-import { loadHomebrew, onHomebrewChange } from './homebrew'
+import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic, onHomebrewChange } from './homebrew'
 import { IconCoins, IconD20, IconPrint, IconSparkles } from './Icons'
 import { addToTypedDeck, clearTypedDeck, loadTypedDeck, onTypedDeckChange, setTypedDeckQty } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
@@ -28,13 +28,13 @@ export default function Treasures() {
   const [diabRoll, setDiabRoll] = useState(null)
   const [q, setQ] = useState('')
   const [filtro, setFiltro] = useState('todos')
-  const [hbMagic, setHbMagic] = useState(() => loadHomebrew().magic)
+  const [hbMagic, setHbMagic] = useState(() => mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()))
   const [deck, setDeck] = useState(() => loadTypedDeck('magic'))
   const [cardsOpen, setCardsOpen] = useState(() => searchParams.get('cards') === '1')
   const [azarMag, setAzarMag] = useState(null)
   const botinRef = useRef(null)
 
-  useEffect(() => onHomebrewChange(() => setHbMagic(loadHomebrew().magic)), [])
+  useEffect(() => onHomebrewChange(() => setHbMagic(mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()))), [])
   useEffect(() => onTypedDeckChange('magic', () => setDeck(loadTypedDeck('magic'))), [])
   useEffect(() => {
     if (!supps.cs1 && filtro === 'cs1') setFiltro('todos')
@@ -259,7 +259,7 @@ export default function Treasures() {
                     <span className="mon-sum-main">
                       <b>{m.nombre}</b>{' '}
                       {m.source === 'cs1' && <span className="tag cs1">CS1</span>}
-                      {m.homebrew && <span className="tag hb-tag">★ Propio</span>}
+                      {m.tableShared ? <span className="tag hb-tag">★ Mesa</span> : m.homebrew && <span className="tag hb-tag">★ Propio</span>}
                       {/Bonificación/i.test(joined) && <span className="tag">+Bonif.</span>}
                       {/Maldición/i.test(joined) && <span className="mstatus taken" style={{ marginRight: 4 }}>Maldición</span>}
                       {/Personalidad/i.test(joined) && <span className="tag mon-al">Personalidad</span>}

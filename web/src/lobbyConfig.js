@@ -14,6 +14,8 @@ export const LOBBY_CONFIG = {
     mj_imagen: '',
     fecha: 'Por definir',
     cupo: '4',
+    nivel_inicio: '',
+    homebrew_magicos: '',
     bloqueada: '',
     cs1: '',
     envios_pj: '',
@@ -154,6 +156,8 @@ mj_nota,Maestro de Juego · Árbitro de la oscuridad
 mj_imagen,
 fecha,Por definir
 cupo,4
+nivel_inicio,
+homebrew_magicos,
 bloqueada,
 cs1,
 envios_pj,

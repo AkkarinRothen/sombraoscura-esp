@@ -215,3 +215,55 @@ export function parseTableBackup(raw) {
     personajes: parsed.personajes,
   }
 }
+
+export const MESA_PRESET_KEY = 'sombraoscura_mesa_preset_v1'
+
+export function parseNivelInicio(partida) {
+  const raw = String(partida?.nivel_inicio ?? '').trim()
+  if (raw === '') return null
+  const n = parseInt(raw, 10)
+  if (Number.isNaN(n) || n < 0 || n > 10) return null
+  return n
+}
+
+export function buildCreatorMesaPreset(partida) {
+  return {
+    titulo: String(partida?.titulo || 'Mesa actual').trim(),
+    nivel: parseNivelInicio(partida),
+    cs1: isCs1EnabledForTable(partida),
+    envios_pj: arePlayerSubmissionsEnabled(partida),
+  }
+}
+
+export function serializeTableMagicItems(items) {
+  const clean = (Array.isArray(items) ? items : [])
+    .filter((m) => m && typeof m.nombre === 'string' && m.nombre.trim())
+    .map((m) => ({
+      id: m.id,
+      nombre: m.nombre.trim(),
+      desc: String(m.desc || '').trim(),
+      rasgos: Array.isArray(m.rasgos) ? m.rasgos.map((r) => String(r).trim()).filter(Boolean) : [],
+    }))
+  return clean.length ? JSON.stringify(clean) : ''
+}
+
+export function parseTableMagicItems(raw) {
+  const str = String(raw || '').trim()
+  if (!str) return []
+  try {
+    const parsed = JSON.parse(str)
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .filter((m) => m && typeof m.nombre === 'string' && m.nombre.trim())
+      .map((m) => ({
+        id: m.id || `mesa-${m.nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+        nombre: m.nombre.trim(),
+        desc: String(m.desc || '').trim(),
+        rasgos: Array.isArray(m.rasgos) ? m.rasgos.map((r) => String(r).trim()).filter(Boolean) : [],
+        homebrew: true,
+        tableShared: true,
+      }))
+  } catch {
+    return []
+  }
+}

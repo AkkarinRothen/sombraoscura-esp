@@ -4,12 +4,13 @@ import { Link } from 'react-router-dom'
 import { clases as coreClases, linajes, trasfondos as coreTrasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida as coreDadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas as coreArmasPermitidas, armadurasPermitidas as coreArmadurasPermitidas, fmtPrecio, fmtOro, tituloDe as coreTituloDe } from './data'
 import treasures from './treasures.json'
 import { cs1ArmadurasPermitidas, cs1ArmasPermitidas, cs1DadoVida, cs1Familiares, cs1MagicItems, cs1Patrones, cs1TitulosNivel, cs1Trasfondos } from './cs1Data'
-import { getAllClases, getClases, getMagicItems, getSpells, useSupplements } from './supplements'
+import { getAllClases, getClases, getMagicItems, getSpells, loadSupplements, saveSupplements, useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import PrintSheet from './PrintSheet'
 import { LOBBY_CONFIG } from './lobbyConfig'
+import { MESA_PRESET_KEY } from './lobbyAdmin'
 import { fmtMod, getHapticPref, rollAttack, rollD20, rollSpell, setHapticPref, splitDamageOptions, vibrate } from './dice'
-import { loadHomebrew } from './homebrew'
+import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic } from './homebrew'
 import { IconBellOff, IconBook, IconClover, IconD20, IconDownload, IconFolder, IconLink, IconPrint, IconSave, IconSkull, IconSparkles, IconSword, IconUndo, IconUpload, IconVibrate } from './Icons'
 import { characterSpellDeck } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
@@ -21,7 +22,7 @@ const armasPermitidas = { ...coreArmasPermitidas, ...cs1ArmasPermitidas }
 const armadurasPermitidas = { ...coreArmadurasPermitidas, ...cs1ArmadurasPermitidas }
 const cs1TrasfondosObj = cs1Trasfondos.map(([nombre, detalle]) => ({ nombre, detalle, source: 'cs1' }))
 const trasfondos = [...coreTrasfondos, ...cs1TrasfondosObj]
-const todosMagicos = () => [...loadHomebrew().magic, ...treasures.magic, ...cs1MagicItems]
+const todosMagicos = () => [...mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()), ...treasures.magic, ...cs1MagicItems]
 
 const spellListKey = (claseId) => (claseId === 'caballero-san-ydris' ? 'bruja' : claseId)
 
@@ -539,7 +540,24 @@ export default function Creator() {
   const [lista, setLista] = useState(cargarLista)
   const [verLista, setVerLista] = useState(false)
   const [verMas, setVerMas] = useState(false)
-  const [genNivel, setGenNivel] = useState(1)
+  const [mesaPreset, setMesaPreset] = useState(() => {
+    try {
+      const raw = sessionStorage.getItem(MESA_PRESET_KEY)
+      if (!raw) return null
+      sessionStorage.removeItem(MESA_PRESET_KEY)
+      return JSON.parse(raw)
+    } catch { return null }
+  })
+  const [genNivel, setGenNivel] = useState(() => (mesaPreset?.nivel != null ? mesaPreset.nivel : 1))
+  useEffect(() => {
+    if (!mesaPreset) return
+    if (mesaPreset.cs1 && !loadSupplements().cs1) {
+      saveSupplements({ ...loadSupplements(), cs1: true })
+    }
+    if (mesaPreset.nivel != null && !pj.tirados && !pj.nombre && !pj.clase) {
+      setPj((cur) => ({ ...cur, nivel: mesaPreset.nivel }))
+    }
+  }, [mesaPreset])
   const [aviso, setAviso] = useState(() => (
     pj._desdeMesa
       ? `✍ Cargado desde la Mesa: ${pj.nombre || 'Sin nombre'} (tu borrador anterior se respaldó en Mis PJ)`
@@ -749,6 +767,23 @@ export default function Creator() {
           )}
           {aviso && <span className="hint" style={{ color: '#8ee6ae' }}>{aviso}</span>}
         </div>
+        {mesaPreset && (
+          <div className="panel" style={{ borderColor: 'var(--accent)', padding: '8px 12px', margin: '8px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+            <span>
+              ⚔ Creando personaje para <b>«{mesaPreset.titulo}»</b>
+              {mesaPreset.nivel != null && <> · <span className="tag">Nivel {mesaPreset.nivel}</span></>}
+              {mesaPreset.cs1 && <> <span className="tag cs1">CS1</span></>}
+            </span>
+            <div className="row" style={{ gap: 6 }}>
+              {mesaPreset.nivel != null && pj.nivel !== mesaPreset.nivel && (
+                <button type="button" className="btn ghost sm" onClick={() => set({ nivel: mesaPreset.nivel })}>
+                  Aplicar Nv. {mesaPreset.nivel}
+                </button>
+              )}
+              <button type="button" className="btn ghost sm" onClick={() => setMesaPreset(null)} aria-label="Cerrar aviso de mesa">✕</button>
+            </div>
+          </div>
+        )}
         {verLista && (
           <div className="panel roster-panel">
             {lista.length === 0 ? (
@@ -1996,7 +2031,7 @@ function Equipo({ pj, set, D, supps }) {
     if (!id) return
     set({ items: [...items, { k: 'magico', id, cant: 1, gratis: true }] })
   }
-  const magLista = [...loadHomebrew().magic, ...getMagicItems(supps)]
+  const magLista = [...mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()), ...getMagicItems(supps)]
   const magFiltrados = magLista.filter((m) => !mQuery.trim() || m.nombre.toLowerCase().includes(mQuery.trim().toLowerCase()))
   const pAr = armasPermitidas[pj.clase], pAm = armadurasPermitidas[pj.clase]
   const armasOk = armas.filter((a) => !pAr || pAr.includes(a.id))
