@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import monstersOfficial from './monsters.json'
 import { loadHomebrew, onHomebrewChange } from './homebrew'
 import { IconD20, IconPrint } from './Icons'
-import { addToDeck, clearDeck, loadDeck, onDeckChange, setDeckQty } from './monsterCards'
+import { addToDeck, clearDeck, loadDeck, mergeIntoDeck, onDeckChange, saveDeck, setDeckQty, updateDeckMeta } from './monsterCards'
 import MonsterCardsModal from './MonsterCardsModal'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -218,6 +218,9 @@ export default function Bestiary() {
         deck={deck}
         allMonsters={todosMonstruos}
         onChangeQty={(id, qty) => setDeck(setDeckQty(id, qty))}
+        onUpdateMeta={(id, patch) => setDeck(updateDeckMeta(id, patch))}
+        onReplaceDeck={(items) => setDeck(saveDeck(items))}
+        onMergeDeck={(items) => setDeck(mergeIntoDeck(items))}
         onClear={() => setDeck(clearDeck())}
       />
     </section>
