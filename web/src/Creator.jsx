@@ -8,7 +8,9 @@ import PrintSheet from './PrintSheet'
 import { LOBBY_CONFIG } from './lobbyConfig'
 import { fmtMod, getHapticPref, rollAttack, rollD20, rollSpell, setHapticPref, splitDamageOptions, vibrate } from './dice'
 import { loadHomebrew } from './homebrew'
-import { IconBellOff, IconClover, IconD20, IconDownload, IconFolder, IconLink, IconPrint, IconSave, IconSkull, IconSparkles, IconSword, IconUndo, IconUpload, IconVibrate } from './Icons'
+import { IconBellOff, IconBook, IconClover, IconD20, IconDownload, IconFolder, IconLink, IconPrint, IconSave, IconSkull, IconSparkles, IconSword, IconUndo, IconUpload, IconVibrate } from './Icons'
+import { characterSpellDeck } from './cardDeck'
+import ItemCardsModal from './ItemCardsModal'
 
 const todosMagicos = () => [...loadHomebrew().magic, ...treasures.magic]
 
@@ -1142,6 +1144,9 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
 function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace, lvlUpInfo, cerrarLvlUp, irPaso }) {
   const idiomas = [...new Set([...(idiomasBase[pj.linaje] || []), ...pj.idiomas.filter(Boolean)])]
   const totalConj = D.conocidos.reduce((a, b) => a + b, 0)
+  const charSpellDeck = characterSpellDeck(pj.conjuros, spells, { includeTurnUndead: !D.esNv0 && pj.clase === 'sacerdote' })
+  const [spellCardsOpen, setSpellCardsOpen] = useState(false)
+  const [spellCardsDeck, setSpellCardsDeck] = useState([])
   const slotsId = slotsIdioma(pj)
   const idElegidos = (pj.idiomas || []).filter(Boolean).length
   const falta = []
@@ -1351,6 +1356,15 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     <section className="sheet noprint-sheet">
       <div className="noprint sheet-actions">
         <button className="btn" onClick={() => window.print()}><IconPrint size={15} /> Imprimir / guardar PDF</button>
+        {charSpellDeck.length > 0 && (
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => { setSpellCardsDeck(charSpellDeck); setSpellCardsOpen(true) }}
+          >
+            <IconBook size={15} /> Tarjetas de conjuros ({charSpellDeck.length})
+          </button>
+        )}
         <button className="btn ghost" onClick={copiarEnlace}><IconLink size={15} /> Copiar enlace del PJ</button>
         {D.esNv0 && (
           <button className="btn" onClick={ascenderNivel1}>⚔ ¡Sobrevivió! Ascender a Nivel 1</button>
@@ -1586,6 +1600,16 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       </div>
     </section>
     <PrintSheet data={printData} />
+    <ItemCardsModal
+      open={spellCardsOpen}
+      onClose={() => setSpellCardsOpen(false)}
+      kind="spells"
+      title={pj.nombre ? `Conjuros de ${pj.nombre}` : 'Tarjetas de conjuros'}
+      deck={spellCardsDeck}
+      catalog={spells}
+      onChangeQty={(id, qty) => setSpellCardsDeck((cur) => qty <= 0 ? cur.filter((x) => x.id !== id) : cur.map((x) => (x.id === id ? { ...x, qty: Math.min(36, qty) } : x)))}
+      onClear={() => setSpellCardsDeck([])}
+    />
     </>
   )
 }

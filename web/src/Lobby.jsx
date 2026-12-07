@@ -7,7 +7,9 @@ import spells from './spells.json'
 import { armaduras, armas, clases, dadoVida, fmtOro, mod as calcMod } from './data'
 import { getHapticPref, parseAttackEntry, rollAttack, rollD20, rollSpell, setHapticPref, vibrate } from './dice'
 import { copperToOroObj, mesaRowToCreatorPj, parseOroToCopper } from './mesaToCreator'
-import { IconBellOff, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCoins, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconQuill, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconUndo, IconVibrate } from './Icons'
+import { IconBellOff, IconBook, IconCalendar, IconCamp, IconCheck, IconClose, IconClover, IconCoins, IconCopy, IconD20, IconEdit, IconLock, IconMessage, IconPrint, IconQuill, IconRefresh, IconScroll, IconShare, IconSword, IconTorch, IconTrash, IconUndo, IconVibrate } from './Icons'
+import { characterSpellDeck } from './cardDeck'
+import ItemCardsModal from './ItemCardsModal'
 
 const BASE = import.meta.env.BASE_URL
 const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
@@ -1044,7 +1046,10 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
   const conModNum = parseStat(p.con).num || 0
   const esGuerrero = /guerrero/i.test(p.clase || '')
   const espaciosMaxCalc = Math.min(20, Math.max(10, fueNum) + (esGuerrero ? Math.max(0, conModNum) : 0))
+  const [spellCardsOpen, setSpellCardsOpen] = useState(false)
+  const [spellCardsDeck, setSpellCardsDeck] = useState([])
   const conjRaw = String(p.conjuros || '').replace(/\([^)]*\)/g, '').split(/\s*[·,\n]\s*/).map((s) => s.trim()).filter(Boolean)
+  const charSpellDeck = characterSpellDeck(conjRaw, spells)
   const conjurosDetalle = conjRaw.map((name) => {
     const found = spells.find((sp) => norm(sp.nombre) === norm(name))
     if (found) {
@@ -1281,7 +1286,19 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
             )}
             {conjurosDetalle.length > 0 && (
               <>
-                <h3>Conjuros <span className="hint">(🎲 lanzar d20 {fmtMod(conjBonus)} · tocá el nombre para marcar perdido)</span></h3>
+                <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <h3 style={{ margin: 0 }}>Conjuros <span className="hint">(🎲 lanzar d20 {fmtMod(conjBonus)} · tocá el nombre para marcar perdido)</span></h3>
+                  {charSpellDeck.length > 0 && (
+                    <button
+                      type="button"
+                      className="btn ghost sm noprint"
+                      onClick={() => { setSpellCardsDeck(charSpellDeck); setSpellCardsOpen(true) }}
+                      title="Abrir tarjetas imprimibles de los conjuros de este personaje"
+                    >
+                      <IconBook size={14} /> Tarjetas ({charSpellDeck.length})
+                    </button>
+                  )}
+                </div>
                 <div className="play-spells">
                   {conjurosDetalle.map((sp) => {
                     const lost = (play.gastados || []).includes(sp.nombre)
@@ -1319,6 +1336,16 @@ function FichaModal({ p, partida, hp, setHp, cerrar }) {
         </div>
       </div>
       <PrintSheet data={printData} />
+      <ItemCardsModal
+        open={spellCardsOpen}
+        onClose={() => setSpellCardsOpen(false)}
+        kind="spells"
+        title={`Conjuros de ${p.nombre}`}
+        deck={spellCardsDeck}
+        catalog={spells}
+        onChangeQty={(id, qty) => setSpellCardsDeck((cur) => qty <= 0 ? cur.filter((x) => x.id !== id) : cur.map((x) => (x.id === id ? { ...x, qty: Math.min(36, qty) } : x)))}
+        onClear={() => setSpellCardsDeck([])}
+      />
     </div>,
     document.body
   )

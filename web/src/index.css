@@ -5343,7 +5343,7 @@ summary {
 @media print {
   body.printing-monster-cards #root,
   body.printing-monster-cards .sd-print-doc,
-  body.printing-monster-cards .mc-modal-bg,
+  body.printing-monster-cards .modal-bg,
   body.printing-monster-cards .mc-dock {
     display: none !important
   }

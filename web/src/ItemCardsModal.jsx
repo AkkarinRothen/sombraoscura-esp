@@ -149,6 +149,7 @@ export default function ItemCardsModal({
   open,
   onClose,
   kind, // 'spells' | 'magic'
+  title,
   deck,
   catalog,
   onChangeQty,
@@ -227,7 +228,7 @@ export default function ItemCardsModal({
           <div className="modal-bar mc-modal-bar">
             <div>
               <h2 id="ic-modal-title" className="mc-modal-title">
-                {isSpell ? 'Tarjetas de conjuros' : 'Tarjetas de objetos mágicos'}
+                {title || (isSpell ? 'Tarjetas de conjuros' : 'Tarjetas de objetos mágicos')}
               </h2>
               <p className="hint" style={{ margin: 0 }}>
                 {cards.length} {cards.length === 1 ? 'tarjeta' : 'tarjetas'} · {totalSheets}{' '}

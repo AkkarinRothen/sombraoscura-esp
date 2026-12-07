@@ -49,12 +49,12 @@ export function saveDeck(items) {
   try {
     localStorage.setItem(DECK_KEY, JSON.stringify(clean))
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(DECK_EVT))
-  } catch {}
+  } catch { }
   return clean
 }
 
 export function onDeckChange(fn) {
-  if (typeof window === 'undefined') return () => {}
+  if (typeof window === 'undefined') return () => { }
   window.addEventListener(DECK_EVT, fn)
   window.addEventListener('storage', fn)
   return () => {
@@ -164,12 +164,12 @@ export function saveSavedDecks(list) {
   try {
     localStorage.setItem(SAVED_KEY, JSON.stringify(clean))
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SAVED_EVT))
-  } catch {}
+  } catch { }
   return clean
 }
 
 export function onSavedDecksChange(fn) {
-  if (typeof window === 'undefined') return () => {}
+  if (typeof window === 'undefined') return () => { }
   window.addEventListener(SAVED_EVT, fn)
   window.addEventListener('storage', fn)
   return () => {
@@ -312,13 +312,13 @@ export function parseMonsterStats(m) {
 
   const mods = modsMatch
     ? {
-        F: fmtSign(modsMatch[1]),
-        D: fmtSign(modsMatch[2]),
-        C: fmtSign(modsMatch[3]),
-        I: fmtSign(modsMatch[4]),
-        S: fmtSign(modsMatch[5]),
-        Ca: fmtSign(modsMatch[6]),
-      }
+      F: fmtSign(modsMatch[1]),
+      D: fmtSign(modsMatch[2]),
+      C: fmtSign(modsMatch[3]),
+      I: fmtSign(modsMatch[4]),
+      S: fmtSign(modsMatch[5]),
+      Ca: fmtSign(modsMatch[6]),
+    }
     : null
 
   const caText = caMatch ? caMatch[1].trim() : String(m?.ca ?? '—')

@@ -3,6 +3,7 @@ import spells from './spells.json'
 import treasures from './treasures.json'
 import {
   addToTypedDeck,
+  characterSpellDeck,
   clearTypedDeck,
   expandTypedCards,
   loadTypedDeck,
@@ -71,5 +72,13 @@ describe('cardDeck (Conjuros, Objetos Mágicos y Carpas)', () => {
   it('pagina formato Carpa MJ (tent) a 2 tarjetas por hoja A4', () => {
     const pages = paginateCards(['M1', 'M2', 'M3'], 'tent')
     expect(pages).toEqual([['M1', 'M2'], ['M3']])
+  })
+
+  it('resuelve conjuros de personaje desde IDs del Creador y nombres de la Mesa sin duplicar', () => {
+    const priestDeck = characterSpellDeck(['curar-heridas', 'luz'], spells, { includeTurnUndead: true })
+    expect(priestDeck.map((d) => d.id)).toEqual(['expulsar-no-muertos', 'curar-heridas', 'luz'])
+
+    const mesaDeck = characterSpellDeck(['Curar Heridas', 'Expulsar No Muertos', 'curar heridas', 'Inexistente'], spells)
+    expect(mesaDeck.map((d) => d.id)).toEqual(['curar-heridas', 'expulsar-no-muertos'])
   })
 })

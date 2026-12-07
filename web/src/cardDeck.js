@@ -121,6 +121,38 @@ export function spellSummaryMeta(spell) {
   }
 }
 
+const normSpell = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+
+export function characterSpellDeck(entries, allSpells, { includeTurnUndead = false } = {}) {
+  const byId = new Map()
+  const byName = new Map()
+  for (const sp of allSpells || []) {
+    byId.set(sp.id, sp.id)
+    byName.set(normSpell(sp.nombre), sp.id)
+  }
+
+  const seen = new Set()
+  const out = []
+  const pushId = (id) => {
+    if (!id || seen.has(id)) return
+    seen.add(id)
+    out.push({ id, qty: 1 })
+  }
+
+  if (includeTurnUndead && byId.has('expulsar-no-muertos')) {
+    pushId('expulsar-no-muertos')
+  }
+
+  for (const raw of entries || []) {
+    const key = String(raw || '').trim()
+    if (!key) continue
+    const resolved = byId.get(key) || byName.get(normSpell(key))
+    if (resolved) pushId(resolved)
+  }
+
+  return out
+}
+
 export function typedCardDensity(item, kind, formatId = 'a6') {
   let score = 0
   if (kind === 'spells') {
