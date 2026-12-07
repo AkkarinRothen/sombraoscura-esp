@@ -14,9 +14,9 @@ function cleanDeckEntry(x) {
   if (!x || typeof x.id !== 'string' || !x.id.trim()) return null
   const qty = Math.max(1, Math.min(36, parseInt(x.qty, 10) || 1))
   const entry = { id: x.id.trim(), qty }
-  const note = typeof x.note === 'string' ? x.note.trim().slice(0, 260) : ''
+  const note = typeof x.note === 'string' ? x.note.slice(0, 260) : ''
   const image = typeof x.image === 'string' ? x.image.trim() : ''
-  if (note) entry.note = note
+  if (note.trim()) entry.note = note
   if (image) entry.image = image
   return entry
 }
@@ -115,8 +115,8 @@ export function updateDeckMeta(id, patch) {
   if (idx < 0) return cur
   const merged = { ...cur[idx] }
   if ('note' in (patch || {})) {
-    const n = String(patch.note || '').trim().slice(0, 260)
-    if (n) merged.note = n
+    const n = String(patch.note || '').slice(0, 260)
+    if (n.trim()) merged.note = n
     else delete merged.note
   }
   if ('image' in (patch || {})) {
@@ -322,7 +322,9 @@ export function parseMonsterStats(m) {
 
   const caText = caMatch ? caMatch[1].trim() : String(m?.ca ?? '—')
   const pgNum = parseInt(m?.pg ?? pgMatch?.[1], 10)
-  const pgText = pgMatch ? pgMatch[1].trim() : String(m?.pg ?? '—')
+  const pgText = m?.pg !== undefined && m?.pg !== null && String(m.pg).trim() !== ''
+    ? String(m.pg).trim()
+    : (pgMatch ? pgMatch[1].trim() : '—')
   const atq = atqMatch ? atqMatch[1].trim().replace(/\.$/, '') : ''
   const mv = mvMatch ? mvMatch[1].trim().replace(/\.$/, '') : ''
 

@@ -11,7 +11,9 @@ import {
   paginateCards,
   parseMonsterStats,
   resolveCardImage,
+  saveDeck,
   saveDeckPreset,
+  updateDeckMeta,
 } from './monsterCards'
 
 function mockStorage() {
@@ -147,5 +149,18 @@ describe('monsterCards', () => {
 
     deleteDeckPreset(dup[0].id)
     expect(loadSavedDecks()).toHaveLength(1)
+  })
+
+  it('preserva espacios al escribir notas en updateDeckMeta y usa m.pg en Pantera', () => {
+    saveDeck([{ id: 'goblin', qty: 1 }])
+    const step1 = updateDeckMeta('goblin', { note: 'Guarda ' })
+    expect(step1[0].note).toBe('Guarda ')
+    const step2 = updateDeckMeta('goblin', { note: 'Guarda 12 mo' })
+    expect(step2[0].note).toBe('Guarda 12 mo')
+
+    const pantera = monsters.find((m) => m.nombre === 'Pantera')
+    const st = parseMonsterStats(pantera)
+    expect(st.pgText).toBe('14')
+    expect(st.pgNum).toBe(14)
   })
 })
