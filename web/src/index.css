@@ -6065,14 +6065,14 @@ summary {
 .mc-back-name {
   margin-top: 8px;
   padding: 5px 10px;
-  border-top: 1px solid rgba(214, 158, 46, 0.45);
-  border-bottom: 1px solid rgba(214, 158, 46, 0.45);
+  border-top: 1px solid rgba(217, 56, 56, 0.55);
+  border-bottom: 1px solid rgba(217, 56, 56, 0.55);
   font-family: var(--font-display, Georgia, serif);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 0.98rem;
+  font-weight: 800;
   letter-spacing: 0.03em;
   text-align: center;
-  color: #f3e8d2;
+  color: #e03c3c;
   max-width: 92%;
   line-height: 1.2;
   word-break: break-word;
@@ -6081,18 +6081,21 @@ summary {
 .mc-card-back.fmt-poker .mc-back-name {
   margin-top: 5px;
   padding: 3px 6px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
 .mc-back-copy {
   font-size: 0.78em;
-  opacity: 0.78;
+  opacity: 0.85;
 }
 
 @media print {
   .mc-back-name {
-    color: #111 !important;
-    border-color: #333 !important;
+    color: #b81d1d !important;
+    font-weight: 800 !important;
+    border-color: #b81d1d !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 
