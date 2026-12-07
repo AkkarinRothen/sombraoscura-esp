@@ -1,0 +1,18 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Sombraoscura ESP",
+        "supportEmail": "cristianyacopini@gmail.com",
+        "authorizedRedirectUris": [
+          "https://sombraoscura-esp.firebaseapp.com/__/auth/handler",
+          "https://akkarinrothen.github.io",
+          "http://localhost:5173"
+        ]
+      }
+    }
+  }
+}

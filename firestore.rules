@@ -1,0 +1,205 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Sombraoscura (Shadowdark RPG ESP)
+// ===============================================================
+//
+// All user data is strictly private and scoped under /users/{uid}/...
+// No root /users/{uid} document or public collections are exposed.
+//
+// Collection: /users/{uid}/characters/{charId}
+// Document ID: charId (client-generated ID or Firestore auto-ID)
+// Fields (all required; no extraneous fields allowed):
+//   - id: string (1..128 chars, immutable on update) - character identifier
+//   - nombre: string (0..120 chars) - character name
+//   - clase: string (0..40 chars) - character class
+//   - linaje: string (0..40 chars) - character ancestry/lineage
+//   - nivel: int (0..10) - character level
+//   - payload: string (2..40000 chars) - serialized JSON character sheet data
+//   - updatedAt: int (>= 0) | timestamp - last update timestamp
+//
+// Collection: /users/{uid}/monsters/{monsterId}
+// Document ID: monsterId (client-generated ID or Firestore auto-ID)
+// Fields (all required; no extraneous fields allowed):
+//   - id: string (1..128 chars, immutable on update) - monster identifier
+//   - nombre: string (1..120 chars) - monster name
+//   - ca: int (1..30) - armor class
+//   - pg: int (1..999) - hit points
+//   - al: string ('L' | 'N' | 'C') - alignment
+//   - nv: int (0..30) | string ('*') - monster level
+//   - desc: string (0..2000 chars) - description
+//   - stats: string (0..1000 chars) - formatted stat block
+//   - rasgos: list<string> (0..20 items, each 0..1000 chars) - special traits
+//   - updatedAt: int (>= 0) | timestamp - last update timestamp
+//
+// Collection: /users/{uid}/magicItems/{itemId}
+// Document ID: itemId (client-generated ID or Firestore auto-ID)
+// Fields (all required; no extraneous fields allowed):
+//   - id: string (1..128 chars, immutable on update) - magic item identifier
+//   - nombre: string (1..120 chars) - item name
+//   - desc: string (0..2000 chars) - item description
+//   - rasgos: list<string> (0..20 items, each 0..1000 chars) - item traits
+//   - updatedAt: int (>= 0) | timestamp - last update timestamp
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasExactFields(fields) {
+      return hasOnlyAllowedFields(fields) && hasRequiredFields(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidUpdatedAt(val) {
+      return (val is int && val >= 0) || val is timestamp;
+    }
+
+    function isValidTraitAt(rasgos, idx) {
+      return rasgos.size() <= idx || isValidString(rasgos[idx], 0, 1000);
+    }
+
+    // Validates that rasgos is a list of at most 20 strings (each <= 1000 chars)
+    function isValidTraitsList(rasgos) {
+      return rasgos is list &&
+        rasgos.size() <= 20 &&
+        isValidTraitAt(rasgos, 0) &&
+        isValidTraitAt(rasgos, 1) &&
+        isValidTraitAt(rasgos, 2) &&
+        isValidTraitAt(rasgos, 3) &&
+        isValidTraitAt(rasgos, 4) &&
+        isValidTraitAt(rasgos, 5) &&
+        isValidTraitAt(rasgos, 6) &&
+        isValidTraitAt(rasgos, 7) &&
+        isValidTraitAt(rasgos, 8) &&
+        isValidTraitAt(rasgos, 9) &&
+        isValidTraitAt(rasgos, 10) &&
+        isValidTraitAt(rasgos, 11) &&
+        isValidTraitAt(rasgos, 12) &&
+        isValidTraitAt(rasgos, 13) &&
+        isValidTraitAt(rasgos, 14) &&
+        isValidTraitAt(rasgos, 15) &&
+        isValidTraitAt(rasgos, 16) &&
+        isValidTraitAt(rasgos, 17) &&
+        isValidTraitAt(rasgos, 18) &&
+        isValidTraitAt(rasgos, 19);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidCharacter(data) {
+      return hasExactFields(['id', 'nombre', 'clase', 'linaje', 'nivel', 'payload', 'updatedAt']) &&
+        isValidString(data.id, 1, 128) &&
+        isValidString(data.nombre, 0, 120) &&
+        isValidString(data.clase, 0, 40) &&
+        isValidString(data.linaje, 0, 40) &&
+        isValidIntRange(data.nivel, 0, 10) &&
+        isValidString(data.payload, 2, 40000) &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
+    function isValidMonsterLevel(nv) {
+      return isValidIntRange(nv, 0, 30) || (nv is string && nv == '*');
+    }
+
+    function isValidMonster(data) {
+      return hasExactFields(['id', 'nombre', 'ca', 'pg', 'al', 'nv', 'desc', 'stats', 'rasgos', 'updatedAt']) &&
+        isValidString(data.id, 1, 128) &&
+        isValidString(data.nombre, 1, 120) &&
+        isValidIntRange(data.ca, 1, 30) &&
+        isValidIntRange(data.pg, 1, 999) &&
+        data.al in ['L', 'N', 'C'] &&
+        isValidMonsterLevel(data.nv) &&
+        isValidString(data.desc, 0, 2000) &&
+        isValidString(data.stats, 0, 1000) &&
+        isValidTraitsList(data.rasgos) &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
+    function isValidMagicItem(data) {
+      return hasExactFields(['id', 'nombre', 'desc', 'rasgos', 'updatedAt']) &&
+        isValidString(data.id, 1, 128) &&
+        isValidString(data.nombre, 1, 120) &&
+        isValidString(data.desc, 0, 2000) &&
+        isValidTraitsList(data.rasgos) &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
+    // ===============================================================
+    // User-Private Collections
+    // ===============================================================
+
+    match /users/{uid} {
+      // Root user document is not used; deny all direct access
+      allow read, write: if false;
+
+      match /characters/{charId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidCharacter(request.resource.data);
+        allow update: if isOwner(uid) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidCharacter(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      match /monsters/{monsterId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidMonster(request.resource.data);
+        allow update: if isOwner(uid) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidMonster(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      match /magicItems/{itemId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidMagicItem(request.resource.data);
+        allow update: if isOwner(uid) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidMagicItem(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // ===============================================================
+    // Strict Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

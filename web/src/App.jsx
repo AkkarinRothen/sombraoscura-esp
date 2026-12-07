@@ -5,6 +5,7 @@ import { clases, linajes } from './data'
 import { getAllClases, getClases, useSupplements } from './supplements'
 import { cs1Patrones } from './cs1Data'
 import SupplementToggle from './SupplementToggle'
+import { AccountButton, AuthProvider } from './auth'
 import TorchTimer from './TorchTimer'
 import Lobby from './Lobby'
 import { IconArrowUp, IconBook, IconClose, IconD20, IconPhone, IconQuill, IconSearch, IconSparkles, IconSword } from './Icons'
@@ -175,6 +176,7 @@ function Layout({ children }) {
           >
             <IconSearch size={15} /> <kbd>Ctrl K</kbd>
           </button>
+          <AccountButton compact />
         </nav>
       </header>
 
@@ -202,6 +204,7 @@ function Layout({ children }) {
             </div>
             <div className="comp-sheet-supp">
               <SupplementToggle />
+              <AccountButton />
             </div>
             {puedeInstalar && (
               <button type="button" className="btn sm" style={{ width: '100%', marginTop: 12 }} onClick={instalarApp}>
@@ -507,25 +510,27 @@ function Pager({ items, id, base }) {
 
 export default function App() {
   return (
-    <HashRouter>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Lobby />} />
-          <Route path="/clases" element={<ClasesGallery />} />
-          <Route path="/clases/:id" element={<Clase />} />
-          <Route path="/linajes" element={<Gallery titulo="Linajes" items={linajes} base="linajes" />} />
-          <Route path="/linajes/:id" element={<Linaje />} />
-          <Route path="/conjuros" element={<Conjuros />} />
-          <Route path="/equipo" element={<Equipo />} />
-          <Route path="/reglas" element={<Rules />} />
-          <Route path="/bestiario" element={<Bestiary />} />
-          <Route path="/tesoros" element={<Treasures />} />
-          <Route path="/mj" element={<GMTools />} />
-          <Route path="/creador" element={<Creator />} />
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
-      </Layout>
-    </HashRouter>
+    <AuthProvider>
+      <HashRouter>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Lobby />} />
+            <Route path="/clases" element={<ClasesGallery />} />
+            <Route path="/clases/:id" element={<Clase />} />
+            <Route path="/linajes" element={<Gallery titulo="Linajes" items={linajes} base="linajes" />} />
+            <Route path="/linajes/:id" element={<Linaje />} />
+            <Route path="/conjuros" element={<Conjuros />} />
+            <Route path="/equipo" element={<Equipo />} />
+            <Route path="/reglas" element={<Rules />} />
+            <Route path="/bestiario" element={<Bestiary />} />
+            <Route path="/tesoros" element={<Treasures />} />
+            <Route path="/mj" element={<GMTools />} />
+            <Route path="/creador" element={<Creator />} />
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </Layout>
+      </HashRouter>
+    </AuthProvider>
   )
 }
 

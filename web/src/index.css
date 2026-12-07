@@ -6095,3 +6095,33 @@ summary {
     border-color: #333 !important;
   }
 }
+
+/* ==================== FIREBASE ACCOUNT BUTTON ==================== */
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.8rem;
+}
+
+.account-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.account-name {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.comp-sheet-supp {
+  flex-wrap: wrap;
+  gap: 8px;
+}

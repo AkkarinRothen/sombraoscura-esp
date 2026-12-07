@@ -17,6 +17,8 @@ import {
   upsertMagic,
   upsertMonster,
 } from './homebrew'
+import { useAuth } from './auth'
+import { deleteCloudMagicItem, deleteCloudMonster, saveCloudMagicItem, saveCloudMonster } from './userCloud'
 
 const emptyMonster = () => {
   const s = suggestMonsterByLevel(1)
@@ -26,6 +28,7 @@ const emptyMonster = () => {
 const emptyMagic = () => ({ id: '', nombre: '', desc: '', rasgos: [''] })
 
 export default function HomebrewStudio() {
+  const { user, isConfigured, signInGoogle } = useAuth()
   const [sub, setSub] = useState('monstruos')
   const [hb, setHb] = useState(loadHomebrew)
   const [deck, setDeck] = useState(loadDeck)
@@ -82,18 +85,20 @@ export default function HomebrewStudio() {
     e.preventDefault()
     if (!mForm.nombre.trim()) return
     const saved = upsertMonster(mForm)
+    if (user?.uid) saveCloudMonster(user.uid, saved).catch(() => {})
     setHb(loadHomebrew())
     setMForm(emptyMonster())
-    flash(`✓ Monstruo «${saved.nombre}» guardado en Bestiario y Búsqueda`)
+    flash(user?.uid ? `☁ Monstruo «${saved.nombre}» guardado en tu cuenta privada y Bestiario` : `✓ Monstruo «${saved.nombre}» guardado en Bestiario y Búsqueda`)
   }
 
   const guardarMagico = (e) => {
     e.preventDefault()
     if (!iForm.nombre.trim()) return
     const saved = upsertMagic(iForm)
+    if (user?.uid) saveCloudMagicItem(user.uid, saved).catch(() => {})
     setHb(loadHomebrew())
     setIForm(emptyMagic())
-    flash(`✓ Objeto «${saved.nombre}» guardado en Tesoros, Creador y Búsqueda`)
+    flash(user?.uid ? `☁ Objeto «${saved.nombre}» guardado en tu cuenta privada y Tesoros` : `✓ Objeto «${saved.nombre}» guardado en Tesoros, Creador y Búsqueda`)
   }
 
   const copiar = (txt, label) => {
@@ -130,6 +135,22 @@ export default function HomebrewStudio() {
 
   return (
     <div className="hb-wrap">
+      {isConfigured && (
+        <div className="panel" style={{ padding: '8px 12px', marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+          {user ? (
+            <span className="hint" style={{ color: '#8ee6ae', margin: 0 }}>
+              ☁ <b>Espacio privado sincronizado</b> ({user.email}): tus monstruos y objetos mágicos son visibles solo para vos y se sincronizan en todos tus dispositivos.
+            </span>
+          ) : (
+            <>
+              <span className="hint" style={{ margin: 0 }}>
+                Tus monstruos y objetos mágicos se guardan solo en este navegador. Iniciá sesión para tener tu biblioteca privada en la nube.
+              </span>
+              <button type="button" className="btn ghost sm" onClick={signInGoogle}>☁ Iniciar sesión con Google</button>
+            </>
+          )}
+        </div>
+      )}
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
         <div className="seg">
           <button type="button" className={sub === 'monstruos' ? 'on' : ''} onClick={() => setSub('monstruos')}>
@@ -252,7 +273,7 @@ export default function HomebrewStudio() {
                       </button>
                       <button type="button" className="btn ghost sm" onClick={() => copiar(formatMonsterText(m), m.nombre)} title="Copiar"><IconCopy size={15} /></button>
                       <button type="button" className="btn ghost sm" onClick={() => { setMForm({ ...m, nv: String(m.nv), ca: String(m.ca), pg: String(m.pg), rasgos: m.rasgos?.length ? [...m.rasgos] : [''] }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} title="Editar"><IconEdit size={15} /></button>
-                      <button type="button" className="btn ghost sm" onClick={() => { if (confirm(`¿Borrar «${m.nombre}»?`)) { deleteMonster(m.id); setHb(loadHomebrew()) } }} title="Borrar"><IconTrash size={15} /></button>
+                      <button type="button" className="btn ghost sm" onClick={() => { if (confirm(`¿Borrar «${m.nombre}»?`)) { deleteMonster(m.id); if (user?.uid) deleteCloudMonster(user.uid, m.id).catch(() => {}); setHb(loadHomebrew()) } }} title="Borrar"><IconTrash size={15} /></button>
                     </div>
                   </div>
                   {m.desc && <p className="mon-desc">{m.desc}</p>}
@@ -353,7 +374,7 @@ export default function HomebrewStudio() {
                       </button>
                       <button type="button" className="btn ghost sm" onClick={() => copiar(formatMagicText(m), m.nombre)} title="Copiar"><IconCopy size={15} /></button>
                       <button type="button" className="btn ghost sm" onClick={() => { setIForm({ ...m, rasgos: m.rasgos?.length ? [...m.rasgos] : [''] }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} title="Editar"><IconEdit size={15} /></button>
-                      <button type="button" className="btn ghost sm" onClick={() => { if (confirm(`¿Borrar «${m.nombre}»?`)) { deleteMagic(m.id); setHb(loadHomebrew()) } }} title="Borrar"><IconTrash size={15} /></button>
+                      <button type="button" className="btn ghost sm" onClick={() => { if (confirm(`¿Borrar «${m.nombre}»?`)) { deleteMagic(m.id); if (user?.uid) deleteCloudMagicItem(user.uid, m.id).catch(() => {}); setHb(loadHomebrew()) } }} title="Borrar"><IconTrash size={15} /></button>
                     </div>
                   </div>
                   {m.desc && <p className="mon-desc">{m.desc}</p>}

@@ -11,6 +11,8 @@ import { LOBBY_CONFIG } from './lobbyConfig'
 import { MESA_PRESET_KEY } from './lobbyAdmin'
 import { fmtMod, getHapticPref, rollAttack, rollD20, rollSpell, setHapticPref, splitDamageOptions, vibrate } from './dice'
 import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic } from './homebrew'
+import { useAuth } from './auth'
+import { deleteCloudCharacter, onRosterChange, saveCloudCharacter } from './userCloud'
 import { IconBellOff, IconBook, IconClover, IconD20, IconDownload, IconFolder, IconLink, IconPrint, IconSave, IconSkull, IconSparkles, IconSword, IconUndo, IconUpload, IconVibrate } from './Icons'
 import { characterSpellDeck } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
@@ -540,8 +542,10 @@ export function derivados(pj) {
 
 export default function Creator() {
   const { supps } = useSupplements()
+  const { user, isConfigured, signInGoogle } = useAuth()
   const [pj, setPj] = useState(cargar)
   const [lista, setLista] = useState(cargarLista)
+  useEffect(() => onRosterChange(() => setLista(cargarLista())), [])
   const [verLista, setVerLista] = useState(false)
   const [verMas, setVerMas] = useState(false)
   const [mesaPreset, setMesaPreset] = useState(() => {
@@ -681,13 +685,19 @@ export default function Creator() {
     setPj(copia)
     setLista(next)
     localStorage.setItem(ROSTER_KEY, JSON.stringify(next))
-    flash(`✓ "${copia.nombre || 'Sin nombre'}" guardado en tu lista`)
+    if (user?.uid) {
+      saveCloudCharacter(user.uid, copia).catch(() => {})
+      flash(`☁ "${copia.nombre || 'Sin nombre'}" guardado en tu cuenta privada`)
+    } else {
+      flash(`✓ "${copia.nombre || 'Sin nombre'}" guardado en tu lista local`)
+    }
   }
 
   const borrarDeLista = (id) => {
     const next = lista.filter((x) => x.uid !== id)
     setLista(next)
     localStorage.setItem(ROSTER_KEY, JSON.stringify(next))
+    if (user?.uid) deleteCloudCharacter(user.uid, id).catch(() => {})
   }
 
   const exportarJson = () => {
@@ -791,6 +801,18 @@ export default function Creator() {
         )}
         {verLista && (
           <div className="panel roster-panel">
+            {isConfigured && (
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+                {user ? (
+                  <span className="hint" style={{ color: '#8ee6ae' }}>☁ Tus personajes están guardados de forma privada en tu cuenta ({user.email}).</span>
+                ) : (
+                  <>
+                    <span className="hint">Tus personajes se guardan solo en este navegador. Iniciá sesión para sincronizarlos en la nube de forma privada:</span>
+                    <button type="button" className="btn ghost sm" onClick={signInGoogle}>☁ Iniciar sesión con Google</button>
+                  </>
+                )}
+              </div>
+            )}
             {lista.length === 0 ? (
               <p className="hint" style={{ margin: 0 }}>Todavía no guardaste personajes. Tocá <b>💾 Guardar PJ</b> para conservar el actual y poder crear otros sin perderlo.</p>
             ) : (
