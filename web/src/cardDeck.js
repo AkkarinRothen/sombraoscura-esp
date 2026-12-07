@@ -111,7 +111,8 @@ export function expandTypedCards(deck, catalog) {
 
 export function spellSummaryMeta(spell) {
   const circs = spell?.circulos && typeof spell.circulos === 'object' ? Object.entries(spell.circulos) : []
-  const badges = circs.map(([c, n]) => `${c === 'mago' ? 'Mago' : 'Sac.'} ${n}º`)
+  const labelFor = (c) => (c === 'mago' ? 'Mago' : c === 'bruja' ? 'Bruja' : 'Sac.')
+  const badges = circs.map(([c, n]) => `${labelFor(c)} ${n}º`)
   const niveles = circs.map(([, n]) => parseInt(n, 10)).filter((n) => !Number.isNaN(n))
   const minCircle = niveles.length ? Math.min(...niveles) : 1
   return {

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { clases, linajes, trasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas, armadurasPermitidas, fmtPrecio, fmtOro, tituloDe } from './data'
-import spells from './spells.json'
+import { clases as coreClases, linajes, trasfondos as coreTrasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida as coreDadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas as coreArmasPermitidas, armadurasPermitidas as coreArmadurasPermitidas, fmtPrecio, fmtOro, tituloDe as coreTituloDe } from './data'
 import treasures from './treasures.json'
+import { cs1ArmadurasPermitidas, cs1ArmasPermitidas, cs1DadoVida, cs1Familiares, cs1MagicItems, cs1Patrones, cs1TitulosNivel, cs1Trasfondos } from './cs1Data'
+import { getAllClases, getClases, getSpells, useSupplements } from './supplements'
+import SupplementToggle from './SupplementToggle'
 import PrintSheet from './PrintSheet'
 import { LOBBY_CONFIG } from './lobbyConfig'
 import { fmtMod, getHapticPref, rollAttack, rollD20, rollSpell, setHapticPref, splitDamageOptions, vibrate } from './dice'
@@ -12,7 +14,32 @@ import { IconBellOff, IconBook, IconClover, IconD20, IconDownload, IconFolder, I
 import { characterSpellDeck } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
 
-const todosMagicos = () => [...loadHomebrew().magic, ...treasures.magic]
+const clases = getAllClases()
+const spells = getSpells({ cs1: true })
+const dadoVida = { ...coreDadoVida, ...cs1DadoVida }
+const armasPermitidas = { ...coreArmasPermitidas, ...cs1ArmasPermitidas }
+const armadurasPermitidas = { ...coreArmadurasPermitidas, ...cs1ArmadurasPermitidas }
+const cs1TrasfondosObj = cs1Trasfondos.map(([nombre, detalle]) => ({ nombre, detalle, source: 'cs1' }))
+const trasfondos = [...coreTrasfondos, ...cs1TrasfondosObj]
+const todosMagicos = () => [...loadHomebrew().magic, ...treasures.magic, ...cs1MagicItems]
+
+const spellListKey = (claseId) => (claseId === 'caballero-san-ydris' ? 'bruja' : claseId)
+
+function tituloDe(claseId, al, nivel) {
+  if (cs1TitulosNivel[claseId]) {
+    const col = al === 'Legal' ? 0 : al === 'Neutral' ? 1 : 2
+    const idx = Math.min(4, Math.max(0, Math.floor((nivel - 1) / 2)))
+    return cs1TitulosNivel[claseId][idx]?.[col] || ''
+  }
+  return coreTituloDe(claseId, al, nivel)
+}
+
+function idiomasFijosDe(pj) {
+  const base = [...(idiomasBase[pj.linaje] || [])]
+  if (pj.clase === 'caballero-san-ydris') base.push('Infernal')
+  if (pj.clase === 'bruja') base.push('Infernal', 'Primordial', 'Silvano')
+  return [...new Set(base)]
+}
 
 const STATS = [['fue', 'Fuerza'], ['des', 'Destreza'], ['con', 'Constitución'], ['int', 'Inteligencia'], ['sab', 'Sabiduría'], ['car', 'Carisma']]
 const KEY = 'sombraoscura_pj_v1'
@@ -22,12 +49,19 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)]
 const sgn = (n) => (n >= 0 ? `+${n}` : `${n}`)
 const rollStat = () => d(6) + d(6) + d(6)
 
-function recomendarSegunStats(stats) {
+function recomendarSegunStats(stats, includeCs1 = false) {
   const puntClase = [
     { id: 'guerrero', score: Math.max(stats.fue, stats.des) + (stats.con - 10) * 0.25, razon: stats.fue >= stats.des ? `FUE ${stats.fue}` : `DES ${stats.des}` },
     { id: 'ladron', score: stats.des + (stats.car - 10) * 0.15, razon: `DES ${stats.des}` },
     { id: 'mago', score: stats.int + 0.1, razon: `INT ${stats.int}` },
     { id: 'sacerdote', score: stats.sab + (stats.fue - 10) * 0.1, razon: `SAB ${stats.sab}` },
+    ...(includeCs1
+      ? [
+          { id: 'caballero-san-ydris', score: stats.fue + (stats.car - 10) * 0.25, razon: `FUE ${stats.fue} · CAR ${stats.car}` },
+          { id: 'brujo', score: Math.max(stats.fue, stats.des, stats.car) + (stats.con - 10) * 0.15, razon: `CAR ${stats.car}` },
+          { id: 'bruja', score: stats.car + 0.15, razon: `CAR ${stats.car}` },
+        ]
+      : []),
   ].sort((a, b) => b.score - a.score)
 
   const mejorClase = puntClase[0].id
@@ -51,10 +85,10 @@ function recomendarSegunStats(stats) {
   }
 }
 
-function completarSegunStats(pjActual, nivel = 1) {
+function completarSegunStats(pjActual, nivel = 1, includeCs1 = false) {
   const stats = { ...pjActual.stats }
   const m = Object.fromEntries(STATS.map(([k]) => [k, mod(stats[k])]))
-  const rec = recomendarSegunStats(stats)
+  const rec = recomendarSegunStats(stats, includeCs1)
   const clase = rec.mejorClase
   const linaje = pick(rec.topLinajes)
   const cl = clases.find((c) => c.id === clase)
@@ -63,7 +97,8 @@ function completarSegunStats(pjActual, nivel = 1) {
   const deidadOk = pjActual.deidad && deiPool.some((x) => x.nombre === pjActual.deidad)
   const deidad = deidadOk ? pjActual.deidad : (clase === 'sacerdote' || Math.random() < 0.6 ? pick(deiPool).nombre : '')
   const nombre = pjActual.nombre || pick(nombres[linaje])
-  const trasfondo = pjActual.trasfondo || pick(trasfondos).nombre
+  const trasPool = includeCs1 ? trasfondos : coreTrasfondos
+  const trasfondo = pjActual.trasfondo || pick(trasPool).nombre
 
   // PG exactos (CON solo en Nv. 1)
   const dv = dadoVida[clase]
@@ -90,7 +125,7 @@ function completarSegunStats(pjActual, nivel = 1) {
   }
 
   // Idiomas sin repetidos
-  const ya = new Set(idiomasBase[linaje] || [])
+  const ya = new Set(idiomasFijosDe({ linaje, clase }))
   const idiomas = slotsIdioma({ linaje, clase }).map((s) => {
     const pool = s.op.filter((o) => !ya.has(o))
     const elegido = pool.length ? pick(pool) : ''
@@ -102,8 +137,9 @@ function completarSegunStats(pjActual, nivel = 1) {
   let armaId = 'daga'
   if (clase === 'guerrero') armaId = stats.des > stats.fue ? pick(['arcolargo', 'cortaesp']) : pick(['larga', 'hacha', 'martillo'])
   else if (clase === 'ladron') armaId = pick(['daga', 'arcocorto', 'cortaesp'])
-  else if (clase === 'mago') armaId = stats.des > stats.fue ? 'daga' : 'baston'
-  else if (clase === 'sacerdote') armaId = stats.fue >= 12 ? pick(['maza', 'larga', 'martillo']) : 'maza'
+  else if (clase === 'mago' || clase === 'bruja') armaId = stats.des > stats.fue ? 'daga' : 'baston'
+  else if (clase === 'sacerdote' || clase === 'brujo') armaId = stats.fue >= 12 ? pick(['maza', 'larga']) : 'maza'
+  else if (clase === 'caballero-san-ydris') armaId = pick(['larga', 'bastarda', 'maza'])
 
   const pAm = armadurasPermitidas[clase]
   const puedeCuero = !pAm || pAm.includes('gambeson')
@@ -115,20 +151,31 @@ function completarSegunStats(pjActual, nivel = 1) {
 
   // Conjuros
   let conjuros = []
+  const spKey = spellListKey(clase)
   if (cl.conjuros) {
     const conocidos = cl.conjuros.filas[nivel - 1].slice(1).map((x) => (x === '-' ? 0 : x))
-    const deClase = spells.filter((s) => s.circulos[clase] && !(clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
+    const deClase = spells.filter((s) => s.circulos[spKey] && !(clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
     for (let c = 1; c <= 5; c++) {
       if (!conocidos[c - 1]) continue
-      const pool = deClase.filter((s) => s.circulos[clase] === c).sort(() => Math.random() - 0.5)
+      const pool = deClase.filter((s) => s.circulos[spKey] === c).sort(() => Math.random() - 0.5)
       conjuros = conjuros.concat(pool.slice(0, conocidos[c - 1]).map((s) => s.id))
     }
   }
 
+  const patronObj = clase === 'brujo' ? pick(cs1Patrones) : null
+  const patron = patronObj ? patronObj.id : ''
+  const bendiciones = patronObj ? (() => {
+    const r = d(6) + d(6)
+    const fila = patronObj.bendiciones.find(([rg]) => { const [a, b] = rg.split('-').map(Number); return r >= a && r <= (b ?? a) })
+    return [{ tirada: r, texto: fila[1] }]
+  })() : []
+  const familiar = clase === 'bruja' ? pick(cs1Familiares).id : ''
+
   const maestrias = clase === 'guerrero' ? [armaId] : []
   const audacia = clase === 'guerrero' ? (stats.fue >= stats.des ? 'Fuerza' : 'Destreza') : ''
-  const agudeza = linaje === 'elfo' ? (cl.conjuros ? 'conjuros' : 'distancia') : ''
-  const ultimoPaso = cl.conjuros ? 7 : 6
+  const tieneConjAhora = cl.conjuros && cl.conjuros.filas[nivel - 1].slice(1).some((x) => x !== '-')
+  const agudeza = linaje === 'elfo' ? (tieneConjAhora ? 'conjuros' : 'distancia') : ''
+  const ultimoPaso = tieneConjAhora ? 7 : 6
 
   return {
     ...nuevo(),
@@ -139,6 +186,7 @@ function completarSegunStats(pjActual, nivel = 1) {
     stats,
     tirados: true,
     linaje, clase, nombre, trasfondo, alineamiento, deidad,
+    patron, bendiciones, familiar,
     nivel, pg, pgHist, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${pg}`,
     talentos, maestria: maestrias[0] || '', maestrias, audacia, agudeza,
     idiomas, oro0: 500, items, conjuros,
@@ -234,7 +282,7 @@ function generarNivel0() {
   }
 }
 
-function generarAzar(nivel = 1) {
+function generarAzar(nivel = 1, includeCs1 = false) {
   if (nivel === 0) return generarNivel0()
   // 3d6 en orden (re-tira automáticamente si ningún valor supera 14, como el manual)
   let stats
@@ -244,13 +292,14 @@ function generarAzar(nivel = 1) {
   // Tabla d12 de linaje del manual (1-4 Humano, 5-6 Elfo, 7-8 Enano, 9-10 Mediano, 11 Semiorco, 12 Goblin)
   const rLin = d(12)
   const linaje = rLin <= 4 ? 'humano' : rLin <= 6 ? 'elfo' : rLin <= 8 ? 'enano' : rLin <= 10 ? 'mediano' : rLin === 11 ? 'semiorco' : 'goblin'
-  const clase = pick(['guerrero', 'ladron', 'mago', 'sacerdote'])
+  const clasePool = includeCs1 ? clases.map((c) => c.id) : coreClases.map((c) => c.id)
+  const clase = pick(clasePool)
   const cl = clases.find((c) => c.id === clase)
   const alineamiento = pick(alineamientos).nombre
   const deiPool = clase === 'sacerdote' ? deidades.filter((x) => x.al === alineamiento) : deidades
   const deidad = clase === 'sacerdote' || Math.random() < 0.6 ? pick(deiPool).nombre : ''
   const nombre = pick(nombres[linaje])
-  const trasfondo = pick(trasfondos).nombre
+  const trasfondo = pick(includeCs1 ? trasfondos : coreTrasfondos).nombre
 
   // PG por nivel: CON solo en Nv. 1; Nv. 2+ solo dado de clase (enano: ventaja + 2 inicial)
   const dv = dadoVida[clase]
@@ -277,7 +326,7 @@ function generarAzar(nivel = 1) {
   }
 
   // Idiomas adicionales sin repetidos
-  const ya = new Set(idiomasBase[linaje] || [])
+  const ya = new Set(idiomasFijosDe({ linaje, clase }))
   const idiomas = slotsIdioma({ linaje, clase }).map((s) => {
     const pool = s.op.filter((o) => !ya.has(o))
     const elegido = pool.length ? pick(pool) : ''
@@ -295,30 +344,42 @@ function generarAzar(nivel = 1) {
     ...(puedeCuero ? [{ k: 'armadura', id: 'gambeson', cant: 1, eq: true, gratis: true }] : []),
   ]
 
-  // Conjuros al azar para mago / sacerdote
+  // Conjuros al azar para mago / sacerdote / bruja / caballero (nv. 3+)
   let conjuros = []
+  const spKey = spellListKey(clase)
   if (cl.conjuros) {
     const conocidos = cl.conjuros.filas[nivel - 1].slice(1).map((x) => (x === '-' ? 0 : x))
-    const deClase = spells.filter((s) => s.circulos[clase] && !(clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
+    const deClase = spells.filter((s) => s.circulos[spKey] && !(clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
     for (let c = 1; c <= 5; c++) {
       if (!conocidos[c - 1]) continue
-      const pool = deClase.filter((s) => s.circulos[clase] === c).sort(() => Math.random() - 0.5)
+      const pool = deClase.filter((s) => s.circulos[spKey] === c).sort(() => Math.random() - 0.5)
       conjuros = conjuros.concat(pool.slice(0, conocidos[c - 1]).map((s) => s.id))
     }
   }
 
+  const patronObj = clase === 'brujo' ? pick(cs1Patrones) : null
+  const patron = patronObj ? patronObj.id : ''
+  const bendiciones = patronObj ? (() => {
+    const r = d(6) + d(6)
+    const fila = patronObj.bendiciones.find(([rg]) => { const [a, b] = rg.split('-').map(Number); return r >= a && r <= (b ?? a) })
+    return [{ tirada: r, texto: fila[1] }]
+  })() : []
+  const familiar = clase === 'bruja' ? pick(cs1Familiares).id : ''
+
   const maestria = clase === 'guerrero' ? items.find((it) => it.k === 'arma')?.id || '' : ''
   const maestrias = maestria ? [maestria] : []
   const audacia = clase === 'guerrero' ? (m.fue >= m.des ? 'Fuerza' : 'Destreza') : ''
-  const agudeza = linaje === 'elfo' ? (cl.conjuros ? 'conjuros' : 'distancia') : ''
+  const tieneConjAhora = cl.conjuros && cl.conjuros.filas[nivel - 1].slice(1).some((x) => x !== '-')
+  const agudeza = linaje === 'elfo' ? (tieneConjAhora ? 'conjuros' : 'distancia') : ''
 
-  const ultimoPaso = cl.conjuros ? 7 : 6
+  const ultimoPaso = tieneConjAhora ? 7 : 6
   return {
     ...nuevo(),
     paso: ultimoPaso,
     modo: 'dados',
     stats, tirados: true,
     linaje, clase, nombre, trasfondo, alineamiento, deidad,
+    patron, bendiciones, familiar,
     nivel, pg, pgHist, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${pg}`,
     talentos, maestria, maestrias, audacia, agudeza, idiomas, oro0: 500, items, conjuros,
   }
@@ -329,6 +390,7 @@ const nuevo = () => ({
   paso: 0, modo: 'dados', nombre: '', imagen: '',
   stats: { fue: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, tirados: false,
   linaje: '', clase: '', trasfondo: '', alineamiento: '', deidad: '',
+  patron: '', bendiciones: [], familiar: '', familiarNombre: '',
   idiomas: [], talentos: [], maestria: '', maestrias: [], audacia: '', agudeza: '', bonos: { atq: 0, ca: 0, conj: 0 },
   pg: 0, pgHist: [], pgLog: '', notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
 })
@@ -387,6 +449,7 @@ function slotsIdioma(pj) {
       { et: 'Idioma raro (mago) 1', op: idiomasRaros }, { et: 'Idioma raro (mago) 2', op: idiomasRaros })
   }
   if (pj.clase === 'sacerdote') s.push({ et: 'Idioma (sacerdote)', op: ['Celestial', 'Infernal', 'Primordial'] })
+  if (pj.clase === 'brujo') s.push({ et: 'Idioma (brujo)', op: ['Celestial', 'Infernal', 'Dracónido', 'Primordial', 'Silvano'] })
   return s
 }
 
@@ -417,7 +480,19 @@ export function derivados(pj) {
   const esNv0 = nivel === 0 || !pj.clase
   const nTal = esNv0 ? 0 : Math.ceil(nivel / 2) + (pj.linaje === 'humano' ? 1 : 0)
   const conocidos = !esNv0 && cl?.conjuros ? cl.conjuros.filas[nivel - 1].slice(1).map((x) => (x === '-' ? 0 : x)) : [0, 0, 0, 0, 0]
-  const atributoConj = esNv0 ? null : pj.clase === 'mago' ? 'int' : pj.clase === 'sacerdote' ? 'sab' : null
+  const tieneConjuros = conocidos.some((n) => n > 0)
+  const atributoConj = esNv0
+    ? null
+    : pj.clase === 'mago'
+      ? 'int'
+      : pj.clase === 'sacerdote'
+        ? 'sab'
+        : pj.clase === 'bruja' || (pj.clase === 'caballero-san-ydris' && tieneConjuros)
+          ? 'car'
+          : null
+  const posesionBonus = pj.clase === 'caballero-san-ydris' && !esNv0 ? 1 + Math.floor(nivel / 2) : 0
+  const patronObj = pj.clase === 'brujo' ? cs1Patrones.find((p) => p.id === pj.patron) || null : null
+  const familiarObj = pj.clase === 'bruja' ? cs1Familiares.find((f) => f.id === pj.familiar) || null : null
   const items = pj.items || []
   const arm = items.map((it) => ({ it, a: armaduras.find((x) => x.id === it.id) })).filter((x) => x.it.k === 'armadura' && x.it.eq && x.a)
   const cuerpo = arm.find((x) => !x.a.escudo)?.a
@@ -450,7 +525,7 @@ export function derivados(pj) {
   const extraFurtivo = (pj.talentos || []).filter((t) => /ataque furtivo.*\+1 dado/i.test(t.texto || '')).length
   const dadosFurtivo = pj.clase === 'ladron' && !esNv0 ? 1 + Math.floor(nivel / 2) + extraFurtivo : 0
   return {
-    m, cl, nTal, nivel, esNv0, conocidos, atributoConj, usados, espMonedas, gastado, ca, bonos, maestrias, maesBonus, maesArma, agudezaEf, dadosFurtivo, penalArmadura, avisoEscudo2M,
+    m, cl, nTal, nivel, esNv0, conocidos, atributoConj, posesionBonus, patronObj, familiarObj, usados, espMonedas, gastado, ca, bonos, maestrias, maesBonus, maesArma, agudezaEf, dadosFurtivo, penalArmadura, avisoEscudo2M,
     espacios: Math.max(10, pj.stats.fue) + (pj.clase === 'guerrero' ? Math.max(0, m.con) : 0),
     titulo: esNv0 ? 'Campesino' : (pj.clase && pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nivel) : ''),
     lin: linajes.find((l) => l.id === pj.linaje),
@@ -458,6 +533,7 @@ export function derivados(pj) {
 }
 
 export default function Creator() {
+  const { supps } = useSupplements()
   const [pj, setPj] = useState(cargar)
   const [lista, setLista] = useState(cargarLista)
   const [verLista, setVerLista] = useState(false)
@@ -493,10 +569,11 @@ export default function Creator() {
     const nT = Math.ceil(n / 2) + (pj.linaje === 'humano' ? 1 : 0)
     let conj = pj.conjuros || []
     if (D.cl?.conjuros) {
+      const spKey = spellListKey(pj.clase)
       const caps = D.cl.conjuros.filas[n - 1].slice(1).map((x) => (x === '-' ? 0 : x))
       const count = [0, 0, 0, 0, 0]
       conj = conj.filter((id) => {
-        const c = spells.find((s) => s.id === id)?.circulos[pj.clase]
+        const c = spells.find((s) => s.id === id)?.circulos[spKey]
         if (!c || count[c - 1] >= caps[c - 1]) return false
         count[c - 1]++
         return true
@@ -622,7 +699,7 @@ export default function Creator() {
   const tieneMax = Math.max(...Object.values(pj.stats)) > 14
   const puede = [
     pj.modo === 'manual' || pj.tirados, !!pj.linaje, !!pj.clase || D.nivel === 0,
-    !!(pj.trasfondo && pj.alineamiento && (pj.clase !== 'sacerdote' || pj.deidad)),
+    !!(pj.trasfondo && pj.alineamiento && (pj.clase !== 'sacerdote' || pj.deidad) && (pj.clase !== 'brujo' || pj.patron)),
     true, true, true, true,
   ]
 
@@ -630,7 +707,10 @@ export default function Creator() {
     <div className="creator" onClickCapture={(e) => { const b = e.target.closest?.('button'); if (b && b.textContent.includes('🎲')) { b.classList.remove('rolling'); void b.offsetWidth; b.classList.add('rolling') } }}>
       <div className="noprint">
         <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
-          <h1 className="ctitle" style={{ margin: 0 }}>Creador de personaje</h1>
+          <div className="row" style={{ gap: 10 }}>
+            <h1 className="ctitle" style={{ margin: 0 }}>Creador de personaje</h1>
+            <SupplementToggle compact />
+          </div>
           <div className="row">
             <select
               aria-label="Nivel para generación aleatoria"
@@ -640,7 +720,7 @@ export default function Creator() {
             >
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>Nv. {n}</option>)}
             </select>
-            <button className="btn" onClick={() => setPj(generarAzar(genNivel))}><IconSparkles size={15} /> Generar PJ al azar</button>
+            <button className="btn" onClick={() => setPj(generarAzar(genNivel, !!supps.cs1))}><IconSparkles size={15} /> Generar PJ al azar</button>
             <button className="btn ghost" onClick={() => setPj(generarNivel0())} title="Crear campesino de Nivel 0 para un Embudo (Gauntlet)"><IconSkull size={15} /> Nivel 0</button>
           </div>
         </div>
@@ -708,15 +788,15 @@ export default function Creator() {
           tieneMax={tieneMax}
           completar={() => {
             const niv = Math.max(1, genNivel || D.nivel || 1)
-            const built = completarSegunStats(pj, niv)
+            const built = completarSegunStats(pj, niv, !!supps.cs1)
             setPj(built)
             flash(`✨ Personaje armado según tus características: ${linajes.find((l) => l.id === built.linaje)?.nombre} ${clases.find((c) => c.id === built.clase)?.nombre} (Nv. ${niv})`)
           }}
         />
       )}
-      {actual === 'Linaje' && <Linaje pj={pj} set={set} rec={recomendarSegunStats(pj.stats)} />}
-      {actual === 'Clase' && <Clase pj={pj} set={set} rec={recomendarSegunStats(pj.stats)} />}
-      {actual === 'Identidad' && <Identidad pj={pj} set={set} />}
+      {actual === 'Linaje' && <Linaje pj={pj} set={set} rec={recomendarSegunStats(pj.stats, !!supps.cs1)} />}
+      {actual === 'Clase' && <Clase pj={pj} set={set} rec={recomendarSegunStats(pj.stats, !!supps.cs1)} supps={supps} />}
+      {actual === 'Identidad' && <Identidad pj={pj} set={set} supps={supps} />}
       {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} />}
       {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} />}
       {actual === 'Conjuros' && <Conjuros pj={pj} set={set} D={D} />}
@@ -826,13 +906,14 @@ function Linaje({ pj, set, rec }) {
   )
 }
 
-function Clase({ pj, set, rec }) {
+function Clase({ pj, set, rec, supps }) {
+  const clasesDisp = getClases(supps)
   const elegir = (id) => {
     if (id === pj.clase) return
     const pAr = armasPermitidas[id], pAm = armadurasPermitidas[id]
     const items = (pj.items || []).filter((it) => {
       if (it.k === 'arma') return !pAr || pAr.includes(it.id)
-      if (it.k === 'armadura') return !pAm || pAm.includes(it.id) || (it.id === 'escudo' && id !== 'ladron' && id !== 'mago')
+      if (it.k === 'armadura') return !pAm || pAm.includes(it.id)
       return true
     })
     set({
@@ -840,6 +921,10 @@ function Clase({ pj, set, rec }) {
       nivel: pj.nivel === 0 ? 1 : pj.nivel,
       idiomas: [],
       talentos: [],
+      patron: '',
+      bendiciones: [],
+      familiar: '',
+      familiarNombre: '',
       maestria: '',
       maestrias: [],
       audacia: '',
@@ -856,8 +941,9 @@ function Clase({ pj, set, rec }) {
     <section className="panel">
       <h2>Elige tu clase</h2>
       <div className="grid mini">
-        {clases.map((c) => (
+        {clasesDisp.map((c) => (
           <button key={c.id} className={`card pick ${pj.clase === c.id ? 'sel' : ''}`} onClick={() => elegir(c.id)}>
+            {c.source === 'cs1' && <span className="card-badge tag cs1">CS1</span>}
             {rec?.clasesRec?.has(c.id) && <span className="rec-badge">★ Recomendado ({rec.razonClase[c.id]})</span>}
             <img src={c.imagen} alt={c.nombre} />
             <div className="cap"><h3>{c.nombre}</h3><p>{c.stats.map(([k, v]) => `${k}: ${v}`).join(' · ')}</p></div>
@@ -868,9 +954,13 @@ function Clase({ pj, set, rec }) {
   )
 }
 
-function Identidad({ pj, set }) {
+function Identidad({ pj, set, supps }) {
   const sac = pj.clase === 'sacerdote'
+  const brujo = pj.clase === 'brujo'
+  const bruja = pj.clase === 'bruja'
   const deiOpc = sac ? deidades.filter((x) => x.al === pj.alineamiento || !pj.alineamiento) : deidades
+  const trasPool = supps?.cs1 ? trasfondos : coreTrasfondos
+  const patronSel = cs1Patrones.find((p) => p.id === pj.patron)
   return (
     <section className="panel">
       <h2>Identidad</h2>
@@ -901,13 +991,24 @@ function Identidad({ pj, set }) {
           {pj.imagen && <button type="button" className="btn ghost sm" onClick={() => set({ imagen: '' })}>✕ Arte de clase</button>}
         </div>
       </div>
-      <label className="f">Trasfondo (d20)
+      <label className="f">Trasfondo (d20{supps?.cs1 ? ' · Core + CS1' : ''})
         <span className="row">
           <select value={pj.trasfondo} onChange={(e) => set({ trasfondo: e.target.value })}>
             <option value="">— elige —</option>
-            {trasfondos.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)}
+            {supps?.cs1 ? (
+              <>
+                <optgroup label="Manual básico (d20)">
+                  {coreTrasfondos.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)}
+                </optgroup>
+                <optgroup label="Antecedentes Diabólicos · CS1 (d20)">
+                  {cs1TrasfondosObj.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)}
+                </optgroup>
+              </>
+            ) : (
+              coreTrasfondos.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)
+            )}
           </select>
-          <button className="btn ghost" onClick={() => set({ trasfondo: pick(trasfondos).nombre })}>🎲</button>
+          <button className="btn ghost" onClick={() => set({ trasfondo: pick(trasPool).nombre })}>🎲</button>
         </span>
         {pj.trasfondo && <small>{trasfondos.find((t) => t.nombre === pj.trasfondo)?.detalle}</small>}
       </label>
@@ -919,6 +1020,36 @@ function Identidad({ pj, set }) {
         </div>
         {pj.alineamiento && <small>{alineamientos.find((a) => a.nombre === pj.alineamiento).detalle}</small>}
       </div>
+      {brujo && (
+        <label className="f">Patrón del Brujo (obligatorio · CS1)
+          <span className="row">
+            <select value={pj.patron || ''} onChange={(e) => set({ patron: e.target.value, bendiciones: [] })}>
+              <option value="">— elige tu patrón —</option>
+              {cs1Patrones.map((p) => <option key={p.id} value={p.id}>{p.nombre} — {p.epiteto}</option>)}
+            </select>
+            <button type="button" className="btn ghost" onClick={() => set({ patron: pick(cs1Patrones).id, bendiciones: [] })}>🎲</button>
+          </span>
+          {patronSel && <small>{patronSel.desc}</small>}
+        </label>
+      )}
+      {bruja && (
+        <div className="f">Familiar de la Bruja (CS1)
+          <div className="row" style={{ marginTop: 4 }}>
+            <div className="seg">
+              {cs1Familiares.map((f) => (
+                <button key={f.id} type="button" className={pj.familiar === f.id ? 'on' : ''} onClick={() => set({ familiar: f.id })}>{f.nombre}</button>
+              ))}
+            </div>
+            <input
+              value={pj.familiarNombre || ''}
+              onChange={(e) => set({ familiarNombre: e.target.value })}
+              placeholder="Nombre del familiar (opcional)"
+              style={{ flex: 1, minWidth: 160 }}
+            />
+          </div>
+          {pj.familiar && <small>{cs1Familiares.find((f) => f.id === pj.familiar)?.desc} Habla Común y puede actuar como origen de tus conjuros.</small>}
+        </div>
+      )}
       <label className="f">Deidad {sac ? '(obligatoria; debe coincidir con tu alineamiento)' : '(opcional)'}
         <select value={pj.deidad} onChange={(e) => set({ deidad: e.target.value })}>
           <option value="">{sac ? '— elige —' : 'Ninguna'}</option>
@@ -970,10 +1101,11 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
     const nT = Math.ceil(n / 2) + (pj.linaje === 'humano' ? 1 : 0)
     let conj = pj.conjuros || []
     if (D.cl?.conjuros) {
+      const spKey = spellListKey(pj.clase)
       const caps = D.cl.conjuros.filas[n - 1].slice(1).map((x) => (x === '-' ? 0 : x))
       const count = [0, 0, 0, 0, 0]
       conj = conj.filter((id) => {
-        const c = spells.find((s) => s.id === id)?.circulos[pj.clase]
+        const c = spells.find((s) => s.id === id)?.circulos[spKey]
         if (!c || count[c - 1] >= caps[c - 1]) return false
         count[c - 1]++
         return true
@@ -1020,11 +1152,28 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
       </p>
 
       <h3>Talentos ({pj.talentos.length}/{D.nTal})</h3>
-      <p>Tira 2d6 en la tabla de talentos del {cl.nombre.toLowerCase()}{pj.linaje === 'humano' ? ' (el humano tiene una tirada adicional)' : ''}. Si el resultado pide elegir (arma, característica…), anótalo en la hoja.</p>
+      <p>Tira 2d6 en la tabla de talentos del {cl.nombre.toLowerCase()}{pj.linaje === 'humano' ? ' (el humano tiene una tirada adicional)' : ''}.{pj.clase === 'brujo' ? ' Como Brujo, también puedes tirar en la tabla de Bendiciones de tu Patrón.' : ''} Si el resultado pide elegir (arma, característica…), anótalo en la hoja.</p>
       <table><thead><tr><th>2d6</th><th>Efecto</th></tr></thead>
         <tbody>{cl.talentos.map(([r, t]) => <tr key={r}><td>{r}</td><td>{t}</td></tr>)}</tbody></table>
       <p className="row">
         <button className="btn" onClick={tirarTalento} disabled={pj.talentos.length >= D.nTal}>🎲 Tirar talento</button>
+        {pj.clase === 'brujo' && D.patronObj && (
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={pj.talentos.length >= D.nTal}
+            onClick={() => {
+              const r = d(6) + d(6)
+              const fila = D.patronObj.bendiciones.find(([rg]) => {
+                const [a, b] = rg.split('-').map(Number)
+                return r >= a && r <= (b ?? a)
+              })
+              set({ talentos: [...pj.talentos, { tirada: r, texto: `Bendición (${D.patronObj.nombre}): ${fila[1]}` }] })
+            }}
+          >
+            🎲 Tirar en Patrón ({D.patronObj.nombre})
+          </button>
+        )}
         <select value="" onChange={(e) => e.target.value && set({ talentos: [...pj.talentos, { tirada: null, texto: e.target.value }] })} disabled={pj.talentos.length >= D.nTal}>
           <option value="">…o elegir manualmente</option>
           {cl.talentos.map(([, t]) => <option key={t}>{t}</option>)}
@@ -1035,6 +1184,53 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
           <input value={t.texto} onChange={(e) => set({ talentos: pj.talentos.map((x, j) => (j === i ? { ...x, texto: e.target.value } : x)) })} />
           <button className="btn ghost" onClick={() => set({ talentos: pj.talentos.filter((_, j) => j !== i) })}>✕</button></li>
       ))}</ul>
+
+      {pj.clase === 'brujo' && (
+        <>
+          <h3>Bendición Patronal inicial — {D.patronObj ? D.patronObj.nombre : 'Sin patrón'} <span className="tag cs1">CS1</span></h3>
+          {D.patronObj ? (
+            <>
+              <p className="hint" style={{ marginTop: 0 }}>{D.patronObj.desc} {D.patronObj.notaDuplicados}</p>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th>2d6</th><th>Bendición de {D.patronObj.nombre}</th></tr></thead>
+                  <tbody>{D.patronObj.bendiciones.map(([r, ef]) => <tr key={r}><td>{r}</td><td>{ef}</td></tr>)}</tbody>
+                </table>
+              </div>
+              <p className="row" style={{ marginTop: 8 }}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    const r = d(6) + d(6)
+                    const fila = D.patronObj.bendiciones.find(([rg]) => {
+                      const [a, b] = rg.split('-').map(Number)
+                      return r >= a && r <= (b ?? a)
+                    })
+                    set({ bendiciones: [...(pj.bendiciones || []), { tirada: r, texto: fila[1] }] })
+                  }}
+                >
+                  🎲 Tirar Bendición Patronal (2d6)
+                </button>
+              </p>
+              <ul className="tal">{(pj.bendiciones || []).map((b, i) => (
+                <li key={i}>{b.tirada && <b>[{b.tirada}] </b>}
+                  <input value={b.texto} onChange={(e) => set({ bendiciones: (pj.bendiciones || []).map((x, j) => (j === i ? { ...x, texto: e.target.value } : x)) })} />
+                  <button className="btn ghost" onClick={() => set({ bendiciones: (pj.bendiciones || []).filter((_, j) => j !== i) })}>✕</button>
+                </li>
+              ))}</ul>
+            </>
+          ) : (
+            <p className="hint">Elegí un Patrón en el paso <b>Identidad</b> para tirar tu Bendición Patronal inicial.</p>
+          )}
+        </>
+      )}
+
+      {pj.clase === 'caballero-san-ydris' && (
+        <p className="hint" style={{ marginTop: 10 }}>
+          <span className="tag cs1">CS1</span> <b>Posesión Demoníaca (Nv. {D.nivel}):</b> 3/día, <b>+{D.posesionBonus}</b> a las tiradas de daño durante 3 rondas.
+        </p>
+      )}
 
       <h3>Bonificadores aplicados a la hoja</h3>
       <p className="hint">Aplicá acá tu Maestría en armas o los bonos que te salieron en la tabla de talentos para que se sumen solos en la Hoja y el PDF.</p>
@@ -1124,9 +1320,9 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
 
       {slots.length > 0 && <>
         <h3>Idiomas adicionales</h3>
-        <p>Idiomas de tu linaje: {idiomasBase[pj.linaje].join(', ')}.</p>
+        <p>Idiomas fijos: {idiomasFijosDe(pj).join(', ')}.</p>
         <div className="langs">{slots.map((s, i) => {
-          const ya = new Set([...(idiomasBase[pj.linaje] || []), ...pj.idiomas.filter((x, j) => x && j !== i)])
+          const ya = new Set([...idiomasFijosDe(pj), ...pj.idiomas.filter((x, j) => x && j !== i)])
           return (
             <label key={s.et} className="f">{s.et}
               <select value={pj.idiomas[i] || ''} onChange={(e) => { const x = [...pj.idiomas]; x[i] = e.target.value; set({ idiomas: x }) }}>
@@ -1142,7 +1338,7 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
 }
 
 function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace, lvlUpInfo, cerrarLvlUp, irPaso }) {
-  const idiomas = [...new Set([...(idiomasBase[pj.linaje] || []), ...pj.idiomas.filter(Boolean)])]
+  const idiomas = [...new Set([...idiomasFijosDe(pj), ...pj.idiomas.filter(Boolean)])]
   const totalConj = D.conocidos.reduce((a, b) => a + b, 0)
   const charSpellDeck = characterSpellDeck(pj.conjuros, spells, { includeTurnUndead: !D.esNv0 && pj.clase === 'sacerdote' })
   const [spellCardsOpen, setSpellCardsOpen] = useState(false)
@@ -1155,6 +1351,9 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   if (!D.esNv0 && pj.talentos.length < D.nTal) falta.push({ txt: `talentos (${pj.talentos.length}/${D.nTal})`, paso: 'Talentos y PG' })
   if (pj.clase === 'guerrero' && D.maestrias.length === 0) falta.push({ txt: 'Maestría en armas', paso: 'Talentos y PG' })
   if (pj.clase === 'guerrero' && !pj.audacia) falta.push({ txt: 'Audacia (FUE/DES)', paso: 'Talentos y PG' })
+  if (pj.clase === 'brujo' && !pj.patron) falta.push({ txt: 'Patrón del Brujo', paso: 'Identidad' })
+  if (pj.clase === 'brujo' && !(pj.bendiciones || []).length) falta.push({ txt: 'Bendición Patronal inicial', paso: 'Talentos y PG' })
+  if (pj.clase === 'bruja' && !pj.familiar) falta.push({ txt: 'Familiar (cuervo/rata/rana)', paso: 'Identidad' })
   if (!D.esNv0 && slotsId.length > 0 && idElegidos < slotsId.length) falta.push({ txt: `idiomas (${idElegidos}/${slotsId.length})`, paso: 'Talentos y PG' })
   if (D.atributoConj && (pj.conjuros || []).length < totalConj) falta.push({ txt: `conjuros (${(pj.conjuros || []).length}/${totalConj})`, paso: 'Conjuros' })
   if (D.usados > D.espacios) falta.push({ txt: `sobrecargado (${D.usados}/${D.espacios} esp.)`, paso: 'Equipo' })
@@ -1209,6 +1408,10 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       D.lin && `${D.lin.rasgo[0]}${pj.linaje === 'elfo' ? ` (+1 ${D.agudezaEf})` : ''}. ${D.lin.rasgo[1]}`,
       D.maesArma && `Maestría en armas (${D.maesArma}). +${D.maesBonus} a ataque y daño.`,
       pj.clase === 'guerrero' && pj.audacia && `Audacia (${pj.audacia}). Ventaja contra oposición física.`,
+      D.posesionBonus > 0 && `Posesión Demoníaca (3/día). +${D.posesionBonus} daño durante 3 rondas.`,
+      D.patronObj && `Patrón (${D.patronObj.nombre}). ${D.patronObj.epiteto}.`,
+      ...(pj.bendiciones || []).map((b) => `Bendición Patronal. ${b.texto}`),
+      D.familiarObj && `Familiar (${D.familiarObj.nombre}${pj.familiarNombre ? ` «${pj.familiarNombre}»` : ''}). Habla Común y origina conjuros.`,
       ...(D.cl?.habilidades || []).map(([k, v]) => `${k}. ${v.split('.')[0]}.`),
       ...pj.talentos.map((t) => `Talento. ${t.texto}`),
       ...(D.atributoConj ? [`Conjuros (d20 ${sgn(conjBonus)}): ${conjurosDe(pj).map((s) => s.nombre).join(', ') || '—'}`] : []),
@@ -1298,6 +1501,10 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       D.lin && `${D.lin.rasgo[0]}${pj.linaje === 'elfo' ? ` (+1 ${D.agudezaEf})` : ''} (${D.lin.rasgo[1]})`,
       D.maesArma && `Maestría: ${D.maesArma} (+${D.maesBonus})`,
       pj.clase === 'guerrero' && pj.audacia && `Audacia (${pj.audacia})`,
+      D.posesionBonus > 0 && `Posesión Demoníaca (+${D.posesionBonus} daño, 3/día)`,
+      D.patronObj && `Patrón: ${D.patronObj.nombre}`,
+      ...(pj.bendiciones || []).map((b) => `Bendición: ${b.texto}`),
+      D.familiarObj && `Familiar: ${D.familiarObj.nombre}${pj.familiarNombre ? ` (${pj.familiarNombre})` : ''}`,
       ...pj.talentos.map((t) => t.texto),
     ].filter(Boolean).join(' · ')
     const equipoTxt = (pj.items || []).map((it) => {
@@ -1443,6 +1650,9 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
           <h1>{pj.nombre || 'Sin nombre'}</h1>
           <p className="lead">{D.lin?.nombre} {D.esNv0 ? 'Campesino' : D.cl?.nombre}{!D.esNv0 && D.titulo && ` · ${D.titulo}`} · Nivel {D.nivel} · {pj.alineamiento}{pj.deidad && ` · ${pj.deidad}`}</p>
           <p><b>Trasfondo:</b> {pj.trasfondo} — {trasfondos.find((t) => t.nombre === pj.trasfondo)?.detalle}</p>
+          {D.patronObj && <p><b>Patrón:</b> {D.patronObj.nombre} ({D.patronObj.epiteto})</p>}
+          {D.familiarObj && <p><b>Familiar:</b> {D.familiarObj.nombre}{pj.familiarNombre ? ` «${pj.familiarNombre}»` : ''} — habla Común y puede originar tus conjuros</p>}
+          {D.posesionBonus > 0 && <p><b>Posesión Demoníaca:</b> 3/día, <b>+{D.posesionBonus}</b> al daño durante 3 rondas</p>}
           {D.esNv0 && <p className="hint">{pj.pgLog || 'Personaje de Nivel 0 (Embudo): puede usar cualquier armadura hasta ascender a Nivel 1.'}</p>}
         </div>
         {retratoUrl && (
@@ -1537,7 +1747,11 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
         </div>
         <div>
           <h3>Talentos</h3>
-          <ul>{pj.talentos.map((t, i) => <li key={i}>{t.texto}</li>)}{!pj.talentos.length && <li>—</li>}</ul>
+          <ul>
+            {(pj.bendiciones || []).map((b, i) => <li key={`b-${i}`}><b>Bendición ({D.patronObj?.nombre || 'Patrón'}):</b> {b.texto}</li>)}
+            {pj.talentos.map((t, i) => <li key={i}>{t.texto}</li>)}
+            {!pj.talentos.length && !(pj.bendiciones || []).length && <li>—</li>}
+          </ul>
           <h3>Idiomas</h3>
           <p>{idiomas.join(', ')}</p>
           <h3>Equipo ({D.usados}/{D.espacios} espacios{D.espMonedas > 0 ? `, incluye ${D.espMonedas} por monedas` : ''})</h3>
@@ -2046,26 +2260,28 @@ function Equipo({ pj, set, D }) {
 
 
 function conjurosDe(pj) {
+  const spKey = spellListKey(pj.clase)
   const ids = [...(pj.clase === 'sacerdote' ? ['expulsar-no-muertos'] : []), ...(pj.conjuros || [])]
   return ids.map((id) => spells.find((x) => x.id === id)).filter(Boolean)
-    .map((sp) => ({ ...sp, circulo: sp.circulos[pj.clase] })).sort((a, b) => a.circulo - b.circulo || a.nombre.localeCompare(b.nombre, 'es'))
+    .map((sp) => ({ ...sp, circulo: sp.circulos[spKey] || 1 })).sort((a, b) => a.circulo - b.circulo || a.nombre.localeCompare(b.nombre, 'es'))
 }
 
 function Conjuros({ pj, set, D }) {
   const [permitirExtra, setPermitirExtra] = useState(false)
+  const spKey = spellListKey(pj.clase)
   const sel = pj.conjuros || []
-  const deClase = spells.filter((s) => s.circulos[pj.clase] && !(pj.clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
+  const deClase = spells.filter((s) => s.circulos[spKey] && !(pj.clase === 'sacerdote' && s.id === 'expulsar-no-muertos'))
   const circulos = [1, 2, 3, 4, 5].filter((c) => D.conocidos[c - 1] > 0)
-  const cuenta = (c) => sel.filter((id) => spells.find((x) => x.id === id)?.circulos[pj.clase] === c).length
+  const cuenta = (c) => sel.filter((id) => spells.find((x) => x.id === id)?.circulos[spKey] === c).length
   const toggle = (sp) => {
-    const c = sp.circulos[pj.clase]
+    const c = sp.circulos[spKey]
     if (sel.includes(sp.id)) set({ conjuros: sel.filter((x) => x !== sp.id) })
     else if (permitirExtra || cuenta(c) < D.conocidos[c - 1]) set({ conjuros: [...sel, sp.id] })
   }
   const azar = () => {
     let r = []
     for (const c of circulos) {
-      const pool = deClase.filter((s) => s.circulos[pj.clase] === c).sort(() => Math.random() - 0.5)
+      const pool = deClase.filter((s) => s.circulos[spKey] === c).sort(() => Math.random() - 0.5)
       r = r.concat(pool.slice(0, D.conocidos[c - 1]).map((s) => s.id))
     }
     set({ conjuros: r })
@@ -2073,7 +2289,7 @@ function Conjuros({ pj, set, D }) {
   return (
     <section className="panel">
       <h2>Conjuros conocidos</h2>
-      <p>{D.cl.nombre} de nivel {D.nivel}. Elige los conjuros que conoces según el círculo.{pj.clase === 'sacerdote' && ' Ya conoces Expulsar no muertos, que no cuenta para el total.'}{pj.clase === 'mago' && ' Los conjuros aprendidos de pergaminos o por talentos no cuentan para tu límite: activá «Permitir conjuros extra» para sumarlos.'}</p>
+      <p>{D.cl.nombre} de nivel {D.nivel}. Elige los conjuros que conoces según el círculo.{pj.clase === 'sacerdote' && ' Ya conoces Expulsar no muertos, que no cuenta para el total.'}{pj.clase === 'mago' && ' Los conjuros aprendidos de pergaminos o por talentos no cuentan para tu límite: activá «Permitir conjuros extra» para sumarlos.'}{(pj.clase === 'bruja' || pj.clase === 'caballero-san-ydris') && ' Lanzas conjuros de Bruja usando Carisma (CD 10 + círculo). Con 1 natural tiras en Percances Diabólicos.'}</p>
       <p className="row">
         <button className="btn ghost" onClick={azar}>🎲 Elegir al azar</button>
         <button className="btn ghost" onClick={() => set({ conjuros: [] })}>Limpiar</button>
@@ -2086,7 +2302,7 @@ function Conjuros({ pj, set, D }) {
         <div key={c}>
           <h3>Círculo {c}º — {cuenta(c)}/{D.conocidos[c - 1]}{cuenta(c) > D.conocidos[c - 1] ? ` (+${cuenta(c) - D.conocidos[c - 1]} extra)` : ''}</h3>
           <div className="spells">
-            {deClase.filter((s) => s.circulos[pj.clase] === c).map((s) => {
+            {deClase.filter((s) => s.circulos[spKey] === c).map((s) => {
               const on = sel.includes(s.id), lleno = !permitirExtra && cuenta(c) >= D.conocidos[c - 1]
               return (
                 <div key={s.id} className={`spell-row ${on ? 'on' : ''}`}>

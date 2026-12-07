@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import spells from './spells.json'
 import { armas, armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
+import { getSpells, useSupplements } from './supplements'
+import SupplementToggle from './SupplementToggle'
 import { IconPrint } from './Icons'
 import { addToTypedDeck, clearTypedDeck, loadTypedDeck, onTypedDeckChange, setTypedDeckQty } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
@@ -9,26 +10,45 @@ import ItemCardsModal from './ItemCardsModal'
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 export function Conjuros() {
+  const { supps } = useSupplements()
+  const spells = useMemo(() => getSpells(supps), [supps])
   const [q, setQ] = useState('')
   const [clase, setClase] = useState('todas')
+  const [fuente, setFuente] = useState('todos')
   const [circ, setCirc] = useState(0)
   const [deck, setDeck] = useState(() => loadTypedDeck('spells'))
   const [cardsOpen, setCardsOpen] = useState(false)
 
   useEffect(() => onTypedDeckChange('spells', () => setDeck(loadTypedDeck('spells'))), [])
+  useEffect(() => {
+    if (!supps.cs1) {
+      if (clase === 'bruja') setClase('todas')
+      if (fuente === 'cs1') setFuente('todos')
+    }
+  }, [supps.cs1, clase, fuente])
 
   const qtyById = useMemo(() => new Map(deck.map((d) => [d.id, d.qty])), [deck])
   const totalCards = useMemo(() => deck.reduce((acc, d) => acc + d.qty, 0), [deck])
 
   const lista = useMemo(() => spells.filter((s) => {
     const cs = Object.keys(s.circulos)
+    if (fuente === 'core' && s.source === 'cs1') return false
+    if (fuente === 'cs1' && s.source !== 'cs1' && !s.circulos.bruja) return false
     if (clase !== 'todas' && !cs.includes(clase)) return false
     if (circ && !(clase === 'todas' ? Object.values(s.circulos) : [s.circulos[clase]]).includes(circ)) return false
     return !q || norm(s.nombre + ' ' + s.desc).includes(norm(q))
-  }), [q, clase, circ])
+  }), [spells, q, clase, fuente, circ])
+
+  const claseBtns = supps.cs1
+    ? [['todas', 'Todos'], ['mago', 'Mago'], ['sacerdote', 'Sacerdote'], ['bruja', 'Bruja']]
+    : [['todas', 'Todos'], ['mago', 'Mago'], ['sacerdote', 'Sacerdote']]
+
   return (
     <section className="lib">
-      <h1 className="ctitle">Conjuros</h1>
+      <div className="page-head-row">
+        <h1 className="ctitle">Conjuros</h1>
+        <SupplementToggle compact />
+      </div>
       <div className="filters sticky-search">
         <input type="search" placeholder="Buscar conjuro o texto…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar" />
         <button
@@ -40,8 +60,15 @@ export function Conjuros() {
         </button>
       </div>
       <div className="filters">
-        <div className="seg">{[['todas', 'Todos'], ['mago', 'Mago'], ['sacerdote', 'Sacerdote']].map(([k, n]) => <button key={k} className={clase === k ? 'on' : ''} onClick={() => setClase(k)}>{n}</button>)}</div>
+        <div className="seg">{claseBtns.map(([k, n]) => <button key={k} className={clase === k ? 'on' : ''} onClick={() => setClase(k)}>{n}</button>)}</div>
         <div className="seg">{[0, 1, 2, 3, 4, 5].map((c) => <button key={c} className={circ === c ? 'on' : ''} onClick={() => setCirc(c)}>{c ? `${c}º` : 'Todos'}</button>)}</div>
+        {supps.cs1 && (
+          <div className="seg">
+            {[['todos', 'Todos'], ['core', 'Core'], ['cs1', 'CS1']].map(([k, n]) => (
+              <button key={k} className={fuente === k ? 'on' : ''} onClick={() => setFuente(k)}>{n}</button>
+            ))}
+          </div>
+        )}
       </div>
       <p className="hint">{lista.length} conjuros · Tocá <b>+ Carta</b> para armar hojas imprimibles</p>
       <div className="spell-grid">
@@ -52,7 +79,12 @@ export function Conjuros() {
               <summary className="mon-sum">
                 <span className="mon-sum-main">
                   <b>{s.nombre}</b>{' '}
-                  {Object.entries(s.circulos).map(([c, n]) => <span key={c} className={`tag ${c}`}>{c === 'mago' ? 'Mago' : 'Sac.'} {n}º</span>)}
+                  {s.source === 'cs1' && <span className="tag cs1">CS1</span>}
+                  {Object.entries(s.circulos).map(([c, n]) => (
+                    <span key={c} className={`tag ${c}`}>
+                      {c === 'mago' ? 'Mago' : c === 'bruja' ? 'Bruja' : 'Sac.'} {n}º
+                    </span>
+                  ))}
                   <span className="hint"> · {s.alcance} · {s.duracion}</span>
                 </span>
                 <button

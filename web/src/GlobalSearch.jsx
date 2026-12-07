@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { clases, linajes, armas, armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
-import spells from './spells.json'
-import monsters from './monsters.json'
-import treasures from './treasures.json'
+import { linajes, armas, armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
+import { getClases, getMagicItems, getMonsters, getSpells, useSupplements } from './supplements'
+import { cs1Patrones } from './cs1Data'
 import { loadHomebrew, onHomebrewChange } from './homebrew'
 import { IconBook, IconClose, IconCoins, IconDragon, IconSearch, IconShield, IconSparkles, IconSword } from './Icons'
 
@@ -153,6 +152,7 @@ const CAT_BADGE = {
 }
 
 export default function GlobalSearch({ open, onClose }) {
+  const { supps } = useSupplements()
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('todos')
   const [selIdx, setSelIdx] = useState(0)
@@ -165,18 +165,42 @@ export default function GlobalSearch({ open, onClose }) {
 
   const index = useMemo(() => {
     const out = []
-    for (const c of clases) {
+    const clasesList = getClases(supps)
+    const spellsList = getSpells(supps)
+    const monstersList = getMonsters(supps)
+    const magicList = getMagicItems(supps)
+
+    for (const c of clasesList) {
       out.push({
         id: `cl-${c.id}`,
         cat: 'base',
-        titulo: c.nombre,
-        sub: 'Clase · ' + c.resumen,
+        titulo: c.source === 'cs1' ? `${c.nombre} [CS1]` : c.nombre,
+        sub: `Clase${c.source === 'cs1' ? ' · CS1' : ''} · ` + c.resumen,
         ruta: `/clases/${c.id}`,
         rutaLbl: 'Ver clase completa',
-        search: norm(`${c.nombre} clase ${c.resumen} ${c.habilidades.map((h) => h.join(' ')).join(' ')}`),
+        search: norm(`${c.nombre} ${c.source === 'cs1' ? 'cs1 cursed scroll diableria ' : ''}clase ${c.resumen} ${c.habilidades.map((h) => h.join(' ')).join(' ')}`),
         tipo: 'clase',
         data: c,
       })
+    }
+    if (supps.cs1) {
+      for (const p of cs1Patrones) {
+        out.push({
+          id: `pat-${p.id}`,
+          cat: 'base',
+          titulo: `${p.nombre} (Patrón) [CS1]`,
+          sub: `${p.epiteto} · Bendiciones de Brujo`,
+          ruta: '/clases/brujo',
+          rutaLbl: 'Ver Patrones en Brujo',
+          search: norm(`${p.nombre} ${p.epiteto} patron brujo cs1 ${p.desc} ${p.bendiciones.map((b) => b.join(' ')).join(' ')}`),
+          tipo: 'regla',
+          data: {
+            titulo: `${p.nombre} — ${p.epiteto}`,
+            sub: 'Patrón del Brujo (CS1)',
+            cuerpo: [p.desc, ...p.bendiciones.map(([r, ef]) => `2d6 ${r}: ${ef}`)],
+          },
+        })
+      }
     }
     for (const l of linajes) {
       out.push({
@@ -191,29 +215,29 @@ export default function GlobalSearch({ open, onClose }) {
         data: l,
       })
     }
-    for (const s of spells) {
+    for (const s of spellsList) {
       const circs = Object.entries(s.circulos).map(([k, v]) => `${k[0].toUpperCase() + k.slice(1)} ${v}º`).join(' · ')
       out.push({
         id: `sp-${s.id}`,
         cat: 'conjuro',
-        titulo: s.nombre,
+        titulo: s.source === 'cs1' ? `${s.nombre} [CS1]` : s.nombre,
         sub: `${circs} · ${s.alcance} · ${s.duracion}`,
         ruta: '/conjuros',
         rutaLbl: 'Ir a Conjuros',
-        search: norm(`${s.nombre} ${circs} ${s.alcance} ${s.duracion} ${s.desc}`),
+        search: norm(`${s.nombre} ${s.source === 'cs1' ? 'cs1 bruja ' : ''}${circs} ${s.alcance} ${s.duracion} ${s.desc}`),
         tipo: 'conjuro',
         data: s,
       })
     }
-    for (const m of [...hb.monsters, ...monsters]) {
+    for (const m of [...hb.monsters, ...monstersList]) {
       out.push({
         id: `mn-${m.id}`,
         cat: 'monstruo',
-        titulo: m.homebrew ? `★ ${m.nombre}` : m.nombre,
-        sub: `${m.homebrew ? 'Propio · ' : ''}NV ${m.nv} · CA ${m.ca} · PG ${m.pg} · AL ${m.al}`,
+        titulo: m.homebrew ? `★ ${m.nombre}` : m.source === 'cs1' ? `${m.nombre} [CS1]` : m.nombre,
+        sub: `${m.homebrew ? 'Propio · ' : m.source === 'cs1' ? 'CS1 · ' : ''}NV ${m.nv} · CA ${m.ca} · PG ${m.pg} · AL ${m.al}`,
         ruta: '/bestiario',
         rutaLbl: 'Ir al Bestiario',
-        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : ''}${m.desc} ${m.stats} ${(m.rasgos || []).join(' ')}`),
+        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : m.source === 'cs1' ? 'cs1 cursed scroll ' : ''}${m.desc} ${m.stats} ${(m.rasgos || []).join(' ')}`),
         tipo: 'monstruo',
         data: m,
       })
@@ -281,21 +305,21 @@ export default function GlobalSearch({ open, onClose }) {
         data: e,
       })
     }
-    for (const m of [...hb.magic, ...(treasures.magic || [])]) {
+    for (const m of [...hb.magic, ...magicList]) {
       out.push({
         id: `mg-${m.id}`,
         cat: 'magico',
-        titulo: m.homebrew ? `★ ${m.nombre}` : m.nombre,
-        sub: m.homebrew ? 'Objeto mágico · Propio' : 'Objeto mágico',
+        titulo: m.homebrew ? `★ ${m.nombre}` : m.source === 'cs1' ? `${m.nombre} [CS1]` : m.nombre,
+        sub: m.homebrew ? 'Objeto mágico · Propio' : m.source === 'cs1' ? 'Objeto mágico · CS1' : 'Objeto mágico',
         ruta: '/tesoros',
         rutaLbl: 'Ir a Tesoros y Mágicos',
-        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : ''}magico tesoro ${m.desc} ${(m.rasgos || []).join(' ')}`),
+        search: norm(`${m.nombre} ${m.homebrew ? 'propio homebrew ' : m.source === 'cs1' ? 'cs1 cursed scroll ' : ''}magico tesoro ${m.desc} ${(m.rasgos || []).join(' ')}`),
         tipo: 'magico',
         data: m,
       })
     }
     return out
-  }, [hb])
+  }, [hb, supps])
 
   const resultados = useMemo(() => {
     const nq = norm(q).trim()

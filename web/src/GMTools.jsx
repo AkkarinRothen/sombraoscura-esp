@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
 import gmData from './gmData.json'
 import { nombres } from './data'
+import { cs1CrepusculoEncuentros, cs1CrepusculoRumores, cs1CrepusculoZonas } from './cs1Data'
+import { useSupplements } from './supplements'
+import SupplementToggle from './SupplementToggle'
 import HomebrewStudio from './HomebrewStudio'
 import { IconD20, IconMessage, IconScroll, IconSword, IconWrench } from './Icons'
 
@@ -84,15 +87,27 @@ function genTaberna(nivel) {
 }
 
 export default function GMTools() {
+  const { supps } = useSupplements()
   const [tab, setTab] = useState('encuentros')
   const [env, setEnv] = useState('Túneles')
   const [encRoll, setEncRoll] = useState(null)
+  const [crepTerr, setCrepTerr] = useState('Bosque')
+  const [crepRoll, setCrepRoll] = useState(null)
   const [pnj, setPnj] = useState(() => genPNJ())
   const [tabNivel, setTabNivel] = useState('normal')
   const [taberna, setTaberna] = useState(() => genTaberna('normal'))
   const [tienda, setTienda] = useState(null)
   const [rumoresRoll, setRumoresRoll] = useState([])
+  const [crepRumor, setCrepRumor] = useState(null)
   const encRef = useRef(null)
+
+  const tirarCrepusculo = () => {
+    const zRoll = d(8)
+    const cat = cs1CrepusculoZonas[crepTerr][zRoll - 1]
+    const eRoll = d(8)
+    const texto = cs1CrepusculoEncuentros[cat][eRoll - 1]
+    setCrepRoll({ terreno: crepTerr, zRoll, cat, eRoll, texto })
+  }
 
   const tirarEncuentro = () => {
     const r = d(100)
@@ -111,8 +126,11 @@ export default function GMTools() {
 
   return (
     <section className="lib">
-      <h1 className="ctitle">Generadores de MJ</h1>
-      <p className="hint">Tablas de improvisación de «Sombraoscura 0.6b»: {ENVS.length} entornos (1.100 encuentros), PNJs, Tabernas, Tiendas y Rumores.</p>
+      <div className="page-head-row">
+        <h1 className="ctitle">Generadores de MJ</h1>
+        <SupplementToggle compact />
+      </div>
+      <p className="hint">Tablas de improvisación de «Sombraoscura 0.6b»{supps.cs1 ? ' + El Crepúsculo (CS1)' : ''}: {ENVS.length} entornos (1.100 encuentros), PNJs, Tabernas, Tiendas y Rumores.</p>
 
       <div className="seg rules-tabs">
         {[
@@ -156,6 +174,52 @@ export default function GMTools() {
               </tbody>
             </table>
           </div>
+
+          {supps.cs1 && (
+            <div className="panel" style={{ marginTop: 20 }}>
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                <h2 style={{ margin: 0 }}>
+                  Encuentros en El Crepúsculo <span className="tag cs1">CS1</span>
+                </h2>
+                <button type="button" className="btn sm" onClick={tirarCrepusculo}>🎲 Tirar encuentro (2×d8)</button>
+              </div>
+              <div className="seg" style={{ marginBottom: 12 }}>
+                {Object.keys(cs1CrepusculoZonas).map((t) => (
+                  <button key={t} type="button" className={crepTerr === t ? 'on' : ''} onClick={() => setCrepTerr(t)}>{t}</button>
+                ))}
+              </div>
+              {crepRoll && (
+                <div className="panel mon-pick" style={{ marginBottom: 12 }}>
+                  <div className="row" style={{ justifyContent: 'space-between' }}>
+                    <h3 style={{ margin: 0 }}>
+                      {crepRoll.terreno} → {crepRoll.cat} (zona d8: {crepRoll.zRoll} · encuentro d8: {crepRoll.eRoll})
+                    </h3>
+                    <button type="button" className="btn ghost sm" onClick={() => setCrepRoll(null)}>✕</button>
+                  </div>
+                  <p style={{ margin: '8px 0 2px', fontSize: '1.05rem' }}><b>{crepRoll.texto}</b></p>
+                </div>
+              )}
+              <p className="hint" style={{ marginTop: 0 }}>
+                <code>*</code> Criatura de Cursed Scroll 1 (en Bestiario). <code>†</code> Caballeros de San Ydris: Legales (1 entre 6 es un traidor secreto Caótico).
+              </p>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 46 }}>d8</th><th>Acuático</th><th>Animal</th><th>Demonio</th><th>Personas</th></tr></thead>
+                  <tbody>
+                    {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
+                      <tr key={idx}>
+                        <td><b>{idx + 1}</b></td>
+                        <td>{cs1CrepusculoEncuentros.Acuático[idx]}</td>
+                        <td>{cs1CrepusculoEncuentros.Animal[idx]}</td>
+                        <td>{cs1CrepusculoEncuentros.Demonio[idx]}</td>
+                        <td>{cs1CrepusculoEncuentros.Personas[idx]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -250,6 +314,35 @@ export default function GMTools() {
               </tbody>
             </table>
           </div>
+
+          {supps.cs1 && (
+            <div className="panel" style={{ marginTop: 20 }}>
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                <h2 style={{ margin: 0 }}>
+                  Rumores de El Crepúsculo (d10) <span className="tag cs1">CS1</span>
+                </h2>
+                <button type="button" className="btn sm" onClick={() => setCrepRumor(d(10))}>🎲 Tirar rumor (d10)</button>
+              </div>
+              {crepRumor && (
+                <p className="hint" style={{ marginTop: 0 }}>
+                  Rumor #{crepRumor}: <b>{cs1CrepusculoRumores[crepRumor - 1][1]}</b>
+                </p>
+              )}
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 60 }}>d10</th><th>Rumor de El Crepúsculo</th></tr></thead>
+                  <tbody>
+                    {cs1CrepusculoRumores.map(([n, txt]) => (
+                      <tr key={n} className={crepRumor === Number(n) ? 'hl' : ''}>
+                        <td><b>{n}</b></td>
+                        <td>{txt}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

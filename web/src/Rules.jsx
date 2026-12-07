@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { cs1Percances } from './cs1Data'
+import { useSupplements } from './supplements'
+import SupplementToggle from './SupplementToggle'
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const d = (n) => 1 + Math.floor(Math.random() * n)
@@ -86,10 +89,13 @@ const CATS = [
 ]
 
 export default function Rules() {
+  const { supps } = useSupplements()
   const [cat, setCat] = useState('todas')
   const [q, setQ] = useState('')
   const [incTab, setIncTab] = useState('1-2')
   const [incRoll, setIncRoll] = useState(null)
+  const [diabTab, setDiabTab] = useState('1-3')
+  const [diabRoll, setDiabRoll] = useState(null)
   const [jBonus, setJBonus] = useState(0)
   const [jRoll, setJRoll] = useState(null)
 
@@ -104,8 +110,11 @@ export default function Rules() {
 
   return (
     <section className="lib rules">
-      <h1 className="ctitle">Reglas de juego</h1>
-      <p className="hint">Referencia rápida para la mesa basada en el manual «Sombraoscura 0.6b».</p>
+      <div className="page-head-row">
+        <h1 className="ctitle">Reglas de juego</h1>
+        <SupplementToggle compact />
+      </div>
+      <p className="hint">Referencia rápida para la mesa basada en el manual «Sombraoscura 0.6b»{supps.cs1 ? ' + Cursed Scroll 1' : ''}.</p>
 
       <div className="filters">
         <input type="search" placeholder="Buscar regla (ej. muerte, antorcha, moral, penitencia)…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar reglas" />
@@ -201,13 +210,13 @@ export default function Rules() {
         </div>
       )}
 
-      {show('magia', 'magia lanzamiento conjuros concentracion critico fallo incidente arcano penitencia sacerdote mago pergaminos varitas') && (
+      {show('magia', 'magia lanzamiento conjuros concentracion critico fallo incidente arcano percance diabolico bruja penitencia sacerdote mago pergaminos varitas') && (
         <div className="rule-block">
           <h2>Magia e incidentes arcanos</h2>
           <div className="rule-grid">
             <div className="panel">
               <h3>Lanzamiento y concentración</h3>
-              <p>Requiere 1 acción. Prueba: <b>1d20 + INT</b> (mago) o <b>1d20 + SAB</b> (sacerdote) contra <b>CD 10 + círculo</b>.</p>
+              <p>Requiere 1 acción. Prueba: <b>1d20 + INT</b> (mago), <b>1d20 + SAB</b> (sacerdote){supps.cs1 ? ' o 1d20 + CAR (bruja / Caballero de San Ydris)' : ''} contra <b>CD 10 + círculo</b>.</p>
               <p><b>Fallo:</b> el conjuro no surte efecto y no puedes volver a lanzarlo hasta completar un descanso.</p>
               <p><b>Concentración:</b> solo un conjuro de concentración a la vez. Al inicio de tu turno (o al recibir daño/distracción) repite la prueba de lanzamiento; si fallas, termina pero no pierdes el conjuro (salvo 1 natural).</p>
               <p><b>Pergaminos:</b> se consumen tras el intento. <b>Varitas:</b> en fallo dejan de funcionar hasta descansar; en 1 natural se rompen para siempre.</p>
@@ -245,6 +254,34 @@ export default function Rules() {
               </table>
             </div>
           </div>
+
+          {supps.cs1 && (
+            <div className="panel" style={{ marginTop: 14 }}>
+              <h3>
+                Tabla de Percances Diabólicos — Bruja y Caballero de San Ydris (d12){' '}
+                <span className="tag cs1">CS1</span>
+              </h3>
+              <div className="row" style={{ marginBottom: 10 }}>
+                <div className="seg">
+                  {[['1-3', 'Círculos 1º–3º'], ['4-5', 'Círculos 4º–5º']].map(([k, n]) => (
+                    <button key={k} className={diabTab === k ? 'on' : ''} onClick={() => { setDiabTab(k); setDiabRoll(null) }}>{n}</button>
+                  ))}
+                </div>
+                <button className="btn" onClick={() => setDiabRoll(d(12))}>🎲 Tirar d12</button>
+                {diabRoll && <span className="hint">Resultado: <b>{diabRoll}</b></span>}
+              </div>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 60 }}>d12</th><th>Efecto</th></tr></thead>
+                  <tbody>
+                    {cs1Percances[diabTab].map(([n, txt]) => (
+                      <tr key={n} className={diabRoll === Number(n) ? 'hl' : ''}><td><b>{n}</b></td><td>{txt}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

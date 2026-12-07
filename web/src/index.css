@@ -4591,7 +4591,7 @@ summary {
   overflow: hidden
 }
 
-.px-bar > div {
+.px-bar>div {
   height: 100%;
   background: linear-gradient(90deg, #b88b32, #e5be62);
   transition: width .2s ease
@@ -5341,6 +5341,7 @@ summary {
 }
 
 @media print {
+
   body.printing-monster-cards #root,
   body.printing-monster-cards .sd-print-doc,
   body.printing-monster-cards .modal-bg,
@@ -5767,4 +5768,140 @@ summary {
   body.printing-monster-cards .mc-tent-fold {
     background: #fff !important
   }
+}
+
+/* ==================== SUPPLEMENTS & CURSED SCROLL 1 ==================== */
+.page-head-row,
+.gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+
+.page-head-row .ctitle,
+.gallery-head h2 {
+  margin: 0;
+}
+
+.nav-drop-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 6px 0;
+}
+
+.comp-sheet-supp {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+}
+
+.supp-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+  white-space: nowrap;
+}
+
+.supp-switch:hover {
+  border-color: #9b4dca;
+  color: var(--text);
+}
+
+.supp-switch.on {
+  border-color: #b76ee8;
+  background: rgba(155, 77, 202, 0.18);
+  color: #f4e6ff;
+}
+
+.supp-switch.compact {
+  padding: 5px 9px;
+  font-size: 0.78rem;
+}
+
+.nav-drop-menu .supp-switch {
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 8px;
+}
+
+.supp-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgba(183, 110, 232, 0.22);
+  color: #e4b8ff;
+  border: 1px solid rgba(183, 110, 232, 0.45);
+}
+
+.supp-track {
+  width: 30px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.16s ease;
+}
+
+.supp-switch.on .supp-track {
+  background: #9b4dca;
+}
+
+.supp-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.16s ease;
+}
+
+.supp-switch.on .supp-thumb {
+  transform: translateX(14px);
+}
+
+.tag.cs1 {
+  background: rgba(155, 77, 202, 0.22);
+  color: #e6beff;
+  border: 1px solid rgba(183, 110, 232, 0.5);
+  margin-right: 4px;
+}
+
+.tag.bruja {
+  background: rgba(46, 138, 102, 0.22);
+  color: #9ff0cc;
+  border: 1px solid rgba(64, 184, 134, 0.45);
+  margin-right: 4px;
+}
+
+.gallery .card {
+  position: relative;
+}
+
+.card-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  margin-right: 0 !important;
+  backdrop-filter: blur(4px);
 }

@@ -1,0 +1,326 @@
+[
+ {
+  "id": "caldero",
+  "nombre": "Caldero",
+  "source": "cs1",
+  "circulos": { "bruja": 1 },
+  "duracion": "1 hora",
+  "alcance": "Melee",
+  "desc": "Conjuras un caldero de hierro negro lleno de caldo hirviente y oloroso a hierbas.\n\nHasta 4 criaturas pueden beber del caldero para recuperar 1d4 PG y quedar nutridas como si hubieran consumido una ración."
+ },
+ {
+  "id": "mal-de-ojo",
+  "nombre": "Mal de Ojo",
+  "source": "cs1",
+  "circulos": { "bruja": 1 },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Fijas tu mirada maldita en una criatura que puedas ver.\n\nEl objetivo sufre desventaja en todas sus tiradas de ataque y pruebas de característica mientras mantengas el conjuro."
+ },
+ {
+  "id": "niebla",
+  "nombre": "Niebla",
+  "source": "cs1",
+  "circulos": { "bruja": 1 },
+  "duracion": "5 rondas",
+  "alcance": "Cerca",
+  "desc": "Una densa nube de niebla oscura brota en un cubo de tamaño cerca centrado en un punto dentro del alcance.\n\nTodas las criaturas dentro de la niebla quedan cegadas mientras permanezcan en ella."
+ },
+ {
+  "id": "hipnotizar",
+  "nombre": "Hipnotizar",
+  "source": "cs1",
+  "circulos": { "bruja": 1 },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Una criatura viva de nivel 4 o menos que puedas ver queda fascinada y quieta, incapaz de actuar salvo para defenderse si es atacada.\n\nSi el objetivo sufre daño o es sacudido bruscamente, el efecto termina."
+ },
+ {
+  "id": "roble-fresno-y-espino",
+  "nombre": "Roble, Fresno y Espino",
+  "source": "cs1",
+  "circulos": { "bruja": 1 },
+  "duracion": "Concentración",
+  "alcance": "Propio",
+  "desc": "Invocas la protección ancestral de los árboles sagrados.\n\nLas criaturas feéricas, demonios y no-muertos sufren desventaja en las tiradas de ataque contra ti y no pueden tocarte ni poseerte."
+ },
+ {
+  "id": "marioneta",
+  "nombre": "Marioneta",
+  "source": "cs1",
+  "circulos": { "bruja": 1 },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Tomas el control de las extremidades de una criatura humanoide de nivel 2 o menos que puedas ver.\n\nEn tu turno, puedes obligarla a moverse hasta rango cerca o a realizar un único ataque contra un objetivo a su alcance."
+ },
+ {
+  "id": "danza-sombria",
+  "nombre": "Danza Sombría",
+  "source": "cs1",
+  "circulos": { "bruja": 1 },
+  "duracion": "3 rondas",
+  "alcance": "Cerca",
+  "desc": "Creas una ilusión visual y sonora de siluetas danzantes en un punto que puedas ver.\n\nLas criaturas inteligentes que contemplen la escena deben superar una prueba de Sabiduría (CD 12) o quedar distraídas observándola hasta que sean atacadas."
+ },
+ {
+  "id": "hombre-sauce-conjuro",
+  "nombre": "Hombre Sauce",
+  "source": "cs1",
+  "circulos": { "bruja": 1 },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Conjuras un destello de la presencia aterradora del Hombre Sauce sobre un objetivo que puedas ver.\n\nUna criatura de nivel 3 o menos debe realizar inmediatamente una prueba de moral o huir despavorida durante 1d4 rondas."
+ },
+ {
+  "id": "luz-de-bruja",
+  "nombre": "Luz de Bruja",
+  "source": "cs1",
+  "circulos": { "bruja": 1 },
+  "duracion": "1 hora",
+  "alcance": "Cerca",
+  "desc": "Tres esferas flotantes de fuego fatuo verdoso o violáceo iluminan hasta rango cerca y obedecen tus órdenes mentales.\n\nPuedes moverlas hasta rango cerca en tu turno. Si una esfera toca a una criatura, se extingue e inflige 1d4 de daño."
+ },
+ {
+  "id": "pantano-hirviente",
+  "nombre": "Pantano Hirviente",
+  "source": "cs1",
+  "circulos": { "bruja": 2 },
+  "duracion": "5 rondas",
+  "alcance": "Cerca",
+  "desc": "El suelo en un área de tamaño cerca se transforma en lodo burbujeante y ácido.\n\nMoverse por el área cuesta el doble de movimiento, y toda criatura que termine su turno en ella sufre 1d6 de daño por ácido."
+ },
+ {
+  "id": "risa-putrida",
+  "nombre": "Risa Pútrida",
+  "source": "cs1",
+  "circulos": { "bruja": 2 },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Una criatura viva que puedas ver estalla en una risa histérica e incontrolable.\n\nEl objetivo cae derribado y no puede realizar acciones ni lanzar conjuros. Al final de cada uno de sus turnos puede intentar una prueba de Constitución (CD 12) para liberarse."
+ },
+ {
+  "id": "ojo-de-gato",
+  "nombre": "Ojo de Gato",
+  "source": "cs1",
+  "circulos": { "bruja": 2 },
+  "duracion": "1 hora",
+  "alcance": "Propio",
+  "desc": "Tus pupilas se alargan como las de un felino nocturno.\n\nPuedes ver en la oscuridad total hasta rango lejos como si fuera luz tenue y tienes ventaja en las pruebas de percepción visual."
+ },
+ {
+  "id": "lluvia-de-ranas",
+  "nombre": "Lluvia de Ranas",
+  "source": "cs1",
+  "circulos": { "bruja": 2 },
+  "duracion": "3 rondas",
+  "alcance": "Lejos",
+  "desc": "Un aguacero torrencial de ranas viscosas cae sobre un cubo de tamaño cerca.\n\nEl área queda resbaladiza y ruidosa: las criaturas dentro tienen desventaja en ataques, lanzamiento de conjuros y pruebas de Destreza."
+ },
+ {
+  "id": "veneno",
+  "nombre": "Veneno",
+  "source": "cs1",
+  "circulos": { "bruja": 2 },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Tocas a una criatura o recubres un arma con una toxina oscura.\n\nUna criatura afectada sufre 2d6 de daño por veneno y debe superar una prueba de Constitución (CD 12) o quedar envenenada (desventaja en pruebas y ataques) durante 3 rondas."
+ },
+ {
+  "id": "seda-de-arana",
+  "nombre": "Seda de Araña",
+  "source": "cs1",
+  "circulos": { "bruja": 2 },
+  "duracion": "5 rondas",
+  "alcance": "Cerca",
+  "desc": "Tejes telarañas pegajosas y resistentes en un cubo de tamaño cerca.\n\nLas criaturas atrapadas quedan inmovilizadas hasta superar una prueba de Fuerza (CD 12) en su turno. La seda es inflamable y arde en 1 ronda infligiendo 2d4 de daño a quien siga atrapado."
+ },
+ {
+  "id": "seta",
+  "nombre": "Seta",
+  "source": "cs1",
+  "circulos": { "bruja": 2 },
+  "duracion": "1 día",
+  "alcance": "Melee",
+  "desc": "Haces brotar un hongo gigante y esponjoso del suelo o de una superficie húmeda.\n\nEl hongo puede servir de plataforma resistente, amortiguar caídas o liberar esporas somníferas si se golpea (prueba de CON CD 12 o dormido 1d4 rondas)."
+ },
+ {
+  "id": "escoba-voladora",
+  "nombre": "Escoba Voladora",
+  "source": "cs1",
+  "circulos": { "bruja": 3 },
+  "duracion": "10 rondas",
+  "alcance": "Melee",
+  "desc": "Encantas una escoba, bastón o rama larga para que pueda volar contigo (y un pasajero ligero) a velocidad cerca.\n\nSi sueltas la escoba mientras está en el aire, desciende suavemente hacia el suelo."
+ },
+ {
+  "id": "aquelarre",
+  "nombre": "Aquelarre",
+  "source": "cs1",
+  "circulos": { "bruja": 3 },
+  "duracion": "10 rondas",
+  "alcance": "Cerca",
+  "desc": "Vinculas mágicamente hasta a 3 aliados dispuestos contigo en un círculo de poder.\n\nMientras permanezcan a rango cerca entre sí, todos ganan +2 a sus pruebas de lanzamiento de conjuros y pueden compartir telepatía silenciosa."
+ },
+ {
+  "id": "aullido",
+  "nombre": "Aullido",
+  "source": "cs1",
+  "circulos": { "bruja": 3 },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Lanzas un alarido sobrenatural que sacude huesos y cristales.\n\nTodas las criaturas a rango cerca (excepto tú y tu familiar) sufren 2d8 de daño y deben superar una prueba de Constitución (CD 15) o quedar aturdidas durante 1 ronda."
+ },
+ {
+  "id": "muerdago",
+  "nombre": "Muérdago",
+  "source": "cs1",
+  "circulos": { "bruja": 3 },
+  "duracion": "Instantáneo",
+  "alcance": "Melee",
+  "desc": "Aplicas una ramita de muérdago consagrado sobre una criatura viva.\n\nEl objetivo recupera 2d6 PG y queda curado de un veneno, enfermedad o parálisis no permanente."
+ },
+ {
+  "id": "muneco-de-alfileres",
+  "nombre": "Muñeco de Alfileres",
+  "source": "cs1",
+  "circulos": { "bruja": 3 },
+  "duracion": "Concentración",
+  "alcance": "Lejos",
+  "desc": "Utilizando un cabello, uña o prenda de una criatura que puedas ver (o conozcas bien), formas un muñeco de tela.\n\nCada ronda en tu turno puedes clavar un alfiler para infligir 1d8 de daño directo al objetivo y causarle desventaja en su siguiente acción."
+ },
+ {
+  "id": "enjambre",
+  "nombre": "Enjambre",
+  "source": "cs1",
+  "circulos": { "bruja": 3 },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Invocas un enjambre zumbante de insectos, murciélagos o ratas espectrales que ocupa un cubo de tamaño cerca.\n\nToda criatura que comience o termine su turno en el enjambre sufre 2d6 de daño y queda cegada mientras permanezca en él. Puedes mover el enjambre hasta rango cerca en tu turno."
+ },
+ {
+  "id": "mirada-del-vacio",
+  "nombre": "Mirada del Vacío",
+  "source": "cs1",
+  "circulos": { "bruja": 3 },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Tus ojos se vuelven pozos negros como el espacio entre las estrellas y fulminan a una criatura que puedas ver.\n\nEl objetivo sufre 3d6 de daño psíquico y debe superar una prueba de Sabiduría (CD 15) o quedar cegado durante 1d4 rondas."
+ },
+ {
+  "id": "susurro",
+  "nombre": "Susurro",
+  "source": "cs1",
+  "circulos": { "bruja": 3 },
+  "duracion": "Instantáneo",
+  "alcance": "Ilimitado",
+  "desc": "Envías un mensaje susurrado de hasta 25 palabras a una criatura conocida que se encuentre en el mismo plano de existencia.\n\nEl destinatario reconoce tu voz y puede responder de inmediato con otro susurro de hasta 25 palabras."
+ },
+ {
+  "id": "hechizar",
+  "nombre": "Hechizar",
+  "source": "cs1",
+  "circulos": { "bruja": 4 },
+  "duracion": "1 día",
+  "alcance": "Cerca",
+  "desc": "Envuelves la mente de una criatura viva de nivel 8 o menos con un encanto irresistible.\n\nEl objetivo te considera su aliado más querido y obedecerá tus sugerencias razonables, aunque nunca se suicidará ni dañará a sus seres amados. Si la atacas, el conjuro termina."
+ },
+ {
+  "id": "manto-nocturno",
+  "nombre": "Manto Nocturno",
+  "source": "cs1",
+  "circulos": { "bruja": 4 },
+  "duracion": "10 rondas",
+  "alcance": "Propio",
+  "desc": "Sombras vivientes se arremolinan sobre tus hombros como una capa impenetrable.\n\nObtienes +2 a tu CA, puedes ver en la oscuridad mágica y como acción de movimiento puedes deslizarte de una sombra a otra hasta rango cerca."
+ },
+ {
+  "id": "maldicion",
+  "nombre": "Maldición",
+  "source": "cs1",
+  "circulos": { "bruja": 4 },
+  "duracion": "Permanente",
+  "alcance": "Cerca",
+  "desc": "Pronuncias una maldición grave sobre una criatura que puedas ver.\n\nElige un efecto: desventaja permanente en una característica, vulnerabilidad a un tipo de daño, o una aflicción narrativa acordada con el MJ. Solo magia poderosa o cumplir una condición de redención puede romperla."
+ },
+ {
+  "id": "huesos-de-cristal",
+  "nombre": "Huesos de Cristal",
+  "source": "cs1",
+  "circulos": { "bruja": 4 },
+  "duracion": "5 rondas",
+  "alcance": "Cerca",
+  "desc": "El esqueleto de una criatura que puedas ver se vuelve quebradizo como el vidrio.\n\nEl objetivo sufre el doble de daño de ataques contundentes y caídas, y cada vez que recibe daño contundente debe superar una prueba de Constitución (CD 15) o quedar derribado."
+ },
+ {
+  "id": "rayo-lunar",
+  "nombre": "Rayo Lunar",
+  "source": "cs1",
+  "circulos": { "bruja": 4 },
+  "duracion": "Concentración",
+  "alcance": "Lejos",
+  "desc": "Un haz de luz plateada cae del cielo en un cilindro de tamaño cerca.\n\nLas criaturas dentro sufren 3d6 de daño radiante por turno. Los cambiaformas y licántropos sufren el doble de daño y regresan a su forma original. Puedes mover el haz hasta rango cerca en tu turno."
+ },
+ {
+  "id": "pesadilla",
+  "nombre": "Pesadilla",
+  "source": "cs1",
+  "circulos": { "bruja": 4 },
+  "duracion": "Instantáneo",
+  "alcance": "Ilimitado",
+  "desc": "Invades los sueños de una criatura dormida que conozcas en el mismo plano de existencia.\n\nEl objetivo sufre visiones aterradoras, recibe 3d6 de daño psíquico y no obtiene los beneficios del descanso esa noche."
+ },
+ {
+  "id": "anatema",
+  "nombre": "Anatema",
+  "source": "cs1",
+  "circulos": { "bruja": 5 },
+  "duracion": "5 rondas",
+  "alcance": "Lejos",
+  "desc": "Consagras un área de tamaño cerca con un sello de perdición antigua.\n\nTodos tus enemigos en el área sufren desventaja en ataques y pruebas, y reciben 2d8 de daño necrótico al comienzo de cada uno de sus turnos."
+ },
+ {
+  "id": "paseo-onirico",
+  "nombre": "Paseo Onírico",
+  "source": "cs1",
+  "circulos": { "bruja": 5 },
+  "duracion": "1 hora",
+  "alcance": "Propio",
+  "desc": "Tu espíritu y los de hasta 4 aliados dispuestos entran en el plano de los sueños.\n\nMientras caminan en sueños son intangibles e invisibles en el mundo físico, pudiendo atravesar muros y viajar grandes distancias a gran velocidad antes de despertar en un lugar conocido."
+ },
+ {
+  "id": "dedo-de-la-muerte",
+  "nombre": "Dedo de la Muerte",
+  "source": "cs1",
+  "circulos": { "bruja": 5 },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Señalas a una criatura viva que puedas ver y le arrancas la fuerza vital.\n\nEl objetivo sufre 5d8 de daño necrótico. Si muere por este conjuro, se alza en tu siguiente turno como un zombi bajo tu control permanente."
+ },
+ {
+  "id": "madre-de-la-noche",
+  "nombre": "Madre de la Noche",
+  "source": "cs1",
+  "circulos": { "bruja": 5 },
+  "duracion": "10 rondas",
+  "alcance": "Cerca",
+  "desc": "Invocas un avatar sombrío de la Madre Oscura en el campo de batalla.\n\nTodas las luces no mágicas a rango lejos se extinguen. En tu turno, puedes ordenar a la sombra atacar a una criatura cercana (+7 al ataque, 3d8 de daño necrótico)."
+ },
+ {
+  "id": "debilitar",
+  "nombre": "Debilitar",
+  "source": "cs1",
+  "circulos": { "bruja": 5 },
+  "duracion": "1 día",
+  "alcance": "Cerca",
+  "desc": "Marchitas el vigor de una criatura viva que puedas ver.\n\nEl objetivo reduce a la mitad todo el daño que inflige, su movimiento se reduce a la mitad y sufre desventaja en todas las pruebas de Fuerza, Destreza y Constitución."
+ },
+ {
+  "id": "frasco-de-almas",
+  "nombre": "Frasco de Almas",
+  "source": "cs1",
+  "circulos": { "bruja": 5 },
+  "duracion": "Permanente",
+  "alcance": "Melee",
+  "desc": "Atrapando el último aliento de una criatura moribunda o recién fallecida, encierras su alma en un frasco de cristal.\n\nPuedes hacerle hasta 3 preguntas sinceras o romper el frasco para recuperar un conjuro perdido de cualquier círculo."
+ }
+]

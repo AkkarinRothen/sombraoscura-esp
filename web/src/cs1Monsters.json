@@ -1,0 +1,205 @@
+[
+ {
+  "id": "cs1-bittermold",
+  "nombre": "Bittermold",
+  "source": "cs1",
+  "ca": 12,
+  "pg": 5,
+  "al": "C",
+  "nv": 1,
+  "desc": "Criaturas fúngicas y rechonchas de piel verdosa y esponjosa que acechan entre las ciénagas sirviendo a poderes viscosos.",
+  "stats": "CA 12, PG 5, ATQ 1 espada corta +1 (1d6) o 1 honda (lejos) +2 (1d4), MV cerca, F +1, D +2, C +1, I +0, S +0, Ca +0, AL C, NV 1",
+  "rasgos": [
+   "Gomoso. Sufre solo la mitad de daño de armas punzantes."
+  ]
+ },
+ {
+  "id": "cs1-bogthorn",
+  "nombre": "Bogthorn",
+  "source": "cs1",
+  "ca": 13,
+  "pg": 11,
+  "al": "C",
+  "nv": 2,
+  "desc": "Arbustos carnívoros retorcidos con espinas venenosas que emboscan viajeros en pantanos y senderos húmedos.",
+  "stats": "CA 13, PG 11, ATQ 1 puñalada +0 (1d4) o 1 granizo de espinas (cerca) +2 (1d4 + veneno), MV cerca (trepar), F +0, D +2, C +2, I -3, S +1, Ca -3, AL C, NV 2",
+  "rasgos": [
+   "Veneno. Prueba de CON CD 12 o queda paralizado durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "cs1-dralech",
+  "nombre": "Dralech",
+  "source": "cs1",
+  "ca": 13,
+  "pg": 29,
+  "al": "C",
+  "nv": 6,
+  "desc": "Cazadores demoníacos de gran estatura armados con enormes hachas talladas en hueso que buscan trofeos y reliquias.",
+  "stats": "CA 13, PG 29, ATQ 3 hacha de hueso +5 (2d6), MV cerca, F +4, D +1, C +2, I +0, S +0, Ca +1, AL C, NV 6",
+  "rasgos": [
+   "Destrozar. En lugar de infligir daño con un impacto, puede destruir una pieza de equipo no mágica del objetivo."
+  ]
+ },
+ {
+  "id": "cs1-gordock-breeg",
+  "nombre": "Gordock Breeg",
+  "source": "cs1",
+  "ca": 15,
+  "pg": 19,
+  "al": "N",
+  "nv": 4,
+  "desc": "Un curtido capitán mercenario del Crepúsculo con fama de sobrevivir a pantanos, maldiciones y emboscadas.",
+  "stats": "CA 15 (cota de malla), PG 19, ATQ 1 espada bastarda +3 (1d10) o 1 honda (lejos) +2 (1d4), MV cerca, F +3, D +2, C +1, I +1, S +2, Ca +2, AL N, NV 4",
+  "rasgos": [
+   "Devorador de algas. Puede perder voluntariamente 1d4 PG para ganar ventaja en su siguiente prueba o tirada de ataque."
+  ]
+ },
+ {
+  "id": "cs1-hexling",
+  "nombre": "Hexling",
+  "source": "cs1",
+  "ca": 12,
+  "pg": 11,
+  "al": "C",
+  "nv": 2,
+  "desc": "Espíritus malditos de dedos helados nacidos de juramentos rotos y brujería fallida.",
+  "stats": "CA 12, PG 11, ATQ 1 toque frío +2 (1d6 + drenaje de energía), MV cerca, F +0, D +2, C +2, I +0, S +1, Ca +0, AL C, NV 2",
+  "rasgos": [
+   "Drenaje de energía. Inflige 1d4 de daño a Constitución. Si la Constitución del objetivo llega a 0, muere y se convierte en un Hexling."
+  ]
+ },
+ {
+  "id": "cs1-aullador",
+  "nombre": "Aullador",
+  "source": "cs1",
+  "ca": 15,
+  "pg": 5,
+  "al": "N",
+  "nv": 1,
+  "desc": "Fervientes seguidores salvajes de los cultos del bosque que combaten en jauría profiriendo gritos rituales.",
+  "stats": "CA 15 (cuero + escudo), PG 5, ATQ 1 maza +2 (1d4) o 1 honda (lejos) +2 (1d4), MV cerca, F +2, D +2, C +1, I +0, S +0, Ca +0, AL N, NV 1",
+  "rasgos": [
+   "Turba. Obtiene +1 al daño cuerpo a cuerpo cuando combate junto a al menos un aliado."
+  ]
+ },
+ {
+  "id": "cs1-exudado-de-icor",
+  "nombre": "Exudado de Icor",
+  "source": "cs1",
+  "ca": 12,
+  "pg": 15,
+  "al": "N",
+  "nv": 3,
+  "desc": "Masas palpitantes de baba verdosa y cáustica nacidas del poder mutagénico de Mugdulblub.",
+  "stats": "CA 12, PG 15, ATQ 2 zarcillos +3 (1d6), MV cerca (trepar), F +3, D +2, C +2, I -3, S +1, Ca -3, AL N, NV 3",
+  "rasgos": [
+   "Gomoso. Sufre solo la mitad de daño de armas punzantes.",
+   "Corrosivo. Todo metal o madera que lo toque queda destruido con un resultado de 1 en 1d6."
+  ]
+ },
+ {
+  "id": "cs1-demonio-de-medula",
+  "nombre": "Demonio de Médula",
+  "source": "cs1",
+  "ca": 15,
+  "pg": 39,
+  "al": "C",
+  "nv": 8,
+  "desc": "Un horror huesudo cubierto de savia resinosa que devora cadáveres para regenerar su carne putrefacta.",
+  "stats": "CA 15, PG 39, ATQ 2 garras +7 (1d10) y 1 chorro de savia (línea cerca) +5 (2d6 + savia), MV cerca (trepar), F +4, D +4, C +3, I +2, S +3, Ca +3, AL C, NV 8",
+  "rasgos": [
+   "Devorar. Puede usar su turno para devorar un cadáver humanoide a rango melee y recuperar 3d8 PG.",
+   "Savia. Prueba de DES CD 15 o queda pegado en el sitio; repite la prueba al inicio de su turno para liberarse."
+  ]
+ },
+ {
+  "id": "cs1-mugdulblub",
+  "nombre": "Mugdulblub",
+  "source": "cs1",
+  "ca": 16,
+  "pg": 58,
+  "al": "C",
+  "nv": 12,
+  "desc": "El Cieno Anciano: una deidad primordial de limo iridiscente que disuelve carne, huesos y memoria.",
+  "stats": "CA 16, PG 58, ATQ 3 zarcillos (cerca) +8 (2d8) y 1 disolución, MV cerca (trepar, nadar), F +5, D +3, C +4, I +2, S +3, Ca +4, AL C, NV 12",
+  "rasgos": [
+   "Gomoso. Sufre solo la mitad de daño de armas punzantes.",
+   "Mutagénico. Las criaturas a rango cerca tienen 1 entre 6 de sufrir una mutación en su turno (1d4: 1 ojo extra, 2-3 hueso perdido, 4 dedo extra).",
+   "Disolver. Una criatura a rango lejos debe superar CON CD 15 o sufrir 1d4 de daño a Constitución; si llega a 0 se transforma en un Exudado de Icor bajo control de Mugdulblub."
+  ]
+ },
+ {
+  "id": "cs1-bagre-mutante",
+  "nombre": "Bagre Mutante",
+  "source": "cs1",
+  "ca": 11,
+  "pg": 11,
+  "al": "N",
+  "nv": 2,
+  "desc": "Peces enormes de bigotes retorcidos y patas viscosas alterados por las aguas corruptas del Crepúsculo.",
+  "stats": "CA 11, PG 11, ATQ 1 garra +2 (1d6) o 1 púa (cerca) +2 (1d4 + veneno), MV cerca (nadar), F +2, D +1, C +2, I -2, S +0, Ca -2, AL N, NV 2",
+  "rasgos": [
+   "Veneno. Prueba de CON CD 12 o queda paralizado durante 1d4 rondas."
+  ]
+ },
+ {
+  "id": "cs1-skrell",
+  "nombre": "Skrell",
+  "source": "cs1",
+  "ca": 13,
+  "pg": 5,
+  "al": "C",
+  "nv": 1,
+  "desc": "Depredadores ágiles y chillones de extremidades largas que aprenden rápidamente los movimientos de su presa.",
+  "stats": "CA 13, PG 5, ATQ 1 garra +2 (1d6), MV doble cerca, F +2, D +3, C +1, I -3, S +1, Ca -3, AL C, NV 1",
+  "rasgos": [
+   "Astuto. Obtiene ventaja en las pruebas cuando repite la misma acción en un turno consecutivo."
+  ]
+ },
+ {
+  "id": "cs1-plogrina-bittermold",
+  "nombre": "Plogrina Bittermold",
+  "source": "cs1",
+  "ca": 14,
+  "pg": 25,
+  "al": "C",
+  "nv": 5,
+  "desc": "Matriarca fúngica bendecida por el limo primordial, capaz de licuar su propio cuerpo para trepar paredes y techos.",
+  "stats": "CA 14, PG 25, ATQ 2 zarcillos (cerca) +4 (1d6), MV cerca, F +0, D +4, C +3, I +1, S +1, Ca +3, AL C, NV 5",
+  "rasgos": [
+   "Gomoso. Sufre solo la mitad de daño de armas punzantes.",
+   "Forma de limo. Puede convertirse en un charco de limo capaz de trepar paredes durante 1d4 rondas sin usar su acción."
+  ]
+ },
+ {
+  "id": "cs1-murcielago-alquitran",
+  "nombre": "Murciélago de Alquitrán",
+  "source": "cs1",
+  "ca": 13,
+  "pg": 4,
+  "al": "N",
+  "nv": 1,
+  "desc": "Murciélagos empapados en brea negra que se lanzan sobre las antorchas de los aventureros para arder en vuelo.",
+  "stats": "CA 13, PG 4, ATQ 1 mordisco +3 (1d4), MV cerca (volar), F -3, D +3, C +0, I -3, S +1, Ca -3, AL N, NV 1",
+  "rasgos": [
+   "Piro. Busca llamas abiertas y se enciende al tocarlas para infligir +1d4 de daño adicional por fuego. Es inmune al daño por fuego."
+  ]
+ },
+ {
+  "id": "cs1-hombre-sauce",
+  "nombre": "El Hombre Sauce",
+  "source": "cs1",
+  "ca": 17,
+  "pg": 61,
+  "al": "C",
+  "nv": 13,
+  "desc": "Una entidad esbelta y silenciosa de ramas negras y dedos como agujas que camina entre las pesadillas del Crepúsculo.",
+  "stats": "CA 17, PG 61, ATQ 3 dedos aguja +9 (2d10) y 1 aterrorizar, MV cerca (teletransporte), F +5, D +7, C +3, I +4, S +4, Ca +5, AL C, NV 13",
+  "rasgos": [
+   "Intrépido. Es inmune a las pruebas de moral.",
+   "Aterrorizar. Un objetivo a rango cerca debe superar CAR CD 15 o quedar paralizado durante 1d4 rondas.",
+   "Pesadilla al despertar. En lugar de atacar, todas las criaturas a rango cerca deben superar CAR CD 15 o huir en dirección aleatoria durante 1d4 rondas."
+  ]
+ }
+]

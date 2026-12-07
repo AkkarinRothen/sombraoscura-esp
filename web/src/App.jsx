@@ -2,6 +2,9 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HashRouter, Routes, Route, Link, NavLink, useLocation, useParams, Navigate } from 'react-router-dom'
 import { clases, linajes } from './data'
+import { getAllClases, getClases, useSupplements } from './supplements'
+import { cs1Patrones } from './cs1Data'
+import SupplementToggle from './SupplementToggle'
 import TorchTimer from './TorchTimer'
 import Lobby from './Lobby'
 import { IconArrowUp, IconBook, IconClose, IconD20, IconPhone, IconQuill, IconSearch, IconSparkles, IconSword } from './Icons'
@@ -156,6 +159,8 @@ function Layout({ children }) {
             {dropOpen && (
               <div className="nav-drop-menu">
                 {COMPENDIO.map(([to, lbl]) => <NavLink key={to} to={to}>{lbl}</NavLink>)}
+                <div className="nav-drop-sep" />
+                <SupplementToggle compact />
               </div>
             )}
           </div>
@@ -194,6 +199,9 @@ function Layout({ children }) {
             </div>
             <div className="nav-mob-grid">
               {COMPENDIO.map(([to, lbl]) => <NavLink key={to} to={to}>{lbl}</NavLink>)}
+            </div>
+            <div className="comp-sheet-supp">
+              <SupplementToggle />
             </div>
             {puedeInstalar && (
               <button type="button" className="btn sm" style={{ width: '100%', marginTop: 12 }} onClick={instalarApp}>
@@ -310,13 +318,17 @@ function Home() {
   )
 }
 
-function Gallery({ titulo, items, base }) {
+function Gallery({ titulo, items, base, headerExtra = null }) {
   return (
     <section className="gallery">
-      <h2>{titulo}</h2>
+      <div className="gallery-head">
+        <h2>{titulo}</h2>
+        {headerExtra}
+      </div>
       <div className="grid">
         {items.map((it, i) => (
           <Link key={it.id} to={`/${base}/${it.id}`} className="card" style={{ '--i': i }}>
+            {it.source === 'cs1' && <span className="card-badge tag cs1">CS1</span>}
             <img src={it.imagen} alt={it.nombre} loading="lazy" />
             <div className="cap">
               <h3>{it.nombre}</h3>
@@ -326,6 +338,83 @@ function Gallery({ titulo, items, base }) {
         ))}
       </div>
     </section>
+  )
+}
+
+function ClasesGallery() {
+  const { supps } = useSupplements()
+  const lista = getClases(supps)
+  return (
+    <Gallery
+      titulo="Clases"
+      items={lista}
+      base="clases"
+      headerExtra={<SupplementToggle compact />}
+    />
+  )
+}
+
+function PatronesSection() {
+  const [sel, setSel] = useState(cs1Patrones[0].id)
+  const [roll, setRoll] = useState(null)
+  const patron = cs1Patrones.find((p) => p.id === sel) || cs1Patrones[0]
+
+  const tirarBendicion = () => {
+    const d1 = 1 + Math.floor(Math.random() * 6)
+    const d2 = 1 + Math.floor(Math.random() * 6)
+    setRoll({ d1, d2, total: d1 + d2 })
+  }
+
+  const coincideRango = (rango, total) => {
+    if (!total) return false
+    if (rango.includes('-')) {
+      const [a, b] = rango.split('-').map(Number)
+      return total >= a && total <= b
+    }
+    return Number(rango) === total
+  }
+
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+        <h2 style={{ margin: 0 }}>Patrones del Brujo y Bendiciones (2d6)</h2>
+        <button type="button" className="btn sm" onClick={tirarBendicion}>🎲 Tirar bendición (2d6)</button>
+      </div>
+      <div className="seg" style={{ marginBottom: 12 }}>
+        {cs1Patrones.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            className={sel === p.id ? 'on' : ''}
+            onClick={() => { setSel(p.id); setRoll(null) }}
+          >
+            {p.nombre}
+          </button>
+        ))}
+      </div>
+      <p style={{ marginBottom: 6 }}>
+        <strong>{patron.nombre}</strong> — <em>{patron.epiteto}</em>. {patron.desc}
+      </p>
+      <p className="hint" style={{ marginTop: 0 }}>{patron.notaDuplicados}</p>
+      {roll && (
+        <p className="hint" style={{ marginBottom: 10 }}>
+          Tirada: <b>{roll.d1} + {roll.d2} = {roll.total}</b>
+        </p>
+      )}
+      <div className="tablewrap">
+        <table>
+          <thead><tr><th style={{ width: 70 }}>2d6</th><th>Bendición de {patron.nombre}</th></tr></thead>
+          <tbody>
+            {patron.bendiciones.map(([r, ef]) => (
+              <tr key={r} className={roll && coincideRango(r, roll.total) ? 'hl' : ''}>
+                <td><b>{r}</b></td>
+                <td>{ef}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   )
 }
 
@@ -340,30 +429,43 @@ function Tabla({ cabecera, filas }) {
 
 function Clase() {
   const { id } = useParams()
-  const c = clases.find((x) => x.id === id)
+  const { supps } = useSupplements()
+  const all = getAllClases()
+  const visible = getClases(supps)
+  const c = all.find((x) => x.id === id)
   if (!c) return <Navigate to="/clases" />
+  const pagerList = visible.some((x) => x.id === c.id) ? visible : all
   return (
     <article className="detail">
       <Link to="/clases" className="back">← Todas las clases</Link>
       <div className="detail-head">
         <img src={c.imagen} alt={c.nombre} />
         <div>
-          <h1>{c.nombre}</h1>
+          <h1>
+            {c.nombre}{' '}
+            {c.source === 'cs1' && <span className="tag cs1" style={{ verticalAlign: 'middle' }}>CS1 · ¡Diablería!</span>}
+          </h1>
           <p className="lead">{c.resumen}</p>
           <dl>{c.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
       <h2>Habilidades</h2>
       {c.habilidades.map(([k, v]) => <p key={k}><strong>{k}.</strong> {v}</p>)}
-      <h2>Talentos del {c.nombre.toLowerCase()} (2d6)</h2>
+      <h2>Talentos ({c.nombre}) (2d6)</h2>
       <Tabla cabecera={['2d6', 'Efecto']} filas={c.talentos} />
+      {c.id === 'brujo' && <PatronesSection />}
       {c.conjuros && (
         <>
           <h2>{c.conjuros.titulo}</h2>
           <Tabla cabecera={['Nivel', '1º', '2º', '3º', '4º', '5º']} filas={c.conjuros.filas} />
+          {(c.id === 'bruja' || c.id === 'caballero-san-ydris') && (
+            <p className="hint" style={{ marginTop: 10 }}>
+              <Link to="/conjuros" className="btn ghost sm">Ver lista completa de conjuros de Bruja →</Link>
+            </p>
+          )}
         </>
       )}
-      <Pager items={clases} id={id} base="clases" />
+      <Pager items={pagerList} id={id} base="clases" />
     </article>
   )
 }
@@ -409,7 +511,7 @@ export default function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<Lobby />} />
-          <Route path="/clases" element={<Gallery titulo="Clases" items={clases} base="clases" />} />
+          <Route path="/clases" element={<ClasesGallery />} />
           <Route path="/clases/:id" element={<Clase />} />
           <Route path="/linajes" element={<Gallery titulo="Linajes" items={linajes} base="linajes" />} />
           <Route path="/linajes/:id" element={<Linaje />} />

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
-import monstersOfficial from './monsters.json'
+import { getMonsters, useSupplements } from './supplements'
+import SupplementToggle from './SupplementToggle'
 import { loadHomebrew, onHomebrewChange } from './homebrew'
 import { IconD20, IconPrint } from './Icons'
 import { addToDeck, clearDeck, loadDeck, mergeIntoDeck, onDeckChange, saveDeck, setDeckQty, updateDeckMeta } from './monsterCards'
@@ -30,10 +31,13 @@ function enRango(nv, rango) {
 }
 
 export default function Bestiary() {
+  const { supps } = useSupplements()
+  const monstersOfficial = useMemo(() => getMonsters(supps), [supps])
   const [searchParams, setSearchParams] = useSearchParams()
   const [q, setQ] = useState('')
   const [rango, setRango] = useState('todos')
   const [al, setAl] = useState('todos')
+  const [fuente, setFuente] = useState('todos')
   const [orden, setOrden] = useState('nombre')
   const [soloPropios, setSoloPropios] = useState(false)
   const [hbMonsters, setHbMonsters] = useState(() => loadHomebrew().monsters)
@@ -44,6 +48,9 @@ export default function Bestiary() {
 
   useEffect(() => onHomebrewChange(() => setHbMonsters(loadHomebrew().monsters)), [])
   useEffect(() => onDeckChange(() => setDeck(loadDeck())), [])
+  useEffect(() => {
+    if (!supps.cs1 && fuente === 'cs1') setFuente('todos')
+  }, [supps.cs1, fuente])
 
   useEffect(() => {
     if (searchParams.get('cards') === '1') {
@@ -63,13 +70,15 @@ export default function Bestiary() {
 
   const todosMonstruos = useMemo(
     () => [...hbMonsters, ...monstersOfficial].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
-    [hbMonsters]
+    [hbMonsters, monstersOfficial]
   )
 
   const lista = useMemo(() => {
     const nq = norm(q)
     const f = todosMonstruos.filter((m) => {
       if (soloPropios && !m.homebrew) return false
+      if (fuente === 'core' && (m.source === 'cs1' || m.homebrew)) return false
+      if (fuente === 'cs1' && m.source !== 'cs1') return false
       if (!enRango(m.nv, rango)) return false
       if (al !== 'todos' && m.al !== al) return false
       if (!nq) return true
@@ -79,7 +88,7 @@ export default function Bestiary() {
       return [...f].sort((a, b) => (a.nv === '*' ? 99 : a.nv) - (b.nv === '*' ? 99 : b.nv) || a.nombre.localeCompare(b.nombre, 'es'))
     }
     return f
-  }, [q, rango, al, orden, soloPropios, todosMonstruos])
+  }, [q, rango, al, fuente, orden, soloPropios, todosMonstruos])
 
   const aleatorio = () => {
     if (!lista.length) return
@@ -90,8 +99,15 @@ export default function Bestiary() {
 
   return (
     <section className="lib bestiary">
-      <h1 className="ctitle">Bestiario</h1>
-      <p className="hint">{todosMonstruos.length} criaturas{hbMonsters.length ? ` (${monstersOfficial.length} del manual + ${hbMonsters.length} propias)` : ' de «Sombraoscura 0.6b»'}.</p>
+      <div className="page-head-row">
+        <h1 className="ctitle">Bestiario</h1>
+        <SupplementToggle compact />
+      </div>
+      <p className="hint">
+        {todosMonstruos.length} criaturas
+        {supps.cs1 ? ' (Manual + Cursed Scroll 1' : ' de «Sombraoscura 0.6b»'}
+        {hbMonsters.length ? `${supps.cs1 ? ' + ' : ' (+ '}${hbMonsters.length} propias)` : supps.cs1 ? ')' : ''}.
+      </p>
 
       <div className="filters sticky-search">
         <input
@@ -128,6 +144,13 @@ export default function Bestiary() {
           <button className={orden === 'nombre' ? 'on' : ''} onClick={() => setOrden('nombre')}>A–Z</button>
           <button className={orden === 'nivel' ? 'on' : ''} onClick={() => setOrden('nivel')}>Por NV</button>
         </div>
+        {supps.cs1 && (
+          <div className="seg">
+            {[['todos', 'Todos'], ['core', 'Core'], ['cs1', 'CS1']].map(([k, n]) => (
+              <button key={k} className={fuente === k ? 'on' : ''} onClick={() => setFuente(k)}>{n}</button>
+            ))}
+          </div>
+        )}
         {hbMonsters.length > 0 && (
           <button type="button" className={`btn ghost sm${soloPropios ? ' sel' : ''}`} onClick={() => setSoloPropios((v) => !v)}>
             ★ Propios ({hbMonsters.length})
@@ -163,6 +186,7 @@ export default function Bestiary() {
               <summary className="mon-sum">
                 <span className="mon-sum-main">
                   <b>{m.nombre}</b>{' '}
+                  {m.source === 'cs1' && <span className="tag cs1">CS1</span>}
                   {m.homebrew && <span className="tag hb-tag">★ Propio</span>}
                   <span className="tag">NV {m.nv}</span>
                   <span className="tag mon-al">{AL_LABEL[m.al] || m.al}</span>
