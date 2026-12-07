@@ -2,11 +2,16 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth'
 import { auth, googleProvider, isFirebaseConfigured } from './firebase'
 import { loadHomebrew, saveHomebrew } from './homebrew'
+import { loadDeck, loadSavedDecks, onDeckChange, onSavedDecksChange, saveDeck, saveSavedDecks } from './monsterCards'
+import { loadTypedDeck, onTypedDeckChange, saveTypedDeck } from './cardDeck'
+import { loadSupplements, saveSupplements } from './supplements'
 import {
   ROSTER_STORAGE_KEY,
-  mergeById,
+  deleteCloudMonsterDeck,
   migrateLocalDataToCloud,
   notifyRosterChanged,
+  saveCloudMonsterDeck,
+  saveCloudPrefs,
   subscribeUserCloud,
 } from './userCloud'
 
@@ -30,6 +35,8 @@ export function AuthProvider({ children }) {
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState('')
   const latestHbRef = useRef({ monsters: null, magic: null })
+  const cloudDeckIdsRef = useRef(new Set())
+  const applyingCloudRef = useRef(false)
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
@@ -46,6 +53,13 @@ export function AuthProvider({ children }) {
     setError('')
 
     const localHb = loadHomebrew()
+    const localDecks = loadSavedDecks()
+    const localPrefs = {
+      supplements: loadSupplements(),
+      activeMonsterDeck: loadDeck(),
+      activeSpellDeck: loadTypedDeck('spells'),
+      activeMagicDeck: loadTypedDeck('magic'),
+    }
     let localChars = []
     try {
       const parsed = JSON.parse(localStorage.getItem(ROSTER_STORAGE_KEY) || '[]')
@@ -56,6 +70,8 @@ export function AuthProvider({ children }) {
       localCharacters: localChars,
       localMonsters: localHb.monsters,
       localMagic: localHb.magic,
+      localMonsterDecks: localDecks,
+      localPrefs,
     }).catch((err) => {
       if (active) setError(err?.message || 'Error al sincronizar datos locales')
     })
@@ -89,6 +105,30 @@ export function AuthProvider({ children }) {
         })
         setSyncing(false)
       },
+      onMonsterDecks: (cloudDecks) => {
+        if (!active) return
+        cloudDeckIdsRef.current = new Set(cloudDecks.map((d) => d.id))
+        applyingCloudRef.current = true
+        try {
+          saveSavedDecks(cloudDecks)
+        } finally {
+          applyingCloudRef.current = false
+        }
+        setSyncing(false)
+      },
+      onPrefs: (cloudPrefs) => {
+        if (!active || !cloudPrefs) return
+        applyingCloudRef.current = true
+        try {
+          if (cloudPrefs.supplements) saveSupplements(cloudPrefs.supplements)
+          if (Array.isArray(cloudPrefs.activeMonsterDeck)) saveDeck(cloudPrefs.activeMonsterDeck)
+          if (Array.isArray(cloudPrefs.activeSpellDeck)) saveTypedDeck('spells', cloudPrefs.activeSpellDeck)
+          if (Array.isArray(cloudPrefs.activeMagicDeck)) saveTypedDeck('magic', cloudPrefs.activeMagicDeck)
+        } finally {
+          applyingCloudRef.current = false
+        }
+        setSyncing(false)
+      },
       onError: (err) => {
         if (!active) return
         setError(err?.message || 'Error de conexión con Firestore')
@@ -96,9 +136,57 @@ export function AuthProvider({ children }) {
       },
     })
 
+    // Sync local changes to saved monster decks & active prefs/decks back to Firestore (debounced)
+    let prefsTimer = null
+    const pushPrefsDebounced = () => {
+      if (applyingCloudRef.current || !active) return
+      clearTimeout(prefsTimer)
+      prefsTimer = setTimeout(() => {
+        saveCloudPrefs(user.uid, {
+          supplements: loadSupplements(),
+          activeMonsterDeck: loadDeck(),
+          activeSpellDeck: loadTypedDeck('spells'),
+          activeMagicDeck: loadTypedDeck('magic'),
+        }).catch(() => {})
+      }, 450)
+    }
+
+    let decksTimer = null
+    const pushSavedDecksDebounced = () => {
+      if (applyingCloudRef.current || !active) return
+      clearTimeout(decksTimer)
+      decksTimer = setTimeout(async () => {
+        const current = loadSavedDecks()
+        const curIds = new Set(current.map((d) => d.id))
+        for (const oldId of cloudDeckIdsRef.current) {
+          if (!curIds.has(oldId)) {
+            deleteCloudMonsterDeck(user.uid, oldId).catch(() => {})
+          }
+        }
+        for (const deck of current) {
+          saveCloudMonsterDeck(user.uid, deck).catch(() => {})
+        }
+        cloudDeckIdsRef.current = curIds
+      }, 450)
+    }
+
+    const unsubLocalSavedDecks = onSavedDecksChange(pushSavedDecksDebounced)
+    const unsubLocalMonsterDeck = onDeckChange(pushPrefsDebounced)
+    const unsubLocalSpellDeck = onTypedDeckChange('spells', pushPrefsDebounced)
+    const unsubLocalMagicDeck = onTypedDeckChange('magic', pushPrefsDebounced)
+    const onSuppsEvt = () => pushPrefsDebounced()
+    window.addEventListener('sombraoscura-supplements-changed', onSuppsEvt)
+
     return () => {
       active = false
+      clearTimeout(prefsTimer)
+      clearTimeout(decksTimer)
       unsub()
+      unsubLocalSavedDecks()
+      unsubLocalMonsterDeck()
+      unsubLocalSpellDeck()
+      unsubLocalMagicDeck()
+      window.removeEventListener('sombraoscura-supplements-changed', onSuppsEvt)
     }
   }, [user?.uid])
 
@@ -150,7 +238,7 @@ export function AccountButton({ compact = false }) {
         type="button"
         className={`btn ghost sm account-btn${compact ? ' compact' : ''}`}
         onClick={signInGoogle}
-        title="Iniciá sesión con Google para guardar tus PJs y monstruos privados en la nube"
+        title="Iniciá sesión con Google para guardar tus PJs, monstruos, mazos y preferencias en la nube"
       >
         ☁ {compact ? 'Entrar' : 'Iniciar sesión'}
       </button>

@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, getDocs, onSnapshot, setDoc } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, setDoc } from 'firebase/firestore'
 import { db, isFirebaseConfigured } from './firebase'
 
 export const ROSTER_STORAGE_KEY = 'sombraoscura_pjs_v1'
@@ -169,18 +169,127 @@ export async function deleteCloudMagicItem(uid, itemId) {
   await deleteDoc(doc(db, 'users', uid, 'magicItems', sanitizeDocId(itemId, 'mag')))
 }
 
-export async function migrateLocalDataToCloud(uid, { localCharacters = [], localMonsters = [], localMagic = [] } = {}) {
+/**
+ * Serializes a saved Monster Deck preset into the exact schema validated by firestore.rules.
+ */
+export function serializeMonsterDeckDoc(deck) {
+  const id = sanitizeDocId(deck?.id, 'deck')
+  const items = Array.isArray(deck?.items) ? deck.items : []
+  let payload = JSON.stringify(items)
+  if (payload.length > 39000) {
+    // Strip large inline base64 images if deck exceeds 39KB
+    const slim = items.map((x) => (x && /^data:image\//i.test(x.image || '') ? { ...x, image: '' } : x))
+    payload = JSON.stringify(slim).slice(0, 39500)
+  }
+  const ts = typeof deck?.updatedAt === 'number'
+    ? deck.updatedAt
+    : (deck?.updatedAt ? Date.parse(deck.updatedAt) || Date.now() : Date.now())
+  return {
+    id,
+    name: clampStr(deck?.name || 'Mazo sin nombre', 120) || 'Mazo sin nombre',
+    payload,
+    updatedAt: Math.max(0, Math.floor(ts)),
+  }
+}
+
+export function deserializeMonsterDeckDoc(docData) {
+  if (!docData || typeof docData.payload !== 'string') return null
+  try {
+    const items = JSON.parse(docData.payload)
+    if (!Array.isArray(items)) return null
+    return {
+      id: docData.id,
+      name: docData.name || 'Mazo sin nombre',
+      items,
+      updatedAt: docData.updatedAt ? new Date(docData.updatedAt).toISOString() : new Date().toISOString(),
+      _cloud: true,
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Serializes user preferences & active card decks into users/{uid}/prefs/settings.
+ */
+export function serializePrefsDoc({
+  supplements = { cs1: false },
+  activeMonsterDeck = [],
+  activeSpellDeck = [],
+  activeMagicDeck = [],
+  updatedAt = Date.now(),
+} = {}) {
+  const cleanMonster = (Array.isArray(activeMonsterDeck) ? activeMonsterDeck : []).map((x) =>
+    x && /^data:image\//i.test(x.image || '') ? { ...x, image: '' } : x
+  )
+  return {
+    supplements: JSON.stringify(supplements && typeof supplements === 'object' ? supplements : { cs1: false }).slice(0, 2000),
+    activeMonsterDeck: JSON.stringify(cleanMonster).slice(0, 39500),
+    activeSpellDeck: JSON.stringify(Array.isArray(activeSpellDeck) ? activeSpellDeck : []).slice(0, 19500),
+    activeMagicDeck: JSON.stringify(Array.isArray(activeMagicDeck) ? activeMagicDeck : []).slice(0, 19500),
+    updatedAt: Math.max(0, Math.floor(Number(updatedAt) || Date.now())),
+  }
+}
+
+export function deserializePrefsDoc(docData) {
+  if (!docData || typeof docData !== 'object') return null
+  const parseSafe = (str, fallback) => {
+    try {
+      const p = JSON.parse(str)
+      return p ?? fallback
+    } catch {
+      return fallback
+    }
+  }
+  return {
+    supplements: parseSafe(docData.supplements, { cs1: false }),
+    activeMonsterDeck: parseSafe(docData.activeMonsterDeck, []),
+    activeSpellDeck: parseSafe(docData.activeSpellDeck, []),
+    activeMagicDeck: parseSafe(docData.activeMagicDeck, []),
+    updatedAt: docData.updatedAt || 0,
+  }
+}
+
+export async function saveCloudMonsterDeck(uid, deck) {
+  if (!isFirebaseConfigured || !db || !uid) return null
+  const data = serializeMonsterDeckDoc(deck)
+  await setDoc(doc(db, 'users', uid, 'monsterDecks', data.id), data)
+  return data
+}
+
+export async function deleteCloudMonsterDeck(uid, deckId) {
+  if (!isFirebaseConfigured || !db || !uid || !deckId) return
+  await deleteDoc(doc(db, 'users', uid, 'monsterDecks', sanitizeDocId(deckId, 'deck')))
+}
+
+export async function saveCloudPrefs(uid, prefs) {
+  if (!isFirebaseConfigured || !db || !uid) return null
+  const data = serializePrefsDoc(prefs)
+  await setDoc(doc(db, 'users', uid, 'prefs', 'settings'), data)
+  return data
+}
+
+export async function migrateLocalDataToCloud(uid, {
+  localCharacters = [],
+  localMonsters = [],
+  localMagic = [],
+  localMonsterDecks = [],
+  localPrefs = null,
+} = {}) {
   if (!isFirebaseConfigured || !db || !uid) return { uploaded: 0 }
   let uploaded = 0
 
-  const [charSnap, monSnap, magSnap] = await Promise.all([
+  const [charSnap, monSnap, magSnap, deckSnap, prefsSnap] = await Promise.all([
     getDocs(collection(db, 'users', uid, 'characters')),
     getDocs(collection(db, 'users', uid, 'monsters')),
     getDocs(collection(db, 'users', uid, 'magicItems')),
+    getDocs(collection(db, 'users', uid, 'monsterDecks')),
+    getDoc(doc(db, 'users', uid, 'prefs', 'settings')),
   ])
   const existingChars = new Set(charSnap.docs.map((d) => d.id))
   const existingMons = new Set(monSnap.docs.map((d) => d.id))
   const existingMags = new Set(magSnap.docs.map((d) => d.id))
+  const existingDecks = new Set(deckSnap.docs.map((d) => d.id))
 
   for (const pj of localCharacters) {
     const data = serializeCharacterDoc(pj)
@@ -203,10 +312,21 @@ export async function migrateLocalDataToCloud(uid, { localCharacters = [], local
       uploaded++
     }
   }
+  for (const dk of localMonsterDecks) {
+    const data = serializeMonsterDeckDoc(dk)
+    if (!existingDecks.has(data.id)) {
+      await setDoc(doc(db, 'users', uid, 'monsterDecks', data.id), data)
+      uploaded++
+    }
+  }
+  if (!prefsSnap.exists() && localPrefs) {
+    await setDoc(doc(db, 'users', uid, 'prefs', 'settings'), serializePrefsDoc(localPrefs))
+    uploaded++
+  }
   return { uploaded }
 }
 
-export function subscribeUserCloud(uid, { onCharacters, onMonsters, onMagicItems, onError } = {}) {
+export function subscribeUserCloud(uid, { onCharacters, onMonsters, onMagicItems, onMonsterDecks, onPrefs, onError } = {}) {
   if (!isFirebaseConfigured || !db || !uid) return () => {}
   const unsubChars = onSnapshot(
     collection(db, 'users', uid, 'characters'),
@@ -235,9 +355,31 @@ export function subscribeUserCloud(uid, { onCharacters, onMonsters, onMagicItems
     },
     (err) => onError?.(err)
   )
+  const unsubDecks = onSnapshot(
+    collection(db, 'users', uid, 'monsterDecks'),
+    (snap) => {
+      const list = snap.docs
+        .map((d) => deserializeMonsterDeckDoc(d.data()))
+        .filter(Boolean)
+        .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
+      onMonsterDecks?.(list)
+    },
+    (err) => onError?.(err)
+  )
+  const unsubPrefs = onSnapshot(
+    doc(db, 'users', uid, 'prefs', 'settings'),
+    (snap) => {
+      if (snap.exists()) {
+        onPrefs?.(deserializePrefsDoc(snap.data()))
+      }
+    },
+    (err) => onError?.(err)
+  )
   return () => {
     unsubChars()
     unsubMons()
     unsubMags()
+    unsubDecks()
+    unsubPrefs()
   }
 }

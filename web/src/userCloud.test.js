@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
   deserializeCharacterDoc,
+  deserializeMonsterDeckDoc,
+  deserializePrefsDoc,
   mergeById,
   sanitizeDocId,
   serializeCharacterDoc,
   serializeMagicItemDoc,
+  serializeMonsterDeckDoc,
   serializeMonsterDoc,
+  serializePrefsDoc,
 } from './userCloud'
 
 describe('userCloud — Firebase Firestore private schema & sync helpers', () => {
@@ -75,5 +79,30 @@ describe('userCloud — Firebase Firestore private schema & sync helpers', () =>
       { id: 'a', nombre: 'Cloud A' },
       { id: 'b', nombre: 'Local B' },
     ])
+  })
+
+  it('serializes and deserializes saved Monster Decks and user Prefs matching firestore.rules', () => {
+    const deck = serializeMonsterDeckDoc({
+      id: 'deck-goblin',
+      name: 'Emboscada Goblin',
+      items: [{ id: 'goblin', qty: 4, note: 'Con antorchas' }],
+      updatedAt: '2026-12-07T10:00:00.000Z',
+    })
+    expect(Object.keys(deck).sort()).toEqual(['id', 'name', 'payload', 'updatedAt'])
+    expect(typeof deck.updatedAt).toBe('number')
+    const backDeck = deserializeMonsterDeckDoc(deck)
+    expect(backDeck.id).toBe('deck-goblin')
+    expect(backDeck.items).toEqual([{ id: 'goblin', qty: 4, note: 'Con antorchas' }])
+
+    const prefs = serializePrefsDoc({
+      supplements: { cs1: true },
+      activeMonsterDeck: [{ id: 'goblin', qty: 2 }],
+      activeSpellDeck: [{ id: 'caldero', qty: 1 }],
+      activeMagicDeck: [{ id: 'cs1-espada-esmeralda', qty: 1 }],
+    })
+    expect(Object.keys(prefs).sort()).toEqual(['activeMagicDeck', 'activeMonsterDeck', 'activeSpellDeck', 'supplements', 'updatedAt'])
+    const backPrefs = deserializePrefsDoc(prefs)
+    expect(backPrefs.supplements.cs1).toBe(true)
+    expect(backPrefs.activeSpellDeck).toEqual([{ id: 'caldero', qty: 1 }])
   })
 })

@@ -41,6 +41,23 @@ rules_version = '2';
 //   - rasgos: list<string> (0..20 items, each 0..1000 chars) - item traits
 //   - updatedAt: int (>= 0) | timestamp - last update timestamp
 //
+// Collection: /users/{uid}/monsterDecks/{deckId}
+// Document ID: deckId (client-generated ID or Firestore auto-ID)
+// Fields (all required; no extraneous fields allowed):
+//   - id: string (1..128 chars, immutable on update) - deck identifier
+//   - name: string (1..120 chars) - deck name
+//   - payload: string (2..40000 chars) - serialized JSON array of deck entries
+//   - updatedAt: int (>= 0) | timestamp - last update timestamp
+//
+// Collection: /users/{uid}/prefs/{prefId}
+// Document ID: restricted to 'settings'
+// Fields (all required; no extraneous fields allowed):
+//   - supplements: string (0..2000 chars) - serialized JSON of enabled supplements
+//   - activeMonsterDeck: string (0..40000 chars) - serialized JSON active monster deck
+//   - activeSpellDeck: string (0..20000 chars) - serialized JSON active spell deck
+//   - activeMagicDeck: string (0..20000 chars) - serialized JSON active magic item deck
+//   - updatedAt: int (>= 0) | timestamp - last update timestamp
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -158,6 +175,23 @@ service cloud.firestore {
         isValidUpdatedAt(data.updatedAt);
     }
 
+    function isValidMonsterDeck(data) {
+      return hasExactFields(['id', 'name', 'payload', 'updatedAt']) &&
+        isValidString(data.id, 1, 128) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.payload, 2, 40000) &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
+    function isValidUserPrefs(data) {
+      return hasExactFields(['supplements', 'activeMonsterDeck', 'activeSpellDeck', 'activeMagicDeck', 'updatedAt']) &&
+        isValidString(data.supplements, 0, 2000) &&
+        isValidString(data.activeMonsterDeck, 0, 40000) &&
+        isValidString(data.activeSpellDeck, 0, 20000) &&
+        isValidString(data.activeMagicDeck, 0, 20000) &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
     // ===============================================================
     // User-Private Collections
     // ===============================================================
@@ -191,6 +225,26 @@ service cloud.firestore {
           areImmutableFieldsUnchanged(['id']) &&
           isValidMagicItem(request.resource.data);
         allow delete: if isOwner(uid);
+      }
+
+      match /monsterDecks/{deckId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidMonsterDeck(request.resource.data);
+        allow update: if isOwner(uid) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidMonsterDeck(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      match /prefs/{prefId} {
+        allow read: if isOwner(uid) && prefId == 'settings';
+        allow create: if isOwner(uid) &&
+          prefId == 'settings' &&
+          isValidUserPrefs(request.resource.data);
+        allow update: if isOwner(uid) &&
+          prefId == 'settings' &&
+          isValidUserPrefs(request.resource.data);
+        allow delete: if isOwner(uid) && prefId == 'settings';
       }
     }
 
