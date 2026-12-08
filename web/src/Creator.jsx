@@ -2154,6 +2154,37 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
               {!(pj.items || []).length && pj.clase !== 'ladron' && pj.clase !== 'sacerdote' && <li>—</li>}
             </ul>
             <p>Oro restante: {pj.oro0 == null ? '—' : fmtOro(Math.max(0, pj.oro0 - D.gastado))}</p>
+            {pj.clase === 'lobo-de-mar' && !D.esNv0 && (
+              <div className="row noprint" style={{ marginBottom: 10, gap: 6, flexWrap: 'wrap' }}>
+                <div className="seg">
+                  {cs3Deidades.map((dd) => (
+                    <button key={dd.nombre} type="button" className={diosLobo === dd.nombre ? 'on' : ''} onClick={() => setDiosLobo(dd.nombre)} title={dd.bendicionLobo}>
+                      ❄ {dd.nombre}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className={`btn ghost sm${muroEscudos ? ' sel' : ''}`}
+                  onClick={() => setMuroEscudos((v) => !v)}
+                  title="Con escudo equipado, usa tu acción para subir tu CA a 20"
+                >
+                  🛡 Muro de Escudos ({muroEscudos ? 'CA 20 ACTIVO' : 'CA 20'})
+                </button>
+              </div>
+            )}
+            {pj.clase === 'vidente' && !D.esNv0 && (
+              <div className="row noprint" style={{ marginBottom: 10, gap: 6, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  onClick={tirarPresagio}
+                  title="3/día, SAB CD 9 para ganar una ficha de suerte"
+                >
+                  🔮 Presagio (3/día · SAB CD 9)
+                </button>
+              </div>
+            )}
             {armasEquipo(pj, D).length > 0 && <><h3>Ataques <span className="hint noprint">(tocá para tirar ataque + daño)</span></h3>
               {D.posesionBonus > 0 && (
                 <div className="row noprint" style={{ marginBottom: 8 }}>
@@ -2200,37 +2231,6 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
                     title="3/día, recuperas 1d6 PG al impactar con un ataque cuerpo a cuerpo"
                   >
                     🩸 Floritura (3/día · recuperar PG)
-                  </button>
-                </div>
-              )}
-              {pj.clase === 'lobo-de-mar' && !D.esNv0 && (
-                <div className="row noprint" style={{ marginBottom: 8, gap: 6, flexWrap: 'wrap' }}>
-                  <div className="seg">
-                    {cs3Deidades.map((dd) => (
-                      <button key={dd.nombre} type="button" className={diosLobo === dd.nombre ? 'on' : ''} onClick={() => setDiosLobo(dd.nombre)} title={dd.bendicionLobo}>
-                        ❄ {dd.nombre}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className={`btn ghost sm${muroEscudos ? ' sel' : ''}`}
-                    onClick={() => setMuroEscudos((v) => !v)}
-                    title="Con escudo equipado, usa tu acción para subir tu CA a 20"
-                  >
-                    🛡 Muro de Escudos ({muroEscudos ? 'CA 20 ACTIVO' : 'CA 20'})
-                  </button>
-                </div>
-              )}
-              {pj.clase === 'vidente' && !D.esNv0 && (
-                <div className="row noprint" style={{ marginBottom: 8, gap: 6, flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="btn ghost sm"
-                    onClick={tirarPresagio}
-                    title="3/día, SAB CD 9 para ganar una ficha de suerte"
-                  >
-                    🔮 Presagio (3/día · SAB CD 9)
                   </button>
                 </div>
               )}
