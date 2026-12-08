@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import data from './treasures.json'
 import { cs1TesoroDiabolico } from './cs1Data'
 import { cs2Djurum } from './cs2Data'
+import { cs3Andrik } from './cs3Data'
 import { getMagicItems, useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic, onHomebrewChange } from './homebrew'
@@ -28,6 +29,7 @@ export default function Treasures() {
   const [botin, setBotin] = useState([]) // [{ roll, fila }]
   const [diabRoll, setDiabRoll] = useState(null)
   const [banditRoll, setBanditRoll] = useState(null)
+  const [loboRoll, setLoboRoll] = useState(null)
   const [q, setQ] = useState('')
   const [filtro, setFiltro] = useState('todos')
   const [hbMagic, setHbMagic] = useState(() => mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()))
@@ -41,7 +43,8 @@ export default function Treasures() {
   useEffect(() => {
     if (!supps.cs1 && filtro === 'cs1') setFiltro('todos')
     if (!supps.cs2 && filtro === 'cs2') setFiltro('todos')
-  }, [supps.cs1, supps.cs2, filtro])
+    if (!supps.cs3 && filtro === 'cs3') setFiltro('todos')
+  }, [supps.cs1, supps.cs2, supps.cs3, filtro])
 
   useEffect(() => {
     if (searchParams.get('vista') === 'magicos' || searchParams.get('cards') === '1') {
@@ -79,6 +82,7 @@ export default function Treasures() {
       if (filtro === 'propios' && !m.homebrew) return false
       if (filtro === 'cs1' && m.source !== 'cs1') return false
       if (filtro === 'cs2' && m.source !== 'cs2') return false
+      if (filtro === 'cs3' && m.source !== 'cs3') return false
       if (filtro === 'maldicion' && !/Maldición/i.test(joined)) return false
       if (filtro === 'personalidad' && !/Personalidad/i.test(joined)) return false
       if (filtro === 'equipo' && !/Bonificación/i.test(joined)) return false
@@ -95,7 +99,7 @@ export default function Treasures() {
         <h1 className="ctitle">Tesoros y Objetos Mágicos</h1>
         <SupplementToggle compact />
       </div>
-      <p className="hint">Tablas de botín por nivel y los {officialMagic.length} objetos mágicos{supps.cs1 || supps.cs2 ? ` (Manual${supps.cs1 ? ' + CS1' : ''}${supps.cs2 ? ' + CS2' : ''})` : ' de «Sombraoscura 0.6b»'}.</p>
+      <p className="hint">Tablas de botín por nivel y los {officialMagic.length} objetos mágicos{supps.cs1 || supps.cs2 || supps.cs3 ? ` (Manual${supps.cs1 ? ' + CS1' : ''}${supps.cs2 ? ' + CS2' : ''}${supps.cs3 ? ' + CS3' : ''})` : ' de «Sombraoscura 0.6b»'}.</p>
 
       <div className="seg" style={{ marginBottom: 16 }}>
         <button className={vista === 'botin' ? 'on' : ''} onClick={() => setVista('botin')}><IconCoins size={15} /> Tablas de Tesoro (d100)</button>
@@ -222,6 +226,41 @@ export default function Treasures() {
               </div>
             </div>
           )}
+
+          {supps.cs3 && (
+            <div className="panel" style={{ marginTop: 20 }}>
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                <h2 style={{ margin: 0 }}>
+                  Botín del Lobo de Mar de tierras lejanas (d20) <span className="tag cs3">CS3</span>
+                </h2>
+                <button
+                  type="button"
+                  className="btn sm"
+                  onClick={() => setLoboRoll(1 + Math.floor(Math.random() * 20))}
+                >
+                  🎲 Tirar d20
+                </button>
+              </div>
+              {loboRoll && (
+                <p className="hint" style={{ marginTop: 0 }}>
+                  Resultado d20: <b>{loboRoll}</b> — {cs3Andrik.botinLoboDeMar[loboRoll - 1]}
+                </p>
+              )}
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 60 }}>d20</th><th>Tesoro saqueado</th></tr></thead>
+                  <tbody>
+                    {cs3Andrik.botinLoboDeMar.map((obj, idx) => (
+                      <tr key={idx + 1} className={loboRoll === idx + 1 ? 'hl' : ''}>
+                        <td><b>{idx + 1}</b></td>
+                        <td>{obj}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -262,6 +301,7 @@ export default function Treasures() {
                 ['personalidad', 'Con personalidad'],
                 ...(supps.cs1 ? [['cs1', 'CS1']] : []),
                 ...(supps.cs2 ? [['cs2', 'CS2']] : []),
+                ...(supps.cs3 ? [['cs3', 'CS3']] : []),
                 ...(hbMagic.length ? [['propios', `★ Propios (${hbMagic.length})`]] : []),
               ].map(([k, lbl]) => (
                 <button key={k} className={filtro === k ? 'on' : ''} onClick={() => setFiltro(k)}>{lbl}</button>
@@ -300,6 +340,7 @@ export default function Treasures() {
                       <b>{m.nombre}</b>{' '}
                       {m.source === 'cs1' && <span className="tag cs1">CS1</span>}
                       {m.source === 'cs2' && <span className="tag cs2">CS2</span>}
+                      {m.source === 'cs3' && <span className="tag cs3">CS3</span>}
                       {m.tableShared ? <span className="tag hb-tag">★ Mesa</span> : m.homebrew && <span className="tag hb-tag">★ Propio</span>}
                       {/Bonificación/i.test(joined) && <span className="tag">+Bonif.</span>}
                       {/Maldición/i.test(joined) && <span className="mstatus taken" style={{ marginRight: 4 }}>Maldición</span>}

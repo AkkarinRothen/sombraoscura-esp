@@ -1,13 +1,15 @@
-import { armaduras, equipoBasico, idiomasBase, linajes, mod as calcMod } from './data'
+import { equipoBasico, idiomasBase, linajes, mod as calcMod } from './data'
 import treasures from './treasures.json'
 import { cs1Familiares, cs1MagicItems, cs1Patrones } from './cs1Data'
 import { cs2MagicItems } from './cs2Data'
-import { getAllArmas, getAllClases, getSpells } from './supplements'
+import { cs3MagicItems } from './cs3Data'
+import { getAllArmaduras, getAllArmas, getAllClases, getSpells } from './supplements'
 import { loadHomebrew } from './homebrew'
 
 const clases = getAllClases()
 const armas = getAllArmas()
-const spells = getSpells({ cs1: true })
+const armaduras = getAllArmaduras()
+const spells = getSpells({ cs1: true, cs3: true })
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 
@@ -129,7 +131,7 @@ export function mesaRowToCreatorPj(p, opts = {}) {
     }, [])
 
   const items = []
-  const allMagic = [...(loadHomebrew().magic || []), ...(treasures.magic || []), ...cs1MagicItems, ...cs2MagicItems]
+  const allMagic = [...(loadHomebrew().magic || []), ...(treasures.magic || []), ...cs1MagicItems, ...cs2MagicItems, ...cs3MagicItems]
   let cuerpoEq = false
   let escudoEq = false
 

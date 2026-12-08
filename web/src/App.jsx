@@ -5,6 +5,7 @@ import { clases, linajes } from './data'
 import { getAllClases, getClases, useSupplements } from './supplements'
 import { cs1Patrones } from './cs1Data'
 import { cs2DonesLotoNegro, cs2Monturas, cs2PersonalidadMontura } from './cs2Data'
+import { cs3Deidades, cs3PenitenciaVidente } from './cs3Data'
 import SupplementToggle from './SupplementToggle'
 import { AccountButton, AuthProvider } from './auth'
 import TorchTimer from './TorchTimer'
@@ -334,6 +335,7 @@ function Gallery({ titulo, items, base, headerExtra = null }) {
           <Link key={it.id} to={`/${base}/${it.id}`} className="card" style={{ '--i': i }}>
             {it.source === 'cs1' && <span className="card-badge tag cs1">CS1</span>}
             {it.source === 'cs2' && <span className="card-badge tag cs2">CS2</span>}
+            {it.source === 'cs3' && <span className="card-badge tag cs3">CS3</span>}
             <img src={it.imagen} alt={it.nombre} loading="lazy" />
             <div className="cap">
               <h3>{it.nombre}</h3>
@@ -494,6 +496,46 @@ function MonturaJineteSection() {
   )
 }
 
+function DiosesAntiguosSection() {
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <h2 style={{ marginTop: 0 }}>Los Dioses Antiguos (Alineación diaria) <span className="tag cs3">CS3</span></h2>
+      <p className="hint" style={{ marginTop: 0 }}>
+        Cada día tras completar un descanso, elige uno de los Dioses Antiguos hasta tu próximo descanso:
+      </p>
+      <div className="tablewrap">
+        <table>
+          <thead><tr><th style={{ width: 110 }}>Dios</th><th style={{ width: 90 }}>Alin.</th><th>Beneficio diario del Lobo de Mar</th></tr></thead>
+          <tbody>
+            {cs3Deidades.map((d) => (
+              <tr key={d.nombre}><td><b>{d.nombre}</b></td><td>{d.al}</td><td>{d.bendicionLobo}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+function PenitenciaVidenteSection() {
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <h2 style={{ marginTop: 0 }}>Penitencia del Vidente (1 natural) <span className="tag cs3">CS3</span></h2>
+      <p className="hint" style={{ marginTop: 0 }}>
+        Si sacas un 1 natural al lanzar un conjuro, no puedes volver a lanzarlo hasta cumplir el sacrificio correspondiente:
+      </p>
+      <div className="tablewrap">
+        <table>
+          <thead><tr><th style={{ width: 70 }}>Círculo</th><th>Sacrificio requerido</th></tr></thead>
+          <tbody>
+            {cs3PenitenciaVidente.map(([r, ef]) => <tr key={r}><td><b>{r}</b></td><td>{ef}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 function Tabla({ cabecera, filas }) {
   return (
     <table>
@@ -521,6 +563,7 @@ function Clase() {
             {c.nombre}{' '}
             {c.source === 'cs1' && <span className="tag cs1" style={{ verticalAlign: 'middle' }}>CS1 · ¡Diablería!</span>}
             {c.source === 'cs2' && <span className="tag cs2" style={{ verticalAlign: 'middle' }}>CS2 · Arenas Rojas</span>}
+            {c.source === 'cs3' && <span className="tag cs3" style={{ verticalAlign: 'middle' }}>CS3 · Sol de Medianoche</span>}
           </h1>
           <p className="lead">{c.resumen}</p>
           <dl>{c.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -533,6 +576,8 @@ function Clase() {
       {c.id === 'brujo' && <PatronesSection />}
       {c.id === 'ras-godai' && <DonesLotoNegroSection />}
       {c.id === 'jinete-desierto' && <MonturaJineteSection />}
+      {c.id === 'lobo-de-mar' && <DiosesAntiguosSection />}
+      {c.id === 'vidente' && <PenitenciaVidenteSection />}
       {c.conjuros && (
         <>
           <h2>{c.conjuros.titulo}</h2>
@@ -540,6 +585,11 @@ function Clase() {
           {(c.id === 'bruja' || c.id === 'caballero-san-ydris') && (
             <p className="hint" style={{ marginTop: 10 }}>
               <Link to="/conjuros" className="btn ghost sm">Ver lista completa de conjuros de Bruja →</Link>
+            </p>
+          )}
+          {c.id === 'vidente' && (
+            <p className="hint" style={{ marginTop: 10 }}>
+              <Link to="/conjuros" className="btn ghost sm">Ver lista completa de conjuros de Vidente →</Link>
             </p>
           )}
         </>

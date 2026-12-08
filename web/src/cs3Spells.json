@@ -1,0 +1,182 @@
+[
+ {
+  "id": "cs3-alucinacion",
+  "nombre": "Alucinación",
+  "source": "cs3",
+  "circulos": { "vidente": 3 },
+  "duracion": "Concentración",
+  "alcance": "Cerca",
+  "desc": "Una criatura que elijas a distancia cercana cuyo nivel sea igual o inferior al tuyo se ve abrumada por visiones sobrecogedoras de lo que aún está por acontecer. Durante la duración del conjuro, el objetivo no puede actuar en su turno a menos que supere una prueba de Sabiduría contra tu última prueba de lanzamiento."
+ },
+ {
+  "id": "cs3-arbol-del-mundo",
+  "nombre": "Árbol del Mundo",
+  "source": "cs3",
+  "circulos": { "vidente": 5 },
+  "duracion": "Concentración",
+  "alcance": "Contacto",
+  "desc": "Las raíces del vivificante Árbol del Mundo envuelven y protegen el alma de una criatura a la que toques. Durante la duración del conjuro, los Puntos de Golpe del objetivo no pueden ser reducidos por debajo de 1 PG."
+ },
+ {
+  "id": "cs3-atar-el-alma",
+  "nombre": "Atar el Alma",
+  "source": "cs3",
+  "circulos": { "vidente": 2 },
+  "duracion": "Concentración",
+  "alcance": "Contacto",
+  "desc": "Sellas el alma de una criatura viva, impidiendo que la magia penetre en su interior. Una criatura a la que toques se vuelve casi inmune a toda magia: cualquier otro conjuro dirigido a ella (dañino o beneficioso) tiene CD 18 para ser lanzado con éxito. Finaliza en cuanto el objetivo se vea afectado por cualquier otro conjuro."
+ },
+ {
+  "id": "cs3-cantico",
+  "nombre": "Cántico",
+  "source": "cs3",
+  "circulos": { "vidente": 1 },
+  "duracion": "Concentración",
+  "alcance": "Personal",
+  "desc": "Entonas un cántico sobrenatural que eleva tu percepción mucho más allá de sus límites ordinarios. Durante la duración del conjuro, puedes ver todas las cosas invisibles y ocultas como si estuvieran a la vista. No permite ver a través de la oscuridad ni de paredes sólidas."
+ },
+ {
+  "id": "cs3-cuervo",
+  "nombre": "Cuervo",
+  "source": "cs3",
+  "circulos": { "vidente": 3 },
+  "duracion": "Instantáneo",
+  "alcance": "Ilimitado",
+  "desc": "Susurras un mensaje a los propios cuervos de Odín, y estos lo transportan a través de todos los mundos hasta su destinatario. Pronuncia una frase corta y el nombre de su destinatario, esté vivo o muerto. Esa criatura escucha tus palabras susurradas claramente en su mente."
+ },
+ {
+  "id": "cs3-destino",
+  "nombre": "Destino",
+  "source": "cs3",
+  "circulos": { "vidente": 2 },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Retuerces de manera dolorosa los hilos dorados del destino de una criatura. Una criatura que elijas como objetivo dentro del alcance sufre 1d10 de daño y pierde todas las fichas de suerte que posea en ese momento."
+ },
+ {
+  "id": "cs3-evocar-rabia",
+  "nombre": "Evocar Rabia",
+  "source": "cs3",
+  "circulos": { "vidente": 1 },
+  "duracion": "1d4 rondas",
+  "alcance": "Contacto",
+  "desc": "Despiertas y liberas la furia berserker latente en el interior de una persona. Un humanoide voluntario al que toques entra en frenesí berserker: inmune a pruebas de moral, ventaja en pruebas de FUE y ataques cuerpo a cuerpo, e inflige +1d4 de daño. Si el objetivo no ataca a otra criatura en su turno, el conjuro finaliza de inmediato."
+ },
+ {
+  "id": "cs3-expulsar",
+  "nombre": "Expulsar",
+  "source": "cs3",
+  "circulos": { "vidente": 3 },
+  "duracion": "Concentración",
+  "alcance": "Lejos",
+  "desc": "Apartas a una criatura de tu camino, expulsándola con violencia fuera de tu presencia. Elige a una criatura que puedas ver. Durante la duración del conjuro, esa criatura no puede aproximarse a distancia cercana de ti, aunque aún puede atacarte desde más allá del alcance cercano."
+ },
+ {
+  "id": "cs3-forma-lobuna",
+  "nombre": "Forma Lobuna",
+  "source": "cs3",
+  "circulos": { "vidente": 3 },
+  "duracion": "Concentración",
+  "alcance": "Personal",
+  "desc": "Tú y tu equipo os transformáis en un lobo. Asumes la FUE, DES, CON, PG, CA, velocidad, ataques y rasgos físicos del lobo, conservando tu INT, SAB y CAR. Puedes lanzar conjuros en esta forma. Si tus PG caen a 0, regresas a tu forma verdadera con 0 PG. Si eres de nivel 5+, puedes transformarte en lobo huargo o lobo invernal."
+ },
+ {
+  "id": "cs3-leer-las-runas",
+  "nombre": "Leer las Runas",
+  "source": "cs3",
+  "circulos": { "vidente": 2 },
+  "duracion": "Instantáneo",
+  "alcance": "Personal",
+  "desc": "Formulas una pregunta a los dioses y lanzas las piedras rúnicas sobre el suelo, interpretando el presagio de su caída. Haz al Director de Juego una pregunta que pueda responderse con sí o no. El Director de Juego debe responder con la verdad «sí» o «no»."
+ },
+ {
+  "id": "cs3-pocion",
+  "nombre": "Poción",
+  "source": "cs3",
+  "circulos": { "vidente": 1 },
+  "duracion": "Instantáneo",
+  "alcance": "Contacto",
+  "desc": "Como parte del lanzamiento, bendices un único trago de cualquier líquido. El líquido adquiere propiedades curativas durante 1 día. Una criatura que lo beba puede poner fin a los efectos de un veneno activo o dejar de morir de inmediato (permanece con 0 PG y estabilizada)."
+ },
+ {
+  "id": "cs3-presagio-de-freya",
+  "nombre": "Presagio de Freya",
+  "source": "cs3",
+  "circulos": { "vidente": 4 },
+  "duracion": "1d6 rondas",
+  "alcance": "Personal",
+  "desc": "Durante la duración del conjuro, no pierdes la capacidad de lanzar un conjuro si fallas su prueba de lanzamiento. Si sufres una pifia (1 natural) en una prueba de lanzamiento, puedes repetir la tirada una vez y debes usar el nuevo resultado."
+ },
+ {
+  "id": "cs3-ragnarok",
+  "nombre": "Ragnarok",
+  "source": "cs3",
+  "circulos": { "vidente": 5 },
+  "duracion": "Instantáneo",
+  "alcance": "Lejos",
+  "desc": "Miras en lo más profundo de las hebras del destino, conociendo el destino final de un alma tras la batalla del Ragnarok. Elige a una criatura dentro del alcance (solo puedes designar a la misma criatura una única vez en la vida). Debe superar una prueba de CON contra tu prueba de lanzamiento o morirá instantáneamente."
+ },
+ {
+  "id": "cs3-sabiduria-de-odin",
+  "nombre": "Sabiduría de Odín",
+  "source": "cs3",
+  "circulos": { "vidente": 4 },
+  "duracion": "1d6 rondas",
+  "alcance": "Personal",
+  "desc": "Durante la duración del conjuro, añade tu nivel como bonificador adicional a todas tus pruebas de Sabiduría y a tus pruebas de lanzamiento de conjuros."
+ },
+ {
+  "id": "cs3-sacrificio",
+  "nombre": "Sacrificio",
+  "source": "cs3",
+  "circulos": { "vidente": 2 },
+  "duracion": "Instantáneo",
+  "alcance": "Contacto",
+  "desc": "Como parte del lanzamiento, debes sacrificar ritualmente a una criatura viva de nivel 2 o superior. El objetivo al que toques obtiene una bonificación en su siguiente prueba o tirada de ataque igual al nivel de la criatura sacrificada."
+ },
+ {
+  "id": "cs3-serpiente-del-mundo",
+  "nombre": "Serpiente del Mundo",
+  "source": "cs3",
+  "circulos": { "vidente": 5 },
+  "duracion": "Concentración",
+  "alcance": "Contacto",
+  "desc": "El veneno abrasador de la Serpiente del Mundo gotea de las armas de una criatura a la que toques. El objetivo inflige el doble de daño (×2) con cada impacto (×4 en golpe crítico) durante la duración del conjuro."
+ },
+ {
+  "id": "cs3-trance",
+  "nombre": "Trance",
+  "source": "cs3",
+  "circulos": { "vidente": 1 },
+  "duracion": "Instantáneo",
+  "alcance": "Contacto",
+  "desc": "Entras en un trance místico, vislumbrando retazos del destino de una criatura. Un humanoide al que toques (no puedes ser tú mismo) obtiene una ficha de suerte. No puede poseer más de una ficha de suerte a la vez."
+ },
+ {
+  "id": "cs3-treta-de-loki",
+  "nombre": "Treta de Loki",
+  "source": "cs3",
+  "circulos": { "vidente": 4 },
+  "duracion": "Instantáneo",
+  "alcance": "Cerca",
+  "desc": "Te impregnas de la elocuencia hipnótica y engañosa de Loki. Elige a una criatura que pueda oírte y comprenderte dentro del alcance y haz una afirmación plausible, sea cierta o falsa. Debe superar una prueba de Sabiduría opuesta a tu tirada de lanzamiento o creerá firmemente en lo que has dicho como si fuera un hecho indudable."
+ },
+ {
+  "id": "cs3-trueno-de-thor",
+  "nombre": "Trueno de Thor",
+  "source": "cs3",
+  "circulos": { "vidente": 4 },
+  "duracion": "Instantáneo",
+  "alcance": "Lejos",
+  "desc": "Thor arroja un relámpago atronador desde los cielos para fulminar a un objetivo. El blanco recibe 3d6 de daño por electricidad."
+ },
+ {
+  "id": "cs3-valquiria",
+  "nombre": "Valquiria",
+  "source": "cs3",
+  "circulos": { "vidente": 5 },
+  "duracion": "10 rondas",
+  "alcance": "Cerca",
+  "desc": "Invocas a una valquiria en tu auxilio. Aparece en un punto a distancia cercana y actúa por su propia voluntad para socorrerte, regresando al Valhalla al finalizar el conjuro. No puedes volver a lanzar este conjuro hasta que no cumplas una penitencia."
+ }
+]

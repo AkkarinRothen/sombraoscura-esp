@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { clases as coreClases, trasfondos as coreTrasfondos, armas as coreArmas } from './data';
+import {
+  clases as coreClases,
+  trasfondos as coreTrasfondos,
+  armas as coreArmas,
+  armaduras as coreArmaduras,
+  deidades as coreDeidades,
+} from './data';
 import coreSpells from './spells.json';
 import coreMonsters from './monsters.json';
 import coreTreasures from './treasures.json';
@@ -17,6 +23,16 @@ import {
   cs2MagicItems,
 } from './cs2Data';
 import cs2Monsters from './cs2Monsters.json';
+import {
+  cs3Clases,
+  cs3Trasfondos,
+  cs3Armas,
+  cs3Armaduras,
+  cs3Deidades,
+  cs3MagicItems,
+} from './cs3Data';
+import cs3Spells from './cs3Spells.json';
+import cs3Monsters from './cs3Monsters.json';
 
 export const SUPPLEMENTS_STORAGE_KEY = 'sombraoscura_supplements_v1';
 const SUPPLEMENTS_EVENT = 'sombraoscura-supplements-changed';
@@ -36,9 +52,16 @@ export const SUPPLEMENTS = [
     subtitle: 'Arenas Rojas',
     description: '3 clases (Jinete del Desierto, Luchador de Foso, Ras-Godai), 9 armas, 8 venenos, 8 monturas, combates de foso, heridas persistentes, 14 monstruos y tablas de El Djurum.',
   },
+  {
+    id: 'cs3',
+    shortLabel: 'CS3',
+    name: 'Cursed Scroll 3',
+    subtitle: 'Sol de Medianoche',
+    description: '2 clases (Lobo de Mar, Vidente), 20 conjuros de vidente, 20 trasfondos nórdicos, Dioses Antiguos, embarcaciones, juramentos, 12 monstruos y tablas de Andrik y el Mar Ártico.',
+  },
 ];
 
-export const DEFAULT_SUPPLEMENTS = { cs1: false, cs2: false };
+export const DEFAULT_SUPPLEMENTS = { cs1: false, cs2: false, cs3: false };
 
 export function loadSupplements() {
   try {
@@ -99,53 +122,77 @@ export function getClases(supps = DEFAULT_SUPPLEMENTS) {
   const out = [...coreClases];
   if (supps?.cs1) out.push(...cs1Clases);
   if (supps?.cs2) out.push(...cs2Clases);
+  if (supps?.cs3) out.push(...cs3Clases);
   return out;
 }
 
 export function getAllClases() {
-  return [...coreClases, ...cs1Clases, ...cs2Clases];
+  return [...coreClases, ...cs1Clases, ...cs2Clases, ...cs3Clases];
 }
 
 export function getArmas(supps = DEFAULT_SUPPLEMENTS) {
-  return supps?.cs2 ? [...coreArmas, ...cs2Armas] : coreArmas;
+  const out = [...coreArmas];
+  if (supps?.cs2) out.push(...cs2Armas);
+  if (supps?.cs3) out.push(...cs3Armas);
+  return out;
 }
 
 export function getAllArmas() {
-  return [...coreArmas, ...cs2Armas];
+  return [...coreArmas, ...cs2Armas, ...cs3Armas];
+}
+
+export function getArmaduras(supps = DEFAULT_SUPPLEMENTS) {
+  return supps?.cs3 ? [...coreArmaduras, ...cs3Armaduras] : coreArmaduras;
+}
+
+export function getAllArmaduras() {
+  return [...coreArmaduras, ...cs3Armaduras];
+}
+
+export function getDeidades(supps = DEFAULT_SUPPLEMENTS) {
+  return supps?.cs3 ? [...coreDeidades, ...cs3Deidades] : coreDeidades;
+}
+
+export function getAllDeidades() {
+  return [...coreDeidades, ...cs3Deidades];
 }
 
 export function getTrasfondos(supps = DEFAULT_SUPPLEMENTS) {
-  const core = coreTrasfondos.map((t) => ({ ...t, source: 'core' }));
-  if (!supps?.cs1) return core;
-  return [...core, ...cs1Trasfondos.map(([nombre, detalle]) => ({ nombre, detalle, source: 'cs1' }))];
+  const out = coreTrasfondos.map((t) => ({ ...t, source: 'core' }));
+  if (supps?.cs1) out.push(...cs1Trasfondos.map(([nombre, detalle]) => ({ nombre, detalle, source: 'cs1' })));
+  if (supps?.cs3) out.push(...cs3Trasfondos.map(([nombre, detalle]) => ({ nombre, detalle, source: 'cs3' })));
+  return out;
 }
 
 export function getSpells(supps = DEFAULT_SUPPLEMENTS) {
-  if (!supps?.cs1) return coreSpells;
-  const augmentedCore = coreSpells.map((s) => {
-    const brujaCircle = cs1SharedSpellCircles[s.id];
-    if (!brujaCircle) return s;
-    return {
-      ...s,
-      circulos: { ...s.circulos, bruja: brujaCircle },
-    };
-  });
-  return [...augmentedCore, ...cs1Spells].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  if (!supps?.cs1 && !supps?.cs3) return coreSpells;
+  const base = supps?.cs1
+    ? coreSpells.map((s) => {
+        const brujaCircle = cs1SharedSpellCircles[s.id];
+        if (!brujaCircle) return s;
+        return { ...s, circulos: { ...s.circulos, bruja: brujaCircle } };
+      })
+    : [...coreSpells];
+  if (supps?.cs1) base.push(...cs1Spells);
+  if (supps?.cs3) base.push(...cs3Spells);
+  return base.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 }
 
 export function getMonsters(supps = DEFAULT_SUPPLEMENTS) {
+  if (!supps?.cs1 && !supps?.cs2 && !supps?.cs3) return coreMonsters;
   const out = [...coreMonsters];
   if (supps?.cs1) out.push(...cs1Monsters);
   if (supps?.cs2) out.push(...cs2Monsters);
-  if (!supps?.cs1 && !supps?.cs2) return coreMonsters;
+  if (supps?.cs3) out.push(...cs3Monsters);
   return out.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 }
 
 export function getMagicItems(supps = DEFAULT_SUPPLEMENTS) {
   const base = coreTreasures.magic || [];
-  if (!supps?.cs1 && !supps?.cs2) return base;
+  if (!supps?.cs1 && !supps?.cs2 && !supps?.cs3) return base;
   const out = [...base];
   if (supps?.cs1) out.push(...cs1MagicItems);
   if (supps?.cs2) out.push(...cs2MagicItems);
+  if (supps?.cs3) out.push(...cs3MagicItems);
   return out.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 }

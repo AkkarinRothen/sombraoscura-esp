@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
+import { equipoBasico, kitIncursor, fmtPrecio } from './data'
 import { cs2EquipoMonturas, cs2Monturas, cs2PersonalidadMontura, cs2Venenos } from './cs2Data'
-import { getArmas, getSpells, useSupplements } from './supplements'
+import { cs3Embarcaciones } from './cs3Data'
+import { getArmaduras, getArmas, getSpells, useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import { IconPrint } from './Icons'
 import { addToTypedDeck, clearTypedDeck, loadTypedDeck, onTypedDeckChange, setTypedDeckQty } from './cardDeck'
@@ -26,23 +27,32 @@ export function Conjuros() {
       if (clase === 'bruja') setClase('todas')
       if (fuente === 'cs1') setFuente('todos')
     }
-  }, [supps.cs1, clase, fuente])
+    if (!supps.cs3) {
+      if (clase === 'vidente') setClase('todas')
+      if (fuente === 'cs3') setFuente('todos')
+    }
+  }, [supps.cs1, supps.cs3, clase, fuente])
 
   const qtyById = useMemo(() => new Map(deck.map((d) => [d.id, d.qty])), [deck])
   const totalCards = useMemo(() => deck.reduce((acc, d) => acc + d.qty, 0), [deck])
 
   const lista = useMemo(() => spells.filter((s) => {
     const cs = Object.keys(s.circulos)
-    if (fuente === 'core' && s.source === 'cs1') return false
+    if (fuente === 'core' && (s.source === 'cs1' || s.source === 'cs3')) return false
     if (fuente === 'cs1' && s.source !== 'cs1' && !s.circulos.bruja) return false
+    if (fuente === 'cs3' && s.source !== 'cs3' && !s.circulos.vidente) return false
     if (clase !== 'todas' && !cs.includes(clase)) return false
     if (circ && !(clase === 'todas' ? Object.values(s.circulos) : [s.circulos[clase]]).includes(circ)) return false
     return !q || norm(s.nombre + ' ' + s.desc).includes(norm(q))
   }), [spells, q, clase, fuente, circ])
 
-  const claseBtns = supps.cs1
-    ? [['todas', 'Todos'], ['mago', 'Mago'], ['sacerdote', 'Sacerdote'], ['bruja', 'Bruja']]
-    : [['todas', 'Todos'], ['mago', 'Mago'], ['sacerdote', 'Sacerdote']]
+  const claseBtns = [
+    ['todas', 'Todos'],
+    ['mago', 'Mago'],
+    ['sacerdote', 'Sacerdote'],
+    ...(supps.cs1 ? [['bruja', 'Bruja']] : []),
+    ...(supps.cs3 ? [['vidente', 'Vidente']] : []),
+  ]
 
   return (
     <section className="lib">
@@ -63,9 +73,14 @@ export function Conjuros() {
       <div className="filters">
         <div className="seg">{claseBtns.map(([k, n]) => <button key={k} className={clase === k ? 'on' : ''} onClick={() => setClase(k)}>{n}</button>)}</div>
         <div className="seg">{[0, 1, 2, 3, 4, 5].map((c) => <button key={c} className={circ === c ? 'on' : ''} onClick={() => setCirc(c)}>{c ? `${c}º` : 'Todos'}</button>)}</div>
-        {supps.cs1 && (
+        {(supps.cs1 || supps.cs3) && (
           <div className="seg">
-            {[['todos', 'Todos'], ['core', 'Core'], ['cs1', 'CS1']].map(([k, n]) => (
+            {[
+              ['todos', 'Todos'],
+              ['core', 'Core'],
+              ...(supps.cs1 ? [['cs1', 'CS1']] : []),
+              ...(supps.cs3 ? [['cs3', 'CS3']] : []),
+            ].map(([k, n]) => (
               <button key={k} className={fuente === k ? 'on' : ''} onClick={() => setFuente(k)}>{n}</button>
             ))}
           </div>
@@ -81,9 +96,10 @@ export function Conjuros() {
                 <span className="mon-sum-main">
                   <b>{s.nombre}</b>{' '}
                   {s.source === 'cs1' && <span className="tag cs1">CS1</span>}
+                  {s.source === 'cs3' && <span className="tag cs3">CS3</span>}
                   {Object.entries(s.circulos).map(([c, n]) => (
                     <span key={c} className={`tag ${c}`}>
-                      {c === 'mago' ? 'Mago' : c === 'bruja' ? 'Bruja' : 'Sac.'} {n}º
+                      {c === 'mago' ? 'Mago' : c === 'bruja' ? 'Bruja' : c === 'vidente' ? 'Vidente' : 'Sac.'} {n}º
                     </span>
                   ))}
                   <span className="hint"> · {s.alcance} · {s.duracion}</span>
@@ -167,23 +183,24 @@ const descr = {
 export function Equipo() {
   const { supps } = useSupplements()
   const listaArmas = useMemo(() => getArmas(supps), [supps])
+  const listaArmaduras = useMemo(() => getArmaduras(supps), [supps])
   const [poisonRoll, setPoisonRoll] = useState(null)
 
   return (
     <section className="lib">
       <div className="gallery-head">
         <h1 className="ctitle" style={{ margin: 0 }}>Equipo</h1>
-        <SupplementToggle compact only="cs2" />
+        <SupplementToggle compact />
       </div>
       <p>Puedes llevar una cantidad de objetos igual a tu Fuerza o 10, lo que sea mayor. Todo el equipo ocupa un espacio salvo que se indique. 1 mo = 10 mp = 100 mc.</p>
 
-      <h2>Armas {supps.cs2 && <span className="tag cs2">+9 de CS2</span>}</h2>
+      <h2>Armas {supps.cs2 && <span className="tag cs2">+9 de CS2</span>}{supps.cs3 && <span className="tag cs3">+2 de CS3</span>}</h2>
       <div className="tablewrap desk-only"><table><thead><tr><th>Arma</th><th>Precio</th><th>Tipo</th><th>Alcance</th><th>Daño</th><th>Propiedades</th></tr></thead>
-        <tbody>{listaArmas.map((a) => <tr key={a.id}><td>{a.nombre} {a.source === 'cs2' && <span className="tag cs2">CS2</span>}</td><td>{fmtPrecio(a.precio)}</td><td>{a.tipo}</td><td>{a.alc}</td><td>{a.dado}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
+        <tbody>{listaArmas.map((a) => <tr key={a.id}><td>{a.nombre} {a.source === 'cs2' && <span className="tag cs2">CS2</span>}{a.source === 'cs3' && <span className="tag cs3">CS3</span>}</td><td>{fmtPrecio(a.precio)}</td><td>{a.tipo}</td><td>{a.alc}</td><td>{a.dado}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
       <div className="gear-cards mob-only">
         {listaArmas.map((a) => (
           <div key={a.id} className="gear-card">
-            <div className="gear-top"><b>{a.nombre} {a.source === 'cs2' && <span className="tag cs2">CS2</span>}</b><span className="gear-price">{fmtPrecio(a.precio)}</span></div>
+            <div className="gear-top"><b>{a.nombre} {a.source === 'cs2' && <span className="tag cs2">CS2</span>}{a.source === 'cs3' && <span className="tag cs3">CS3</span>}</b><span className="gear-price">{fmtPrecio(a.precio)}</span></div>
             <div className="gear-meta">
               <span className="tag">{a.dado}</span>
               <span className="tag mon-al">{a.tipo} · {a.alc}</span>
@@ -193,15 +210,15 @@ export function Equipo() {
         ))}
       </div>
       <details className="spell"><summary>Propiedades de las armas</summary>
-        <p><b>A dos manos (2M).</b> Debes usar esta arma con ambas manos.{'\n'}<b>Arrojadiza (Arr).</b> Puedes lanzar el arma para realizar un ataque a distancia usando la característica Fuerza.{'\n'}<b>Sutil (S).</b> Puedes usar tu Fuerza o Destreza al atacar con este arma.{'\n'}<b>Recarga (R).</b> Debes abstenerte de moverte para recargar esta arma.{'\n'}<b>Versátil (V).</b> Puedes usar este arma con una o dos manos. Usa el dado de daño más alto si la empuñas con dos manos.{'\n'}<b>Azote (Az, CS2).</b> Al hacer un ataque a distancia con esta arma, no abandona tu mano.{'\n'}<b>Tipos:</b> cuerpo a cuerpo (CC) o a distancia (AD, hasta lejos).</p></details>
+        <p><b>A dos manos (2M).</b> Debes usar esta arma con ambas manos.{'\n'}<b>Arrojadiza (Arr).</b> Puedes lanzar el arma para realizar un ataque a distancia usando la característica Fuerza (o DES en armas sutiles).{'\n'}<b>Sutil (S).</b> Puedes usar tu Fuerza o Destreza al atacar con este arma.{'\n'}<b>Recarga (R).</b> Debes abstenerte de moverte para recargar esta arma.{'\n'}<b>Versátil (V).</b> Puedes usar este arma con una o dos manos. Usa el dado de daño más alto si la empuñas con dos manos.{'\n'}<b>Azote (Az, CS2).</b> Al hacer un ataque a distancia con esta arma, no abandona tu mano.{'\n'}<b>Destrucción (D, CS3).</b> Al recibir un impacto cuerpo a cuerpo, puedes destruir el arma o escudo para anular todo el daño de ese ataque.{'\n'}<b>Tipos:</b> cuerpo a cuerpo (CC) o a distancia (AD, hasta lejos).</p></details>
 
-      <h2>Armaduras y escudos</h2>
+      <h2>Armaduras y escudos {supps.cs3 && <span className="tag cs3">+1 de CS3</span>}</h2>
       <div className="tablewrap desk-only"><table><thead><tr><th>Armadura</th><th>Precio</th><th>Espacios</th><th>Propiedades</th></tr></thead>
-        <tbody>{armaduras.map((a) => <tr key={a.id}><td>{a.nombre}</td><td>{fmtPrecio(a.precio)}</td><td>{a.espacios}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
+        <tbody>{listaArmaduras.map((a) => <tr key={a.id}><td>{a.nombre} {a.source === 'cs3' && <span className="tag cs3">CS3</span>}</td><td>{fmtPrecio(a.precio)}</td><td>{a.espacios}</td><td>{a.prop}</td></tr>)}</tbody></table></div>
       <div className="gear-cards mob-only">
-        {armaduras.map((a) => (
+        {listaArmaduras.map((a) => (
           <div key={a.id} className="gear-card">
-            <div className="gear-top"><b>{a.nombre}</b><span className="gear-price">{fmtPrecio(a.precio)}</span></div>
+            <div className="gear-top"><b>{a.nombre} {a.source === 'cs3' && <span className="tag cs3">CS3</span>}</b><span className="gear-price">{fmtPrecio(a.precio)}</span></div>
             <div className="gear-meta">
               <span className="tag">{a.espacios} esp.</span>
               <span className="gear-prop">{a.prop}</span>
@@ -286,6 +303,25 @@ export function Equipo() {
               <tbody>
                 {cs2PersonalidadMontura.map(([r, c, d]) => (
                   <tr key={r}><td><b>{r}</b></td><td><b>{c}</b></td><td>{d}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {supps.cs3 && (
+        <>
+          <h2 style={{ marginTop: 28 }}>Embarcaciones <span className="tag cs3">CS3</span></h2>
+          <p className="hint" style={{ marginTop: 0 }}>
+            10 huecos de almacenaje por pasajero · Pasajeros máximos = PG del barco · Velocidad = hexágonos de 10 km en 8 h (táctico: 3 m × velocidad) · Hundimiento a 0 PG o zozobra en 1d4 asaltos.
+          </p>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>Embarcación</th><th>Coste</th><th>Vel.</th><th>Mar abierto</th><th>Propiedades</th></tr></thead>
+              <tbody>
+                {cs3Embarcaciones.map((b) => (
+                  <tr key={b.nombre}><td><b>{b.nombre}</b></td><td>{b.coste}</td><td>{b.vel}</td><td>{b.navegable}</td><td>{b.prop}</td></tr>
                 ))}
               </tbody>
             </table>

@@ -5,7 +5,8 @@ import { clases as coreClases, linajes, trasfondos as coreTrasfondos, alineamien
 import treasures from './treasures.json'
 import { cs1ArmadurasPermitidas, cs1ArmasPermitidas, cs1DadoVida, cs1Familiares, cs1MagicItems, cs1Patrones, cs1TitulosNivel, cs1Trasfondos } from './cs1Data'
 import { cs2ArmadurasPermitidas, cs2ArmasPermitidas, cs2DadoVida, cs2DonesLotoNegro, cs2MagicItems, cs2TitulosNivel } from './cs2Data'
-import { getAllArmas, getAllClases, getArmas, getClases, getMagicItems, getSpells, loadSupplements, saveSupplements, useSupplements } from './supplements'
+import { cs3ArmadurasPermitidas, cs3ArmasPermitidas, cs3DadoVida, cs3Deidades, cs3MagicItems, cs3TitulosNivel, cs3Trasfondos } from './cs3Data'
+import { getAllArmaduras, getAllArmas, getAllClases, getAllDeidades, getArmaduras, getArmas, getClases, getDeidades, getMagicItems, getSpells, getTrasfondos, loadSupplements, saveSupplements, useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import PrintSheet from './PrintSheet'
 import { LOBBY_CONFIG } from './lobbyConfig'
@@ -20,18 +21,21 @@ import ItemCardsModal from './ItemCardsModal'
 
 const clases = getAllClases()
 const allArmas = getAllArmas()
-const spells = getSpells({ cs1: true })
-const dadoVida = { ...coreDadoVida, ...cs1DadoVida, ...cs2DadoVida }
-const armasPermitidas = { ...coreArmasPermitidas, ...cs1ArmasPermitidas, ...cs2ArmasPermitidas }
-const armadurasPermitidas = { ...coreArmadurasPermitidas, ...cs1ArmadurasPermitidas, ...cs2ArmadurasPermitidas }
+const allArmaduras = getAllArmaduras()
+const allDeidades = getAllDeidades()
+const spells = getSpells({ cs1: true, cs3: true })
+const dadoVida = { ...coreDadoVida, ...cs1DadoVida, ...cs2DadoVida, ...cs3DadoVida }
+const armasPermitidas = { ...coreArmasPermitidas, ...cs1ArmasPermitidas, ...cs2ArmasPermitidas, ...cs3ArmasPermitidas }
+const armadurasPermitidas = { ...coreArmadurasPermitidas, ...cs1ArmadurasPermitidas, ...cs2ArmadurasPermitidas, ...cs3ArmadurasPermitidas }
 const cs1TrasfondosObj = cs1Trasfondos.map(([nombre, detalle]) => ({ nombre, detalle, source: 'cs1' }))
-const trasfondos = [...coreTrasfondos, ...cs1TrasfondosObj]
-const todosMagicos = () => [...mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()), ...treasures.magic, ...cs1MagicItems, ...cs2MagicItems]
+const cs3TrasfondosObj = cs3Trasfondos.map(([nombre, detalle]) => ({ nombre, detalle, source: 'cs3' }))
+const trasfondos = [...coreTrasfondos, ...cs1TrasfondosObj, ...cs3TrasfondosObj]
+const todosMagicos = () => [...mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()), ...treasures.magic, ...cs1MagicItems, ...cs2MagicItems, ...cs3MagicItems]
 
 const spellListKey = (claseId) => (claseId === 'caballero-san-ydris' ? 'bruja' : claseId)
 
 function tituloDe(claseId, al, nivel) {
-  const tabla = cs1TitulosNivel[claseId] || cs2TitulosNivel[claseId]
+  const tabla = cs1TitulosNivel[claseId] || cs2TitulosNivel[claseId] || cs3TitulosNivel[claseId]
   if (tabla) {
     const col = al === 'Legal' ? 0 : al === 'Neutral' ? 1 : 2
     const idx = Math.min(4, Math.max(0, Math.floor((nivel - 1) / 2)))
@@ -59,6 +63,7 @@ const rollStat = () => d(6) + d(6) + d(6)
 function recomendarSegunStats(stats, suppsOrCs1 = false, allowedClasses = null) {
   const includeCs1 = typeof suppsOrCs1 === 'object' ? !!suppsOrCs1?.cs1 : !!suppsOrCs1
   const includeCs2 = typeof suppsOrCs1 === 'object' ? !!suppsOrCs1?.cs2 : false
+  const includeCs3 = typeof suppsOrCs1 === 'object' ? !!suppsOrCs1?.cs3 : false
   const puntClaseAll = [
     { id: 'guerrero', score: Math.max(stats.fue, stats.des) + (stats.con - 10) * 0.25, razon: stats.fue >= stats.des ? `FUE ${stats.fue}` : `DES ${stats.des}` },
     { id: 'ladron', score: stats.des + (stats.car - 10) * 0.15, razon: `DES ${stats.des}` },
@@ -66,17 +71,23 @@ function recomendarSegunStats(stats, suppsOrCs1 = false, allowedClasses = null) 
     { id: 'sacerdote', score: stats.sab + (stats.fue - 10) * 0.1, razon: `SAB ${stats.sab}` },
     ...(includeCs1 || (allowedClasses && allowedClasses.some((id) => ['caballero-san-ydris', 'brujo', 'bruja'].includes(id)))
       ? [
-          { id: 'caballero-san-ydris', score: stats.fue + (stats.car - 10) * 0.25, razon: `FUE ${stats.fue} · CAR ${stats.car}` },
-          { id: 'brujo', score: Math.max(stats.fue, stats.des, stats.car) + (stats.con - 10) * 0.15, razon: `CAR ${stats.car}` },
-          { id: 'bruja', score: stats.car + 0.15, razon: `CAR ${stats.car}` },
-        ]
+        { id: 'caballero-san-ydris', score: stats.fue + (stats.car - 10) * 0.25, razon: `FUE ${stats.fue} · CAR ${stats.car}` },
+        { id: 'brujo', score: Math.max(stats.fue, stats.des, stats.car) + (stats.con - 10) * 0.15, razon: `CAR ${stats.car}` },
+        { id: 'bruja', score: stats.car + 0.15, razon: `CAR ${stats.car}` },
+      ]
       : []),
     ...(includeCs2 || (allowedClasses && allowedClasses.some((id) => ['jinete-desierto', 'luchador-foso', 'ras-godai'].includes(id)))
       ? [
-          { id: 'jinete-desierto', score: Math.max(stats.fue, stats.des) + (stats.con - 10) * 0.2, razon: stats.fue >= stats.des ? `FUE ${stats.fue}` : `DES ${stats.des}` },
-          { id: 'luchador-foso', score: stats.fue + (stats.con - 10) * 0.3, razon: `FUE ${stats.fue} · CON ${stats.con}` },
-          { id: 'ras-godai', score: stats.des + (stats.fue - 10) * 0.15, razon: `DES ${stats.des}` },
-        ]
+        { id: 'jinete-desierto', score: Math.max(stats.fue, stats.des) + (stats.con - 10) * 0.2, razon: stats.fue >= stats.des ? `FUE ${stats.fue}` : `DES ${stats.des}` },
+        { id: 'luchador-foso', score: stats.fue + (stats.con - 10) * 0.3, razon: `FUE ${stats.fue} · CON ${stats.con}` },
+        { id: 'ras-godai', score: stats.des + (stats.fue - 10) * 0.15, razon: `DES ${stats.des}` },
+      ]
+      : []),
+    ...(includeCs3 || (allowedClasses && allowedClasses.some((id) => ['lobo-de-mar', 'vidente'].includes(id)))
+      ? [
+        { id: 'lobo-de-mar', score: stats.fue + (stats.con - 10) * 0.25, razon: `FUE ${stats.fue} · CON ${stats.con}` },
+        { id: 'vidente', score: stats.sab + 0.15, razon: `SAB ${stats.sab}` },
+      ]
       : []),
   ]
   const puntClase = (allowedClasses?.length ? puntClaseAll.filter((c) => allowedClasses.includes(c.id)) : puntClaseAll)
@@ -162,6 +173,8 @@ function completarSegunStats(pjActual, nivel = 1, suppsOrCs1 = false, allowedCla
   else if (clase === 'jinete-desierto') armaId = pick(['cimitarra', 'lanza', 'pica', 'arcocorto'])
   else if (clase === 'luchador-foso') armaId = stats.fue >= stats.des ? pick(['larga', 'hacha', 'lucero', 'cimitarra']) : pick(['cimitarra', 'cortaesp'])
   else if (clase === 'ras-godai') armaId = pick(['cimitarra', 'cadenapuas', 'daga', 'cerbatana'])
+  else if (clase === 'lobo-de-mar') armaId = pick(['hacha', 'hachamano', 'larga', 'lanza'])
+  else if (clase === 'vidente') armaId = pick(['bastoncs3', 'baston', 'lanza', 'daga'])
 
   const pAm = armadurasPermitidas[clase]
   const puedeCuero = !pAm || pAm.includes('gambeson')
@@ -314,6 +327,7 @@ function generarAzar(nivel = 1, suppsOrCs1 = false, allowedClasses = null) {
   if (nivel === 0) return generarNivel0()
   const includeCs1 = typeof suppsOrCs1 === 'object' ? !!suppsOrCs1?.cs1 : !!suppsOrCs1
   const includeCs2 = typeof suppsOrCs1 === 'object' ? !!suppsOrCs1?.cs2 : false
+  const includeCs3 = typeof suppsOrCs1 === 'object' ? !!suppsOrCs1?.cs3 : false
   // 3d6 en orden (re-tira automáticamente si ningún valor supera 14, como el manual)
   let stats
   do { stats = Object.fromEntries(STATS.map(([k]) => [k, rollStat()])) } while (Math.max(...Object.values(stats)) <= 14)
@@ -324,7 +338,7 @@ function generarAzar(nivel = 1, suppsOrCs1 = false, allowedClasses = null) {
   const linaje = rLin <= 4 ? 'humano' : rLin <= 6 ? 'elfo' : rLin <= 8 ? 'enano' : rLin <= 10 ? 'mediano' : rLin === 11 ? 'semiorco' : 'goblin'
   const clasePool = allowedClasses?.length
     ? allowedClasses
-    : getClases({ cs1: includeCs1, cs2: includeCs2 }).map((c) => c.id)
+    : getClases({ cs1: includeCs1, cs2: includeCs2, cs3: includeCs3 }).map((c) => c.id)
   const clase = pick(clasePool)
   const cl = clases.find((c) => c.id === clase)
   const alineamiento = pick(alineamientos).nombre
@@ -368,7 +382,10 @@ function generarAzar(nivel = 1, suppsOrCs1 = false, allowedClasses = null) {
 
   // Equipo rápido (regla de PJ aleatorio del manual: kit + arma + gambesón si puede + 5 mo)
   const pAr = armasPermitidas[clase], pAm = armadurasPermitidas[clase]
-  const armasPool = getArmas({ cs2: includeCs2 || ['jinete-desierto', 'luchador-foso', 'ras-godai'].includes(clase) })
+  const armasPool = getArmas({
+    cs2: includeCs2 || ['jinete-desierto', 'luchador-foso', 'ras-godai'].includes(clase),
+    cs3: includeCs3 || ['lobo-de-mar', 'vidente'].includes(clase),
+  })
   const armasOk = armasPool.filter((a) => !pAr || pAr.includes(a.id))
   const puedeCuero = !pAm || pAm.includes('gambeson')
   const items = [
@@ -464,7 +481,7 @@ function cargar() {
         return { ...nuevo(), ...parsed, uid: uid(), _compartido: true, _desdeMesa: true }
       }
     }
-  } catch {}
+  } catch { }
   try {
     const qStr = window.location.hash.split('?')[1] || window.location.search.slice(1)
     const pjParam = new URLSearchParams(qStr).get('pj')
@@ -475,7 +492,7 @@ function cargar() {
         return { ...nuevo(), ...parsed, uid: uid(), paso: cl?.conjuros ? 7 : 6, _compartido: true }
       }
     }
-  } catch {}
+  } catch { }
   try { return { ...nuevo(), ...JSON.parse(localStorage.getItem(KEY)) } } catch { return nuevo() }
 }
 
@@ -495,7 +512,7 @@ function slotsIdioma(pj) {
 export const itemInfo = (it) => {
   if (it.k === 'kit') return kitIncursor
   if (it.k === 'arma') return allArmas.find((x) => x.id === it.id)
-  if (it.k === 'armadura') return armaduras.find((x) => x.id === it.id)
+  if (it.k === 'armadura') return allArmaduras.find((x) => x.id === it.id)
   if (it.k === 'custom') return { nombre: it.nombre, espacios: it.esp ?? 1, precio: 0, gratis: (it.esp ?? 1) === 0 }
   if (it.k === 'magico') {
     const m = todosMagicos().find((x) => x.id === it.id)
@@ -524,7 +541,7 @@ export function derivados(pj) {
     ? null
     : pj.clase === 'mago'
       ? 'int'
-      : pj.clase === 'sacerdote'
+      : pj.clase === 'sacerdote' || pj.clase === 'vidente'
         ? 'sab'
         : pj.clase === 'bruja' || (pj.clase === 'caballero-san-ydris' && tieneConjuros)
           ? 'car'
@@ -535,7 +552,7 @@ export function derivados(pj) {
   const familiarObj = pj.clase === 'bruja' ? cs1Familiares.find((f) => f.id === pj.familiar) || null : null
   const monturaBonusCA = pj.clase === 'jinete-desierto' && !esNv0 ? Math.floor(nivel / 2) : 0
   const items = pj.items || []
-  const arm = items.map((it) => ({ it, a: armaduras.find((x) => x.id === it.id) })).filter((x) => x.it.k === 'armadura' && x.it.eq && x.a)
+  const arm = items.map((it) => ({ it, a: allArmaduras.find((x) => x.id === it.id) })).filter((x) => x.it.k === 'armadura' && x.it.eq && x.a)
   const cuerpo = arm.find((x) => !x.a.escudo)?.a
   const escudo = arm.find((x) => x.a.escudo)?.a
   const bonos = { atq: 0, ca: 0, conj: 0, ...(pj.bonos || {}) }
@@ -668,7 +685,7 @@ export default function Creator() {
     }
     const nuevoTit = pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nextN) : ''
     const eraCaster = !!D.atributoConj
-    const seraCaster = pj.clase === 'mago' || pj.clase === 'sacerdote' || pj.clase === 'bruja' || (pj.clase === 'caballero-san-ydris' && nextN >= 3)
+    const seraCaster = pj.clase === 'mago' || pj.clase === 'sacerdote' || pj.clase === 'bruja' || pj.clase === 'vidente' || (pj.clase === 'caballero-san-ydris' && nextN >= 3)
     const patch = { nivel: nextN, pg: newPg, pgHist: hist, pgLog: newLog }
     if (!eraCaster && seraCaster && pj.paso >= 6) patch.paso = pj.paso + 1
     set(patch)
@@ -719,7 +736,7 @@ export default function Creator() {
     setLista(next)
     localStorage.setItem(ROSTER_KEY, JSON.stringify(next))
     if (user?.uid) {
-      saveCloudCharacter(user.uid, copia).catch(() => {})
+      saveCloudCharacter(user.uid, copia).catch(() => { })
       flash(`☁ "${copia.nombre || 'Sin nombre'}" guardado en tu cuenta privada`)
     } else {
       flash(`✓ "${copia.nombre || 'Sin nombre'}" guardado en tu lista local`)
@@ -730,7 +747,7 @@ export default function Creator() {
     const next = lista.filter((x) => x.uid !== id)
     setLista(next)
     localStorage.setItem(ROSTER_KEY, JSON.stringify(next))
-    if (user?.uid) deleteCloudCharacter(user.uid, id).catch(() => {})
+    if (user?.uid) deleteCloudCharacter(user.uid, id).catch(() => { })
   }
 
   const exportarJson = () => {
@@ -821,6 +838,7 @@ export default function Creator() {
               {mesaPreset.nivel != null && <> · <span className="tag">Nivel {mesaPreset.nivel}</span></>}
               {mesaPreset.cs1 && <> <span className="tag cs1">CS1</span></>}
               {mesaPreset.cs2 && <> <span className="tag cs2">CS2</span></>}
+              {mesaPreset.cs3 && <> <span className="tag cs3">CS3</span></>}
               {mesaPreset.clasesPermitidas?.length > 0 && <> · <span className="hint">Clases permitidas: {mesaPreset.clasesPermitidas.length}</span></>}
             </span>
             <div className="row" style={{ gap: 6 }}>
@@ -881,36 +899,36 @@ export default function Creator() {
       </div>
 
       <div ref={stepRef} key={actual} className="step-anim">
-      {actual === 'Características' && (
-        <Caracteristicas
-          pj={pj}
-          set={set}
-          D={D}
-          tieneMax={tieneMax}
-          completar={() => {
-            const niv = Math.max(1, genNivel || D.nivel || 1)
-            const built = completarSegunStats(pj, niv, supps, mesaPreset?.clasesPermitidas || null)
-            setPj(built)
-            flash(`✨ Personaje armado según tus características: ${linajes.find((l) => l.id === built.linaje)?.nombre} ${clases.find((c) => c.id === built.clase)?.nombre} (Nv. ${niv})`)
-          }}
-        />
-      )}
-      {actual === 'Linaje' && <Linaje pj={pj} set={set} rec={recomendarSegunStats(pj.stats, supps, mesaPreset?.clasesPermitidas || null)} />}
-      {actual === 'Clase' && (
-        <Clase
-          pj={pj}
-          set={set}
-          rec={recomendarSegunStats(pj.stats, supps, mesaPreset?.clasesPermitidas || null)}
-          supps={supps}
-          allowedClasses={mesaPreset?.clasesPermitidas || null}
-          onClearAllowed={() => setMesaPreset((cur) => (cur ? { ...cur, clasesPermitidas: null } : null))}
-        />
-      )}
-      {actual === 'Identidad' && <Identidad pj={pj} set={set} supps={supps} />}
-      {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} />}
-      {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} supps={supps} />}
-      {actual === 'Conjuros' && <Conjuros pj={pj} set={set} D={D} />}
-      {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} ascenderNivel1={ascenderNivel1} copiarEnlace={copiarEnlace} lvlUpInfo={lvlUpInfo} cerrarLvlUp={() => setLvlUpInfo(null)} irPaso={(nombre) => { const idx = pasos.indexOf(nombre); if (idx >= 0) set({ paso: idx }) }} />}
+        {actual === 'Características' && (
+          <Caracteristicas
+            pj={pj}
+            set={set}
+            D={D}
+            tieneMax={tieneMax}
+            completar={() => {
+              const niv = Math.max(1, genNivel || D.nivel || 1)
+              const built = completarSegunStats(pj, niv, supps, mesaPreset?.clasesPermitidas || null)
+              setPj(built)
+              flash(`✨ Personaje armado según tus características: ${linajes.find((l) => l.id === built.linaje)?.nombre} ${clases.find((c) => c.id === built.clase)?.nombre} (Nv. ${niv})`)
+            }}
+          />
+        )}
+        {actual === 'Linaje' && <Linaje pj={pj} set={set} rec={recomendarSegunStats(pj.stats, supps, mesaPreset?.clasesPermitidas || null)} />}
+        {actual === 'Clase' && (
+          <Clase
+            pj={pj}
+            set={set}
+            rec={recomendarSegunStats(pj.stats, supps, mesaPreset?.clasesPermitidas || null)}
+            supps={supps}
+            allowedClasses={mesaPreset?.clasesPermitidas || null}
+            onClearAllowed={() => setMesaPreset((cur) => (cur ? { ...cur, clasesPermitidas: null } : null))}
+          />
+        )}
+        {actual === 'Identidad' && <Identidad pj={pj} set={set} supps={supps} />}
+        {actual === 'Talentos y PG' && <Talentos pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} />}
+        {actual === 'Equipo' && <Equipo pj={pj} set={set} D={D} supps={supps} />}
+        {actual === 'Conjuros' && <Conjuros pj={pj} set={set} D={D} />}
+        {actual === 'Hoja' && <Hoja pj={pj} set={set} D={D} subirNivel={subirNivel} bajarNivel={bajarNivel} ascenderNivel1={ascenderNivel1} copiarEnlace={copiarEnlace} lvlUpInfo={lvlUpInfo} cerrarLvlUp={() => setLvlUpInfo(null)} irPaso={(nombre) => { const idx = pasos.indexOf(nombre); if (idx >= 0) set({ paso: idx }) }} />}
       </div>
 
       <div className="wizard-nav noprint">
@@ -948,23 +966,23 @@ function Caracteristicas({ pj, set, D, tieneMax, completar }) {
             <label>{n}</label>
             {pj.modo === 'manual'
               ? <input
-                  type="number"
-                  inputMode="numeric"
-                  min="3"
-                  max="18"
-                  value={draft[k] !== undefined ? draft[k] : pj.stats[k]}
-                  onChange={(e) => {
-                    const raw = e.target.value
-                    setDraft((x) => ({ ...x, [k]: raw }))
-                    const v = parseInt(raw, 10)
-                    if (!Number.isNaN(v) && v >= 3 && v <= 18) set({ stats: { ...pj.stats, [k]: v } })
-                  }}
-                  onBlur={() => {
-                    const v = Math.max(3, Math.min(18, parseInt(draft[k] ?? pj.stats[k], 10) || 10))
-                    set({ stats: { ...pj.stats, [k]: v } })
-                    setDraft((x) => { const y = { ...x }; delete y[k]; return y })
-                  }}
-                />
+                type="number"
+                inputMode="numeric"
+                min="3"
+                max="18"
+                value={draft[k] !== undefined ? draft[k] : pj.stats[k]}
+                onChange={(e) => {
+                  const raw = e.target.value
+                  setDraft((x) => ({ ...x, [k]: raw }))
+                  const v = parseInt(raw, 10)
+                  if (!Number.isNaN(v) && v >= 3 && v <= 18) set({ stats: { ...pj.stats, [k]: v } })
+                }}
+                onBlur={() => {
+                  const v = Math.max(3, Math.min(18, parseInt(draft[k] ?? pj.stats[k], 10) || 10))
+                  set({ stats: { ...pj.stats, [k]: v } })
+                  setDraft((x) => { const y = { ...x }; delete y[k]; return y })
+                }}
+              />
               : <div className="val">{pj.tirados ? pj.stats[k] : '—'}</div>}
             <div className="mod">{pj.modo === 'manual' || pj.tirados ? sgn(D.m[k]) : ''}</div>
           </div>
@@ -1065,6 +1083,7 @@ function Clase({ pj, set, rec, supps, allowedClasses = null, onClearAllowed }) {
           <button key={c.id} className={`card pick ${pj.clase === c.id ? 'sel' : ''}`} onClick={() => elegir(c.id)}>
             {c.source === 'cs1' && <span className="card-badge tag cs1">CS1</span>}
             {c.source === 'cs2' && <span className="card-badge tag cs2">CS2</span>}
+            {c.source === 'cs3' && <span className="card-badge tag cs3">CS3</span>}
             {rec?.clasesRec?.has(c.id) && <span className="rec-badge">★ Recomendado ({rec.razonClase[c.id]})</span>}
             <img src={c.imagen} alt={c.nombre} />
             <div className="cap"><h3>{c.nombre}</h3><p>{c.stats.map(([k, v]) => `${k}: ${v}`).join(' · ')}</p></div>
@@ -1079,8 +1098,9 @@ function Identidad({ pj, set, supps }) {
   const sac = pj.clase === 'sacerdote'
   const brujo = pj.clase === 'brujo'
   const bruja = pj.clase === 'bruja'
-  const deiOpc = sac ? deidades.filter((x) => x.al === pj.alineamiento || !pj.alineamiento) : deidades
-  const trasPool = supps?.cs1 ? trasfondos : coreTrasfondos
+  const deiLista = getDeidades(supps)
+  const deiOpc = sac ? deiLista.filter((x) => x.al === pj.alineamiento || !pj.alineamiento) : deiLista
+  const trasPool = getTrasfondos(supps)
   const patronSel = cs1Patrones.find((p) => p.id === pj.patron)
   return (
     <section className="panel">
@@ -1112,18 +1132,25 @@ function Identidad({ pj, set, supps }) {
           {pj.imagen && <button type="button" className="btn ghost sm" onClick={() => set({ imagen: '' })}>✕ Arte de clase</button>}
         </div>
       </div>
-      <label className="f">Trasfondo (d20{supps?.cs1 ? ' · Core + CS1' : ''})
+      <label className="f">Trasfondo (d20{supps?.cs1 || supps?.cs3 ? ` · Core${supps?.cs1 ? ' + CS1' : ''}${supps?.cs3 ? ' + CS3' : ''}` : ''})
         <span className="row">
           <select value={pj.trasfondo} onChange={(e) => set({ trasfondo: e.target.value })}>
             <option value="">— elige —</option>
-            {supps?.cs1 ? (
+            {supps?.cs1 || supps?.cs3 ? (
               <>
                 <optgroup label="Manual básico (d20)">
                   {coreTrasfondos.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)}
                 </optgroup>
-                <optgroup label="Antecedentes Diabólicos · CS1 (d20)">
-                  {cs1TrasfondosObj.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)}
-                </optgroup>
+                {supps?.cs1 && (
+                  <optgroup label="Antecedentes Diabólicos · CS1 (d20)">
+                    {cs1TrasfondosObj.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)}
+                  </optgroup>
+                )}
+                {supps?.cs3 && (
+                  <optgroup label="Trasfondos Nórdicos · CS3 (d20)">
+                    {cs3TrasfondosObj.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)}
+                  </optgroup>
+                )}
               </>
             ) : (
               coreTrasfondos.map((t, i) => <option key={t.nombre} value={t.nombre}>{i + 1}. {t.nombre}</option>)
@@ -1193,7 +1220,7 @@ function Identidad({ pj, set, supps }) {
           <option value="">{sac ? '— elige —' : 'Ninguna'}</option>
           {deiOpc.map((x) => <option key={x.nombre} value={x.nombre}>{x.nombre} ({x.al})</option>)}
         </select>
-        {pj.deidad && <small>{deidades.find((x) => x.nombre === pj.deidad)?.detalle}</small>}
+        {pj.deidad && <small>{allDeidades.find((x) => x.nombre === pj.deidad)?.detalle}</small>}
       </label>
     </section>
   )
@@ -1379,6 +1406,18 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
       {pj.clase === 'luchador-foso' && (
         <p className="hint" style={{ marginTop: 10 }}>
           <span className="tag cs2">CS2</span> <b>Floritura:</b> 3/día recuperas 1d6 PG al impactar CC · <b>Implacable:</b> VENT en CON vs heridas/venenos/enfermedades · <b>Último Aliento:</b> revives con 18-20 · <b>Imparable:</b> 3/día CON CD 18 para quedar en 1 PG.
+        </p>
+      )}
+
+      {pj.clase === 'lobo-de-mar' && (
+        <p className="hint" style={{ marginTop: 10 }}>
+          <span className="tag cs3">CS3</span> <b>Navegante:</b> VENT al pilotar/tripular barcos · <b>Dioses Antiguos:</b> elige Odín, Freya o Loki cada día · <b>Muro de Escudos:</b> con escudo, usa tu acción para subir tu CA a 20.
+        </p>
+      )}
+
+      {pj.clase === 'vidente' && (
+        <p className="hint" style={{ marginTop: 10 }}>
+          <span className="tag cs3">CS3</span> <b>Destinado:</b> +1d6 al usar una ficha de suerte · <b>Presagio:</b> 3/día SAB CD 9 para ganar una ficha de suerte · <b>1 natural:</b> Penitencia del Vidente.
         </p>
       )}
 
@@ -1645,6 +1684,8 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   const [modoTirada, setModoTirada] = useState('norm')
   const [posesionActiva, setPosesionActiva] = useState(false)
   const [multDañoActivo, setMultDañoActivo] = useState(false)
+  const [muroEscudos, setMuroEscudos] = useState(false)
+  const [diosLobo, setDiosLobo] = useState('Odín')
   const [rolls, setRolls] = useState([])
   const [suerte, setSuerte] = useState(false)
   const [gastados, setGastados] = useState([])
@@ -1708,6 +1749,23 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
       detalle: `${nDados}d6 (${tiradas.join('+')}) PG recuperados`,
       crit: false,
       fumble: false,
+    })
+  }
+
+  const tirarPresagio = () => {
+    const r = rollD20(modoTirada)
+    const total = r.usado + D.m.sab
+    const ok = r.crit || (!r.fumble && total >= 9)
+    if (ok) setSuerte(true)
+    pushRoll({
+      id: Date.now() + Math.random(),
+      tipo: 'stat',
+      label: `🔮 Presagio (CD 9 · ${ok ? '¡Ficha de Suerte!' : 'Fallo'})`,
+      modNum: D.m.sab,
+      total,
+      detalle: `${r.d2 == null ? `d20 (${r.d1})` : `2d20 (${r.d1}, ${r.d2} → ${r.usado})`} ${fmtMod(D.m.sab)} vs CD 9`,
+      crit: r.crit,
+      fumble: r.fumble,
     })
   }
 
@@ -1855,357 +1913,388 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
 
   return (
     <>
-    <section className="sheet noprint-sheet">
-      <div className="noprint sheet-actions">
-        <button className="btn" onClick={() => window.print()}><IconPrint size={15} /> Imprimir / guardar PDF</button>
-        {charSpellDeck.length > 0 && (
-          <button
-            type="button"
-            className="btn ghost"
-            onClick={() => { setSpellCardsDeck(charSpellDeck); setSpellCardsOpen(true) }}
-          >
-            <IconBook size={15} /> Tarjetas de conjuros ({charSpellDeck.length})
-          </button>
-        )}
-        <button className="btn ghost" onClick={copiarEnlace}><IconLink size={15} /> Copiar enlace del PJ</button>
-        {D.esNv0 && (
-          <button className="btn" onClick={ascenderNivel1}>⚔ ¡Sobrevivió! Ascender a Nivel 1</button>
-        )}
-        {!D.esNv0 && D.nivel > 1 && pj.clase && (
-          <button className="btn ghost" onClick={bajarNivel}>⬇ Bajar a Nv. {D.nivel - 1}</button>
-        )}
-        {!D.esNv0 && D.nivel < 10 && pj.clase && (
-          <button className="btn ghost" onClick={subirNivel}>⬆ Subir a Nv. {D.nivel + 1}</button>
-        )}
-        {scriptUrl && (
-          <button
-            type="button"
-            className="btn ghost"
-            disabled={pubState.busy}
-            onClick={() => {
-              setPubState({ busy: false, ok: false, pending: false, err: '' })
-              setAskPass((v) => !v)
-            }}
-          >
-            {pubState.busy ? 'Enviando…' : '📤 Enviar a la mesa'}
-          </button>
-        )}
-        {falta.length > 0 && (
-          <div className="row" style={{ gap: 6, width: '100%' }}>
-            <span className="hint" style={{ color: '#f2b86b' }}>⚠ Verificador — pendientes:</span>
-            {falta.map((f) => (
-              <button key={f.txt} type="button" className="btn ghost sm" onClick={() => irPaso(f.paso)}>{f.txt} →</button>
-            ))}
-          </div>
-        )}
-        <span className="hint">Se guarda automáticamente en este navegador.</span>
-      </div>
-      {lvlUpInfo && (
-        <div className="panel noprint" style={{ borderColor: 'var(--accent)', marginBottom: 14 }}>
-          <div className="row" style={{ justifyContent: 'space-between' }}>
-            <b style={{ color: 'var(--accent)' }}>
-              {lvlUpInfo.tipo === 'down'
-                ? `⬇ Bajaste a Nivel ${lvlUpInfo.nivel}${lvlUpInfo.titulo ? ` (${lvlUpInfo.titulo})` : ''}`
-                : `⬆ ¡Subiste a Nivel ${lvlUpInfo.nivel}!${lvlUpInfo.titulo ? ` (${lvlUpInfo.titulo})` : ''}`}
-            </b>
-            <button type="button" className="btn ghost sm" onClick={cerrarLvlUp}>✕</button>
-          </div>
-          {lvlUpInfo.tipo === 'down' ? (
-            <p style={{ margin: '6px 0' }}>
-              {lvlUpInfo.lost > 0 ? <>Se restaron <b>−{lvlUpInfo.lost} PG</b> del nivel anterior.</> : 'Nivel ajustado.'} Talentos y conjuros recortados al tope de Nivel {lvlUpInfo.nivel}.
-            </p>
-          ) : (
-            <>
+      <section className="sheet noprint-sheet">
+        <div className="noprint sheet-actions">
+          <button className="btn" onClick={() => window.print()}><IconPrint size={15} /> Imprimir / guardar PDF</button>
+          {charSpellDeck.length > 0 && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => { setSpellCardsDeck(charSpellDeck); setSpellCardsOpen(true) }}
+            >
+              <IconBook size={15} /> Tarjetas de conjuros ({charSpellDeck.length})
+            </button>
+          )}
+          <button className="btn ghost" onClick={copiarEnlace}><IconLink size={15} /> Copiar enlace del PJ</button>
+          {D.esNv0 && (
+            <button className="btn" onClick={ascenderNivel1}>⚔ ¡Sobrevivió! Ascender a Nivel 1</button>
+          )}
+          {!D.esNv0 && D.nivel > 1 && pj.clase && (
+            <button className="btn ghost" onClick={bajarNivel}>⬇ Bajar a Nv. {D.nivel - 1}</button>
+          )}
+          {!D.esNv0 && D.nivel < 10 && pj.clase && (
+            <button className="btn ghost" onClick={subirNivel}>⬆ Subir a Nv. {D.nivel + 1}</button>
+          )}
+          {scriptUrl && (
+            <button
+              type="button"
+              className="btn ghost"
+              disabled={pubState.busy}
+              onClick={() => {
+                setPubState({ busy: false, ok: false, pending: false, err: '' })
+                setAskPass((v) => !v)
+              }}
+            >
+              {pubState.busy ? 'Enviando…' : '📤 Enviar a la mesa'}
+            </button>
+          )}
+          {falta.length > 0 && (
+            <div className="row" style={{ gap: 6, width: '100%' }}>
+              <span className="hint" style={{ color: '#f2b86b' }}>⚠ Verificador — pendientes:</span>
+              {falta.map((f) => (
+                <button key={f.txt} type="button" className="btn ghost sm" onClick={() => irPaso(f.paso)}>{f.txt} →</button>
+              ))}
+            </div>
+          )}
+          <span className="hint">Se guarda automáticamente en este navegador.</span>
+        </div>
+        {lvlUpInfo && (
+          <div className="panel noprint" style={{ borderColor: 'var(--accent)', marginBottom: 14 }}>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <b style={{ color: 'var(--accent)' }}>
+                {lvlUpInfo.tipo === 'down'
+                  ? `⬇ Bajaste a Nivel ${lvlUpInfo.nivel}${lvlUpInfo.titulo ? ` (${lvlUpInfo.titulo})` : ''}`
+                  : `⬆ ¡Subiste a Nivel ${lvlUpInfo.nivel}!${lvlUpInfo.titulo ? ` (${lvlUpInfo.titulo})` : ''}`}
+              </b>
+              <button type="button" className="btn ghost sm" onClick={cerrarLvlUp}>✕</button>
+            </div>
+            {lvlUpInfo.tipo === 'down' ? (
               <p style={{ margin: '6px 0' }}>
-                <b>+{lvlUpInfo.gain} PG</b> ({lvlUpInfo.entry}) · Próximo nivel a los <b>{lvlUpInfo.nivel * 10} PX</b>.
+                {lvlUpInfo.lost > 0 ? <>Se restaron <b>−{lvlUpInfo.lost} PG</b> del nivel anterior.</> : 'Nivel ajustado.'} Talentos y conjuros recortados al tope de Nivel {lvlUpInfo.nivel}.
               </p>
-              <div className="row">
-                {lvlUpInfo.ganaTalento && (
-                  <button type="button" className="btn sm" onClick={() => { cerrarLvlUp(); irPaso('Talentos y PG') }}>🎲 Tirar nuevo talento →</button>
-                )}
-                {lvlUpInfo.nuevosConj > 0 && (
-                  <button type="button" className="btn sm" onClick={() => { cerrarLvlUp(); irPaso('Conjuros') }}>✨ Elegir {lvlUpInfo.nuevosConj} conjuro{lvlUpInfo.nuevosConj > 1 ? 's' : ''} nuevo{lvlUpInfo.nuevosConj > 1 ? 's' : ''} →</button>
-                )}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-      {askPass && (
-        <div className="panel admin-login noprint" style={{ marginBottom: 14 }}>
-          <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
-            <div className="seg">
-              <button type="button" className={mesaModo === 'jugador' ? 'on' : ''} onClick={() => setMesaModo('jugador')}>👤 Jugador (pedir aprobación)</button>
-              <button type="button" className={mesaModo === 'mj' ? 'on' : ''} onClick={() => setMesaModo('mj')}>🔒 MJ (subir directo)</button>
-            </div>
-            <button type="button" className="btn ghost sm" onClick={() => setAskPass(false)}>✕</button>
-          </div>
-          {mesaModo === 'jugador' ? (
-            <form onSubmit={(e) => { e.preventDefault(); if (jugNombre.trim()) solicitarMesa() }}>
-              <p className="hint" style={{ margin: '0 0 8px' }}>
-                Tu personaje llegará como <b>pendiente</b> y aparecerá en la mesa en cuanto el MJ lo apruebe.
-              </p>
-              <div className="row" style={{ gap: 8 }}>
-                <input autoFocus value={jugNombre} onChange={(e) => setJugNombre(e.target.value)} placeholder="Tu nombre o apodo…" maxLength={32} />
-                <button type="submit" className="btn sm" disabled={!jugNombre.trim() || pubState.busy}>
-                  {pubState.busy ? 'Enviando…' : '📨 Enviar solicitud al MJ'}
-                </button>
-                <button type="button" className="btn ghost sm" onClick={descargarJsonJugador} title="Descargar archivo .json para pasarle al MJ">
-                  ⬇ Descargar .json
-                </button>
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={(e) => { e.preventDefault(); if (pass.trim()) mandarMesa(pass.trim()) }}>
-              <div className="row" style={{ gap: 8 }}>
-                <b>🔒 Clave de MJ para publicar directo:</b>
-                <input autoFocus type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Clave de MJ…" />
-                <button type="submit" className="btn sm" disabled={!pass.trim() || pubState.busy}>Subir</button>
-              </div>
-            </form>
-          )}
-        </div>
-      )}
-      {pubState.err && <div className="lobby-err noprint">{pubState.err}</div>}
-      {pubState.ok && (
-        <div className="panel noprint" style={{ borderColor: '#34a862', marginBottom: 14 }}>
-          <span style={{ color: '#8ee6ae' }}>
-            {pubState.pending
-              ? <>✓ ¡Solicitud enviada! <b>{pj.nombre || 'Tu personaje'}</b> quedó en espera de aprobación del MJ.</>
-              : <>✓ ¡<b>{pj.nombre || 'Personaje'}</b> publicado en tu Google Sheet!</>}
-          </span>{' '}
-          <Link to="/" className="btn ghost sm" style={{ marginLeft: 8 }}>Ver en la Mesa →</Link>
-        </div>
-      )}
-      <div className="sheet-head">
-        <div>
-          <h1>{pj.nombre || 'Sin nombre'}</h1>
-          <p className="lead">{D.lin?.nombre} {D.esNv0 ? 'Campesino' : D.cl?.nombre}{!D.esNv0 && D.titulo && ` · ${D.titulo}`} · Nivel {D.nivel} · {pj.alineamiento}{pj.deidad && ` · ${pj.deidad}`}</p>
-          <p><b>Trasfondo:</b> {pj.trasfondo} — {trasfondos.find((t) => t.nombre === pj.trasfondo)?.detalle}</p>
-          {D.patronObj && <p><b>Patrón:</b> {D.patronObj.nombre} ({D.patronObj.epiteto})</p>}
-          {D.familiarObj && <p><b>Familiar:</b> {D.familiarObj.nombre}{pj.familiarNombre ? ` «${pj.familiarNombre}»` : ''} — habla Común y puede originar tus conjuros</p>}
-          {D.posesionBonus > 0 && <p><b>Posesión Demoníaca:</b> 3/día, <b>+{D.posesionBonus}</b> al daño durante 3 rondas</p>}
-          {pj.clase === 'jinete-desierto' && pj.montura && <p><b>Montura:</b> {pj.montura}{pj.monturaCaracter ? ` (${pj.monturaCaracter})` : ''} — +{D.monturaBonusCA} CA mientras montas, +{D.monturaBonusCA} NV para la montura</p>}
-          {D.esNv0 && <p className="hint">{pj.pgLog || 'Personaje de Nivel 0 (Embudo): puede usar cualquier armadura hasta ascender a Nivel 1.'}</p>}
-        </div>
-        {retratoUrl && (
-          <div className="sheet-img-wrap">
-            <img src={retratoUrl} alt="" className="sheet-img" onError={(e) => { if (D.cl?.imagen) e.currentTarget.src = D.cl.imagen }} />
-            <label className="btn ghost sm file-btn noprint" style={{ width: '100%', textAlign: 'center', marginTop: 4 }}>
-              📷 Cambiar retrato
-              <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) leerImagenArchivo(f, (dataUrl) => set({ imagen: dataUrl })); e.target.value = '' }} hidden />
-            </label>
+            ) : (
+              <>
+                <p style={{ margin: '6px 0' }}>
+                  <b>+{lvlUpInfo.gain} PG</b> ({lvlUpInfo.entry}) · Próximo nivel a los <b>{lvlUpInfo.nivel * 10} PX</b>.
+                </p>
+                <div className="row">
+                  {lvlUpInfo.ganaTalento && (
+                    <button type="button" className="btn sm" onClick={() => { cerrarLvlUp(); irPaso('Talentos y PG') }}>🎲 Tirar nuevo talento →</button>
+                  )}
+                  {lvlUpInfo.nuevosConj > 0 && (
+                    <button type="button" className="btn sm" onClick={() => { cerrarLvlUp(); irPaso('Conjuros') }}>✨ Elegir {lvlUpInfo.nuevosConj} conjuro{lvlUpInfo.nuevosConj > 1 ? 's' : ''} nuevo{lvlUpInfo.nuevosConj > 1 ? 's' : ''} →</button>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         )}
-      </div>
-      <div className="roll-toolbar noprint">
-        <span className="hint"><IconD20 size={15} /> Tocá atributos, armas o conjuros para tirar:</span>
-        <div className="row" style={{ gap: 6 }}>
-          <div className="seg">
-            <button type="button" className={modoTirada === 'norm' ? 'on' : ''} onClick={() => setModoTirada('norm')}>Normal</button>
-            <button type="button" className={modoTirada === 'vent' ? 'on' : ''} onClick={() => setModoTirada('vent')}>Ventaja</button>
-            <button type="button" className={modoTirada === 'desv' ? 'on' : ''} onClick={() => setModoTirada('desv')}>Desventaja</button>
-          </div>
-          <button type="button" className={`btn ghost sm${suerte ? ' sel' : ''}`} onClick={() => setSuerte((s) => !s)} title="Activar o gastar Ficha de Suerte">
-            <IconClover size={15} /> {suerte ? 'Suerte' : '—'}
-          </button>
-          <button type="button" className={`btn ghost sm${haptic ? ' sel' : ''}`} onClick={toggleHaptic} title="Vibración táctil al tirar dados">
-            {haptic ? <IconVibrate size={16} /> : <IconBellOff size={16} />}
-          </button>
-        </div>
-      </div>
-      <div className="stats">
-        {STATS.map(([k, n]) => (
-          <button key={k} type="button" className="stat stat-btn" onClick={() => tirarStat(k.toUpperCase(), D.m[k])} title={`Tirar prueba de ${n} (${sgn(D.m[k])})`}>
-            <label>{n}</label>
-            <div className="val">{pj.stats[k]}</div>
-            <div className="mod">{sgn(D.m[k])}</div>
-          </button>
-        ))}
-      </div>
-      {rolls.length > 0 && (
-        <div ref={rollRef} className="roll-log noprint">
-          <div className={`roll-latest ${rolls[0].crit ? 'crit' : rolls[0].fumble ? 'fumble' : ''}`}>
-            <span><b>{rolls[0].label}:</b> {rolls[0].detalle} = </span>
-            <strong className="roll-total">{rolls[0].total}</strong>
-            {rolls[0].tipo === 'ataque' && rolls[0].dmg && (
-              <span className="roll-dmg">⚔ Daño: <b>{rolls[0].dmg.total}</b> <small>({rolls[0].dmg.detalle})</small></span>
-            )}
-            {rolls[0].tipo === 'conjuro' && (
-              <span className={`mstatus ${rolls[0].exito ? 'avail' : 'taken'}`}>
-                {rolls[0].exito ? `✓ ÉXITO (CD ${rolls[0].cd})` : `✕ FALLO (CD ${rolls[0].cd})`}
-              </span>
-            )}
-            {rolls[0].crit && <span className="tag">¡20 NATURAL!{rolls[0].tipo === 'ataque' ? ' (daño ×2)' : ''}</span>}
-            {rolls[0].fumble && <span className="mstatus taken">¡1 NATURAL!</span>}
-            {rolls[0].tipo === 'conjuro' && !rolls[0].exito && !gastados.includes(rolls[0].spellName) && (
-              <button type="button" className="btn ghost sm" onClick={() => toggleGastado(rolls[0].spellName)}>
-                ✕ Marcar perdido
-              </button>
-            )}
-            {suerte && (
-              <button type="button" className="btn ghost sm" onClick={usarSuerte} style={{ marginLeft: 'auto' }}>
-                🍀 Repetir con Suerte
-              </button>
+        {askPass && (
+          <div className="panel admin-login noprint" style={{ marginBottom: 14 }}>
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+              <div className="seg">
+                <button type="button" className={mesaModo === 'jugador' ? 'on' : ''} onClick={() => setMesaModo('jugador')}>👤 Jugador (pedir aprobación)</button>
+                <button type="button" className={mesaModo === 'mj' ? 'on' : ''} onClick={() => setMesaModo('mj')}>🔒 MJ (subir directo)</button>
+              </div>
+              <button type="button" className="btn ghost sm" onClick={() => setAskPass(false)}>✕</button>
+            </div>
+            {mesaModo === 'jugador' ? (
+              <form onSubmit={(e) => { e.preventDefault(); if (jugNombre.trim()) solicitarMesa() }}>
+                <p className="hint" style={{ margin: '0 0 8px' }}>
+                  Tu personaje llegará como <b>pendiente</b> y aparecerá en la mesa en cuanto el MJ lo apruebe.
+                </p>
+                <div className="row" style={{ gap: 8 }}>
+                  <input autoFocus value={jugNombre} onChange={(e) => setJugNombre(e.target.value)} placeholder="Tu nombre o apodo…" maxLength={32} />
+                  <button type="submit" className="btn sm" disabled={!jugNombre.trim() || pubState.busy}>
+                    {pubState.busy ? 'Enviando…' : '📨 Enviar solicitud al MJ'}
+                  </button>
+                  <button type="button" className="btn ghost sm" onClick={descargarJsonJugador} title="Descargar archivo .json para pasarle al MJ">
+                    ⬇ Descargar .json
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={(e) => { e.preventDefault(); if (pass.trim()) mandarMesa(pass.trim()) }}>
+                <div className="row" style={{ gap: 8 }}>
+                  <b>🔒 Clave de MJ para publicar directo:</b>
+                  <input autoFocus type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Clave de MJ…" />
+                  <button type="submit" className="btn sm" disabled={!pass.trim() || pubState.busy}>Subir</button>
+                </div>
+              </form>
             )}
           </div>
-          {rolls[0].aviso1 && <p className="roll-warn">{rolls[0].aviso1}</p>}
-          {rolls.length > 1 && (
-            <div className="roll-prev">
-              {rolls.slice(1).map((r) => (
-                <span key={r.id}>{r.label}: <b>{r.total}</b></span>
-              ))}
+        )}
+        {pubState.err && <div className="lobby-err noprint">{pubState.err}</div>}
+        {pubState.ok && (
+          <div className="panel noprint" style={{ borderColor: '#34a862', marginBottom: 14 }}>
+            <span style={{ color: '#8ee6ae' }}>
+              {pubState.pending
+                ? <>✓ ¡Solicitud enviada! <b>{pj.nombre || 'Tu personaje'}</b> quedó en espera de aprobación del MJ.</>
+                : <>✓ ¡<b>{pj.nombre || 'Personaje'}</b> publicado en tu Google Sheet!</>}
+            </span>{' '}
+            <Link to="/" className="btn ghost sm" style={{ marginLeft: 8 }}>Ver en la Mesa →</Link>
+          </div>
+        )}
+        <div className="sheet-head">
+          <div>
+            <h1>{pj.nombre || 'Sin nombre'}</h1>
+            <p className="lead">{D.lin?.nombre} {D.esNv0 ? 'Campesino' : D.cl?.nombre}{!D.esNv0 && D.titulo && ` · ${D.titulo}`} · Nivel {D.nivel} · {pj.alineamiento}{pj.deidad && ` · ${pj.deidad}`}</p>
+            <p><b>Trasfondo:</b> {pj.trasfondo} — {trasfondos.find((t) => t.nombre === pj.trasfondo)?.detalle}</p>
+            {D.patronObj && <p><b>Patrón:</b> {D.patronObj.nombre} ({D.patronObj.epiteto})</p>}
+            {D.familiarObj && <p><b>Familiar:</b> {D.familiarObj.nombre}{pj.familiarNombre ? ` «${pj.familiarNombre}»` : ''} — habla Común y puede originar tus conjuros</p>}
+            {D.posesionBonus > 0 && <p><b>Posesión Demoníaca:</b> 3/día, <b>+{D.posesionBonus}</b> al daño durante 3 rondas</p>}
+            {pj.clase === 'jinete-desierto' && pj.montura && <p><b>Montura:</b> {pj.montura}{pj.monturaCaracter ? ` (${pj.monturaCaracter})` : ''} — +{D.monturaBonusCA} CA mientras montas, +{D.monturaBonusCA} NV para la montura</p>}
+            {D.esNv0 && <p className="hint">{pj.pgLog || 'Personaje de Nivel 0 (Embudo): puede usar cualquier armadura hasta ascender a Nivel 1.'}</p>}
+          </div>
+          {retratoUrl && (
+            <div className="sheet-img-wrap">
+              <img src={retratoUrl} alt="" className="sheet-img" onError={(e) => { if (D.cl?.imagen) e.currentTarget.src = D.cl.imagen }} />
+              <label className="btn ghost sm file-btn noprint" style={{ width: '100%', textAlign: 'center', marginTop: 4 }}>
+                📷 Cambiar retrato
+                <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) leerImagenArchivo(f, (dataUrl) => set({ imagen: dataUrl })); e.target.value = '' }} hidden />
+              </label>
             </div>
           )}
         </div>
-      )}
-      <div className="stats vitals">
-        <div className="stat"><label>PG</label><div className="val">{pj.pg || '—'}</div></div>
-        <div className="stat"><label>CA{D.monturaBonusCA > 0 ? ` (${D.ca + D.monturaBonusCA} 🐎)` : ''}</label><div className="val">{D.ca}</div></div>
-        <div className="stat"><label>Espacios</label><div className="val">{D.espacios}</div></div>
-      </div>
-      {(D.penalArmadura || D.avisoEscudo2M.length > 0) && (
-        <p className="hint noprint" style={{ color: '#f2b86b', margin: '0 0 12px' }}>
-          {D.penalArmadura && <>⚠ {D.penalArmadura} </>}
-          {D.avisoEscudo2M.length > 0 && <>🛡 Llevás escudo equipado, pero {D.avisoEscudo2M.length === 1 ? 'tu única arma requiere' : 'todas tus armas requieren'} dos manos ({D.avisoEscudo2M.join(', ')}) — no podés usarlos a la vez.</>}
-        </p>
-      )}
-      <div className="cols">
-        <div>
-          <h3>{D.lin?.nombre}</h3>
-          <p><b>{D.lin?.rasgo[0]}.</b> {D.lin?.rasgo[1]}</p>
-          <h3>Clase: {D.cl?.nombre}</h3>
-          <dl>{D.cl?.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          {D.cl?.habilidades.map(([k, v]) => <p key={k}><b>{k}.</b> {v}</p>)}
-        </div>
-        <div>
-          <h3>Talentos</h3>
-          <ul>
-            {(pj.bendiciones || []).map((b, i) => <li key={`b-${i}`}><b>Bendición ({D.patronObj?.nombre || 'Patrón'}):</b> {b.texto}</li>)}
-            {(pj.donesLoto || []).map((b, i) => <li key={`l-${i}`}><b>Loto Negro:</b> {b.texto}</li>)}
-            {pj.talentos.map((t, i) => <li key={i}>{t.texto}</li>)}
-            {!pj.talentos.length && !(pj.bendiciones || []).length && !(pj.donesLoto || []).length && <li>—</li>}
-          </ul>
-          <h3>Idiomas</h3>
-          <p>{idiomas.join(', ')}</p>
-          <h3>Equipo ({D.usados}/{D.espacios} espacios{D.espMonedas > 0 ? `, incluye ${D.espMonedas} por monedas` : ''})</h3>
-          <ul>
-            {pj.clase === 'ladron' && <li>Herramientas de ladrón (no ocupa espacio)</li>}
-            {pj.clase === 'sacerdote' && <li>Símbolo sagrado (no ocupa espacio)</li>}
-            {(pj.items || []).map((it, i) => <li key={i}>{itemInfo(it)?.nombre}{it.cant > 1 && ' ×' + it.cant}{it.eq && ' (equipado)'}</li>)}
-            {!(pj.items || []).length && pj.clase !== 'ladron' && pj.clase !== 'sacerdote' && <li>—</li>}
-          </ul>
-          <p>Oro restante: {pj.oro0 == null ? '—' : fmtOro(Math.max(0, pj.oro0 - D.gastado))}</p>
-          {armasEquipo(pj, D).length > 0 && <><h3>Ataques <span className="hint noprint">(tocá para tirar ataque + daño)</span></h3>
-            {D.posesionBonus > 0 && (
-              <div className="row noprint" style={{ marginBottom: 8 }}>
-                <button
-                  type="button"
-                  className={`btn ghost sm${posesionActiva ? ' sel' : ''}`}
-                  onClick={() => setPosesionActiva((v) => !v)}
-                  title="Sumar automáticamente la bonificación de daño de Posesión Demoníaca a tus ataques"
-                >
-                  🔥 Posesión Demoníaca ({posesionActiva ? 'ACTIVA' : '3/día'} · +{D.posesionBonus} daño)
-                </button>
-              </div>
-            )}
-            {pj.clase === 'jinete-desierto' && !D.esNv0 && (
-              <div className="row noprint" style={{ marginBottom: 8 }}>
-                <button
-                  type="button"
-                  className={`btn ghost sm${multDañoActivo ? ' sel' : ''}`}
-                  onClick={() => setMultDañoActivo((v) => !v)}
-                  title="Duplicar el daño cuerpo a cuerpo al cargar (3/día)"
-                >
-                  ⚡ Carga ({multDañoActivo ? 'ACTIVA' : '3/día'} · ×2 daño CC)
-                </button>
-              </div>
-            )}
-            {pj.clase === 'ras-godai' && !D.esNv0 && (
-              <div className="row noprint" style={{ marginBottom: 8 }}>
-                <button
-                  type="button"
-                  className={`btn ghost sm${multDañoActivo ? ' sel' : ''}`}
-                  onClick={() => setMultDañoActivo((v) => !v)}
-                  title="Multiplicar el daño contra objetivos desprevenidos"
-                >
-                  🗡 Asesino ({multDañoActivo ? 'ACTIVO' : 'desprevenidos'} · {(pj.donesLoto || []).some((b) => /triple da[nñ]o/i.test(b.texto || '')) ? '×3' : '×2'} daño)
-                </button>
-              </div>
-            )}
-            {pj.clase === 'luchador-foso' && !D.esNv0 && (
-              <div className="row noprint" style={{ marginBottom: 8 }}>
-                <button
-                  type="button"
-                  className="btn ghost sm"
-                  onClick={tirarFloritura}
-                  title="3/día, recuperas 1d6 PG al impactar con un ataque cuerpo a cuerpo"
-                >
-                  🩸 Floritura (3/día · recuperar PG)
-                </button>
-              </div>
-            )}
-            <div className="play-atqs noprint">
-              {armasEquipo(pj, D).map((a, i) => (
-                a.dados.length > 1 ? (
-                  <div key={i} className="patq-dual">
-                    <span className="patq-name"><b>{a.nombre}{a.maestra && ' ★'}</b> <small>{a.atq}</small></span>
-                    <div className="row" style={{ gap: 6 }}>
-                      {a.dados.map((dd, j) => (
-                        <button key={j} type="button" className="btn ghost sm" onClick={() => tirarAtaque(`${a.nombre} (${j === 0 ? '1M' : '2M'})`, a.atqNum, dd)}>
-                          🎲 {j === 0 ? '1M' : '2M'} ({dd})
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <button key={i} type="button" className="patq-btn" onClick={() => tirarAtaque(a.nombre, a.atqNum, a.dados[0] || '')}>
-                    <span>⚔ <b>{a.nombre}{a.maestra && ' ★'}</b></span>
-                    <span className="patq-meta">{a.atq} · {a.dado}{a.dmg}</span>
-                  </button>
-                )
-              ))}
+        <div className="roll-toolbar noprint">
+          <span className="hint"><IconD20 size={15} /> Tocá atributos, armas o conjuros para tirar:</span>
+          <div className="row" style={{ gap: 6 }}>
+            <div className="seg">
+              <button type="button" className={modoTirada === 'norm' ? 'on' : ''} onClick={() => setModoTirada('norm')}>Normal</button>
+              <button type="button" className={modoTirada === 'vent' ? 'on' : ''} onClick={() => setModoTirada('vent')}>Ventaja</button>
+              <button type="button" className={modoTirada === 'desv' ? 'on' : ''} onClick={() => setModoTirada('desv')}>Desventaja</button>
             </div>
-            {D.dadosFurtivo > 0 && <p className="hint"><b>Ataque furtivo (Nv. {D.nivel}):</b> +{D.dadosFurtivo} {D.dadosFurtivo === 1 ? 'dado' : 'dados'} de daño de arma contra criaturas desprevenidas.</p>}
-          </>}
-          {D.atributoConj && <><h3>Conjuros {gastados.length > 0 && <button type="button" className="btn ghost sm noprint" style={{ marginLeft: 8 }} onClick={() => setGastados([])}>🏕 Recuperar todos</button>}</h3>
-            <p>Prueba de lanzamiento: d20 {sgn(conjBonus)} ({D.atributoConj.toUpperCase()}{D.agudezaEf === 'conjuros' ? ', +1 elfo' : ''}{D.bonos.conj ? `, +${D.bonos.conj} talentos` : ''}) · CD 10 + círculo</p>
-            {conjurosDe(pj).map((sp) => {
-              const lost = gastados.includes(sp.nombre)
-              return (
-                <details key={sp.id} open className={`spell${lost ? ' lost' : ''}`}>
-                  <summary className="spell-cast-sum">
-                    <span><b>{lost ? '✕ ' : ''}{sp.nombre}</b> <span className="hint">· {sp.circulo}º · {sp.alcance} · {sp.duracion}</span></span>
-                    <span className="row noprint" style={{ gap: 6 }} onClick={(e) => e.stopPropagation()}>
-                      <button type="button" className="btn ghost sm" disabled={lost} onClick={() => tirarConjuro(sp)}>🎲 CD {10 + sp.circulo}</button>
-                      <button type="button" className="btn ghost sm" onClick={() => toggleGastado(sp.nombre)} title={lost ? 'Recuperar conjuro' : 'Marcar como perdido'}>
-                        {lost ? '↺' : '✕'}
-                      </button>
-                    </span>
-                  </summary>
-                  <p>{sp.desc}</p>
-                </details>
-              )
-            })}</>}
-          {magicosPj.length > 0 && <><h3>Objetos mágicos</h3>
-            {magicosPj.map((m) => <details key={m.id} open className="spell"><summary><b>✨ {m.nombre}</b></summary><p>{m.desc}{'\n'}{m.rasgos.join('\n')}</p></details>)}</>}
-          <h3>Notas</h3>
-          <textarea className="notas noprint" rows="4" value={pj.notas || ''} onChange={(e) => set({ notas: e.target.value })} placeholder="Conjuros de pergamino, detalles de talentos, notas de campaña…" />
-          {pj.notas && <p className="print-only">{pj.notas}</p>}
+            <button type="button" className={`btn ghost sm${suerte ? ' sel' : ''}`} onClick={() => setSuerte((s) => !s)} title="Activar o gastar Ficha de Suerte">
+              <IconClover size={15} /> {suerte ? 'Suerte' : '—'}
+            </button>
+            <button type="button" className={`btn ghost sm${haptic ? ' sel' : ''}`} onClick={toggleHaptic} title="Vibración táctil al tirar dados">
+              {haptic ? <IconVibrate size={16} /> : <IconBellOff size={16} />}
+            </button>
+          </div>
         </div>
-      </div>
-    </section>
-    <PrintSheet data={printData} />
-    <ItemCardsModal
-      open={spellCardsOpen}
-      onClose={() => setSpellCardsOpen(false)}
-      kind="spells"
-      title={pj.nombre ? `Conjuros de ${pj.nombre}` : 'Tarjetas de conjuros'}
-      deck={spellCardsDeck}
-      catalog={spells}
-      onChangeQty={(id, qty) => setSpellCardsDeck((cur) => qty <= 0 ? cur.filter((x) => x.id !== id) : cur.map((x) => (x.id === id ? { ...x, qty: Math.min(36, qty) } : x)))}
-      onClear={() => setSpellCardsDeck([])}
-    />
+        <div className="stats">
+          {STATS.map(([k, n]) => (
+            <button key={k} type="button" className="stat stat-btn" onClick={() => tirarStat(k.toUpperCase(), D.m[k])} title={`Tirar prueba de ${n} (${sgn(D.m[k])})`}>
+              <label>{n}</label>
+              <div className="val">{pj.stats[k]}</div>
+              <div className="mod">{sgn(D.m[k])}</div>
+            </button>
+          ))}
+        </div>
+        {rolls.length > 0 && (
+          <div ref={rollRef} className="roll-log noprint">
+            <div className={`roll-latest ${rolls[0].crit ? 'crit' : rolls[0].fumble ? 'fumble' : ''}`}>
+              <span><b>{rolls[0].label}:</b> {rolls[0].detalle} = </span>
+              <strong className="roll-total">{rolls[0].total}</strong>
+              {rolls[0].tipo === 'ataque' && rolls[0].dmg && (
+                <span className="roll-dmg">⚔ Daño: <b>{rolls[0].dmg.total}</b> <small>({rolls[0].dmg.detalle})</small></span>
+              )}
+              {rolls[0].tipo === 'conjuro' && (
+                <span className={`mstatus ${rolls[0].exito ? 'avail' : 'taken'}`}>
+                  {rolls[0].exito ? `✓ ÉXITO (CD ${rolls[0].cd})` : `✕ FALLO (CD ${rolls[0].cd})`}
+                </span>
+              )}
+              {rolls[0].crit && <span className="tag">¡20 NATURAL!{rolls[0].tipo === 'ataque' ? ' (daño ×2)' : ''}</span>}
+              {rolls[0].fumble && <span className="mstatus taken">¡1 NATURAL!</span>}
+              {rolls[0].tipo === 'conjuro' && !rolls[0].exito && !gastados.includes(rolls[0].spellName) && (
+                <button type="button" className="btn ghost sm" onClick={() => toggleGastado(rolls[0].spellName)}>
+                  ✕ Marcar perdido
+                </button>
+              )}
+              {suerte && (
+                <button type="button" className="btn ghost sm" onClick={usarSuerte} style={{ marginLeft: 'auto' }}>
+                  🍀 Repetir con Suerte
+                </button>
+              )}
+            </div>
+            {rolls[0].aviso1 && <p className="roll-warn">{rolls[0].aviso1}</p>}
+            {rolls.length > 1 && (
+              <div className="roll-prev">
+                {rolls.slice(1).map((r) => (
+                  <span key={r.id}>{r.label}: <b>{r.total}</b></span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <div className="stats vitals">
+          <div className="stat"><label>PG</label><div className="val">{pj.pg || '—'}</div></div>
+          <div className="stat"><label>CA{D.monturaBonusCA > 0 ? ` (${D.ca + D.monturaBonusCA} 🐎)` : muroEscudos ? ' (Muro)' : ''}</label><div className="val">{muroEscudos ? 20 : D.ca}</div></div>
+          <div className="stat"><label>Espacios</label><div className="val">{D.espacios}</div></div>
+        </div>
+        {(D.penalArmadura || D.avisoEscudo2M.length > 0) && (
+          <p className="hint noprint" style={{ color: '#f2b86b', margin: '0 0 12px' }}>
+            {D.penalArmadura && <>⚠ {D.penalArmadura} </>}
+            {D.avisoEscudo2M.length > 0 && <>🛡 Llevás escudo equipado, pero {D.avisoEscudo2M.length === 1 ? 'tu única arma requiere' : 'todas tus armas requieren'} dos manos ({D.avisoEscudo2M.join(', ')}) — no podés usarlos a la vez.</>}
+          </p>
+        )}
+        <div className="cols">
+          <div>
+            <h3>{D.lin?.nombre}</h3>
+            <p><b>{D.lin?.rasgo[0]}.</b> {D.lin?.rasgo[1]}</p>
+            <h3>Clase: {D.cl?.nombre}</h3>
+            <dl>{D.cl?.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            {D.cl?.habilidades.map(([k, v]) => <p key={k}><b>{k}.</b> {v}</p>)}
+          </div>
+          <div>
+            <h3>Talentos</h3>
+            <ul>
+              {(pj.bendiciones || []).map((b, i) => <li key={`b-${i}`}><b>Bendición ({D.patronObj?.nombre || 'Patrón'}):</b> {b.texto}</li>)}
+              {(pj.donesLoto || []).map((b, i) => <li key={`l-${i}`}><b>Loto Negro:</b> {b.texto}</li>)}
+              {pj.talentos.map((t, i) => <li key={i}>{t.texto}</li>)}
+              {!pj.talentos.length && !(pj.bendiciones || []).length && !(pj.donesLoto || []).length && <li>—</li>}
+            </ul>
+            <h3>Idiomas</h3>
+            <p>{idiomas.join(', ')}</p>
+            <h3>Equipo ({D.usados}/{D.espacios} espacios{D.espMonedas > 0 ? `, incluye ${D.espMonedas} por monedas` : ''})</h3>
+            <ul>
+              {pj.clase === 'ladron' && <li>Herramientas de ladrón (no ocupa espacio)</li>}
+              {pj.clase === 'sacerdote' && <li>Símbolo sagrado (no ocupa espacio)</li>}
+              {(pj.items || []).map((it, i) => <li key={i}>{itemInfo(it)?.nombre}{it.cant > 1 && ' ×' + it.cant}{it.eq && ' (equipado)'}</li>)}
+              {!(pj.items || []).length && pj.clase !== 'ladron' && pj.clase !== 'sacerdote' && <li>—</li>}
+            </ul>
+            <p>Oro restante: {pj.oro0 == null ? '—' : fmtOro(Math.max(0, pj.oro0 - D.gastado))}</p>
+            {armasEquipo(pj, D).length > 0 && <><h3>Ataques <span className="hint noprint">(tocá para tirar ataque + daño)</span></h3>
+              {D.posesionBonus > 0 && (
+                <div className="row noprint" style={{ marginBottom: 8 }}>
+                  <button
+                    type="button"
+                    className={`btn ghost sm${posesionActiva ? ' sel' : ''}`}
+                    onClick={() => setPosesionActiva((v) => !v)}
+                    title="Sumar automáticamente la bonificación de daño de Posesión Demoníaca a tus ataques"
+                  >
+                    🔥 Posesión Demoníaca ({posesionActiva ? 'ACTIVA' : '3/día'} · +{D.posesionBonus} daño)
+                  </button>
+                </div>
+              )}
+              {pj.clase === 'jinete-desierto' && !D.esNv0 && (
+                <div className="row noprint" style={{ marginBottom: 8 }}>
+                  <button
+                    type="button"
+                    className={`btn ghost sm${multDañoActivo ? ' sel' : ''}`}
+                    onClick={() => setMultDañoActivo((v) => !v)}
+                    title="Duplicar el daño cuerpo a cuerpo al cargar (3/día)"
+                  >
+                    ⚡ Carga ({multDañoActivo ? 'ACTIVA' : '3/día'} · ×2 daño CC)
+                  </button>
+                </div>
+              )}
+              {pj.clase === 'ras-godai' && !D.esNv0 && (
+                <div className="row noprint" style={{ marginBottom: 8 }}>
+                  <button
+                    type="button"
+                    className={`btn ghost sm${multDañoActivo ? ' sel' : ''}`}
+                    onClick={() => setMultDañoActivo((v) => !v)}
+                    title="Multiplicar el daño contra objetivos desprevenidos"
+                  >
+                    🗡 Asesino ({multDañoActivo ? 'ACTIVO' : 'desprevenidos'} · {(pj.donesLoto || []).some((b) => /triple da[nñ]o/i.test(b.texto || '')) ? '×3' : '×2'} daño)
+                  </button>
+                </div>
+              )}
+              {pj.clase === 'luchador-foso' && !D.esNv0 && (
+                <div className="row noprint" style={{ marginBottom: 8 }}>
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    onClick={tirarFloritura}
+                    title="3/día, recuperas 1d6 PG al impactar con un ataque cuerpo a cuerpo"
+                  >
+                    🩸 Floritura (3/día · recuperar PG)
+                  </button>
+                </div>
+              )}
+              {pj.clase === 'lobo-de-mar' && !D.esNv0 && (
+                <div className="row noprint" style={{ marginBottom: 8, gap: 6, flexWrap: 'wrap' }}>
+                  <div className="seg">
+                    {cs3Deidades.map((dd) => (
+                      <button key={dd.nombre} type="button" className={diosLobo === dd.nombre ? 'on' : ''} onClick={() => setDiosLobo(dd.nombre)} title={dd.bendicionLobo}>
+                        ❄ {dd.nombre}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className={`btn ghost sm${muroEscudos ? ' sel' : ''}`}
+                    onClick={() => setMuroEscudos((v) => !v)}
+                    title="Con escudo equipado, usa tu acción para subir tu CA a 20"
+                  >
+                    🛡 Muro de Escudos ({muroEscudos ? 'CA 20 ACTIVO' : 'CA 20'})
+                  </button>
+                </div>
+              )}
+              {pj.clase === 'vidente' && !D.esNv0 && (
+                <div className="row noprint" style={{ marginBottom: 8, gap: 6, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    onClick={tirarPresagio}
+                    title="3/día, SAB CD 9 para ganar una ficha de suerte"
+                  >
+                    🔮 Presagio (3/día · SAB CD 9)
+                  </button>
+                </div>
+              )}
+              <div className="play-atqs noprint">
+                {armasEquipo(pj, D).map((a, i) => (
+                  a.dados.length > 1 ? (
+                    <div key={i} className="patq-dual">
+                      <span className="patq-name"><b>{a.nombre}{a.maestra && ' ★'}</b> <small>{a.atq}</small></span>
+                      <div className="row" style={{ gap: 6 }}>
+                        {a.dados.map((dd, j) => (
+                          <button key={j} type="button" className="btn ghost sm" onClick={() => tirarAtaque(`${a.nombre} (${j === 0 ? '1M' : '2M'})`, a.atqNum, dd)}>
+                            🎲 {j === 0 ? '1M' : '2M'} ({dd})
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <button key={i} type="button" className="patq-btn" onClick={() => tirarAtaque(a.nombre, a.atqNum, a.dados[0] || '')}>
+                      <span>⚔ <b>{a.nombre}{a.maestra && ' ★'}</b></span>
+                      <span className="patq-meta">{a.atq} · {a.dado}{a.dmg}</span>
+                    </button>
+                  )
+                ))}
+              </div>
+              {D.dadosFurtivo > 0 && <p className="hint"><b>Ataque furtivo (Nv. {D.nivel}):</b> +{D.dadosFurtivo} {D.dadosFurtivo === 1 ? 'dado' : 'dados'} de daño de arma contra criaturas desprevenidas.</p>}
+            </>}
+            {D.atributoConj && <><h3>Conjuros {gastados.length > 0 && <button type="button" className="btn ghost sm noprint" style={{ marginLeft: 8 }} onClick={() => setGastados([])}>🏕 Recuperar todos</button>}</h3>
+              <p>Prueba de lanzamiento: d20 {sgn(conjBonus)} ({D.atributoConj.toUpperCase()}{D.agudezaEf === 'conjuros' ? ', +1 elfo' : ''}{D.bonos.conj ? `, +${D.bonos.conj} talentos` : ''}) · CD 10 + círculo</p>
+              {conjurosDe(pj).map((sp) => {
+                const lost = gastados.includes(sp.nombre)
+                return (
+                  <details key={sp.id} open className={`spell${lost ? ' lost' : ''}`}>
+                    <summary className="spell-cast-sum">
+                      <span><b>{lost ? '✕ ' : ''}{sp.nombre}</b> <span className="hint">· {sp.circulo}º · {sp.alcance} · {sp.duracion}</span></span>
+                      <span className="row noprint" style={{ gap: 6 }} onClick={(e) => e.stopPropagation()}>
+                        <button type="button" className="btn ghost sm" disabled={lost} onClick={() => tirarConjuro(sp)}>🎲 CD {10 + sp.circulo}</button>
+                        <button type="button" className="btn ghost sm" onClick={() => toggleGastado(sp.nombre)} title={lost ? 'Recuperar conjuro' : 'Marcar como perdido'}>
+                          {lost ? '↺' : '✕'}
+                        </button>
+                      </span>
+                    </summary>
+                    <p>{sp.desc}</p>
+                  </details>
+                )
+              })}</>}
+            {magicosPj.length > 0 && <><h3>Objetos mágicos</h3>
+              {magicosPj.map((m) => <details key={m.id} open className="spell"><summary><b>✨ {m.nombre}</b></summary><p>{m.desc}{'\n'}{m.rasgos.join('\n')}</p></details>)}</>}
+            <h3>Notas</h3>
+            <textarea className="notas noprint" rows="4" value={pj.notas || ''} onChange={(e) => set({ notas: e.target.value })} placeholder="Conjuros de pergamino, detalles de talentos, notas de campaña…" />
+            {pj.notas && <p className="print-only">{pj.notas}</p>}
+          </div>
+        </div>
+      </section>
+      <PrintSheet data={printData} />
+      <ItemCardsModal
+        open={spellCardsOpen}
+        onClose={() => setSpellCardsOpen(false)}
+        kind="spells"
+        title={pj.nombre ? `Conjuros de ${pj.nombre}` : 'Tarjetas de conjuros'}
+        deck={spellCardsDeck}
+        catalog={spells}
+        onChangeQty={(id, qty) => setSpellCardsDeck((cur) => qty <= 0 ? cur.filter((x) => x.id !== id) : cur.map((x) => (x.id === id ? { ...x, qty: Math.min(36, qty) } : x)))}
+        onClear={() => setSpellCardsDeck([])}
+      />
     </>
   )
 }
@@ -2263,9 +2352,13 @@ function Equipo({ pj, set, D, supps }) {
   const magLista = [...mergeHomebrewMagic(loadHomebrew().magic, loadTableHomebrewMagic()), ...getMagicItems(supps)]
   const magFiltrados = magLista.filter((m) => !mQuery.trim() || m.nombre.toLowerCase().includes(mQuery.trim().toLowerCase()))
   const pAr = armasPermitidas[pj.clase], pAm = armadurasPermitidas[pj.clase]
-  const armasDisp = getArmas({ cs2: !!supps?.cs2 || ['jinete-desierto', 'luchador-foso', 'ras-godai'].includes(pj.clase) })
+  const armasDisp = getArmas({
+    cs2: !!supps?.cs2 || ['jinete-desierto', 'luchador-foso', 'ras-godai'].includes(pj.clase),
+    cs3: !!supps?.cs3 || ['lobo-de-mar', 'vidente'].includes(pj.clase),
+  })
+  const armadDisp = getArmaduras({ cs3: !!supps?.cs3 || pj.clase === 'lobo-de-mar' })
   const armasOk = armasDisp.filter((a) => !pAr || pAr.includes(a.id))
-  const armadOk = armaduras.filter((a) => !pAm || pAm.includes(a.id))
+  const armadOk = armadDisp.filter((a) => !pAm || pAm.includes(a.id))
   const oro = pj.oro0 == null ? 0 : pj.oro0 - D.gastado
   const tirarOro = () => set({ oro0: (d(6) + d(6)) * 5 * 100, items: [] })
   const puedePagar = (precio) => modoGratis || (pj.oro0 != null && (precio || 0) <= oro)
@@ -2278,7 +2371,7 @@ function Equipo({ pj, set, D, supps }) {
     if (!esGratis && (pj.oro0 == null || (info.precio || 0) > oro)) return
     const ex = items.findIndex((x) => x.k === k && x.id === id && !!x.gratis === esGratis)
     if (ex >= 0 && k !== 'armadura') set({ items: items.map((x, i) => (i === ex ? { ...x, cant: x.cant + 1 } : x)) })
-    else set({ items: [...items, { k, id, cant: 1, ...(esGratis ? { gratis: true } : {}), eq: k === 'armadura' && !items.some((x) => x.k === 'armadura' && x.eq && !!armaduras.find((a) => a.id === x.id)?.escudo === !!info.escudo), ...extra }] })
+    else set({ items: [...items, { k, id, cant: 1, ...(esGratis ? { gratis: true } : {}), eq: k === 'armadura' && !items.some((x) => x.k === 'armadura' && x.eq && !!allArmaduras.find((a) => a.id === x.id)?.escudo === !!info.escudo), ...extra }] })
   }
   const quitarPorId = (k, id) => {
     const idx = [...items].reverse().findIndex((x) => x.k === k && x.id === id)
@@ -2304,19 +2397,23 @@ function Equipo({ pj, set, D, supps }) {
   const rapido = () => {
     const ar = pick(armasOk)
     const cuero = armadOk.find((a) => a.id === 'gambeson')
-    set({ oro0: 500, items: [
-      { k: 'kit', id: 'kit', cant: 1, gratis: true },
-      { k: 'arma', id: ar.id, cant: 1, gratis: true },
-      ...(cuero ? [{ k: 'armadura', id: 'gambeson', cant: 1, eq: true, gratis: true }] : []),
-    ] })
+    set({
+      oro0: 500, items: [
+        { k: 'kit', id: 'kit', cant: 1, gratis: true },
+        { k: 'arma', id: ar.id, cant: 1, gratis: true },
+        ...(cuero ? [{ k: 'armadura', id: 'gambeson', cant: 1, eq: true, gratis: true }] : []),
+      ]
+    })
   }
-  const equipar = (i) => set({ items: items.map((x, j) => {
-    const a = armaduras.find((z) => z.id === x.id)
-    const b = armaduras.find((z) => z.id === items[i].id)
-    if (x.k !== 'armadura') return x
-    if (j === i) return { ...x, eq: !x.eq }
-    return !!a?.escudo === !!b?.escudo && !items[i].eq ? { ...x, eq: false } : x
-  }) })
+  const equipar = (i) => set({
+    items: items.map((x, j) => {
+      const a = armaduras.find((z) => z.id === x.id)
+      const b = armaduras.find((z) => z.id === items[i].id)
+      if (x.k !== 'armadura') return x
+      if (j === i) return { ...x, eq: !x.eq }
+      return !!a?.escudo === !!b?.escudo && !items[i].eq ? { ...x, eq: false } : x
+    })
+  })
 
   const qNorm = shopQ.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   const matchShop = (txt, precio) => {
@@ -2496,49 +2593,49 @@ function Equipo({ pj, set, D, supps }) {
 
       {shopTab === 'armaduras' && (
         armadOk.length === 0 ? <p className="hint">Los magos no pueden usar armadura ni escudos.</p> :
-        !armadFilt.length ? <p className="hint">No hay armaduras que coincidan con el filtro.</p> : (
-          <>
-            <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Armadura</th><th>Precio</th><th>Esp.</th><th>Propiedades</th></tr></thead><tbody>
-              {armadFilt.map((a) => {
-                const n = cantDe('armadura', a.id)
-                return (
-                  <tr key={a.id} className={n ? 'shop-owned-row' : ''}>
-                    <td>
-                      <div className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
-                        {n > 0 && <button type="button" className="btn ghost sm" aria-label={`Quitar ${a.nombre}`} onClick={() => quitarPorId('armadura', a.id)}>−</button>}
-                        <button type="button" className="btn ghost sm" aria-label={`Añadir ${a.nombre}`} disabled={!puedePagar(a.precio)} onClick={() => add('armadura', a.id)}>+</button>
+          !armadFilt.length ? <p className="hint">No hay armaduras que coincidan con el filtro.</p> : (
+            <>
+              <div className="tablewrap desk-only"><table><thead><tr><th></th><th>Armadura</th><th>Precio</th><th>Esp.</th><th>Propiedades</th></tr></thead><tbody>
+                {armadFilt.map((a) => {
+                  const n = cantDe('armadura', a.id)
+                  return (
+                    <tr key={a.id} className={n ? 'shop-owned-row' : ''}>
+                      <td>
+                        <div className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
+                          {n > 0 && <button type="button" className="btn ghost sm" aria-label={`Quitar ${a.nombre}`} onClick={() => quitarPorId('armadura', a.id)}>−</button>}
+                          <button type="button" className="btn ghost sm" aria-label={`Añadir ${a.nombre}`} disabled={!puedePagar(a.precio)} onClick={() => add('armadura', a.id)}>+</button>
+                        </div>
+                      </td>
+                      <td><b>{a.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</td>
+                      <td>{modoGratis ? 'Gratis' : fmtPrecio(a.precio)}</td>
+                      <td>{a.espacios}</td>
+                      <td>{a.prop}</td>
+                    </tr>
+                  )
+                })}</tbody></table></div>
+              <div className="gear-cards mob-only">
+                {armadFilt.map((a) => {
+                  const n = cantDe('armadura', a.id)
+                  return (
+                    <div key={a.id} className={`gear-card${n ? ' owned' : ''}`}>
+                      <div className="gear-top">
+                        <span><b>{a.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</span>
+                        <div className="gear-right">
+                          <span className="gear-price">{modoGratis ? 'Gratis' : fmtPrecio(a.precio)}</span>
+                          {n > 0 && <button type="button" className="btn ghost gear-add" aria-label={`Quitar ${a.nombre}`} onClick={() => quitarPorId('armadura', a.id)}>−</button>}
+                          <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${a.nombre}`} disabled={!puedePagar(a.precio)} onClick={() => add('armadura', a.id)}>+</button>
+                        </div>
                       </div>
-                    </td>
-                    <td><b>{a.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</td>
-                    <td>{modoGratis ? 'Gratis' : fmtPrecio(a.precio)}</td>
-                    <td>{a.espacios}</td>
-                    <td>{a.prop}</td>
-                  </tr>
-                )
-              })}</tbody></table></div>
-            <div className="gear-cards mob-only">
-              {armadFilt.map((a) => {
-                const n = cantDe('armadura', a.id)
-                return (
-                  <div key={a.id} className={`gear-card${n ? ' owned' : ''}`}>
-                    <div className="gear-top">
-                      <span><b>{a.nombre}</b>{n > 0 && <span className="tag hb-tag" style={{ marginLeft: 6 }}>×{n}</span>}</span>
-                      <div className="gear-right">
-                        <span className="gear-price">{modoGratis ? 'Gratis' : fmtPrecio(a.precio)}</span>
-                        {n > 0 && <button type="button" className="btn ghost gear-add" aria-label={`Quitar ${a.nombre}`} onClick={() => quitarPorId('armadura', a.id)}>−</button>}
-                        <button type="button" className="btn ghost gear-add" aria-label={`Añadir ${a.nombre}`} disabled={!puedePagar(a.precio)} onClick={() => add('armadura', a.id)}>+</button>
+                      <div className="gear-meta">
+                        <span className="tag">{a.espacios} esp.</span>
+                        <span className="gear-prop">{a.prop}</span>
                       </div>
                     </div>
-                    <div className="gear-meta">
-                      <span className="tag">{a.espacios} esp.</span>
-                      <span className="gear-prop">{a.prop}</span>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </>
-        )
+                  )
+                })}
+              </div>
+            </>
+          )
       )}
 
       {shopTab === 'basico' && (

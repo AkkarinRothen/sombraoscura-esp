@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { linajes, armaduras, equipoBasico, kitIncursor, fmtPrecio } from './data'
-import { getArmas, getClases, getMagicItems, getMonsters, getSpells, useSupplements } from './supplements'
+import { linajes, equipoBasico, kitIncursor, fmtPrecio } from './data'
+import { getArmaduras, getArmas, getClases, getMagicItems, getMonsters, getSpells, useSupplements } from './supplements'
 import { cs1Patrones } from './cs1Data'
 import { cs2DonesLotoNegro, cs2Monturas, cs2Venenos } from './cs2Data'
+import { cs3Deidades, cs3Embarcaciones, cs3Juramentos } from './cs3Data'
 import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic, onHomebrewChange } from './homebrew'
 import { IconBook, IconClose, IconCoins, IconDragon, IconSearch, IconShield, IconSparkles, IconSword } from './Icons'
 
@@ -168,12 +169,13 @@ export default function GlobalSearch({ open, onClose }) {
     const out = []
     const clasesList = getClases(supps)
     const armasList = getArmas(supps)
+    const armadurasList = getArmaduras(supps)
     const spellsList = getSpells(supps)
     const monstersList = getMonsters(supps)
     const magicList = getMagicItems(supps)
 
     for (const c of clasesList) {
-      const tag = c.source === 'cs1' ? 'CS1' : c.source === 'cs2' ? 'CS2' : ''
+      const tag = c.source === 'cs1' ? 'CS1' : c.source === 'cs2' ? 'CS2' : c.source === 'cs3' ? 'CS3' : ''
       out.push({
         id: `cl-${c.id}`,
         cat: 'base',
@@ -181,7 +183,7 @@ export default function GlobalSearch({ open, onClose }) {
         sub: `Clase${tag ? ` · ${tag}` : ''} · ` + c.resumen,
         ruta: `/clases/${c.id}`,
         rutaLbl: 'Ver clase completa',
-        search: norm(`${c.nombre} ${c.source === 'cs1' ? 'cs1 cursed scroll diableria ' : c.source === 'cs2' ? 'cs2 cursed scroll arenas rojas desierto ' : ''}clase ${c.resumen} ${c.habilidades.map((h) => h.join(' ')).join(' ')}`),
+        search: norm(`${c.nombre} ${c.source === 'cs1' ? 'cs1 cursed scroll diableria ' : c.source === 'cs2' ? 'cs2 cursed scroll arenas rojas desierto ' : c.source === 'cs3' ? 'cs3 cursed scroll sol de medianoche nordico vikingo ' : ''}clase ${c.resumen} ${c.habilidades.map((h) => h.join(' ')).join(' ')}`),
         tipo: 'clase',
         data: c,
       })
@@ -248,6 +250,45 @@ export default function GlobalSearch({ open, onClose }) {
         })
       }
     }
+    if (supps.cs3) {
+      for (const d of cs3Deidades) {
+        out.push({
+          id: `dios-${norm(d.nombre)}`,
+          cat: 'base',
+          titulo: `${d.nombre} (Dios Antiguo) [CS3]`,
+          sub: `${d.al} · Lobo de Mar: ${d.bendicionLobo}`,
+          ruta: '/clases/lobo-de-mar',
+          rutaLbl: 'Ver en Lobo de Mar',
+          search: norm(`${d.nombre} dios antiguo deidad nordico cs3 ${d.al} ${d.detalle} ${d.bendicionLobo}`),
+          tipo: 'regla',
+          data: { titulo: `${d.nombre} (${d.al})`, sub: 'Los Dioses Antiguos (CS3)', cuerpo: [d.detalle, `Lobo de Mar: ${d.bendicionLobo}`] },
+        })
+      }
+      for (const b of cs3Embarcaciones) {
+        out.push({
+          id: `barco-${norm(b.nombre)}`,
+          cat: 'equipo',
+          titulo: `${b.nombre} (Embarcación) [CS3]`,
+          sub: `${b.coste} · Vel. ${b.vel} · ${b.prop}`,
+          ruta: '/equipo',
+          rutaLbl: 'Ver Embarcaciones en Equipo',
+          search: norm(`${b.nombre} barco embarcacion nave drakkar cs3 ${b.coste} ${b.prop}`),
+          tipo: 'regla',
+          data: { titulo: b.nombre, sub: `Embarcación · ${b.coste} · Vel. ${b.vel} (CS3)`, cuerpo: [`Mar abierto: ${b.navegable}`, b.prop] },
+        })
+      }
+      out.push({
+        id: 'cs3-juramentos',
+        cat: 'regla',
+        titulo: 'Juramentos ante los Dioses Antiguos [CS3]',
+        sub: 'Regla de CS3 · Digno, Poderoso, Legendario',
+        ruta: '/reglas',
+        rutaLbl: 'Ir a Reglas',
+        search: norm(`juramentos cs3 sol de medianoche digno poderoso legendario ${cs3Juramentos.map((j) => j.join(' ')).join(' ')}`),
+        tipo: 'regla',
+        data: { titulo: 'Juramentos (CS3)', sub: '1 vez por nivel ante los Dioses Antiguos', cuerpo: cs3Juramentos.map(([c, , ok, fail]) => `${c}: Cumplimiento: ${ok}. Fracaso: ${fail}.`) },
+      })
+    }
     for (const l of linajes) {
       out.push({
         id: `lin-${l.id}`,
@@ -263,20 +304,21 @@ export default function GlobalSearch({ open, onClose }) {
     }
     for (const s of spellsList) {
       const circs = Object.entries(s.circulos).map(([k, v]) => `${k[0].toUpperCase() + k.slice(1)} ${v}º`).join(' · ')
+      const sTag = s.source === 'cs1' ? 'CS1' : s.source === 'cs3' ? 'CS3' : ''
       out.push({
         id: `sp-${s.id}`,
         cat: 'conjuro',
-        titulo: s.source === 'cs1' ? `${s.nombre} [CS1]` : s.nombre,
+        titulo: sTag ? `${s.nombre} [${sTag}]` : s.nombre,
         sub: `${circs} · ${s.alcance} · ${s.duracion}`,
         ruta: '/conjuros',
         rutaLbl: 'Ir a Conjuros',
-        search: norm(`${s.nombre} ${s.source === 'cs1' ? 'cs1 bruja ' : ''}${circs} ${s.alcance} ${s.duracion} ${s.desc}`),
+        search: norm(`${s.nombre} ${s.source === 'cs1' ? 'cs1 bruja ' : s.source === 'cs3' ? 'cs3 vidente ' : ''}${circs} ${s.alcance} ${s.duracion} ${s.desc}`),
         tipo: 'conjuro',
         data: s,
       })
     }
     for (const m of [...hb.monsters, ...monstersList]) {
-      const mTag = m.source === 'cs1' ? 'CS1' : m.source === 'cs2' ? 'CS2' : ''
+      const mTag = m.source === 'cs1' ? 'CS1' : m.source === 'cs2' ? 'CS2' : m.source === 'cs3' ? 'CS3' : ''
       out.push({
         id: `mn-${m.id}`,
         cat: 'monstruo',
@@ -303,27 +345,29 @@ export default function GlobalSearch({ open, onClose }) {
       })
     }
     for (const a of armasList) {
+      const aTag = a.source === 'cs2' ? 'CS2' : a.source === 'cs3' ? 'CS3' : ''
       out.push({
         id: `ar-${a.id}`,
         cat: 'equipo',
-        titulo: a.source === 'cs2' ? `${a.nombre} [CS2]` : a.nombre,
-        sub: `Arma${a.source === 'cs2' ? ' · CS2' : ''} · ${a.dado} · ${a.alc} · ${fmtPrecio(a.precio)}`,
+        titulo: aTag ? `${a.nombre} [${aTag}]` : a.nombre,
+        sub: `Arma${aTag ? ` · ${aTag}` : ''} · ${a.dado} · ${a.alc} · ${fmtPrecio(a.precio)}`,
         ruta: '/equipo',
         rutaLbl: 'Ir a Equipo',
-        search: norm(`${a.nombre} ${a.source === 'cs2' ? 'cs2 cursed scroll ' : ''}arma ${a.tipo} ${a.alc} ${a.dado} ${a.prop}`),
+        search: norm(`${a.nombre} ${aTag ? `${aTag.toLowerCase()} cursed scroll ` : ''}arma ${a.tipo} ${a.alc} ${a.dado} ${a.prop}`),
         tipo: 'arma',
         data: a,
       })
     }
-    for (const a of armaduras) {
+    for (const a of armadurasList) {
+      const aTag = a.source === 'cs3' ? 'CS3' : ''
       out.push({
         id: `am-${a.id}`,
         cat: 'equipo',
-        titulo: a.nombre,
-        sub: `Armadura · ${fmtPrecio(a.precio)} · ${a.espacios} esp.`,
+        titulo: aTag ? `${a.nombre} [${aTag}]` : a.nombre,
+        sub: `Armadura${aTag ? ` · ${aTag}` : ''} · ${fmtPrecio(a.precio)} · ${a.espacios} esp.`,
         ruta: '/equipo',
         rutaLbl: 'Ir a Equipo',
-        search: norm(`${a.nombre} armadura escudo ${a.prop}`),
+        search: norm(`${a.nombre} ${aTag ? 'cs3 cursed scroll ' : ''}armadura escudo ${a.prop}`),
         tipo: 'armadura',
         data: a,
       })
@@ -353,7 +397,7 @@ export default function GlobalSearch({ open, onClose }) {
       })
     }
     for (const m of [...mergeHomebrewMagic(hb.magic, loadTableHomebrewMagic()), ...magicList]) {
-      const mTag = m.source === 'cs1' ? 'CS1' : m.source === 'cs2' ? 'CS2' : ''
+      const mTag = m.source === 'cs1' ? 'CS1' : m.source === 'cs2' ? 'CS2' : m.source === 'cs3' ? 'CS3' : ''
       out.push({
         id: `mg-${m.id}`,
         cat: 'magico',

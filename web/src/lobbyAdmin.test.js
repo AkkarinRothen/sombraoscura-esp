@@ -143,7 +143,7 @@ describe('Lobby Admin — Bloques 1 a 4 y Solicitudes con Aprobación', () => {
     expect(parseNivelInicio({ nivel_inicio: '99' })).toBeNull()
 
     const preset = buildCreatorMesaPreset({ titulo: 'Rey Goblin', nivel_inicio: '2', cs1: 'si', envios_pj: 'si' })
-    expect(preset).toEqual({ titulo: 'Rey Goblin', nivel: 2, cs1: true, cs2: false, envios_pj: true, clasesPermitidas: null })
+    expect(preset).toEqual({ titulo: 'Rey Goblin', nivel: 2, cs1: true, cs2: false, cs3: false, envios_pj: true, clasesPermitidas: null })
 
     const items = [
       { id: 'hb-espada-sol', nombre: 'Espada del Sol', desc: 'Hoja dorada.', rasgos: ['Facultad. +1 al ataque.'] },

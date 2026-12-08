@@ -3,6 +3,7 @@ import gmData from './gmData.json'
 import { nombres } from './data'
 import { cs1CrepusculoEncuentros, cs1CrepusculoRumores, cs1CrepusculoZonas } from './cs1Data'
 import { cs2CombatesFoso, cs2Djurum } from './cs2Data'
+import { cs3Andrik, cs3MarArtico } from './cs3Data'
 import { useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import HomebrewStudio from './HomebrewStudio'
@@ -100,6 +101,10 @@ export default function GMTools() {
   const [fosoModo, setFosoModo] = useState('grupo')
   const [fosoRoll, setFosoRoll] = useState(null)
   const [djurumRumor, setDjurumRumor] = useState(null)
+  const [andrikTerr, setAndrikTerr] = useState('Mar')
+  const [andrikRoll, setAndrikRoll] = useState(null)
+  const [articoRoll, setArticoRoll] = useState(null)
+  const [andrikRumor, setAndrikRumor] = useState(null)
   const [pnj, setPnj] = useState(() => genPNJ())
   const [tabNivel, setTabNivel] = useState('normal')
   const [taberna, setTaberna] = useState(() => genTaberna('normal'))
@@ -147,6 +152,22 @@ export default function GMTools() {
     setFosoRoll({ rLug, lugar, rApNiv, apNiv, premio, rGiro, giro, enc, publico })
   }
 
+  const tirarAndrik = () => {
+    const colIdx = { Mar: 1, Río: 2, Montaña: 3, Bosque: 4 }[andrikTerr] || 1
+    const zRoll = d(8)
+    const cat = cs3Andrik.zonasEncuentro[zRoll - 1][colIdx]
+    const key = cat.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const eRoll = d(8)
+    const texto = cs3Andrik.encuentros[key][eRoll - 1]
+    setAndrikRoll({ terreno: andrikTerr, zRoll, cat, eRoll, texto })
+  }
+
+  const tirarMarArtico = () => {
+    const roll = d(100)
+    const fila = cs3MarArtico.find((r) => roll >= r.min && roll <= r.max)
+    setArticoRoll({ roll, fila })
+  }
+
   const tirarEncuentro = () => {
     const r = d(100)
     setEncRoll({ roll: r, fila: buscarD100(gmData.encuentros[env], r) })
@@ -168,7 +189,7 @@ export default function GMTools() {
         <h1 className="ctitle">Generadores de MJ</h1>
         <SupplementToggle compact />
       </div>
-      <p className="hint">Tablas de improvisación de «Sombraoscura 0.6b»{supps.cs1 ? ' + El Crepúsculo (CS1)' : ''}{supps.cs2 ? ' + El Djurum y Combates de Foso (CS2)' : ''}: {ENVS.length} entornos (1.100 encuentros), PNJs, Tabernas, Tiendas y Rumores.</p>
+      <p className="hint">Tablas de improvisación de «Sombraoscura 0.6b»{supps.cs1 ? ' + El Crepúsculo (CS1)' : ''}{supps.cs2 ? ' + El Djurum y Combates de Foso (CS2)' : ''}{supps.cs3 ? ' + Islas de Andrik y Mar Ártico (CS3)' : ''}: {ENVS.length} entornos (1.100 encuentros), PNJs, Tabernas, Tiendas y Rumores.</p>
 
       <div className="seg rules-tabs">
         {[
@@ -333,6 +354,85 @@ export default function GMTools() {
               </div>
             </>
           )}
+
+          {supps.cs3 && (
+            <>
+              <div className="panel" style={{ marginTop: 20 }}>
+                <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                  <h2 style={{ margin: 0 }}>
+                    Encuentros en Las Islas de Andrik <span className="tag cs3">CS3</span>
+                  </h2>
+                  <button type="button" className="btn sm" onClick={tirarAndrik}>🎲 Tirar encuentro (2×d8)</button>
+                </div>
+                <div className="seg" style={{ marginBottom: 12 }}>
+                  {['Mar', 'Río', 'Montaña', 'Bosque'].map((t) => (
+                    <button key={t} type="button" className={andrikTerr === t ? 'on' : ''} onClick={() => setAndrikTerr(t)}>{t}</button>
+                  ))}
+                </div>
+                {andrikRoll && (
+                  <div className="panel mon-pick" style={{ marginBottom: 12 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}>
+                      <h3 style={{ margin: 0 }}>
+                        {andrikRoll.terreno} → {andrikRoll.cat} (zona d8: {andrikRoll.zRoll} · encuentro d8: {andrikRoll.eRoll})
+                      </h3>
+                      <button type="button" className="btn ghost sm" onClick={() => setAndrikRoll(null)}>✕</button>
+                    </div>
+                    <p style={{ margin: '8px 0 2px', fontSize: '1.05rem' }}><b>{andrikRoll.texto}</b></p>
+                  </div>
+                )}
+                <div className="tablewrap">
+                  <table>
+                    <thead><tr><th style={{ width: 46 }}>d8</th><th>Acuático</th><th>Volador</th><th>Caminante</th><th>Gente</th></tr></thead>
+                    <tbody>
+                      {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
+                        <tr key={idx}>
+                          <td><b>{idx + 1}</b></td>
+                          <td>{cs3Andrik.encuentros.acuatico[idx]}</td>
+                          <td>{cs3Andrik.encuentros.volador[idx]}</td>
+                          <td>{cs3Andrik.encuentros.caminante[idx]}</td>
+                          <td>{cs3Andrik.encuentros.gente[idx]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="panel" style={{ marginTop: 20 }}>
+                <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                  <h2 style={{ margin: 0 }}>
+                    Encuentros en el Mar Ártico (d100) <span className="tag cs3">CS3</span>
+                  </h2>
+                  <button type="button" className="btn sm" onClick={tirarMarArtico}>🌊 Tirar d100</button>
+                </div>
+                {articoRoll && (
+                  <div className="panel mon-pick" style={{ marginBottom: 10 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}>
+                      <h3 style={{ margin: 0 }}>Mar Ártico (d100 = {articoRoll.roll})</h3>
+                      <button type="button" className="btn ghost sm" onClick={() => setArticoRoll(null)}>✕</button>
+                    </div>
+                    <p style={{ margin: '8px 0 2px', fontSize: '1.05rem' }}><b>{articoRoll.fila?.texto}</b></p>
+                  </div>
+                )}
+                <details className="spell">
+                  <summary>Ver tabla completa del Mar Ártico (50 entradas · d100)</summary>
+                  <div className="tablewrap">
+                    <table>
+                      <thead><tr><th style={{ width: 70 }}>d100</th><th>Encuentro</th></tr></thead>
+                      <tbody>
+                        {cs3MarArtico.map((r) => (
+                          <tr key={r.rango} className={articoRoll && articoRoll.roll >= r.min && articoRoll.roll <= r.max ? 'hl' : ''}>
+                            <td><b>{r.rango}</b></td>
+                            <td>{r.texto}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -486,6 +586,35 @@ export default function GMTools() {
             </div>
           )}
 
+          {supps.cs3 && (
+            <div className="panel" style={{ marginTop: 20 }}>
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                <h2 style={{ margin: 0 }}>
+                  Rumores de Las Islas de Andrik (d10) <span className="tag cs3">CS3</span>
+                </h2>
+                <button type="button" className="btn sm" onClick={() => setAndrikRumor(d(10))}>🎲 Tirar rumor (d10)</button>
+              </div>
+              {andrikRumor && (
+                <p className="hint" style={{ marginTop: 0 }}>
+                  Rumor #{andrikRumor}: <b>{cs3Andrik.rumores[andrikRumor - 1]}</b>
+                </p>
+              )}
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 60 }}>d10</th><th>Rumor de Andrik</th></tr></thead>
+                  <tbody>
+                    {cs3Andrik.rumores.map((txt, idx) => (
+                      <tr key={idx + 1} className={andrikRumor === idx + 1 ? 'hl' : ''}>
+                        <td><b>{idx + 1}</b></td>
+                        <td>{txt}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {supps.cs2 && (
             <>
               <div className="panel" style={{ marginTop: 20 }}>
@@ -557,6 +686,85 @@ export default function GMTools() {
                     <p style={{ margin: 0 }}><b>Público (Arena de Thraxis):</b> {fosoRoll.publico}</p>
                   </div>
                 )}
+              </div>
+            </>
+          )}
+
+          {supps.cs3 && (
+            <>
+              <div className="panel" style={{ marginTop: 20 }}>
+                <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                  <h2 style={{ margin: 0 }}>
+                    Encuentros en Las Islas de Andrik <span className="tag cs3">CS3</span>
+                  </h2>
+                  <button type="button" className="btn sm" onClick={tirarAndrik}>🎲 Tirar encuentro (2×d8)</button>
+                </div>
+                <div className="seg" style={{ marginBottom: 12 }}>
+                  {['Mar', 'Río', 'Montaña', 'Bosque'].map((t) => (
+                    <button key={t} type="button" className={andrikTerr === t ? 'on' : ''} onClick={() => setAndrikTerr(t)}>{t}</button>
+                  ))}
+                </div>
+                {andrikRoll && (
+                  <div className="panel mon-pick" style={{ marginBottom: 12 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}>
+                      <h3 style={{ margin: 0 }}>
+                        {andrikRoll.terreno} → {andrikRoll.cat} (zona d8: {andrikRoll.zRoll} · encuentro d8: {andrikRoll.eRoll})
+                      </h3>
+                      <button type="button" className="btn ghost sm" onClick={() => setAndrikRoll(null)}>✕</button>
+                    </div>
+                    <p style={{ margin: '8px 0 2px', fontSize: '1.05rem' }}><b>{andrikRoll.texto}</b></p>
+                  </div>
+                )}
+                <div className="tablewrap">
+                  <table>
+                    <thead><tr><th style={{ width: 46 }}>d8</th><th>Acuático</th><th>Volador</th><th>Caminante</th><th>Gente</th></tr></thead>
+                    <tbody>
+                      {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
+                        <tr key={idx}>
+                          <td><b>{idx + 1}</b></td>
+                          <td>{cs3Andrik.encuentros.acuatico[idx]}</td>
+                          <td>{cs3Andrik.encuentros.volador[idx]}</td>
+                          <td>{cs3Andrik.encuentros.caminante[idx]}</td>
+                          <td>{cs3Andrik.encuentros.gente[idx]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="panel" style={{ marginTop: 20 }}>
+                <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                  <h2 style={{ margin: 0 }}>
+                    Encuentros en el Mar Ártico (d100) <span className="tag cs3">CS3</span>
+                  </h2>
+                  <button type="button" className="btn sm" onClick={tirarMarArtico}>🌊 Tirar d100</button>
+                </div>
+                {articoRoll && (
+                  <div className="panel mon-pick" style={{ marginBottom: 10 }}>
+                    <div className="row" style={{ justifyContent: 'space-between' }}>
+                      <h3 style={{ margin: 0 }}>Mar Ártico (d100 = {articoRoll.roll})</h3>
+                      <button type="button" className="btn ghost sm" onClick={() => setArticoRoll(null)}>✕</button>
+                    </div>
+                    <p style={{ margin: '8px 0 2px', fontSize: '1.05rem' }}><b>{articoRoll.fila?.texto}</b></p>
+                  </div>
+                )}
+                <details className="spell">
+                  <summary>Ver tabla completa del Mar Ártico (50 entradas · d100)</summary>
+                  <div className="tablewrap">
+                    <table>
+                      <thead><tr><th style={{ width: 70 }}>d100</th><th>Encuentro</th></tr></thead>
+                      <tbody>
+                        {cs3MarArtico.map((r) => (
+                          <tr key={r.rango} className={articoRoll && articoRoll.roll >= r.min && articoRoll.roll <= r.max ? 'hl' : ''}>
+                            <td><b>{r.rango}</b></td>
+                            <td>{r.texto}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
               </div>
             </>
           )}

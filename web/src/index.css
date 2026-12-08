@@ -5927,6 +5927,26 @@ summary {
   background: #c94a3d;
 }
 
+.supp-switch.supp-cs3:hover {
+  border-color: #4aa3df;
+  color: var(--text);
+}
+
+.supp-switch.supp-cs3.on {
+  border-color: #6cc2f5;
+  background: rgba(74, 163, 223, 0.18);
+  color: #e6f6ff;
+}
+
+.supp-switch.supp-cs3 .supp-pill {
+  background: rgba(108, 194, 245, 0.24);
+  color: #b8e4ff;
+}
+
+.supp-switch.supp-cs3.on .supp-track {
+  background: #3b8cc4;
+}
+
 .tag.cs1 {
   background: rgba(155, 77, 202, 0.22);
   color: #e6beff;
@@ -5938,6 +5958,20 @@ summary {
   background: rgba(201, 74, 61, 0.22);
   color: #ffb8ad;
   border: 1px solid rgba(230, 107, 91, 0.55);
+  margin-right: 4px;
+}
+
+.tag.cs3 {
+  background: rgba(59, 140, 196, 0.22);
+  color: #b8e4ff;
+  border: 1px solid rgba(108, 194, 245, 0.55);
+  margin-right: 4px;
+}
+
+.tag.vidente {
+  background: rgba(59, 140, 196, 0.2);
+  color: #a8dcff;
+  border: 1px solid rgba(108, 194, 245, 0.45);
   margin-right: 4px;
 }
 

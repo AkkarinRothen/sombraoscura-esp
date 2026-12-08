@@ -1,0 +1,178 @@
+[
+ {
+  "id": "cs3-dragon-menor",
+  "nombre": "Dragón menor",
+  "source": "cs3",
+  "ca": 13,
+  "pg": 28,
+  "al": "N",
+  "nv": 6,
+  "desc": "Dragones jóvenes cuyas escamas púrpuras apagadas aún no se han endurecido como una armadura brillante. Disparan llamaradas ardientes.",
+  "stats": "CA 13, PG 28, ATQ 2 garras +5 (1d10) o 1 escupitajo de fuego, MV doble cerca (vuelo), F +3, D +2, C +1, I -2, S +1, Ca +0, AL N, NV 6",
+  "rasgos": [
+   "Sangre de fuego. Inmune al fuego.",
+   "Escupitajo de fuego. Un objetivo a distancia doble cercana. CD 12 DES o 3d6 de daño."
+  ]
+ },
+ {
+  "id": "cs3-draugr",
+  "nombre": "Draugr",
+  "source": "cs3",
+  "ca": 16,
+  "pg": 25,
+  "al": "C",
+  "nv": 5,
+  "desc": "Guerreros no muertos andrajosos que rezuman podredumbre sepulcral azul y negra. Un frío gélido los acompaña, y pueden nadar a través de la piedra viva.",
+  "stats": "CA 16 (cota de malla + escudo), PG 25, ATQ 2 espada bastarda +4 (1d8), MV cerca, F +3, D +1, C +3, I +0, S +0, Ca +3, AL C, NV 5",
+  "rasgos": [
+   "No muerto mayor. Inmune a las pruebas de moral. Solo recibe daño de fuentes de plata o mágicas.",
+   "Escalofrío mortal. Las pruebas para estabilizar a criaturas moribundas a distancia cercana del draugr tienen una CD 18.",
+   "Nadar por la roca. El draugr puede desplazarse a través de la piedra como si fuera agua."
+  ]
+ },
+ {
+  "id": "cs3-dverg",
+  "nombre": "Dverg",
+  "source": "cs3",
+  "ca": 13,
+  "pg": 14,
+  "al": "L",
+  "nv": 3,
+  "desc": "Gnomos robustos que habitan en salones subterráneos esculpidos con maestría inigualable. Tienen mejillas sonrosadas, ojos vivaces y barbas frondosas.",
+  "stats": "CA 13 (cota de malla), PG 14, ATQ 1 gran hacha +2 (1d10), MV cerca, F +2, D +0, C +1, I +1, S +1, Ca +0, AL L, NV 3",
+  "rasgos": [
+   "Cambio de forma. En lugar de realizar ataques, puede transformarse en un animal pequeño o volver a su forma original."
+  ]
+ },
+ {
+  "id": "cs3-gran-dragon",
+  "nombre": "Gran dragón",
+  "source": "cs3",
+  "ca": 15,
+  "pg": 38,
+  "al": "N",
+  "nv": 8,
+  "desc": "Parientes gigantescos de los dragones, colosales y escupidores de fuego, tan fieros y salvajes como aves rapaces. Diminutas escamas redondeadas recubren su piel púrpura centelleante.",
+  "stats": "CA 15, PG 38, ATQ 2 garras +7 (1d12) o 1 chorro de fuego, MV doble cerca (vuelo), F +4, D +3, C +2, I -2, S +2, Ca +0, AL N, NV 8",
+  "rasgos": [
+   "Sangre de fuego. Inmune al fuego.",
+   "Chorro de fuego. Llena un cubo de tamaño cercano que se extiende desde el dragón. CD 12 DES o 4d6 de daño."
+  ]
+ },
+ {
+  "id": "cs3-hombre-oso",
+  "nombre": "Hombre oso",
+  "source": "cs3",
+  "ca": 11,
+  "pg": 34,
+  "al": "L",
+  "nv": 7,
+  "desc": "Un humanoide fornido de larga cabellera que camina con un paso pesado y oscilante.",
+  "stats": "CA 11, PG 34, ATQ 2 garras +6 (1d8), MV cerca, F +4, D +1, C +3, I +0, S +2, Ca -1, AL L, NV 7",
+  "rasgos": [
+   "Invulnerable. Solo recibe daño de armas de plata o de fuentes mágicas.",
+   "Aplastamiento. Inflige un dado adicional de daño si impacta al mismo objetivo con ambas garras en un turno.",
+   "Licantropía. Si un personaje sufre 15 o más puntos de daño del mismo hombre oso, contrae la maldición de la licantropía."
+  ]
+ },
+ {
+  "id": "cs3-ninfa-del-mar",
+  "nombre": "Ninfa del mar",
+  "source": "cs3",
+  "ca": 13,
+  "pg": 13,
+  "al": "N",
+  "nv": 3,
+  "desc": "Elfas de piel azulada con aletas elegantes en sus brazos y rostros. Se congregan en bahías solitarias para entonar lamentos hechizantes.",
+  "stats": "CA 13, PG 13, ATQ 1 tajo +2 (1d6) o 1 canto, MV cerca (nado), F +0, D +3, C +0, I +1, S +1, Ca +2, AL N, NV 3",
+  "rasgos": [
+   "Canto. Todas las criaturas que la escuchen a distancia doble cercana: CD 12 CAR o quedan paralizadas y fascinadas durante 1d4 asaltos."
+  ]
+ },
+ {
+  "id": "cs3-nordico",
+  "nombre": "Nórdico",
+  "source": "cs3",
+  "ca": 15,
+  "pg": 10,
+  "al": "N",
+  "nv": 2,
+  "desc": "Un fornido guerrero acostumbrado a las penalidades extremas de las gélidas tierras del norte.",
+  "stats": "CA 15 (cota de malla + escudo), PG 10, ATQ 1 gran hacha +2 (1d8) o 1 muro de escudos, MV cerca, F +2, D +0, C +1, I +0, S +0, Ca +0, AL N, NV 2",
+  "rasgos": [
+   "Muro de escudos. Su CA pasa a ser 20 durante 1 asalto."
+  ]
+ },
+ {
+  "id": "cs3-oraculo",
+  "nombre": "Oráculo",
+  "source": "cs3",
+  "ca": 10,
+  "pg": 19,
+  "al": "N",
+  "nv": 4,
+  "desc": "Un nórdico de mirada lejana bendecido con el don de la clarividencia.",
+  "stats": "CA 10, PG 19, ATQ 1 bastón +2 (1d4) o 1 conjuro +3, MV cerca, F +1, D +0, C +1, I +0, S +2, Ca +1, AL N, NV 4",
+  "rasgos": [
+   "Berserker (Conjuro SAB). CD 13. Concentración. Todos los aliados a distancia cercana del oráculo infligen +1d4 de daño con cada impacto.",
+   "Destino (Conjuro SAB). CD 12. Un objetivo a distancia cercana gana o pierde una ficha de suerte.",
+   "Mjolnir (Conjuro SAB). CD 13. Inflige 2d6 de daño a un objetivo a distancia cercana.",
+   "Ceguera (Conjuro SAB). CD 11. Un objetivo a distancia cercana queda cegado durante 1d4 asaltos."
+  ]
+ },
+ {
+  "id": "cs3-orca",
+  "nombre": "Orca",
+  "source": "cs3",
+  "ca": 12,
+  "pg": 39,
+  "al": "N",
+  "nv": 8,
+  "desc": "Ballenas carnívoras con piel lustrosa negra y vientre blanco. Cazan en manadas pequeñas y coordinadas.",
+  "stats": "CA 12, PG 39, ATQ 2 mordiscos +5 (1d10), MV doble cerca (nado), F +4, D +0, C +3, I -2, S +1, Ca -2, AL N, NV 8",
+  "rasgos": [
+   "Cazador de manada. Inflige +2 de daño adicional cuando tiene a un aliado a distancia cercana."
+  ]
+ },
+ {
+  "id": "cs3-serpiente-marina",
+  "nombre": "Serpiente marina",
+  "source": "cs3",
+  "ca": 14,
+  "pg": 58,
+  "al": "N",
+  "nv": 12,
+  "desc": "Colosales serpientes acuáticas con aletas membranosas, escamas gruesas y colmillos aserrados.",
+  "stats": "CA 14, PG 58, ATQ 3 mordiscos +8 (2d12), MV doble cerca (nado), F +5, D +0, C +4, I -3, S +1, Ca -3, AL N, NV 12",
+  "rasgos": []
+ },
+ {
+  "id": "cs3-troll-profundidades",
+  "nombre": "Troll de las profundidades",
+  "source": "cs3",
+  "ca": 13,
+  "pg": 39,
+  "al": "C",
+  "nv": 8,
+  "desc": "Miserables trolls subterráneos de piel negra como la tinta y ojos ardientes como ascuas.",
+  "stats": "CA 13, PG 39, ATQ 2 garras +7 (1d10), MV cerca, F +4, D +2, C +3, I -1, S +1, Ca +1, AL C, NV 8",
+  "rasgos": [
+   "Regeneración. Recupera 2d6 PG al inicio de su turno, a menos que haya sufrido daño de un arma de hierro frío en el asalto anterior."
+  ]
+ },
+ {
+  "id": "cs3-valquiria",
+  "nombre": "Valquiria",
+  "source": "cs3",
+  "ca": 17,
+  "pg": 66,
+  "al": "L",
+  "nv": 14,
+  "desc": "Guerreras celestiales a quienes Freya encomienda la misión de transportar las almas de los caídos dignos en combate a los salones del Valhalla.",
+  "stats": "CA 17 (placas + escudo), PG 66, ATQ 3 lanza bendita (cerca) +9 (3d6), MV doble cerca (vuelo), F +4, D +3, C +3, I +3, S +4, Ca +5, AL L, NV 14",
+  "rasgos": [
+   "Inmune. Solo puede ser dañada por fuentes mágicas.",
+   "Coraje divino. Inmune a pruebas de moral. Los conjuros hostiles dirigidos contra una valquiria tienen CD 18 para ser lanzados."
+  ]
+ }
+]

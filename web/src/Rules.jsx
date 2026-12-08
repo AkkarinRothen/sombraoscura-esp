@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cs1Percances } from './cs1Data'
 import { cs2CombatesFoso, cs2Djurum, cs2HeridasPersistentes, cs2Venenos } from './cs2Data'
+import { cs3Andrik, cs3Juramentos, cs3PenitenciaVidente, cs3Refuerzos } from './cs3Data'
 import { useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 
@@ -99,6 +100,8 @@ export default function Rules() {
   const [diabRoll, setDiabRoll] = useState(null)
   const [heridaRoll, setHeridaRoll] = useState(null)
   const [climaRoll, setClimaRoll] = useState(null)
+  const [vientoMarRoll, setVientoMarRoll] = useState(null)
+  const [refuerzoRoll, setRefuerzoRoll] = useState(null)
   const [jBonus, setJBonus] = useState(0)
   const [jRoll, setJRoll] = useState(null)
 
@@ -117,7 +120,7 @@ export default function Rules() {
         <h1 className="ctitle">Reglas de juego</h1>
         <SupplementToggle compact />
       </div>
-      <p className="hint">Referencia rápida para la mesa basada en el manual «Sombraoscura 0.6b»{supps.cs1 ? ' + CS1' : ''}{supps.cs2 ? ' + CS2' : ''}.</p>
+      <p className="hint">Referencia rápida para la mesa basada en el manual «Sombraoscura 0.6b»{supps.cs1 ? ' + CS1' : ''}{supps.cs2 ? ' + CS2' : ''}{supps.cs3 ? ' + CS3' : ''}.</p>
 
       <div className="filters">
         <input type="search" placeholder="Buscar regla (ej. muerte, antorcha, moral, penitencia)…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar reglas" />
@@ -219,7 +222,7 @@ export default function Rules() {
           <div className="rule-grid">
             <div className="panel">
               <h3>Lanzamiento y concentración</h3>
-              <p>Requiere 1 acción. Prueba: <b>1d20 + INT</b> (mago), <b>1d20 + SAB</b> (sacerdote){supps.cs1 ? ' o 1d20 + CAR (bruja / Caballero de San Ydris)' : ''} contra <b>CD 10 + círculo</b>.</p>
+              <p>Requiere 1 acción. Prueba: <b>1d20 + INT</b> (mago), <b>1d20 + SAB</b> (sacerdote{supps.cs3 ? ' / vidente' : ''}){supps.cs1 ? ' o 1d20 + CAR (bruja / Caballero de San Ydris)' : ''} contra <b>CD 10 + círculo</b>.</p>
               <p><b>Fallo:</b> el conjuro no surte efecto y no puedes volver a lanzarlo hasta completar un descanso.</p>
               <p><b>Concentración:</b> solo un conjuro de concentración a la vez. Al inicio de tu turno (o al recibir daño/distracción) repite la prueba de lanzamiento; si fallas, termina pero no pierdes el conjuro (salvo 1 natural).</p>
               <p><b>Pergaminos:</b> se consumen tras el intento. <b>Varitas:</b> en fallo dejan de funcionar hasta descansar; en 1 natural se rompen para siempre.</p>
@@ -280,6 +283,24 @@ export default function Rules() {
                     {cs1Percances[diabTab].map(([n, txt]) => (
                       <tr key={n} className={diabRoll === Number(n) ? 'hl' : ''}><td><b>{n}</b></td><td>{txt}</td></tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {supps.cs3 && (
+            <div className="panel" style={{ marginTop: 14 }}>
+              <h3>
+                Penitencia del Vidente (1 natural) <span className="tag cs3">CS3</span>
+              </h3>
+              <p className="hint" style={{ marginTop: 0 }}>
+                Si un Vidente saca un 1 natural al lanzar un conjuro, no puede volver a lanzarlo hasta cumplir el sacrificio correspondiente:
+              </p>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 70 }}>Círculo</th><th>Sacrificio requerido</th></tr></thead>
+                  <tbody>
+                    {cs3PenitenciaVidente.map(([r, txt]) => <tr key={r}><td><b>{r}</b></td><td>{txt}</td></tr>)}
                   </tbody>
                 </table>
               </div>
@@ -486,6 +507,88 @@ export default function Rules() {
                 </table>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      {supps.cs3 && show('viaje', 'sol de medianoche juramentos estaciones larga oscuridad viajes maritimos viento tempestad embarcaciones drakkar refuerzos nivel 0 gauntlet cs3 andrik') && (
+        <div className="rule-block">
+          <h2>Sol de Medianoche: Juramentos, Viajes Marítimos y ¡Refuerzos! <span className="tag cs3">CS3</span></h2>
+          <div className="rule-grid">
+            <div className="panel">
+              <h3>Juramentos ante los Dioses Antiguos</h3>
+              <p>Se pronuncian en voz alta ante un vidente o un igual (<b>1 vez por nivel</b>). Cumplirlo antes de subir de nivel otorga recompensa permanente; fracasar desata la cólera divina.</p>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th>Calidad</th><th>Cumplimiento</th><th>Fracaso</th></tr></thead>
+                  <tbody>
+                    {cs3Juramentos.map(([cal, , ok, fail]) => (
+                      <tr key={cal}><td><b>{cal}</b></td><td>{ok}</td><td>{fail}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="panel">
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+                <h3 style={{ margin: 0 }}>Estaciones y Viajes Marítimos</h3>
+                <button
+                  type="button"
+                  className="btn sm"
+                  onClick={() => {
+                    const v = d(6) + d(6)
+                    const row = cs3Andrik.viento.find(([rg]) => { const [a, b] = rg.split('-').map(Number); return v >= a && v <= (b ?? a) })
+                    setVientoMarRoll({ v, row })
+                  }}
+                >
+                  🎲 Viento (2d6)
+                </button>
+              </div>
+              <p><b>Sol de Medianoche (Prim./Ver.):</b> claridad constante 24 h. <b>Cosecha (Otoño):</b> día y noche normales. <b>Larga Oscuridad (Invierno):</b> noche perpetua.</p>
+              <p><b>Alta mar:</b> encuentro cada 3 h. <b>Impetuoso:</b> mitad de velocidad. <b>Racheado:</b> +1 hex/día. <b>Calma:</b> barcos sin remos 1 hex/día. <b>Tempestad (1d4 días):</b> 1:6 de zozobrar y arrastrado 1d4 hex/día.</p>
+              {vientoMarRoll && (
+                <p className="hint" style={{ marginTop: 4 }}>
+                  Viento (2d6={vientoMarRoll.v}): Día <b>{vientoMarRoll.row[1]}</b> / Noche <b>{vientoMarRoll.row[2]}</b>
+                </p>
+              )}
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th>2d6</th><th>Día</th><th>Noche</th></tr></thead>
+                  <tbody>
+                    {cs3Andrik.viento.map(([r, dia, noche]) => (
+                      <tr key={r} className={vientoMarRoll?.row?.[0] === r ? 'hl' : ''}><td><b>{r}</b></td><td>{dia}</td><td>{noche}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div className="panel" style={{ marginTop: 14 }}>
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+              <h3 style={{ margin: 0 }}>¡Refuerzos! — Desafío Nivel 0 (d20) <span className="tag cs3">CS3</span></h3>
+              <button type="button" className="btn sm" onClick={() => setRefuerzoRoll(d(20))}>🎲 Tirar d20</button>
+            </div>
+            <p className="hint" style={{ marginTop: 0 }}>
+              Cuando muere tu campesino de Nivel 0 en un Desafío (Gauntlet), tira 1d20 para ver cómo aparece tu siguiente personaje.
+            </p>
+            {refuerzoRoll && (
+              <p className="hint" style={{ marginTop: 0 }}>
+                Resultado d20: <b>{refuerzoRoll}</b> — {cs3Refuerzos[refuerzoRoll - 1]}
+              </p>
+            )}
+            <details className="spell">
+              <summary>Ver tabla completa de ¡Refuerzos! (d20)</summary>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th style={{ width: 54 }}>d20</th><th>Tu nuevo personaje de nivel 0…</th></tr></thead>
+                  <tbody>
+                    {cs3Refuerzos.map((txt, idx) => (
+                      <tr key={idx + 1} className={refuerzoRoll === idx + 1 ? 'hl' : ''}><td><b>{idx + 1}</b></td><td>{txt}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </div>
         </div>
       )}
