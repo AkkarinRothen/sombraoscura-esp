@@ -8,7 +8,7 @@ export const cs2Clases = [
     id: 'jinete-desierto',
     nombre: 'Jinete del Desierto',
     source: 'cs2',
-    imagen: img('jinete-desierto.png'),
+    imagen: img('jinete-desierto.webp'),
     resumen:
       'Bárbaros aullantes que cabalgan sobre la arena en caballos salvajes, espías élficos empuñando cimitarras sobre camellos plateados, o bandidos envueltos en sedas de colores a lomos de veloces corceles del desierto.',
     stats: [
@@ -39,7 +39,7 @@ export const cs2Clases = [
     id: 'luchador-foso',
     nombre: 'Luchador de Foso',
     source: 'cs2',
-    imagen: img('luchador-foso.png'),
+    imagen: img('luchador-foso.webp'),
     resumen:
       'Guerreros empapados en sangre que se miden en arenas rugientes, combatientes curtidos del desierto que portan cicatrices de batallas imposibles y maestros del combate a muerte que viven por el clamor de la multitud.',
     stats: [
@@ -78,7 +78,7 @@ export const cs2Clases = [
     id: 'ras-godai',
     nombre: 'Ras-Godai',
     source: 'cs2',
-    imagen: img('ras-godai.png'),
+    imagen: img('ras-godai.webp'),
     resumen:
       'Asesinos vestidos de negro que entrenan desde la infancia en un monasterio oculto del desierto. Son maestros del sigilo, el asesinato y las artes místicas del loto negro.',
     stats: [

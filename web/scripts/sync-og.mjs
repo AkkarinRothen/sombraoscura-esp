@@ -49,7 +49,7 @@ async function run() {
     ].filter(Boolean).join(' · ')
     const descBase = p.descripcion ? (p.descripcion.length > 170 ? `${p.descripcion.slice(0, 167)}…` : p.descripcion) : ''
     const ogDesc = [descBase, extras, 'Elegí tu personaje y reservá tu lugar.'].filter(Boolean).join(' — ')
-    const ogImage = driveImg(p.portada) || `${SITE_URL}img/guerrero.png`
+    const ogImage = driveImg(p.portada) || `${SITE_URL}img/guerrero.webp`
 
     let html = fs.readFileSync(DIST_HTML, 'utf8')
     const setMeta = (attr, key, val) => {

@@ -7,6 +7,7 @@ import { cs3Andrik, cs3MarArtico } from './cs3Data'
 import { useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import HomebrewStudio from './HomebrewStudio'
+import CombatTracker from './CombatTracker'
 import { IconD20, IconMessage, IconScroll, IconSword, IconWrench } from './Icons'
 
 const d = (n) => 1 + Math.floor(Math.random() * n)
@@ -197,6 +198,7 @@ export default function GMTools() {
           ['pnj', <><IconScroll size={15} /> PNJs</>],
           ['tabernas', <><IconD20 size={15} /> Tabernas y Tiendas</>],
           ['rumores', <><IconMessage size={15} /> Rumores (50)</>],
+          ['combate', <><IconSword size={15} /> Combate</>],
           ['homebrew', <><IconWrench size={15} /> Homebrew</>],
         ].map(([k, lbl]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{lbl}</button>
@@ -435,6 +437,8 @@ export default function GMTools() {
           )}
         </div>
       )}
+
+      {tab === 'combate' && <CombatTracker />}
 
       {tab === 'pnj' && (
         <div className="panel">

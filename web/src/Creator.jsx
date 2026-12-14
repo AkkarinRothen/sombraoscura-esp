@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { clases as coreClases, linajes, trasfondos as coreTrasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida as coreDadoVida, mod, equipoBasico, kitIncursor, armaduras, armas, armasPermitidas as coreArmasPermitidas, armadurasPermitidas as coreArmadurasPermitidas, fmtPrecio, fmtOro, tituloDe as coreTituloDe } from './data'
+import { linajes, trasfondos as coreTrasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida as coreDadoVida, mod, equipoBasico, kitIncursor, armaduras, armasPermitidas as coreArmasPermitidas, armadurasPermitidas as coreArmadurasPermitidas, fmtPrecio, fmtOro, tituloDe as coreTituloDe } from './data'
 import treasures from './treasures.json'
 import { cs1ArmadurasPermitidas, cs1ArmasPermitidas, cs1DadoVida, cs1Familiares, cs1MagicItems, cs1Patrones, cs1TitulosNivel, cs1Trasfondos } from './cs1Data'
 import { cs2ArmadurasPermitidas, cs2ArmasPermitidas, cs2DadoVida, cs2DonesLotoNegro, cs2MagicItems, cs2TitulosNivel } from './cs2Data'
@@ -15,7 +15,7 @@ import { fmtMod, getHapticPref, rollAttack, rollD20, rollSpell, setHapticPref, s
 import { loadHomebrew, loadTableHomebrewMagic, mergeHomebrewMagic } from './homebrew'
 import { useAuth } from './auth'
 import { deleteCloudCharacter, onRosterChange, saveCloudCharacter } from './userCloud'
-import { IconBellOff, IconBook, IconClover, IconD20, IconDownload, IconFolder, IconLink, IconPrint, IconSave, IconSkull, IconSparkles, IconSword, IconUndo, IconUpload, IconVibrate } from './Icons'
+import { IconBellOff, IconBook, IconClover, IconD20, IconDownload, IconFolder, IconLink, IconPrint, IconSave, IconSkull, IconSparkles, IconUndo, IconUpload, IconVibrate } from './Icons'
 import { characterSpellDeck } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
 

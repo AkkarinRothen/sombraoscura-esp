@@ -6,7 +6,7 @@ export const clases = [
   {
     id: 'guerrero',
     nombre: 'Guerrero',
-    imagen: img('guerrero.png'),
+    imagen: img('guerrero.webp'),
     resumen:
       'Soldados con armaduras abolladas y empapadas de sangre, duelistas acrobáticos lanzando rápidas estocadas o arqueros de afilada puntería, tallan sus leyendas con acero y coraje.',
     stats: [
@@ -31,7 +31,7 @@ export const clases = [
   {
     id: 'ladron',
     nombre: 'Ladrón',
-    imagen: img('ladron.png'),
+    imagen: img('ladron.webp'),
     resumen:
       'Asesinos en los tejados, estafadores sonrientes o ladrones encapuchados capaces de arrancar una gema de las garras de un demonio dormido y venderla por el doble de su valor.',
     stats: [
@@ -55,7 +55,7 @@ export const clases = [
   {
     id: 'mago',
     nombre: 'Mago',
-    imagen: img('mago.png'),
+    imagen: img('mago.webp'),
     resumen:
       'Adeptos con runas tatuadas, eruditos enfrascados entre estanterías de libros y videntes que conjuran llamas, osando manipular las crípticas fuerzas de la magia.',
     stats: [
@@ -88,7 +88,7 @@ export const clases = [
   {
     id: 'sacerdote',
     nombre: 'Sacerdote',
-    imagen: img('sacerdote.png'),
+    imagen: img('sacerdote.webp'),
     resumen:
       'Sacerdotes cruzados, chamanes proféticos o puros fanáticos de la fe que ejercen el poder de sus dioses para purificar a los impíos. Son el vínculo terrenal con los seres divinos y actúan como sus soldados y protectores.',
     stats: [
@@ -123,37 +123,37 @@ export const clases = [
 
 export const linajes = [
   {
-    id: 'enano', nombre: 'Enano', imagen: img('enano.png'),
+    id: 'enano', nombre: 'Enano', imagen: img('enano.webp'),
     resumen: 'Gente valiente y recia, tan resistentes como los reinos de piedra que forjan en las montañas.',
     idiomas: 'Común y enano.',
     rasgo: ['Robusto', 'Empieza con +2 PG. Tira puntos de golpe por nivel con ventaja.'],
   },
   {
-    id: 'elfo', nombre: 'Elfo', imagen: img('elfo.png'),
+    id: 'elfo', nombre: 'Elfo', imagen: img('elfo.webp'),
     resumen: 'Un pueblo etéreo y grácil que venera el conocimiento y la belleza. De ojos agudos y muy longevos.',
     idiomas: 'Común, élfico y silvano.',
     rasgo: ['Agudeza', 'Obtienes un bonificador de +1 a las tiradas de ataque con armas a distancia o un bonificador de +1 a las pruebas de lanzamiento de conjuros.'],
   },
   {
-    id: 'goblin', nombre: 'Goblin', imagen: img('goblin.png'),
+    id: 'goblin', nombre: 'Goblin', imagen: img('goblin.webp'),
     resumen: 'Seres verdosos e inteligentes que prosperan en lugares oscuros y estrechos. Tan feroces como pequeños.',
     idiomas: 'Común y goblin.',
     rasgo: ['Sentidos agudizados', 'Es imposible sorprenderte.'],
   },
   {
-    id: 'humano', nombre: 'Humano', imagen: img('humano.png'),
+    id: 'humano', nombre: 'Humano', imagen: img('humano.webp'),
     resumen: 'Los humanos son audaces, adaptables y diversos. Aprenden con rapidez y logran hazañas extraordinarias.',
     idiomas: 'Común y otro idioma popular adicional.',
     rasgo: ['Ambicioso', 'Obtienes una tirada de talento adicional en el nivel 1.'],
   },
   {
-    id: 'mediano', nombre: 'Mediano', imagen: img('mediano.png'),
+    id: 'mediano', nombre: 'Mediano', imagen: img('mediano.webp'),
     resumen: 'Pequeños y alegres campesinos de aires juguetones y traviesos. Disfrutan de los placeres sencillos de la vida.',
     idiomas: 'Común.',
     rasgo: ['Sigiloso', 'Una vez al día, puedes volverte invisible durante 3 rondas.'],
   },
   {
-    id: 'semiorco', nombre: 'Semiorco', imagen: img('semiorco.png'),
+    id: 'semiorco', nombre: 'Semiorco', imagen: img('semiorco.webp'),
     resumen: 'Guerreros imponentes y colmilludos, tan audaces como los humanos y tan implacables como los orcos.',
     idiomas: 'Común y orco.',
     rasgo: ['Poderoso', 'Tienes una bonificación de +1 a las tiradas de ataque y daño con armas cuerpo a cuerpo.'],

@@ -85,10 +85,10 @@ function parseStat(raw) {
 
 function fallbackImagen(p) {
   const cl = norm(p.clase)
-  if (IMGS.has(cl)) return `${BASE}img/${cl}.png`
+  if (IMGS.has(cl)) return `${BASE}img/${cl}.webp`
   const ln = norm(p.linaje)
-  if (IMGS.has(ln)) return `${BASE}img/${ln}.png`
-  return `${BASE}img/guerrero.png`
+  if (IMGS.has(ln)) return `${BASE}img/${ln}.webp`
+  return `${BASE}img/guerrero.webp`
 }
 
 function driveImg(raw, sz = 'w600') {
@@ -102,14 +102,14 @@ function resolverMjImagen(raw) {
   const url = driveImg(raw, 'w400')
   if (url) return url
   const k = norm(raw)
-  if (IMGS.has(k)) return `${BASE}img/${k}.png`
-  return `${BASE}img/mago.png`
+  if (IMGS.has(k)) return `${BASE}img/${k}.webp`
+  return `${BASE}img/mago.webp`
 }
 function resolverImagen(p) {
   const url = driveImg(p.imagen, 'w600')
   if (url) return url
   const k = norm(p.imagen)
-  if (IMGS.has(k)) return `${BASE}img/${k}.png`
+  if (IMGS.has(k)) return `${BASE}img/${k}.webp`
   return fallbackImagen(p)
 }
 
@@ -732,7 +732,6 @@ export default function Lobby() {
   const mesaCs3 = isCs3EnabledForTable(partida)
   const enviosHabilitados = arePlayerSubmissionsEnabled(partida)
   const nivelInicio = parseNivelInicio(partida)
-  const clasesPermMesa = parseAllowedClasses(partida)
   const tableMagic = parseTableMagicItems(partida.homebrew_magicos)
   const torchMs = parseTorchRemainingMs(partida, torchNow)
   const cupoMax = parseInt(partida.cupo, 10) || 0
@@ -1176,7 +1175,7 @@ export default function Lobby() {
       )}
 
       <div className="mj-card">
-        <img src={mjImgUrl} alt={partida.mj} className="mj-avatar" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${BASE}img/mago.png` }} />
+        <img src={mjImgUrl} alt={partida.mj} className="mj-avatar" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${BASE}img/mago.webp` }} />
         <div className="mj-card-info">
           <span className="mstatus mj">MAESTRO DE JUEGO</span>
           <h3>{partida.mj}</h3>
@@ -2209,7 +2208,7 @@ function SetupMJ({ cfg, guardarPartida, saving, copiar, copiado, cerrar, resetDe
           </label>
           <label className="f">Imagen del MJ (URL, link de Drive o clase/linaje)
             <span className="row">
-              <img src={resolverMjImagen(partida.mj_imagen)} alt="" className="mj-avatar" style={{ width: 42, height: 42 }} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${BASE}img/mago.png` }} />
+              <img src={resolverMjImagen(partida.mj_imagen)} alt="" className="mj-avatar" style={{ width: 42, height: 42 }} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `${BASE}img/mago.webp` }} />
               <input value={partida.mj_imagen || ''} onChange={(e) => setPartida({ ...partida, mj_imagen: e.target.value })} placeholder="https://drive.google.com/... o mago / guerrero" style={{ flex: 1 }} />
             </span>
           </label>

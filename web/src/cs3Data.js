@@ -8,7 +8,7 @@ export const cs3Clases = [
     id: 'lobo-de-mar',
     nombre: 'Lobo de Mar',
     source: 'cs3',
-    imagen: img('lobo-de-mar.png'),
+    imagen: img('lobo-de-mar.webp'),
     resumen:
       'Asaltantes marinos que surcan las islas en drakkars con mascarones de dragón en busca de botín. Fieros berserkers y doncellas escuderas que anhelan complacer a los Dioses Antiguos con una muerte valerosa.',
     stats: [
@@ -43,7 +43,7 @@ export const cs3Clases = [
     id: 'vidente',
     nombre: 'Vidente',
     source: 'cs3',
-    imagen: img('vidente.png'),
+    imagen: img('vidente.webp'),
     resumen:
       'Aciagos adivinos que huelen a humo y sangre. Desentrañan los susurros de los dioses leyendo las runas, los huesos y las estrellas, moldeando el destino a su voluntad.',
     stats: [

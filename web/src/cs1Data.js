@@ -8,7 +8,7 @@ export const cs1Clases = [
     id: 'caballero-san-ydris',
     nombre: 'Caballero de San Ydris',
     source: 'cs1',
-    imagen: img('caballero-san-ydris.png'),
+    imagen: img('caballero-san-ydris.webp'),
     resumen:
       'Guerreros malditos y sombríos que unen el acero y la brujería infernal. Muchos sirven a órdenes implacables o cargan con un fragmento de poder demoníaco en su sangre.',
     stats: [
@@ -55,7 +55,7 @@ export const cs1Clases = [
     id: 'brujo',
     nombre: 'Brujo',
     source: 'cs1',
-    imagen: img('brujo.png'),
+    imagen: img('brujo.webp'),
     resumen:
       'Pactantes que sirven a un patrón sobrenatural a cambio de dones arcanos, mutaciones y favores imposibles. Su poder crece con cada bendición concedida por su señor.',
     stats: [
@@ -87,7 +87,7 @@ export const cs1Clases = [
     id: 'bruja',
     nombre: 'Bruja',
     source: 'cs1',
-    imagen: img('bruja.png'),
+    imagen: img('bruja.webp'),
     resumen:
       'Practicantes de la vieja magia de bosques, pantanos y encrucijadas. Acompañadas por un familiar leal, tejen maldiciones, augurios y conjuros susurrados a la oscuridad.',
     stats: [
