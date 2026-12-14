@@ -305,7 +305,7 @@ footer {
 }
 
 .steps button:disabled {
-  opacity: .4;
+  opacity: .6;
   cursor: not-allowed
 }
 
@@ -6216,4 +6216,26 @@ summary {
 .comp-sheet-supp {
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Accesibilidad táctil: objetivos de al menos 40 px en pantallas táctiles */
+@media (pointer: coarse) {
+  .mc-add-btn,
+  .supp-switch.compact {
+    min-height: 40px;
+  }
+
+  .link-ficha {
+    min-height: 40px;
+    padding: 0 6px;
+  }
+
+  .spell.mon summary.mon-sum {
+    min-height: 44px;
+  }
+}
+
+/* Evita 2 px de scroll horizontal en móvil (la barra de pasos sangra al borde con margen negativo) */
+.creator {
+  overflow-x: clip;
 }
