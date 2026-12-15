@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
 import PrintSheet from './PrintSheet'
+import { buildIcs, buildInviteShort, buildInviteText, buildInviteUrl, estadoMesa } from './invitacion'
 import { dadoVida as coreDadoVida, equipoBasico, fmtOro, linajes, mod as calcMod } from './data'
 import { cs1DadoVida } from './cs1Data'
 import { cs2DadoVida } from './cs2Data'
@@ -113,6 +114,8 @@ function resolverImagen(p) {
   return fallbackImagen(p)
 }
 
+const InviteShare = lazy(() => import('./InviteShare'))
+
 function parsePartidaCSV(text) {
   const rows = parseCSV(text)
   if (!rows.length || !('campo' in rows[0] && 'valor' in rows[0])) return null
@@ -207,6 +210,7 @@ export default function Lobby() {
   const [showSetup, setShowSetup] = useState(false)
   const [copiado, setCopiado] = useState('')
   const [soloDisp, setSoloDisp] = useState(false)
+  const [showQr, setShowQr] = useState(false)
   const [ficha, setFicha] = useState(null)
   const [adminKey, setAdminKey] = useState(() => sessionStorage.getItem(ADMIN_KEY) || '')
   const [showLogin, setShowLogin] = useState(false)
@@ -873,34 +877,54 @@ export default function Lobby() {
     }
   })()
 
-  const textoInvitacion = () => {
-    const cupoLinea = mesaBloqueada
-      ? `🔒 *Inscripciones:* Cerradas por el MJ (${tomados}${cupoMax > 0 ? `/${cupoMax}` : ''} jugadores)`
-      : cupoMax > 0
-        ? (mesaLlena
-          ? `🔒 *Cupo:* Mesa completa (${tomados}/${cupoMax})`
-          : `🕯 *Cupo:* ${tomados}/${cupoMax} jugadores (${lugaresLibres} ${lugaresLibres === 1 ? 'lugar libre' : 'lugares libres'})`)
-        : `🕯 *Personajes:* ${disponibles} de ${personajes.length} disponibles`
-    const lines = [
-      `⚔ *${partida.titulo}*`,
-      partida.subtitulo ? `_${partida.subtitulo}_` : '',
-      '',
-      partida.descripcion || '',
-      '',
-      fechaFmt ? `🗓 *Fecha:* ${fechaFmt}` : '',
-      partida.duracion ? `⏱ *Duración:* ${partida.duracion}` : '',
-      partida.tono ? `🎭 *Tono:* ${partida.tono}` : '',
-      partida.mj ? `👑 *MJ:* ${partida.mj}` : '',
-      cupoLinea,
-      '',
-      '👉 Elegí tu personaje y reservá tu lugar acá:',
-      mesaUrl,
-    ]
-    return lines.filter((l, i, arr) => l !== '' || (i > 0 && arr[i - 1] !== '')).join('\n').trim()
-  }
+  const estado = estadoMesa({ bloqueada: mesaBloqueada, cupoMax, tomados, disponibles, personajes: personajes.length })
+  const inviteUrl = buildInviteUrl(mesaUrl, partida)
+  const textoInvitacion = (withUrl = true) => buildInviteText({ partida, fechaFmt, estado, url: inviteUrl, withUrl })
+  const textoCorto = buildInviteShort({ partida, fechaFmt, estado, url: inviteUrl })
 
   const copiarInvitacion = () => copiar('invitar', textoInvitacion())
   const waHref = `https://wa.me/?text=${encodeURIComponent(textoInvitacion())}`
+  const puedeCompartir = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+
+  const compartirInvitacion = async () => {
+    try {
+      await navigator.share({ title: partida.titulo, text: textoInvitacion(false), url: inviteUrl })
+    } catch (e) {
+      // AbortError = la persona cerró el selector; no es un error.
+      if (e?.name !== 'AbortError') copiarInvitacion()
+    }
+  }
+
+  const icsContenido = buildIcs({ partida, url: inviteUrl })
+  const descargarIcs = () => {
+    if (!icsContenido) return
+    const blob = new Blob([icsContenido], { type: 'text/calendar;charset=utf-8' })
+    const href = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = href
+    a.download = `${norm(partida.titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mesa'}.ics`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(href), 1000)
+  }
+
+  // Enlace directo (#/unirse): al terminar de cargar, lleva a la selección de personaje.
+  const unirse = useLocation().pathname === '/unirse'
+  const unirseHecho = useRef(false)
+  const gridRef = useRef(null)
+  useEffect(() => {
+    if (!unirse || unirseHecho.current || loading || !personajes.length || (conectado && !lastSync && !offlineAt)) return
+    unirseHecho.current = true
+    if (estado.tone === 'open') setSoloDisp(true)
+    requestAnimationFrame(() => {
+      const el = gridRef.current
+      if (!el) return
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      el.focus({ preventScroll: true })
+    })
+  }, [unirse, loading, personajes.length, estado.tone, conectado, lastSync, offlineAt])
 
   useEffect(() => {
     document.body.classList.toggle('modal-open', !!ficha)
@@ -953,12 +977,25 @@ export default function Lobby() {
           <button type="button" className="btn ghost sm" onClick={crearPjParaMesa} title="Abrir el Creador preconfigurado con el nivel y suplementos de esta mesa">
             <IconQuill size={15} /> Crear PJ para esta mesa{nivelInicio != null ? ` (Nv. ${nivelInicio})` : ''}
           </button>
+          {puedeCompartir && (
+            <button type="button" className="btn ghost sm" onClick={compartirInvitacion} title="Abrir el menú de compartir de tu dispositivo">
+              <IconShare size={15} /> Compartir
+            </button>
+          )}
           <button type="button" className="btn ghost sm" onClick={copiarInvitacion} title="Copia el texto de invitación con enlace listo para pegar en WhatsApp">
             {copiado === 'invitar' ? <><IconCheck size={15} /> Invitación copiada</> : <><IconShare size={15} /> Copiar invitación</>}
           </button>
           <a className="btn ghost sm" href={waHref} target="_blank" rel="noreferrer" title="Abrir WhatsApp con la invitación lista para enviar">
             <IconMessage size={15} /> WhatsApp ↗
           </a>
+          <button type="button" className="btn ghost sm" onClick={() => setShowQr(true)} title="QR y mensaje corto para Discord o Telegram">
+            <IconShare size={15} /> QR / corto
+          </button>
+          {icsContenido && (
+            <button type="button" className="btn ghost sm" onClick={descargarIcs} title="Descargar la fecha de la partida para tu calendario (.ics)">
+              <IconCalendar size={15} /> Agregar al calendario
+            </button>
+          )}
           {conectado && (
             <button type="button" className="btn ghost sm" onClick={() => cargarSheet(cfg)} disabled={loading}>
               <IconRefresh size={15} /> {loading ? 'Actualizando…' : 'Actualizar mesa'}
@@ -969,6 +1006,20 @@ export default function Lobby() {
           <span className="dot ok" /> Verde = disponible · <span className="dot taken" /> Rojo = ya elegido (no disponible) · Tocá un personaje para ver su ficha completa
         </p>
       </section>
+
+      {unirse && !loading && personajes.length > 0 && (!conectado || lastSync || offlineAt) && (
+        <div className={`join-banner ${estado.tone}`} role="status">
+          {estado.tone === 'closed' && <><b>🔒 Las inscripciones están cerradas.</b> Podés mirar el grupo y las fichas, pero por ahora no se puede reservar.</>}
+          {estado.tone === 'full' && <><b>🔒 La mesa ya está completa ({tomados}{cupoMax > 0 ? `/${cupoMax}` : ''}).</b> Pedile al MJ que te anote como suplente.</>}
+          {estado.tone === 'open' && <><b>🕯 ¡Hay lugar en la mesa!</b> {estado.long}. Elegí un personaje verde y tocá «Reservar».</>}
+          {lastSync && <small> Actualizado {lastSync}.</small>}
+        </div>
+      )}
+      {showQr && (
+        <Suspense fallback={null}>
+          <InviteShare url={inviteUrl} textoCorto={textoCorto} cerrar={() => setShowQr(false)} />
+        </Suspense>
+      )}
 
       {err && <div className="lobby-err">{err}</div>}
       {partida.anuncio && (
@@ -1223,7 +1274,7 @@ export default function Lobby() {
         </div>
       </section>
 
-      <section className="mesa-grid" aria-label="Personajes pregenerados">
+      <section className="mesa-grid" aria-label="Personajes pregenerados" ref={gridRef} tabIndex={-1}>
         {lista.map((p, idx) => {
           const tomado = !!String(p.jugador || '').trim()
           const oculto = isHiddenCharacter(p)

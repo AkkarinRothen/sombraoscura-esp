@@ -6239,3 +6239,50 @@ summary {
 .creator {
   overflow-x: clip;
 }
+
+/* ==================== ENLACE DE INVITACIÓN (#/unirse), QR Y CALENDARIO ==================== */
+.join-banner {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(110, 200, 120, 0.55);
+  background: rgba(110, 200, 120, 0.12);
+  color: #d6f5da;
+  font-size: 0.94rem;
+}
+.join-banner.full,
+.join-banner.closed {
+  border-color: rgba(230, 107, 91, 0.6);
+  background: rgba(230, 107, 91, 0.12);
+  color: #ffd2cb;
+}
+.join-banner small { opacity: 0.8; }
+.mesa-grid:focus { outline: none; }
+
+.invite-share { max-width: 380px; }
+.invite-share-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 18px;
+}
+.invite-qr {
+  width: min(260px, 100%);
+  aspect-ratio: 1;
+  align-self: center;
+  border-radius: 8px;
+  background: #fff;
+}
+.invite-hint { margin: 0; text-align: center; opacity: 0.75; font-size: 0.88rem; }
+.invite-label { font-size: 0.85rem; opacity: 0.85; }
+.invite-share-body textarea {
+  width: 100%;
+  resize: none;
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.3);
+  color: inherit;
+}
