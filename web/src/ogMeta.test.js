@@ -70,6 +70,10 @@ describe('tarjeta OG', () => {
 })
 
 describe('planilla', () => {
+  it('pide la hoja sin autodetectar encabezados (gviz los fusionaba y se perdían titulo/subtitulo/mj)', () => {
+    const src = fs.readFileSync(new URL('../scripts/ogSheet.mjs', import.meta.url), 'utf8')
+    expect(src).toContain('headers=0')
+  })
   it('parsea la hoja Partida', () => {
     const t = 'google.visualization.Query.setResponse({"table":{"rows":[{"c":[{"v":"campo"},{"v":"valor"}]},{"c":[{"v":"Titulo"},{"v":" Rey "}]}]}});'
     expect(parsePartidaGviz(t)).toEqual({ titulo: 'Rey' })

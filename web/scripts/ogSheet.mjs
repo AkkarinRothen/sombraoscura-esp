@@ -13,7 +13,7 @@ export function parsePartidaGviz(text) {
 }
 
 export async function fetchPartida(sheetId) {
-  const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=Partida`, { signal: AbortSignal.timeout(8000) })
+  const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&headers=0&sheet=Partida`, { signal: AbortSignal.timeout(8000) })
   if (!res.ok) {
     console.warn(`[sync-og] La planilla ${sheetId.slice(0, 6)}… respondió HTTP ${res.status} (¿está compartida como "cualquiera con el enlace puede ver"?)`)
     return null
