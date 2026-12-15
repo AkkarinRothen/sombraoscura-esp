@@ -158,7 +158,7 @@ function leerCfg() {
   let saved = {}
   try { saved = JSON.parse(localStorage.getItem(CFG_KEY)) || {} } catch { }
   return {
-    sheetId: saved.sheetId ?? LOBBY_CONFIG.sheetId ?? '',
+    sheetId: params.get('sheet') || (saved.sheetId ?? LOBBY_CONFIG.sheetId ?? ''),
     sheetUrl: saved.sheetUrl ?? LOBBY_CONFIG.sheetUrl ?? '',
     scriptUrl: apiParam || saved.scriptUrl || LOBBY_CONFIG.scriptUrl || '',
     partida: { ...LOBBY_CONFIG.partida, ...(saved.partida || {}) },

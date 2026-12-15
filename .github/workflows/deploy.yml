@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
   # Reconstruye el sitio cada 6 h para que la vista previa del enlace (OG) siga
   # los cambios de título/fecha/portada de la planilla.
+  # Lo dispara el Apps Script de la planilla al editarla (ver docs/og-webhook.md).
+  repository_dispatch:
+    types: [planilla-actualizada]
   schedule:
     - cron: "17 */6 * * *"
 
