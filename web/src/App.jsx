@@ -641,6 +641,7 @@ export default function App() {
         <Layout>
           <Routes>
             <Route path="/" element={<Lobby />} />
+            <Route path="/unirse" element={<Lobby />} />
             <Route path="/clases" element={<ClasesGallery />} />
             <Route path="/clases/:id" element={<Clase />} />
             <Route path="/linajes" element={<Gallery titulo="Linajes" items={linajes} base="linajes" />} />

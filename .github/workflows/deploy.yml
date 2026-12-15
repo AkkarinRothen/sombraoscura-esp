@@ -4,6 +4,10 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+  # Reconstruye el sitio cada 6 h para que la vista previa del enlace (OG) siga
+  # los cambios de título/fecha/portada de la planilla.
+  schedule:
+    - cron: "17 */6 * * *"
 
 permissions:
   contents: read
