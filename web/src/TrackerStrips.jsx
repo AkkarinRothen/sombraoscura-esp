@@ -13,6 +13,7 @@ import {
   FIELD_OPTIONS,
   IMG_CACHE_KEY,
   MOD_KEYS,
+  NPC_TEMPLATES,
   PAPERS,
   PER_PAGE_OPTIONS,
   STRIP_STYLES,
@@ -47,6 +48,7 @@ import {
   saveStrips,
   stripFromMesaPlayer,
   stripFromMonster,
+  stripFromNpcTemplate,
   stripFromPj,
 } from './trackerStrips'
 
@@ -509,6 +511,18 @@ export default function TrackerStrips() {
           )}
         </div>
         <button type="button" className="btn ghost sm" onClick={addPjs}>+ Mis personajes / mesa</button>
+        <select
+          className="ts-npc"
+          value=""
+          aria-label="Agregar un PNJ genérico"
+          onChange={(e) => {
+            const t = NPC_TEMPLATES.find((x) => x.id === e.target.value)
+            if (t) add(stripFromNpcTemplate(t))
+          }}
+        >
+          <option value="">+ PNJ genérico…</option>
+          {NPC_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.nombre} (NV {t.nv})</option>)}
+        </select>
         <button type="button" className="btn ghost sm" onClick={() => add(blankStrip())}>+ Tira en blanco</button>
         <button type="button" className="btn sm" onClick={doPrint} disabled={!printable.length}>
           <IconPrint size={14} /> Imprimir / PDF
@@ -530,6 +544,12 @@ export default function TrackerStrips() {
           <select value={print.ink} onChange={(e) => setPrint({ ...print, ink: e.target.value })}>
             <option value="color">Normal</option>
             <option value="bw">Ahorro de tinta (B/N)</option>
+          </select>
+        </label>
+        <label className="f">Líneas de corte y doblez
+          <select value={print.guides ? 'on' : 'off'} onChange={(e) => setPrint({ ...print, guides: e.target.value === 'on' })}>
+            <option value="on">Mostrar (recomendado)</option>
+            <option value="off">Ocultar</option>
           </select>
         </label>
         <label className="f">Estilo de tira
@@ -720,7 +740,7 @@ export default function TrackerStrips() {
       {sel && (
         <div className="ts-preview">
           <div className="ts-preview-label">Vista previa</div>
-          <div className={`ts-print-vars${print.ink === 'bw' ? ' ts-bw' : ''}`} style={layoutVars}>
+          <div className={`ts-print-vars${print.ink === 'bw' ? ' ts-bw' : ''}${print.guides ? '' : ' ts-noguides'}`} style={layoutVars}>
             <Strip s={{ ...renderData(sel, imgs), copyIndex: 1, copyTotal: 1 }} fields={layout.fields} style={layout.style} />
           </div>
         </div>
@@ -759,7 +779,7 @@ export default function TrackerStrips() {
         <details className="ts-sheetview">
           <summary>Vista previa de la hoja ({pages.length} {pages.length === 1 ? 'hoja' : 'hojas'}) · reordená arrastrando</summary>
           <p className="hint">Arrastrá una tira sobre otra para cambiar su lugar, o usá las flechas. Las copias de una misma tira se mueven juntas. Así se verá al imprimir.</p>
-          <div className={`ts-print-vars ts-pv${print.ink === 'bw' ? ' ts-bw' : ''}`} style={layoutVars}>
+          <div className={`ts-print-vars ts-pv${print.ink === 'bw' ? ' ts-bw' : ''}${print.guides ? '' : ' ts-noguides'}`} style={layoutVars}>
             {pages.map((pg, i) => (
               <div key={i} className="ts-pv-page" style={{ width: `${layout.pageW - layout.margin * 2}mm` }}>
                 <div className="ts-pv-num">Hoja {i + 1}</div>
@@ -817,7 +837,7 @@ export default function TrackerStrips() {
       </details>
 
       {printable.length > 0 && createPortal(
-        <div className={`ts-print-root${print.ink === 'bw' ? ' ts-bw' : ''}`} style={layoutVars} aria-hidden="true"><Pages pages={pages} opts={layout} /></div>,
+        <div className={`ts-print-root${print.ink === 'bw' ? ' ts-bw' : ''}${print.guides ? '' : ' ts-noguides'}`} style={layoutVars} aria-hidden="true"><Pages pages={pages} opts={layout} /></div>,
         document.body
       )}
     </div>

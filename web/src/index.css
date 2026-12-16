@@ -6386,6 +6386,13 @@ summary {
 .ts-cond { display: flex; flex-wrap: wrap; gap: .4mm 2mm; font-size: calc(5.4pt * var(--ts-k, 1)) }
 .ts-sortbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; font-size: .85rem }
 
+.ts-fold { position: relative }
+.ts-fold::after { content: '✂ doblar'; position: absolute; top: -1.6mm; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 1.2mm; font: 4.6pt sans-serif; color: #444; white-space: nowrap }
+.ts-noguides .ts-strip { border-color: transparent }
+.ts-noguides .ts-fold { border-top-color: transparent }
+.ts-noguides .ts-fold::after { content: none }
+.ts-npc { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: inherit; font-size: .85rem }
+
 @media print {
   body.printing-tracker-strips #root,
   body.printing-tracker-strips .sd-print-doc,

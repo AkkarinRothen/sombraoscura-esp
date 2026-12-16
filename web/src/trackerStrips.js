@@ -241,7 +241,7 @@ export const FIELD_OPTIONS = [
   ['nota', 'Nota del MJ'],
 ]
 export const DEFAULT_FIELDS = { mods: true, meta: true, ataques: true, conjuros: true, rasgos: true, equipo: true, nota: true, track: false }
-export const DEFAULT_PRINT = { paper: 'a4', perPage: 5, ink: 'color', style: 'classic', fields: DEFAULT_FIELDS }
+export const DEFAULT_PRINT = { paper: 'a4', perPage: 5, ink: 'color', style: 'classic', guides: true, fields: DEFAULT_FIELDS }
 export const PRINT_KEY = 'sombraoscura_strip_print_v1'
 const MARGIN = 7
 
@@ -256,6 +256,7 @@ export function cleanPrintOptions(o = {}) {
     perPage: PER_PAGE_OPTIONS.includes(Number(o.perPage)) ? Number(o.perPage) : DEFAULT_PRINT.perPage,
     ink: o.ink === 'bw' ? 'bw' : 'color',
     style: STRIP_STYLES[o.style] ? o.style : 'classic',
+    guides: o.guides !== false,
     fields: cleanFields(o.fields),
   }
 }
@@ -553,4 +554,35 @@ export function sortStrips(list, by = 'nombre') {
     tipo: (a, b) => ['pj', 'monster', 'blank'].indexOf(a.kind) - ['pj', 'monster', 'blank'].indexOf(b.kind) || String(a.nombre).localeCompare(String(b.nombre), 'es'),
   }[by] || (() => 0)
   return [...list].sort(key)
+}
+
+// ---- Plantillas de PNJ -------------------------------------------------------------------------------
+// Arquetipos genéricos con estadísticas sugeridas al estilo de los PNJ de Shadowdark (NV 0-1, pocos PG).
+// Son un punto de partida: se pueden editar en la tira. (Guardia, Bandido, Acólito y Cultista ya están en el Bestiario.)
+export const NPC_TEMPLATES = [
+  { id: 'aldeano', nombre: 'Aldeano', nv: '0', ca: '10', pg: '2', al: 'N', mods: { F: '+0', D: '+0', C: '+0', I: '+0', S: '+0', Ca: '+0' }, ataques: '1 herramienta o garrote +0 (1d4)', rasgos: 'Huye ante el peligro (moral CD 12).' },
+  { id: 'mercader', nombre: 'Mercader', nv: '0', ca: '10', pg: '3', al: 'N', mods: { F: '+0', D: '+0', C: '+0', I: '+1', S: '+1', Ca: '+2' }, ataques: '1 daga +0 (1d4)', rasgos: 'Regatea. Lleva monedas y mercancía; paga por protección.' },
+  { id: 'tabernero', nombre: 'Tabernero', nv: '0', ca: '10', pg: '4', al: 'N', mods: { F: '+1', D: '+0', C: '+1', I: '+0', S: '+1', Ca: '+1' }, ataques: '1 garrote bajo la barra +1 (1d4)', rasgos: 'Conoce rumores del pueblo.' },
+  { id: 'noble', nombre: 'Noble', nv: '1', ca: '11', pg: '4', al: 'L', mods: { F: '+0', D: '+1', C: '+0', I: '+1', S: '+0', Ca: '+2' }, ataques: '1 estoque +1 (1d6)', rasgos: 'Acompañado por 1d4 guardias. Soborno o intimidación con ventaja social.' },
+  { id: 'explorador', nombre: 'Explorador', nv: '1', ca: '12', pg: '5', al: 'N', mods: { F: '+0', D: '+2', C: '+0', I: '+0', S: '+1', Ca: '+0' }, ataques: '1 daga +1 (1d4) o 1 arco corto (lejos) +2 (1d4)', rasgos: 'Sigilo: ventaja al esconderse en el campo.' },
+  { id: 'ladron', nombre: 'Ladrón', nv: '1', ca: '12', pg: '4', al: 'C', mods: { F: '+0', D: '+2', C: '+0', I: '+0', S: '+0', Ca: '+0' }, ataques: '1 daga +2 (1d4)', rasgos: 'Ataque furtivo. Hace un dado adicional de daño si el objetivo no lo detecta.' },
+  { id: 'sacerdote-pnj', nombre: 'Sacerdote', nv: '2', ca: '12', pg: '9', al: 'L', mods: { F: '+0', D: '+0', C: '+1', I: '+0', S: '+2', Ca: '+1' }, ataques: '1 maza +1 (1d6)', rasgos: 'Toque Sanador (Conjuro SAB). CD 11. Cura a una criatura hasta cerca 1d4 PG.' },
+  { id: 'veterano', nombre: 'Soldado veterano', nv: '2', ca: '15', pg: '10', al: 'N', mods: { F: '+2', D: '+0', C: '+1', I: '+0', S: '+0', Ca: '+0' }, ataques: '1 espada +3 (1d8)', rasgos: 'Cota de malla y escudo. Moral CD 12.' },
+]
+
+export function stripFromNpcTemplate(t) {
+  return blankStrip({
+    kind: 'blank',
+    nombre: t.nombre,
+    subtitulo: 'PNJ · estadísticas sugeridas (editables)',
+    ca: t.ca,
+    pg: t.pg,
+    nv: t.nv,
+    al: t.al,
+    mv: 'cerca',
+    moral: 'CD 15 SAB',
+    mods: { ...t.mods },
+    ataques: t.ataques,
+    rasgos: t.rasgos,
+  })
 }

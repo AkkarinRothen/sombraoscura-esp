@@ -24,8 +24,10 @@ import {
   stripFromMesaPlayer,
   stripFromMonster,
   stripFromPj,
+  NPC_TEMPLATES,
   buildImageLibrary,
   duplicateStrip,
+  stripFromNpcTemplate,
   filterImageLibrary,
   hpBoxCount,
   sortStrips,
@@ -261,5 +263,20 @@ describe('trackerStrips: segunda tanda', () => {
     expect(sortStrips([a, b], 'nombre').map((x) => x.nombre)).toEqual(['Ala', 'Orco'])
     expect(sortStrips([a, b], 'nv').map((x) => x.nombre)).toEqual(['Ala', 'Orco'])
     expect(sortStrips([a, b], 'tipo')[0].kind).toBe('pj')
+  })
+
+  it('guías de corte y plantillas de PNJ', () => {
+    expect(cleanPrintOptions({}).guides).toBe(true)
+    expect(cleanPrintOptions({ guides: false }).guides).toBe(false)
+    expect(new Set(NPC_TEMPLATES.map((t) => t.id)).size).toBe(NPC_TEMPLATES.length)
+    for (const t of NPC_TEMPLATES) {
+      const s = stripFromNpcTemplate(t)
+      expect(s.nombre).toBeTruthy()
+      expect(s.ca).not.toBe('')
+      expect(s.pg).not.toBe('')
+      expect(Object.keys(s.mods)).toHaveLength(6)
+      // el ataque se interpreta bien (bono + daño) para la tira
+      expect(parseAttack(s.ataques.split('\n')[0], s.mods).dmg).toMatch(/\d+d\d+/)
+    }
   })
 })
