@@ -1,5 +1,5 @@
 // Funciones que puede ejecutar el simulador, tanto en un Web Worker como (si no hay Worker) en el hilo principal.
-import { acumular, compararEstrategias, compararSesion, crearAcumulador, equilibrar, mulberry32, resumirAcumulador, simularCampana, sugerirAjustes } from './combatSim'
+import { acumular, compararEstrategias, compararSesion, simularSesionMuestra, crearAcumulador, equilibrar, mulberry32, resumirAcumulador, simularCampana, sugerirAjustes } from './combatSim'
 import { generarEncuentro } from './combatGen'
 
 const LOTE = 250
@@ -22,6 +22,7 @@ export const TABLA = {
   sugerirAjustes: ({ pjs, grupo, opts }) => sugerirAjustes(pjs, grupo, opts),
   simularCampana: ({ pjs, encuentros, opts }) => simularCampana(pjs, encuentros, opts),
   compararEstrategias: ({ combatientes, opts }) => compararEstrategias(combatientes, opts),
+  simularSesionMuestra: ({ pjs, encuentros, opts }) => simularSesionMuestra(pjs, encuentros, opts),
   compararSesion: ({ pjs, encuentros, opts }) => compararSesion(pjs, encuentros, opts),
   // Arma una sesión de varios encuentros del entorno, cada uno equilibrado a «Justo» contra el grupo descansado.
   generarSesion({ pjs, entorno, bestiario, opts, semilla, cantidad }, progreso) {

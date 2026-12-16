@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getMonsters, getSpells, useSupplements } from './supplements'
 import { leerFichasMesa } from './lobbyPlayers'
 import { loadHomebrew } from './homebrew'
@@ -8,6 +8,8 @@ import { ejecutar, cancelarTodo } from './combatRunner'
 import CombatChart from './CombatChart'
 import { EstrategiaPj, TacticasMonstruos } from './SimTacticas'
 import SimSesion from './SimSesion'
+import { BarrasResultado, HistogramaRondas, MapaCalor, TarjetaDificultad } from './SimGraficos'
+import { retratosDeFichas, retratosDeTiras } from './retratos'
 import SimPjCreador from './SimPjCreador'
 import { ENTORNOS } from './combatGen'
 import { aMapaMotor, mapaVacio, resolverPosiciones } from './combatMapData'
@@ -30,7 +32,6 @@ const num = (v, fb = 0) => {
   return Number.isNaN(n) ? fb : n
 }
 const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '6px 8px', font: 'inherit', minWidth: 0 }
-const COLOR = { facil: '#4caf7a', justo: '#d9b44a', duro: '#e08a3c', mortal: '#d9534f' }
 
 function leerEncuentros() {
   try {
@@ -50,6 +51,18 @@ function leerEscenarios() {
   }
 }
 
+const TEMA = `
+@media (pointer: coarse) { .sim-root .btn.sm { padding: 10px 14px } .sim-root input, .sim-root select { min-height: 42px } .sim-root summary { padding: 8px 0 } }
+.sim-root { touch-action: manipulation; border: 1px solid var(--accent); background: linear-gradient(180deg, #19151d 0%, #0f0d12 100%); box-shadow: 0 0 0 1px #000, 0 8px 30px rgba(0,0,0,.5) }
+.sim-root h3 { color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-top: 22px; font-size: 1.25rem }
+.sim-root h4 { color: var(--text); font-family: 'Crimson Text', Georgia, serif }
+.sim-root table { border-collapse: collapse }
+.sim-root th { color: var(--accent) }
+.sim-root details > summary { color: var(--accent); cursor: pointer }
+.sim-pantalla { overflow: auto; padding: 24px clamp(16px, 4vw, 48px); background: var(--bg); border: none; border-radius: 0 }
+.sim-pantalla .sim-barra { position: sticky; top: 0 }
+`
+
 const DIF_COLOR = { facil: '#4caf7a', justo: '#d9b44a', duro: '#e08a3c', mortal: '#d9534f' }
 
 export default function CombatSimulator({ onOpenCombat }) {
@@ -58,6 +71,20 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [excluidos, setExcluidos] = useState({})
   const [manuales, setManuales] = useState([])
   const [delCreador, setDelCreador] = useState([])
+  const raiz = useRef(null)
+  const [zoom, setZoom] = useState(1)
+  const [pantalla, setPantalla] = useState(false)
+  useEffect(() => {
+    const f = () => setPantalla(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', f)
+    return () => document.removeEventListener('fullscreenchange', f)
+  }, [])
+  const alternarPantalla = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await raiz.current?.requestFullscreen()
+    } catch { setAviso('Este navegador no permite la pantalla completa.') }
+  }
   const [manual, setManual] = useState({ nombre: '', pg: '8', ca: '12', atq: '2', dado: '1d8' })
   const [grupo, setGrupo] = useState([])
   const [busca, setBusca] = useState('')
@@ -115,6 +142,10 @@ export default function CombatSimulator({ onOpenCombat }) {
     ...grupo.flatMap((x) => Array.from({ length: x.cantidad }, (_, i) => ({ nombre: x.cantidad > 1 ? `${x.monstruo.nombre} ${i + 1}` : x.monstruo.nombre, bando: 'monstruo' }))),
   ], [pjs, grupo])
   const posiciones = useMemo(() => resolverPosiciones(mapa, fichasMapa), [mapa, fichasMapa])
+  const retratos = useMemo(() => {
+    const info = Object.fromEntries([...fichas, ...delCreador].map((f) => [f.nombre, { imagen: f.imagen, clase: f.clase, linaje: f.linaje }]))
+    return retratosDeFichas(fichasMapa, info, { tiras: retratosDeTiras(), urlBase: import.meta.env.BASE_URL })
+  }, [fichasMapa, fichas, delCreador])
   const tacticas = usarTacticas ? tacticasMon : null
   const expandir = (g) => expandirGrupo(g, tacticas)
   const opts = { mapa: usarMapa ? aMapaMotor(mapa, fichasMapa) : null, lineaVision, n: Math.max(50, Math.min(20000, num(n, 500))), moral, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, estrategiaPj: { objetivo: objPj, ...estrategia }, tacticas, semilla: semilla === '' ? null : num(semilla, 0) }
@@ -222,7 +253,7 @@ export default function CombatSimulator({ onOpenCombat }) {
     setLinea(null)
     setAviso(g.length < esc.grupo.length ? 'Algún monstruo del escenario ya no está en el Bestiario activo (¿suplemento apagado?) y se omitió.' : '')
   }
-  const verCombate = () => setLinea({ ...simularConRegistro([...pjs, ...expandir(grupo)], opts, opts.semilla), mapaUsado: usarMapa ? { mapa, fichas: fichasMapa } : null })
+  const verCombate = () => setLinea({ ...simularConRegistro([...pjs, ...expandir(grupo)], opts, opts.semilla), mapaUsado: { mapa: usarMapa ? mapa : null, fichas: fichasMapa } })
   const fijarComparacion = () => setComparar({ nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), res })
   const resolverEscenario = (esc) => {
     const g = esc.grupo.map((x) => ({ monstruo: bestiario.find((m) => m.id === x.id), cantidad: x.cantidad })).filter((x) => x.monstruo)
@@ -319,9 +350,16 @@ export default function CombatSimulator({ onOpenCombat }) {
   const plan = res ? planRecursos({ pjs: pjs.length, combates: num(jornada.combates, 1), minutosExploracion: num(jornada.minutos, 0), dias: num(jornada.dias, 1), resumen: res }) : null
 
   return (
-    <div className="panel sim-root">
-      <style>{'@media (pointer: coarse) { .sim-root .btn.sm { padding: 10px 14px } .sim-root input, .sim-root select { min-height: 42px } .sim-root summary { padding: 8px 0 } } .sim-root { touch-action: manipulation }'}</style>
-      <h2 style={{ marginTop: 0 }}>Simulador de combate</h2>
+    <div className={`panel sim-root${pantalla ? ' sim-pantalla' : ''}`} ref={raiz} style={{ zoom }}>
+      <style>{TEMA}</style>
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <h2 style={{ marginTop: 0 }}>Simulador de combate</h2>
+        <div className="row sim-barra" style={{ gap: 6, alignItems: 'center' }}>
+          <button type="button" className="btn ghost sm" onClick={() => setZoom((z) => Math.max(0.8, Math.round((z - 0.1) * 10) / 10))} aria-label="Achicar" disabled={zoom <= 0.8}>A−</button>
+          <button type="button" className="btn ghost sm" onClick={() => setZoom((z) => Math.min(1.6, Math.round((z + 0.1) * 10) / 10))} aria-label="Agrandar" disabled={zoom >= 1.6}>A+</button>
+          <button type="button" className="btn ghost sm" onClick={alternarPantalla}>{pantalla ? 'Salir de pantalla completa' : '⛶ Pantalla completa'}</button>
+        </div>
+      </div>
       <p className="hint">Tira cientos de combates entre tu grupo y un encuentro con las reglas de Shadowdark y te dice cuánto de peligroso es. Es una estimación: usa dados reales, pero no hay mapa, habilidades de clase ni efectos especiales (mirá «Qué se simula y qué no» al final).</p>
 
       <h3>Grupo</h3>
@@ -444,7 +482,7 @@ export default function CombatSimulator({ onOpenCombat }) {
       <label className="row" style={{ gap: 6, alignItems: 'center' }}><input type="checkbox" checked={usarMapa} onChange={(e) => { setUsarMapa(e.target.checked); setRes(null); setAj(null); setLinea(null) }} /> Usar mapa por zonas (distancias, movimiento, cobertura)</label>
       {!usarMapa && <p className="hint">Sin mapa todos pelean a rango melee desde la primera ronda.</p>}
       {usarMapa && <label className="row" style={{ gap: 6, alignItems: 'center' }}><input type="checkbox" checked={lineaVision} onChange={(e) => { setLineaVision(e.target.checked); setRes(null); setAj(null) }} /> Línea de visión: los muros bloquean ataques y conjuros a distancia</label>}
-      {usarMapa && <MapaEditor mapa={mapa} setMapa={(m) => { setMapa(m); setRes(null); setAj(null); setLinea(null) }} fichas={fichasMapa} posiciones={posiciones} />}
+      {usarMapa && <MapaEditor mapa={mapa} setMapa={(m) => { setMapa(m); setRes(null); setAj(null); setLinea(null) }} fichas={fichasMapa} posiciones={posiciones} retratos={retratos} />}
 
       <h3>Reglas de la simulación</h3>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -482,10 +520,9 @@ export default function CombatSimulator({ onOpenCombat }) {
 
       {res && (
         <div style={{ marginTop: 16 }}>
-          <h3 style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            Resultado
-            <span style={{ background: COLOR[res.dificultad], color: '#111', borderRadius: 6, padding: '2px 10px', fontSize: 14 }}>{ETIQUETA_DIFICULTAD[res.dificultad]}</span>
-          </h3>
+          <h3>Resultado</h3>
+          <TarjetaDificultad res={res} />
+          <BarrasResultado res={res} moral={moral} />
           <ul>
             <li>Victoria del grupo: <b>{pct(res.victoria)}</b> · derrota total: {pct(res.derrota)}{res.tablas > 0 ? ` · sin resolver: ${pct(res.tablas)}` : ''}</li>
             <li>Al menos un PJ cae a 0 PG: <b>{pct(res.probCaida)}</b> · al menos una muerte: <b>{pct(res.probMuerte)}</b></li>
@@ -495,6 +532,9 @@ export default function CombatSimulator({ onOpenCombat }) {
           <h3>Línea de tiempo del combate típico</h3>
           <label className="row" style={{ gap: 6, alignItems: 'center', marginBottom: 4 }}>Antorcha al empezar (min) <input style={{ ...inp, width: 70 }} type="number" min="0" max="60" value={antorchaIni} onChange={(e) => setAntorchaIni(Math.max(0, Math.min(60, num(e.target.value, 60))))} /></label>
           <CombatChart serie={res.serie} antorchaMin={antorchaIni} />
+          <h3>Duración de los combates</h3>
+          <HistogramaRondas hist={res.histRondas} prom={res.rondasProm} />
+          {usarMapa && <MapaCalor mapa={mapa} calor={res.calor} />}
           <div className="tablewrap">
             <table>
               <thead><tr><th>PJ</th><th>PG perdidos (media)</th><th>% de sus PG</th><th>Cae a 0</th><th>Muere</th><th>Daño hecho</th><th>Bajas</th><th>Curación</th></tr></thead>
@@ -587,10 +627,12 @@ export default function CombatSimulator({ onOpenCombat }) {
         <div style={{ marginTop: 16 }}>
           <h3>Un combate paso a paso — {linea.ganador === 'pj' ? 'ganan los PJ' : linea.ganador === 'monstruo' ? 'ganan los monstruos' : 'sin resolver'} en {linea.rondas} ronda(s)</h3>
           <p className="hint">Es una sola muestra al azar (con semilla, siempre la misma). Cambiá los datos y volvé a tocar el botón para ver otra.</p>
-          {linea.mapaUsado && <MapaAnimado key={linea.registro.length + linea.ganador} mapa={linea.mapaUsado.mapa} fichas={linea.mapaUsado.fichas} registro={linea.registro} />}
+          {linea.mapaUsado && <MapaAnimado key={linea.registro.length + linea.ganador} mapa={linea.mapaUsado.mapa} fichas={linea.mapaUsado.fichas} registro={linea.registro} retratos={retratos} />}
+          <details><summary>Registro completo como texto</summary>
           <ol style={{ maxHeight: 360, overflow: 'auto', paddingLeft: 20, fontSize: 13 }}>
             {linea.registro.map((e, i) => <li key={i} style={e.texto.startsWith('—') ? { listStyle: 'none', fontWeight: 700, marginTop: 6 } : undefined}>{e.texto}</li>)}
           </ol>
+          </details>
           <button type="button" className="btn ghost sm" onClick={() => setLinea(null)}>Cerrar</button>
         </div>
       )}

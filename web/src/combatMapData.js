@@ -36,3 +36,16 @@ export function mapaDePlantilla(clave) {
   const filas = PLANTILLAS[clave].filas
   return { cols: filas[0].length, rows: filas.length, terreno: filas.map((f) => f.split('')), pos: {} }
 }
+
+// Qué efecto mostrar sobre el objetivo en cada paso del registro.
+export function efectoDe(cuadro, i) {
+  if (!cuadro?.evento || !cuadro.a) return null
+  const key = `${i}-${cuadro.evento}`
+  if (cuadro.evento === 'ataque') return cuadro.impacta ? { tipo: cuadro.critico ? 'critico' : 'impacto', texto: cuadro.critico ? '¡CRÍTICO!' : '¡Impacto!', key, golpe: true } : { tipo: 'falla', texto: 'Falla', key }
+  if (cuadro.evento === 'dano') return { tipo: cuadro.critico ? 'critico' : 'dano', texto: `−${cuadro.dano}`, key, golpe: true }
+  if (cuadro.evento === 'cura') return { tipo: 'cura', texto: `+${cuadro.cura}`, key }
+  if (cuadro.evento === 'caida') return { tipo: 'caida', texto: '¡Cae!', key }
+  if (cuadro.evento === 'muerte') return { tipo: 'muerte', texto: '✝', key }
+  return null
+}
+

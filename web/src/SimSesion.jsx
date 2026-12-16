@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ENTORNOS } from './combatGen'
+import { ColumnasSesion } from './SimGraficos'
+import SesionMuestra from './SimTablero'
 
 const KEY_CAMP = 'sombraoscura_sim_campana_v1'
 const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '6px 8px', font: 'inherit', minWidth: 0 }
@@ -22,11 +24,14 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
   const [cmp, setCmp] = useState(null)
   const [entorno, setEntorno] = useState('Bosque')
   const [cuantos, setCuantos] = useState('5')
+  const [muestra, setMuestra] = useState(null)
+  const [polMuestra, setPolMuestra] = useState('auto')
 
   const guardar = (lista) => {
     setCampana(lista)
     setRes(null)
     setCmp(null)
+    setMuestra(null)
     try { localStorage.setItem(KEY_CAMP, JSON.stringify(lista)) } catch { /* sin almacenamiento */ }
   }
   const mover = (i, d) => {
@@ -69,6 +74,13 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
     tarea('Comparando con y sin descanso…', 'compararSesion', { pjs, encuentros, opts: { ...opts, mapa: null, n: Math.min(opts.n, 400) } }, (r) => setCmp({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
 
+  const verMuestra = () => {
+    const encuentros = armar()
+    if (!encuentros.length || !pjs.length) return
+    const semilla = opts.semilla ?? Math.floor(Math.random() * 1e9)
+    tarea('Simulando una sesión…', 'simularSesionMuestra', { pjs, encuentros, opts: { ...opts, mapa: null, semilla, descanso: polMuestra } }, (r) => setMuestra({ ...r, nombres: encuentros.map((e) => e.nombre) }))
+  }
+
   const pol = cmp?.politicas || []
   const fila = (etiqueta, f) => <tr><th scope="row" style={{ textAlign: 'left' }}>{etiqueta}</th>{pol.map((p) => <td key={p.clave}>{f(p.resumen)}</td>)}</tr>
 
@@ -107,12 +119,23 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
           <button type="button" className="btn" onClick={comparar} disabled={!pjs.length || campana.length < 2 || !!ocupado}>Comparar con y sin descanso</button>
           <button type="button" className="btn ghost" onClick={correr} disabled={!pjs.length || !!ocupado}>Simular con mis descansos marcados</button>
+          <span className="row" style={{ gap: 6, alignItems: 'center' }}>
+            <select aria-label="Descansos de la sesión de muestra" style={inp} value={polMuestra} onChange={(e) => setPolMuestra(e.target.value)}>
+              <option value="auto">Descansar cuando haga falta</option>
+              <option value="sin">Sin descanso</option>
+              <option value="siempre">Descansar tras cada encuentro</option>
+              <option value="plan">Mis descansos marcados</option>
+            </select>
+            <button type="button" className="btn ghost" onClick={verMuestra} disabled={!pjs.length || !!ocupado}>Ver una sesión de muestra</button>
+          </span>
         </div>
       )}
+      {muestra && <SesionMuestra pasos={muestra.pasos} nombres={muestra.nombres} />}
 
       {cmp && (
         <div style={{ marginTop: 10 }}>
           <h4 style={{ margin: '8px 0' }}>Sesión completa: con y sin descanso</h4>
+          <ColumnasSesion politicas={pol} encuentros={cmp.encuentros} />
           <div className="tablewrap">
             <table>
               <thead><tr><th />{pol.map((p) => <th key={p.clave} title={p.nota || ''}>{p.nombre}</th>)}</tr></thead>

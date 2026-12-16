@@ -43,6 +43,7 @@ export function fichaDeCreador(pj, helpers) {
     equipo,
     rasgo,
     jugador: '',
+    imagen: /^(https?:\/\/|data:image\/)/i.test(pj.imagen || '') ? pj.imagen : '',
   }
 }
 

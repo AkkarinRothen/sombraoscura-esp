@@ -313,6 +313,8 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   const pjs = cs.filter((c) => c.bando === 'pj')
   const mons = cs.filter((c) => c.bando === 'monstruo')
   const contrib = Object.fromEntries(pjs.map((p) => [p.nombre, { hecho: 0, recibido: 0, kills: 0, curado: 0 }]))
+  let critActual = false
+  const calor = {} // daño recibido por zona: "x,y" → [PJ, monstruos]
   const res = { flechas: 0, pociones: 0, conjurosLanzados: 0, conjurosPerdidos: 0, pifiasConjuro: 0, estabilizaciones: 0 }
   if (!pjs.length || !mons.length) return { ganador: pjs.length ? 'pj' : 'monstruo', rondas: 0, pjs: [], monstruosHuyeron: false, recursos: res, contrib, serie: [{ pj: 1, mon: 1 }], pjsFinal: [] }
 
@@ -435,14 +437,15 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     if (obj.bando === 'pj') contrib[obj.nombre].recibido += real
     else if (de?.bando === 'pj') { contrib[de.nombre].hecho += real; if (real >= obj.pg) contrib[de.nombre].kills += 1 }
     obj.pg = Math.max(0, obj.pg - cant)
-    reg(`${obj.nombre} recibe ${cant} de daño (${obj.pg}/${obj.pgMax} PG)`)
+    if (mapa) { const k = `${obj.pos.x},${obj.pos.y}`; const h = calor[k] || (calor[k] = [0, 0]); h[obj.bando === 'pj' ? 0 : 1] += real }
+    reg(`${obj.nombre} recibe ${cant} de daño (${obj.pg}/${obj.pgMax} PG)`, { evento: 'dano', a: obj.nombre, dano: real, critico: critActual })
     if (obj.pg === 0) {
       if (obj.bando === 'pj') {
         if (!obj.moribundo) {
           obj.moribundo = true; obj.estable = false; obj.contador = Math.max(1, d(rng, 4) + (obj.modC || 0))
-          reg(`${obj.nombre} cae a 0 PG: moribundo, muere en ${obj.contador} ronda(s)`)
+          reg(`${obj.nombre} cae a 0 PG: moribundo, muere en ${obj.contador} ronda(s)`, { evento: 'caida', a: obj.nombre })
         }
-      } else { obj.muerto = true; reg(`${obj.nombre} muere`) }
+      } else { obj.muerto = true; reg(`${obj.nombre} muere`, { evento: 'muerte', a: obj.nombre }) }
     }
   }
   const curar = (obj, cant, por) => {
@@ -450,19 +453,19 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     const antes = obj.pg
     obj.pg = Math.min(obj.pgMax, obj.pg + cant)
     if (por && contrib[por.nombre]) contrib[por.nombre].curado += obj.pg - antes
-    reg(`${obj.nombre} recupera ${cant} PG (${obj.pg}/${obj.pgMax})`)
+    reg(`${obj.nombre} recupera ${cant} PG (${obj.pg}/${obj.pgMax})`, { evento: 'cura', a: obj.nombre, cura: obj.pg - antes })
     if (obj.moribundo && obj.pg > 0) { obj.moribundo = false; obj.estable = false; obj.contador = 0 }
   }
 
   const atacar = (atacante, atq, obj, ventaja) => {
-    if (obj.imagenes > 0 && ronda <= obj.imagenesHasta) { obj.imagenes -= 1; reg(`${atacante.nombre} ataca a ${obj.nombre}: falla y se evapora una imagen`); return }
+    if (obj.imagenes > 0 && ronda <= obj.imagenesHasta) { obj.imagenes -= 1; reg(`${atacante.nombre} ataca a ${obj.nombre}: falla y se evapora una imagen`, { de: atacante.nombre, a: obj.nombre, evento: 'ataque', impacta: false }); return }
     if (ventaja && enSorpresa && obj.noSorprendible) ventaja = false
     const cubierto = terr(obj.pos.x, obj.pos.y) === 'c'
     const modo = ventaja && !cubierto ? 'ventaja' : cubierto && !ventaja ? 'desventaja' : 'normal'
     const r1 = d(rng, 20)
     const r = modo === 'normal' ? r1 : modo === 'ventaja' ? Math.max(r1, d(rng, 20)) : Math.min(r1, d(rng, 20))
     const impacta = r === 20 || (r !== 1 && r + atq.mod >= caDe(obj))
-    reg(`${atacante.nombre} ataca a ${obj.nombre} con ${atq.nombre}: d20=${r}${modo === 'normal' ? '' : ` (${modo}${cubierto ? ', cobertura' : ''})`} ${atq.mod >= 0 ? '+' : ''}${atq.mod} vs CA ${caDe(obj)} → ${impacta ? (r === 20 ? 'crítico' : 'impacta') : 'falla'}`, { de: atacante.nombre, a: obj.nombre })
+    reg(`${atacante.nombre} ataca a ${obj.nombre} con ${atq.nombre}: d20=${r}${modo === 'normal' ? '' : ` (${modo}${cubierto ? ', cobertura' : ''})`} ${atq.mod >= 0 ? '+' : ''}${atq.mod} vs CA ${caDe(obj)} → ${impacta ? (r === 20 ? 'crítico' : 'impacta') : 'falla'}`, { de: atacante.nombre, a: obj.nombre, evento: 'ataque', impacta, critico: r === 20 })
     if (!impacta) return
     const mult = r === 20 ? 2 : 1
     if (atacante.bando === 'pj' && obj.soloMagico && !atq.magica) { reg(`${obj.nombre} solo recibe daño mágico: sin efecto`); return }
@@ -472,7 +475,9 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
       if (lado) dmg += rollDiceExpr(`${atacante.furtivo ?? 1 + Math.floor(atacante.nivel / 2)}d${lado}`, mult, rng)?.total || 0
     }
     if (atacante.bando === 'monstruo' && atacante.furia && ronda <= atacante.furiaHasta) dmg += rollDiceExpr(atacante.furia.dado, mult, rng)?.total || 0
+    critActual = r === 20
     danar(obj, dmg, atacante)
+    critActual = false
     const v = atacante.veneno
     if (v && atacante.bando === 'monstruo' && obj.bando === 'pj' && !obj.muerto) {
       const salva = d(rng, 20) + (obj.modC || 0) >= v.cd
@@ -702,7 +707,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   while (ronda < MAX_RONDAS && !finalizado()) {
     ronda += 1
     pjs.forEach((p) => {
-      if (p.moribundo && !p.muerto && !p.estable) { p.contador -= 1; if (p.contador <= 0) { p.muerto = true; reg(`${p.nombre} muere desangrado`) } }
+      if (p.moribundo && !p.muerto && !p.estable) { p.contador -= 1; if (p.contador <= 0) { p.muerto = true; reg(`${p.nombre} muere desangrado`, { evento: 'muerte', a: p.nombre }) } }
       if (p.paralizado > 0 && p.paralizado !== Infinity) p.paralizado -= 1
       if (p.venenoCero > 0) { p.venenoCero -= 1; if (p.venenoCero === 0 && vivo(p)) danar(p, p.pg) }
     })
@@ -725,6 +730,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     pjs: pjs.map((p) => ({ nombre: p.nombre, pgPerdidos: p.pgInicial - p.pg, pgMax: p.pgMax, pgInicial: p.pgInicial, murio: p.muerto, cayo: p.moribundo || p.muerto })),
     recursos: res,
     contrib,
+    calor,
     serie,
     pjsFinal: pjs.map((p) => ({
       ...p,
@@ -736,11 +742,19 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
 
 // ---------------------------------------------------------------- muchas simulaciones y lectura de resultados
 
+// Cuántos combates duraron 1, 2, 3… rondas (las de más de 20 se agrupan en la última).
+export function histograma(rondas, tope = 20) {
+  const h = Array(tope + 1).fill(0)
+  rondas.forEach((r) => { h[Math.min(tope, Math.max(0, r))] += 1 })
+  return h
+}
+
 export function crearAcumulador() {
   return {
     n: 0, victorias: 0, tpk: 0, tablas: 0, huidas: 0, conMuerte: 0, conCaida: 0, rondasSum: 0, rondas: [],
     rec: { flechas: 0, pociones: 0, conjurosLanzados: 0, conjurosPerdidos: 0, pifiasConjuro: 0, estabilizaciones: 0 },
     porPj: {},
+    calor: {},
     serie: { pj: [], mon: [], finPj: 0, finMon: 0 },
   }
 }
@@ -755,6 +769,7 @@ export function acumular(acc, combatientes, reglas, k, rng) {
     if (r.monstruosHuyeron) acc.huidas += 1
     acc.rondasSum += r.rondas
     acc.rondas.push(r.rondas)
+    Object.entries(r.calor || {}).forEach(([k, v]) => { const h = acc.calor[k] || (acc.calor[k] = [0, 0]); h[0] += v[0]; h[1] += v[1] })
     Object.keys(acc.rec).forEach((key) => { acc.rec[key] += r.recursos[key] })
     if (r.pjs.some((p) => p.murio)) acc.conMuerte += 1
     if (r.pjs.some((p) => p.cayo)) acc.conCaida += 1
@@ -798,6 +813,8 @@ export function resumirAcumulador(acc, combatientes) {
     probCaida: acc.conCaida / total,
     huidaMonstruos: acc.huidas / total,
     rondasProm: prom,
+    histRondas: histograma(acc.rondas),
+    calor: Object.fromEntries(Object.entries(acc.calor).map(([k, v]) => [k, [v[0] / total, v[1] / total]])),
     rondasP90: rondas[Math.min(total - 1, Math.floor(total * 0.9))],
     pjs: Object.values(acc.porPj).map((a) => ({
       nombre: a.nombre,
@@ -1037,6 +1054,58 @@ export function compararSesion(pjs, encuentros, opts = {}) {
   for (let k = 0; k < E - 1; k++) unSolo.push({ despuesDe: k, resumen: correr([k]) })
   const mejorUno = unSolo.length ? unSolo.reduce((m, x) => (x.resumen.completas > m.resumen.completas + 1e-9 || (Math.abs(x.resumen.completas - m.resumen.completas) < 1e-9 && x.resumen.superadosProm > m.resumen.superadosProm) ? x : m)) : null
   return { politicas, unSolo, mejorUno, encuentros: E }
+}
+
+// Una sesión de muestra (una sola tirada, con semilla) mostrando el estado del grupo y los recursos tras cada encuentro y cada descanso.
+// Sirve para el tablero de recursos y la línea de tiempo. La antorcha dura 60 min y cada descanso gasta 3 antorchas de fogata (Reglas).
+export function simularSesionMuestra(pjs, encuentros, opts = {}) {
+  const { semilla = null, descanso = 'plan', ...reglas } = opts
+  const rng = semilla == null ? Math.random : mulberry32(semilla)
+  let vivos = pjs.map((p) => ({ ...p, conjuros: p.conjuros.map((c) => ({ ...c })), pociones: p.pociones.map((x) => ({ ...x })), municion: { ...p.municion } }))
+  const muertos = new Set()
+  let minutos = 0
+  let raciones = 0
+  let descansos = 0
+  const foto = () => ({
+    minutos,
+    antorchaRestante: minutos > 0 && minutos % MINUTOS_ANTORCHA === 0 ? 0 : MINUTOS_ANTORCHA - (minutos % MINUTOS_ANTORCHA),
+    antorchasGastadas: Math.ceil(minutos / MINUTOS_ANTORCHA) + 3 * descansos,
+    raciones,
+    horas: minutos / 60 + descansos * HORAS_DESCANSO,
+    pjs: pjs.map((p) => {
+      const v = vivos.find((x) => x.nombre === p.nombre)
+      const conj = v ? v.conjuros : p.conjuros
+      return {
+        nombre: p.nombre,
+        pg: v ? v.pg : 0,
+        pgMax: p.pgMax,
+        muerto: muertos.has(p.nombre),
+        conjuros: conj.map((c) => ({ nombre: c.nombre, gastado: !!(c.perdido || c.usadoUnaVez) })),
+        pociones: v ? v.pociones.length : 0,
+        pocionesIni: p.pociones.length,
+      }
+    }),
+  })
+  const pasos = [{ tipo: 'inicio', nombre: 'Salida', ...foto() }]
+  let completa = true
+  for (let e = 0; e < encuentros.length; e++) {
+    const enc = encuentros[e]
+    const r = simularCombate([...vivos, ...expandirGrupo(enc.grupo, reglas.tacticas)], { ...reglas, mapa: enc.mapa || null }, rng)
+    minutos += (r.rondas * SEGUNDOS_POR_RONDA) / 60 + (enc.minutos || 0)
+    const finales = r.pjsFinal
+    finales.forEach((p) => { if (p.muerto) muertos.add(p.nombre) })
+    vivos = finales.filter((p) => !p.muerto)
+    const gana = r.ganador === 'pj'
+    pasos.push({ tipo: 'combate', e, nombre: enc.nombre || `Encuentro ${e + 1}`, ganador: r.ganador, rondas: r.rondas, ...foto() })
+    if (!gana) { completa = false; break }
+    if (e < encuentros.length - 1 && descansaTras(descanso, e, enc, vivos)) {
+      descansos += 1
+      raciones += vivos.length
+      vivos = vivos.map((p) => ({ ...p, pg: p.pgMax, conjuros: p.conjuros.map((c) => ({ ...c, perdido: false, usadoUnaVez: false })) }))
+      pasos.push({ tipo: 'descanso', e, nombre: 'Descanso (8 h)', ...foto() })
+    }
+  }
+  return { pasos, completa }
 }
 
 // Corre las mismas simulaciones con cada estrategia de los PJ para compararlas.

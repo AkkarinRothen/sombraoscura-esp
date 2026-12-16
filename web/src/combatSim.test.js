@@ -3,6 +3,8 @@ import {
   equilibrar,
   simularCampana,
   compararSesion,
+  simularSesionMuestra,
+  histograma,
   descansaTras,
   combatienteDeMonstruo,
   combatienteDePj,
@@ -16,7 +18,7 @@ import {
   simularMuchos,
   sugerirAjustes,
 } from './combatSim'
-import { PLANTILLAS, mapaDePlantilla } from './combatMapData'
+import { PLANTILLAS, aMapaMotor, efectoDe, mapaDePlantilla } from './combatMapData'
 import { informeHtml } from './combatReport'
 import { ESTRATEGIAS_PJ, tacticaAutomatica } from './combatTactics'
 import { entradasDeEntorno, generarEncuentro } from './combatGen'
@@ -458,5 +460,53 @@ describe('sesión continua con y sin descanso', () => {
     expect(r.unSolo).toHaveLength(4)
     expect(r.mejorUno.despuesDe).toBeGreaterThanOrEqual(0)
     expect(r.mejorUno.despuesDe).toBeLessThan(4)
+  })
+})
+
+describe('datos para los gráficos', () => {
+  const g = () => Array.from({ length: 3 }, (_, i) => combatienteDePj(pj({ nombre: `V${i + 1}`, pv: 12, pvMax: 12 })))
+  it('agrupa las rondas en un histograma', () => {
+    const h = histograma([1, 2, 2, 3, 30], 5)
+    expect(h).toEqual([0, 1, 2, 1, 0, 1])
+  })
+  it('el resumen trae histograma y daño por zona con mapa', () => {
+    const mapa = aMapaMotor(mapaDePlantilla('abierto'), [...g().map((p) => ({ nombre: p.nombre, bando: 'pj' })), { nombre: 'Goblin 1', bando: 'monstruo' }, { nombre: 'Goblin 2', bando: 'monstruo' }])
+    const r = simularMuchos([...g(), ...expandirGrupo([{ monstruo: goblin, cantidad: 2 }])], { n: 100, semilla: 3, mapa })
+    expect(r.histRondas.reduce((a, b) => a + b, 0)).toBe(100)
+    const total = Object.values(r.calor).reduce((a, [x, y]) => a + x + y, 0)
+    expect(total).toBeGreaterThan(0)
+    expect(Object.keys(r.calor).every((k) => /^\d+,\d+$/.test(k))).toBe(true)
+  })
+  it('sin mapa no hay mapa de calor', () => {
+    const r = simularMuchos([...g(), ...expandirGrupo([{ monstruo: goblin, cantidad: 2 }])], { n: 50, semilla: 3 })
+    expect(Object.keys(r.calor)).toHaveLength(0)
+  })
+  it('el registro marca ataques y daños para animarlos', () => {
+    const r = simularConRegistro([...g(), ...expandirGrupo([{ monstruo: goblin, cantidad: 2 }])], {}, 4)
+    const ev = r.registro.filter((e) => e.evento)
+    expect(ev.some((e) => e.evento === 'ataque')).toBe(true)
+    expect(ev.some((e) => e.evento === 'dano' && e.dano > 0)).toBe(true)
+  })
+  it('la sesión de muestra deja una foto tras cada encuentro y descanso', () => {
+    const sesion = Array.from({ length: 4 }, () => ({ grupo: [{ monstruo: { ...goblin, pg: 9, ca: 12 }, cantidad: 3 }], minutos: 20 }))
+    const r = simularSesionMuestra(g(), sesion, { semilla: 2, descanso: 'siempre' })
+    expect(r.pasos[0].tipo).toBe('inicio')
+    expect(r.pasos.some((p) => p.tipo === 'descanso')).toBe(true)
+    const ult = r.pasos[r.pasos.length - 1]
+    expect(ult.antorchasGastadas).toBeGreaterThan(0)
+    expect(ult.pjs).toHaveLength(3)
+    expect(ult.antorchaRestante).toBeLessThanOrEqual(60)
+    expect(ult.horas).toBeGreaterThan(0)
+  })
+})
+
+describe('efectos de la animación', () => {
+  it('traduce los eventos del registro a efectos sobre el objetivo', () => {
+    expect(efectoDe({ evento: 'ataque', a: 'X', impacta: false }, 1).texto).toBe('Falla')
+    expect(efectoDe({ evento: 'ataque', a: 'X', impacta: true, critico: true }, 1).texto).toBe('¡CRÍTICO!')
+    expect(efectoDe({ evento: 'dano', a: 'X', dano: 7 }, 2).texto).toBe('−7')
+    expect(efectoDe({ evento: 'cura', a: 'X', cura: 3 }, 3).tipo).toBe('cura')
+    expect(efectoDe({ evento: 'muerte', a: 'X' }, 4).texto).toBe('✝')
+    expect(efectoDe({ texto: 'algo' }, 5)).toBe(null)
   })
 })
