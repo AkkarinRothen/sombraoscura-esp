@@ -10,7 +10,9 @@ import {
   SEGUNDOS_POR_RONDA,
   combatienteDePj,
   expandirGrupo,
+  equilibrar,
   planRecursos,
+  simularCampana,
   simularConRegistro,
   simularMuchos,
   sugerirAjustes,
@@ -18,6 +20,8 @@ import {
 
 const KEY_ENC = 'sombraoscura_encuentros_v1'
 const KEY_ESC = 'sombraoscura_sim_escenarios_v1'
+const KEY_CAMP = 'sombraoscura_sim_campana_v1'
+const KEY_COMBATE = 'sombraoscura_combate_v1'
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const pct = (x) => `${Math.round(x * 100)}%`
 const num = (v, fb = 0) => {
@@ -45,7 +49,7 @@ function leerEscenarios() {
   }
 }
 
-export default function CombatSimulator() {
+export default function CombatSimulator({ onOpenCombat }) {
   const { supps } = useSupplements()
   const [fichas, setFichas] = useState(() => leerFichasMesa())
   const [excluidos, setExcluidos] = useState({})
@@ -68,6 +72,11 @@ export default function CombatSimulator() {
   const [aj, setAj] = useState(null)
   const [aviso, setAviso] = useState('')
   const [escenarios, setEscenarios] = useState(leerEscenarios)
+  const [campana, setCampana] = useState(() => {
+    try { const c = JSON.parse(localStorage.getItem(KEY_CAMP) || '[]'); return Array.isArray(c) ? c : [] } catch { return [] }
+  })
+  const [resCamp, setResCamp] = useState(null)
+  const [eq, setEq] = useState(null)
   const [nombreEsc, setNombreEsc] = useState('')
   const [comparar, setComparar] = useState(null)
   const [linea, setLinea] = useState(null)
@@ -175,6 +184,53 @@ export default function CombatSimulator() {
   }
   const verCombate = () => setLinea({ ...simularConRegistro([...pjs, ...expandirGrupo(grupo)], opts, opts.semilla), mapaUsado: usarMapa ? { mapa, fichas: fichasMapa } : null })
   const fijarComparacion = () => setComparar({ nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), res })
+  const guardarCampana = (lista) => {
+    setCampana(lista)
+    setResCamp(null)
+    try { localStorage.setItem(KEY_CAMP, JSON.stringify(lista)) } catch {}
+  }
+  const moverCampana = (i, d) => {
+    const j = i + d
+    if (j < 0 || j >= campana.length) return
+    const l = [...campana]
+    ;[l[i], l[j]] = [l[j], l[i]]
+    guardarCampana(l)
+  }
+  const resolverEscenario = (esc) => {
+    const g = esc.grupo.map((x) => ({ monstruo: bestiario.find((m) => m.id === x.id), cantidad: x.cantidad })).filter((x) => x.monstruo)
+    const fichas = [
+      ...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj' })),
+      ...g.flatMap((x) => Array.from({ length: x.cantidad }, (_, i) => ({ nombre: x.cantidad > 1 ? `${x.monstruo.nombre} ${i + 1}` : x.monstruo.nombre, bando: 'monstruo' }))),
+    ]
+    return { grupo: g, mapa: esc.usarMapa && esc.mapa?.terreno ? aMapaMotor(esc.mapa, fichas) : null }
+  }
+  const correrCampana = () => {
+    const encuentros = campana.map((c) => {
+      const esc = escenarios.find((x) => x.id === c.id)
+      return esc ? { ...resolverEscenario(esc), descansoDespues: c.descanso, minutos: num(c.minutos, 0), nombre: esc.nombre } : null
+    }).filter(Boolean)
+    if (!encuentros.length || !pjs.length) return
+    setResCamp({ ...simularCampana(pjs, encuentros, { ...opts, mapa: null, n: Math.min(opts.n, 1000) }), nombres: encuentros.map((e) => e.nombre) })
+  }
+  const equilibrarJusto = () => setEq(equilibrar(pjs, grupo, opts, 'justo'))
+  const aplicarEquilibrio = () => {
+    setGrupo(eq.grupo)
+    setEq(null)
+    setRes(null)
+    setAj(null)
+  }
+  const enviarAlCombate = () => {
+    let previas = 0
+    try { previas = (JSON.parse(localStorage.getItem(KEY_COMBATE) || 'null')?.filas || []).length } catch { previas = 0 }
+    if (previas && !window.confirm('El Combate en vivo ya tiene combatientes. ¿Reemplazarlos por este encuentro?')) return
+    const d20 = () => 1 + Math.floor(Math.random() * 20)
+    const filas = [
+      ...pjs.map((p, i) => ({ id: `s${Date.now().toString(36)}p${i}`, nombre: p.nombre, bando: 'pj', ini: 0, pv: p.pg, pvMax: p.pgMax, ca: p.ca })),
+      ...expandirGrupo(grupo).map((m, i) => ({ id: `s${Date.now().toString(36)}m${i}`, nombre: m.nombre, bando: 'monstruo', ini: d20(), pv: m.pgMax, pvMax: m.pgMax, ca: m.ca, monsterId: m.id })),
+    ]
+    try { localStorage.setItem(KEY_COMBATE, JSON.stringify({ filas, turno: 0, ronda: 1 })) } catch {}
+    if (onOpenCombat) onOpenCombat()
+  }
   const sugerir = () => setAj(sugerirAjustes(pjs, grupo, opts))
 
   const textoResumen = () => {
@@ -232,7 +288,8 @@ export default function CombatSimulator() {
   const plan = res ? planRecursos({ pjs: pjs.length, combates: num(jornada.combates, 1), minutosExploracion: num(jornada.minutos, 0), dias: num(jornada.dias, 1), resumen: res }) : null
 
   return (
-    <div className="panel">
+    <div className="panel sim-root">
+      <style>{'@media (pointer: coarse) { .sim-root .btn.sm { padding: 10px 14px } .sim-root input, .sim-root select { min-height: 42px } .sim-root summary { padding: 8px 0 } } .sim-root { touch-action: manipulation }'}</style>
       <h2 style={{ marginTop: 0 }}>Simulador de combate</h2>
       <p className="hint">Tira cientos de combates entre tu grupo y un encuentro con las reglas de Shadowdark y te dice cuánto de peligroso es. Es una estimación: usa dados reales, pero no hay mapa, habilidades de clase ni efectos especiales (mirá «Qué se simula y qué no» al final).</p>
 
@@ -330,6 +387,8 @@ export default function CombatSimulator() {
       <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         <button type="button" className="btn" onClick={correr} disabled={!listo}>Simular combate ⚔</button>
         <button type="button" className="btn ghost" onClick={sugerir} disabled={!listo}>Sugerir ajustes</button>
+        <button type="button" className="btn ghost" onClick={equilibrarJusto} disabled={!listo} title="Quita o suma monstruos hasta que el encuentro sea «Justo»">Equilibrar a «Justo»</button>
+        <button type="button" className="btn ghost sm" onClick={enviarAlCombate} disabled={!listo} title="Carga este grupo y encuentro en la pestaña Combate">Enviar al Combate en vivo</button>
         <button type="button" className="btn ghost sm" onClick={verCombate} disabled={!listo}>Ver un combate paso a paso</button>
         {res && <button type="button" className="btn ghost sm" onClick={fijarComparacion}>Fijar para comparar</button>}
         {res && <button type="button" className="btn ghost sm" onClick={copiar}>Copiar resumen</button>}
@@ -351,10 +410,10 @@ export default function CombatSimulator() {
           </ul>
           <div className="tablewrap">
             <table>
-              <thead><tr><th>PJ</th><th>PG perdidos (media)</th><th>% de sus PG</th><th>Cae a 0</th><th>Muere</th></tr></thead>
+              <thead><tr><th>PJ</th><th>PG perdidos (media)</th><th>% de sus PG</th><th>Cae a 0</th><th>Muere</th><th>Daño hecho</th><th>Bajas</th><th>Curación</th></tr></thead>
               <tbody>
                 {res.pjs.map((p) => (
-                  <tr key={p.nombre}><td>{p.nombre}</td><td>{p.pgPerdidosProm.toFixed(1)} / {p.pgInicial}</td><td>{pct(p.pctPerdido)}</td><td>{pct(p.probCaida)}</td><td>{pct(p.probMuerte)}</td></tr>
+                  <tr key={p.nombre}><td>{p.nombre}</td><td>{p.pgPerdidosProm.toFixed(1)} / {p.pgInicial}</td><td>{pct(p.pctPerdido)}</td><td>{pct(p.probCaida)}</td><td>{pct(p.probMuerte)}</td><td>{p.danoHecho.toFixed(1)}</td><td>{p.muertesCausadas.toFixed(2)}</td><td>{p.curacion.toFixed(1)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -379,6 +438,21 @@ export default function CombatSimulator() {
               <li>Munición: ~{plan.flechas} disparos · pociones: ~{plan.pociones.toFixed(1)} · conjuros perdidos: ~{plan.conjurosPerdidos.toFixed(1)}</li>
             </ul>
           </details>
+        </div>
+      )}
+
+      {eq && (
+        <div style={{ marginTop: 16 }}>
+          <h3>Equilibrio a «Justo»</h3>
+          {!eq.pasos.length && <p className="hint">Ya está en «{ETIQUETA_DIFICULTAD[eq.resumen.dificultad]}».</p>}
+          <ol>
+            {eq.pasos.map((p, i) => <li key={i}>{p.delta < 0 ? 'Quitar 1' : 'Sumar 1'} {p.nombre} → {ETIQUETA_DIFICULTAD[p.resumen.dificultad]} (victoria {pct(p.resumen.victoria)}, alguna muerte {pct(p.resumen.probMuerte)})</li>)}
+          </ol>
+          <p>{eq.alcanzado ? 'Resultado: ' : 'No llegué a «Justo» en 12 pasos; lo más cercano es '}<b>{eq.grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', ')}</b></p>
+          <div className="row" style={{ gap: 8 }}>
+            <button type="button" className="btn sm" onClick={aplicarEquilibrio} disabled={!eq.pasos.length}>Aplicar este encuentro</button>
+            <button type="button" className="btn ghost sm" onClick={() => setEq(null)}>Descartar</button>
+          </div>
         </div>
       )}
 
@@ -432,6 +506,48 @@ export default function CombatSimulator() {
         </div>
       )}
 
+      <h3>Campaña (varios encuentros seguidos)</h3>
+      <p className="hint">Encadená escenarios guardados: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa. Usa los PJ de arriba y, por ahora, sin mapa.</p>
+      {!escenarios.length && <p className="hint">Guardá al menos un escenario (arriba) para armar una campaña.</p>}
+      {escenarios.length > 0 && (
+        <select style={inp} value="" onChange={(e) => { if (e.target.value) guardarCampana([...campana, { id: e.target.value, descanso: false, minutos: 30 }]) }}>
+          <option value="">Agregar escenario a la campaña…</option>
+          {escenarios.map((esc) => <option key={esc.id} value={esc.id}>{esc.nombre}</option>)}
+        </select>
+      )}
+      <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
+        {campana.map((c, i) => {
+          const esc = escenarios.find((x) => x.id === c.id)
+          return (
+            <div key={`${c.id}${i}`} className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <b>{i + 1}. {esc ? esc.nombre : '(escenario borrado)'}</b>
+              <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={c.descanso} onChange={(e) => guardarCampana(campana.map((x, k) => (k === i ? { ...x, descanso: e.target.checked } : x)))} /> descansar después (1 ración, 8 h)</label>
+              <label>min de exploración <input style={{ ...inp, width: 64 }} type="number" min="0" value={c.minutos} onChange={(e) => guardarCampana(campana.map((x, k) => (k === i ? { ...x, minutos: e.target.value } : x)))} /></label>
+              <button type="button" className="btn ghost sm" onClick={() => moverCampana(i, -1)} aria-label="Subir">↑</button>
+              <button type="button" className="btn ghost sm" onClick={() => moverCampana(i, 1)} aria-label="Bajar">↓</button>
+              <button type="button" className="btn ghost sm" onClick={() => guardarCampana(campana.filter((_, k) => k !== i))} aria-label="Quitar de la campaña">✕</button>
+            </div>
+          )
+        })}
+      </div>
+      {campana.length > 0 && <button type="button" className="btn" style={{ marginTop: 8 }} onClick={correrCampana} disabled={!pjs.length}>Simular campaña</button>}
+      {resCamp && (
+        <div style={{ marginTop: 10 }}>
+          <ul>
+            <li>El grupo supera toda la campaña: <b>{pct(resCamp.completas)}</b> · sin ninguna baja: <b>{pct(resCamp.sinBajas)}</b></li>
+            {resCamp.porEncuentro.map((e, i) => <li key={i}>{i + 1}. {resCamp.nombres[i]}: llegan {pct(e.llega)}, lo superan {pct(e.gana)}</li>)}
+            <li>Recursos (media): {resCamp.recursos.antorchas.toFixed(1)} antorchas (incluye 3 por fogata de descanso), {resCamp.recursos.raciones.toFixed(1)} raciones, {resCamp.recursos.pociones.toFixed(2)} pociones, {resCamp.recursos.flechas.toFixed(1)} disparos, {resCamp.recursos.conjurosPerdidos.toFixed(2)} conjuros perdidos</li>
+          </ul>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>PJ</th><th>Muere en la campaña</th><th>PG al final (si sobrevive)</th></tr></thead>
+              <tbody>{resCamp.pjs.map((p) => <tr key={p.nombre}><td>{p.nombre}</td><td>{pct(p.probMuerte)}</td><td>{p.pgFinalProm.toFixed(1)} / {p.pgMax}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p className="hint">Aproximaciones: quien sobrevive moribundo queda con 1 PG; el descanso no se interrumpe; pociones y munición no se recuperan; los PJ muertos no vuelven.</p>
+        </div>
+      )}
+
       <details style={{ marginTop: 16 }}>
         <summary>Qué se simula y qué no (aproximaciones)</summary>
         <ul>
@@ -440,6 +556,7 @@ export default function CombatSimulator() {
           <li><b>Monstruos:</b> se reconocen Regeneración (cura al empezar su turno; se asume que siempre regenera), Aliento (CD DES o daño de área hasta «doble cerca»; el Bestiario no dice cada cuánto, se usa una vez por combate con al menos 2 PJ en el área), «No puede ser sorprendido» (sin ventaja ni furtivo en la sorpresa contra él), «Inmune a fuentes no mágicas» y Veneno (daño, caer a 0 PG o parálisis tras fallar CON), Furia (una vez, +dado de daño 3 rondas e inmunidad a moral), «Inmune a las pruebas de moral» y «Solo recibe daño mágico» (las armas sin ✨ o «mágico» en el nombre no le hacen nada). El veneno se aplica a cada impacto del monstruo porque el Bestiario no dice a qué ataque pertenece.</li>
           <li><b>Aproximado:</b> no hay mapa ni cobertura: los monstruos eligen blanco al azar o al más herido y quien estabiliza lo hace sin importar la distancia (cuesta su acción). Si falla la moral, huye todo el grupo. Los conjuros de área golpean hasta 3 enemigos. Un conjuro de Dormir deja fuera de combate a criaturas de nivel 2 o menos hasta que reciban daño. Armadura de Mago, Piel Pétrea y Escudo de Fe se lanzan en la primera ronda. Si el combate lo ganan los PJ, los moribundos con contador vigente se salvan. Los PJ eligen: poción, curar, conjuro, estabilizar o su mejor arma.</li>
           <li><b>No simulado:</b> habilidades de clase y linaje (salvo Ataque furtivo; la maestría de armas ya viene sumada en la ficha), conjuros fuera de la lista simulada (Proyectil Mágico, Castigo, Golpe Flamígero, Bola de Fuego, Manos Ardientes, Relámpago, Desintegrar, Palabra de Muerte, Dormir, Curar Heridas, Curar en Masa, Sanar, Escudo de Fe, Armadura de Mago, Piel Pétrea, Imagen de Espejo), conjuros de concentración, pifias de conjuro, y los rasgos y poderes especiales de monstruos no listados arriba (se detallan por monstruo abajo). Lanzan conjuros magos, sacerdotes, videntes y brujas.</li>
+          <li><b>Campaña y equilibrio:</b> el descanso sigue la pestaña Reglas (1 ración, 8 horas, recupera PG y conjuros; la fogata usa 3 antorchas). Quien sobrevive moribundo queda con 1 PG, el descanso nunca se interrumpe y pociones y munición no se recuperan. «Equilibrar» prueba quitar o sumar un monstruo, paso a paso, y elige el cambio que deja la victoria más cerca del 90%.</li>
           <li>Los umbrales de dificultad (Fácil ≥95% de victoria y ≤5% de muerte, Justo ≥85% y ≤30%, Duro ≥55%, Mortal el resto) son criterio de este simulador, no una regla del juego.</li>
         </ul>
         {res && res.notas.length > 0 && (

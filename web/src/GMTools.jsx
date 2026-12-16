@@ -446,7 +446,7 @@ export default function GMTools() {
 
       {tab === 'combate' && <CombatTracker onOpenStrips={() => setTab('tiras')} />}
 
-      {admin && tab === 'simulador' && <CombatSimulator />}
+      {admin && tab === 'simulador' && <CombatSimulator onOpenCombat={() => setTab('combate')} />}
 
       {tab === 'tiras' && <TrackerStrips />}
 

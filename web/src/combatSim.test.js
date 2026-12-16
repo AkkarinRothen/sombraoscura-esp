@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  equilibrar,
+  simularCampana,
   combatienteDeMonstruo,
   combatienteDePj,
   dificultad,
@@ -303,5 +305,49 @@ describe('plantillas, informe y poderes nuevos', () => {
     expect(l.ataques).toHaveLength(1)
     const e = combatienteDePj(pj({ clase: 'Mago', conjuros: 'Proyectil Mágico', rasgo: 'Agudeza (+1 conjuros)', mods: { F: '+0', D: '+0', C: '+0', I: '+2', S: '+0', Ca: '+0' } }), spells)
     expect(e.conjuros[0].bono).toBe(3)
+  })
+})
+
+describe('contribución, equilibrio y campaña', () => {
+  const grupo4 = () => [1, 2, 3, 4].map((i) => combatienteDePj(pj({ nombre: `P${i}`, pv: 12, pvMax: 12 })))
+  it('reparte daño hecho y recibido por PJ', () => {
+    const cs = [...grupo4(), ...expandirGrupo([{ monstruo: goblin, cantidad: 4 }])]
+    const r = simularMuchos(cs, { n: 200, semilla: 1 })
+    const hecho = r.pjs.reduce((a, p) => a + p.danoHecho, 0)
+    expect(hecho).toBeGreaterThan(10)
+    expect(r.pjs.reduce((a, p) => a + p.muertesCausadas, 0)).toBeGreaterThan(2)
+    expect(r.pjs.every((p) => p.danoRecibido >= 0)).toBe(true)
+  })
+  it('equilibrar lleva un encuentro mortal a justo quitando monstruos', () => {
+    const r = equilibrar(grupo4(), [{ monstruo: goblin, cantidad: 20 }], { n: 200, semilla: 3 })
+    expect(r.alcanzado).toBe(true)
+    expect(r.grupo[0].cantidad).toBeLessThan(20)
+    expect(r.pasos.length).toBeGreaterThan(0)
+    expect(r.pasos[0].delta).toBe(-1)
+  })
+  it('equilibrar sube un encuentro fácil', () => {
+    const r = equilibrar(grupo4(), [{ monstruo: goblin, cantidad: 1 }], { n: 200, semilla: 3 })
+    expect(r.grupo[0].cantidad).toBeGreaterThan(1)
+  })
+  it('la campaña arrastra el desgaste y el descanso lo recupera', () => {
+    const enc = (descansoDespues) => [
+      { grupo: [{ monstruo: { ...goblin, pg: 9, ca: 12 }, cantidad: 4 }], descansoDespues, minutos: 10 },
+      { grupo: [{ monstruo: { ...goblin, pg: 9, ca: 12 }, cantidad: 4 }], descansoDespues: false, minutos: 10 },
+    ]
+    const sin = simularCampana(grupo4(), enc(false), { n: 300, semilla: 8 })
+    const con = simularCampana(grupo4(), enc(true), { n: 300, semilla: 8 })
+    expect(con.completas).toBeGreaterThanOrEqual(sin.completas)
+    expect(con.recursos.raciones).toBeGreaterThan(0)
+    expect(sin.recursos.raciones).toBe(0)
+    expect(con.recursos.antorchas).toBeGreaterThan(sin.recursos.antorchas)
+    expect(sin.porEncuentro[1].llega).toBeLessThanOrEqual(1)
+  })
+  it('los conjuros perdidos se arrastran hasta descansar', () => {
+    const mago = combatienteDePj(pj({ nombre: 'M', clase: 'Mago', ataques: 'Daga +0 (1d4)', conjuros: 'Proyectil Mágico', mods: { F: '+0', D: '+0', C: '+0', I: '-9', S: '+0', Ca: '+0' } }), spells)
+    const unico = (descanso) => simularCampana([mago], [
+      { grupo: [{ monstruo: { ...goblin, pg: 40, ca: 5 }, cantidad: 1 }], descansoDespues: descanso },
+      { grupo: [{ monstruo: { ...goblin, pg: 40, ca: 5 }, cantidad: 1 }] },
+    ], { n: 100, semilla: 2 })
+    expect(unico(false).recursos.conjurosPerdidos).toBeLessThan(unico(true).recursos.conjurosPerdidos)
   })
 })

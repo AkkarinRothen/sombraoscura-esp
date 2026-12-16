@@ -282,7 +282,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   const o = { ...DEFAULTS, ...opts }
   const cs = combatientes.map((c) => ({
     ...c,
-    conjuros: (c.conjuros || []).map((s) => ({ ...s, perdido: false, usado: false })),
+    conjuros: (c.conjuros || []).map((s) => ({ ...s, perdido: !!s.perdido, usadoUnaVez: !!s.usadoUnaVez })),
     pociones: (c.pociones || []).map((p) => ({ ...p })),
     municion: c.municion ? { ...c.municion } : { arco: null, ballesta: null },
     pgInicial: c.pg,
@@ -301,8 +301,9 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   })
   const pjs = cs.filter((c) => c.bando === 'pj')
   const mons = cs.filter((c) => c.bando === 'monstruo')
+  const contrib = Object.fromEntries(pjs.map((p) => [p.nombre, { hecho: 0, recibido: 0, kills: 0, curado: 0 }]))
   const res = { flechas: 0, pociones: 0, conjurosLanzados: 0, conjurosPerdidos: 0, pifiasConjuro: 0, estabilizaciones: 0 }
-  if (!pjs.length || !mons.length) return { ganador: pjs.length ? 'pj' : 'monstruo', rondas: 0, pjs: [], monstruosHuyeron: false, recursos: res }
+  if (!pjs.length || !mons.length) return { ganador: pjs.length ? 'pj' : 'monstruo', rondas: 0, pjs: [], monstruosHuyeron: false, recursos: res, contrib, pjsFinal: [] }
 
   let ronda = 0
   const reg = (texto, extra) => {
@@ -411,9 +412,12 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     return c.buff.fija != null ? Math.max(c.ca, c.buff.fija) : c.ca + c.buff.suma
   }
 
-  const danar = (obj, cant) => {
+  const danar = (obj, cant, de) => {
     if (cant <= 0 || obj.muerto) return
     obj.dormido = false
+    const real = Math.min(cant, obj.pg)
+    if (obj.bando === 'pj') contrib[obj.nombre].recibido += real
+    else if (de?.bando === 'pj') { contrib[de.nombre].hecho += real; if (real >= obj.pg) contrib[de.nombre].kills += 1 }
     obj.pg = Math.max(0, obj.pg - cant)
     reg(`${obj.nombre} recibe ${cant} de daño (${obj.pg}/${obj.pgMax} PG)`)
     if (obj.pg === 0) {
@@ -425,9 +429,11 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
       } else { obj.muerto = true; reg(`${obj.nombre} muere`) }
     }
   }
-  const curar = (obj, cant) => {
+  const curar = (obj, cant, por) => {
     if (obj.muerto || obj.pg >= obj.pgMax) return
+    const antes = obj.pg
     obj.pg = Math.min(obj.pgMax, obj.pg + cant)
+    if (por && contrib[por.nombre]) contrib[por.nombre].curado += obj.pg - antes
     reg(`${obj.nombre} recupera ${cant} PG (${obj.pg}/${obj.pgMax})`)
     if (obj.moribundo && obj.pg > 0) { obj.moribundo = false; obj.estable = false; obj.contador = 0 }
   }
@@ -450,14 +456,14 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
       if (lado) dmg += rollDiceExpr(`${atacante.furtivo ?? 1 + Math.floor(atacante.nivel / 2)}d${lado}`, mult, rng)?.total || 0
     }
     if (atacante.bando === 'monstruo' && atacante.furia && ronda <= atacante.furiaHasta) dmg += rollDiceExpr(atacante.furia.dado, mult, rng)?.total || 0
-    danar(obj, dmg)
+    danar(obj, dmg, atacante)
     const v = atacante.veneno
     if (v && atacante.bando === 'monstruo' && obj.bando === 'pj' && !obj.muerto) {
       const salva = d(rng, 20) + (obj.modC || 0) >= v.cd
       if (!salva) {
         reg(`${obj.nombre} falla la salvación de CON contra el veneno de ${atacante.nombre}`)
-        if (v.tipo === 'dano') danar(obj, rollDiceExpr(v.dado, 1, rng)?.total || 0)
-        else if (v.tipo === 'cero') { if (v.dado) obj.venenoCero = Math.max(1, rollDiceExpr(v.dado, 1, rng)?.total || 1); else danar(obj, obj.pg) }
+        if (v.tipo === 'dano') danar(obj, rollDiceExpr(v.dado, 1, rng)?.total || 0, atacante)
+        else if (v.tipo === 'cero') { if (v.dado) obj.venenoCero = Math.max(1, rollDiceExpr(v.dado, 1, rng)?.total || 1); else danar(obj, obj.pg, atacante) }
         else if (v.tipo === 'paralisis') obj.paralizado = v.horas ? Infinity : (rollDiceExpr(v.dado, 1, rng)?.total || 1)
       }
     }
@@ -510,7 +516,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
         area.forEach((p) => {
           const t = d(rng, 20) + (p.modD || 0)
           reg(`${p.nombre}: salvación DES ${t} vs CD ${c.aliento.cd} → ${t >= c.aliento.cd ? 'se libra' : 'recibe el daño'}`, { de: c.nombre, a: p.nombre })
-          if (t < c.aliento.cd) danar(p, rollDiceExpr(c.aliento.dado, 1, rng)?.total || 0)
+          if (t < c.aliento.cd) danar(p, rollDiceExpr(c.aliento.dado, 1, rng)?.total || 0, c)
         })
         return
       }
@@ -539,11 +545,11 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     const caido = pjs.find((p) => p.moribundo && !p.muerto && dentroAlcance(c.pos, p, 0))
     if (caido && c.pociones.length) {
       reg(`${c.nombre} da una poción a ${caido.nombre}`)
-      curar(caido, rollDiceExpr(c.pociones.shift().dado, 1, rng)?.total || 0)
+      curar(caido, rollDiceExpr(c.pociones.shift().dado, 1, rng)?.total || 0, c)
       res.pociones += 1
     } else if (c.pg <= c.pgMax / 3 && c.pociones.length) {
       reg(`${c.nombre} bebe una poción`)
-      curar(c, rollDiceExpr(c.pociones.shift().dado, 1, rng)?.total || 0)
+      curar(c, rollDiceExpr(c.pociones.shift().dado, 1, rng)?.total || 0, c)
       res.pociones += 1
     }
     // Conjuros (solo los que tienen un blanco al alcance, moviéndose una vez si hace falta)
@@ -593,22 +599,22 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
         const objs = conj.area
           ? (mapa ? enemigos.filter((m) => cheb(m.pos, principal.pos) === 0) : [...enemigos].sort((a, b) => a.pg - b.pg).slice(0, AREA_MAX))
           : [principal]
-        objs.forEach((m) => { reg(`${c.nombre} → ${m.nombre}`, { de: c.nombre, a: m.nombre }); if (conj.mataHasta != null && m.nv <= conj.mataHasta) danar(m, m.pg); else danar(m, tira(conj.dado)) })
+        objs.forEach((m) => { reg(`${c.nombre} → ${m.nombre}`, { de: c.nombre, a: m.nombre }); if (conj.mataHasta != null && m.nv <= conj.mataHasta) danar(m, m.pg, c); else danar(m, tira(conj.dado), c) })
       } else if (conj.tipo === 'mata') {
         const m = alcanzables(conj).filter((x) => x.nv <= conj.mataHasta).sort((a, b) => b.pg - a.pg)[0]
-        if (m) { acercarA(c, m, alcanceZonas(conj.alcance), alc1); danar(m, m.pg) }
+        if (m) { acercarA(c, m, alcanceZonas(conj.alcance), alc1); danar(m, m.pg, c) }
       } else if (conj.tipo === 'dormir') {
         dormibles.slice(0, c.nivel).forEach((m) => { m.dormido = true; reg(`${m.nombre} se duerme`) })
       } else if (conj.tipo === 'cura') {
         const obj = gravesAlcance.reduce((a, b) => (b.pg / b.pgMax < a.pg / a.pgMax ? b : a))
         acercarA(c, obj, 0, alc1)
-        curar(obj, tira(`${1 + Math.floor(c.nivel / 2)}d6`))
+        curar(obj, tira(`${1 + Math.floor(c.nivel / 2)}d6`), c)
       } else if (conj.tipo === 'cura-masa') {
-        heridos.filter((p) => dentroAlcance(c.pos, p, 1)).forEach((p) => curar(p, tira(conj.dado)))
+        heridos.filter((p) => dentroAlcance(c.pos, p, 1)).forEach((p) => curar(p, tira(conj.dado), c))
       } else if (conj.tipo === 'cura-total') {
         const obj = gravesAlcance.reduce((a, b) => (b.pg / b.pgMax < a.pg / a.pgMax ? b : a))
         acercarA(c, obj, 0, alc1)
-        curar(obj, obj.pgMax)
+        curar(obj, obj.pgMax, c)
         conj.usadoUnaVez = true
       } else if (conj.tipo === 'buff-ca') {
         c.buff = { suma: conj.suma, fija: r === 20 ? conj.fijaCrit : conj.fija, hasta: ronda + conj.rondas - 1 }
@@ -683,6 +689,12 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     monstruosHuyeron,
     pjs: pjs.map((p) => ({ nombre: p.nombre, pgPerdidos: p.pgInicial - p.pg, pgMax: p.pgMax, pgInicial: p.pgInicial, murio: p.muerto, cayo: p.moribundo || p.muerto })),
     recursos: res,
+    contrib,
+    pjsFinal: pjs.map((p) => ({
+      ...p,
+      pg: p.moribundo && !p.muerto ? Math.max(1, p.pg) : p.pg, // aproximación: quien sobrevive moribundo queda con 1 PG
+      moribundo: false, estable: false, contador: 0, dormido: false, paralizado: 0, venenoCero: 0, buff: null, buffActivo: false, imagenes: 0, huyo: false,
+    })),
   }
 }
 
@@ -708,7 +720,12 @@ export function simularMuchos(combatientes, opts = {}) {
     if (r.pjs.some((p) => p.murio)) conMuerte += 1
     if (r.pjs.some((p) => p.cayo)) conCaida += 1
     r.pjs.forEach((p) => {
-      const a = porPj[p.nombre] || (porPj[p.nombre] = { nombre: p.nombre, pgMax: p.pgMax, pgInicial: p.pgInicial, perdidos: 0, muertes: 0, caidas: 0 })
+      const a = porPj[p.nombre] || (porPj[p.nombre] = { nombre: p.nombre, pgMax: p.pgMax, pgInicial: p.pgInicial, perdidos: 0, muertes: 0, caidas: 0, hecho: 0, recibido: 0, kills: 0, curado: 0 })
+      const k = r.contrib[p.nombre] || {}
+      a.hecho += k.hecho || 0
+      a.recibido += k.recibido || 0
+      a.kills += k.kills || 0
+      a.curado += k.curado || 0
       a.perdidos += p.pgPerdidos
       if (p.murio) a.muertes += 1
       if (p.cayo) a.caidas += 1
@@ -735,6 +752,10 @@ export function simularMuchos(combatientes, opts = {}) {
       pctPerdido: a.perdidos / total / Math.max(1, a.pgInicial),
       probMuerte: a.muertes / total,
       probCaida: a.caidas / total,
+      danoHecho: a.hecho / total,
+      danoRecibido: a.recibido / total,
+      muertesCausadas: a.kills / total,
+      curacion: a.curado / total,
     })),
     recursos: Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, v / total])),
     notas,
@@ -800,4 +821,89 @@ export function simularConRegistro(combatientes, opts = {}, semilla = null) {
   const rng = semilla == null ? Math.random : mulberry32(semilla)
   const r = simularCombate(combatientes, { ...opts, registro }, rng)
   return { ...r, registro }
+}
+
+// Equilibrio automático: prueba quitar o sumar una unidad de un monstruo, paso a paso, hasta llegar al nivel buscado («justo»).
+export function equilibrar(pjs, grupo, opts = {}, objetivo = 'justo', maxPasos = 12) {
+  const meta = NIVELES_DIFICULTAD.indexOf(objetivo)
+  const sim = (g) => simularMuchos([...pjs, ...expandirGrupo(g)], { ...opts, n: opts.n || 200 })
+  let actual = grupo.map((x) => ({ ...x }))
+  let res = sim(actual)
+  const pasos = []
+  for (let i = 0; i < maxPasos; i++) {
+    const nivel = NIVELES_DIFICULTAD.indexOf(res.dificultad)
+    if (nivel === meta) break
+    const delta = nivel > meta ? -1 : 1
+    let mejor = null
+    actual.forEach((x, idx) => {
+      if (delta > 0 && x.cantidad >= 30) return
+      const g = actual.map((y, j) => (j === idx ? { ...y, cantidad: y.cantidad + delta } : y)).filter((y) => y.cantidad > 0)
+      if (!g.length) return
+      const r = sim(g)
+      // Se prefiere el cambio que deja la victoria más cerca de 90% (centro de «justo»).
+      const dist = Math.abs(r.victoria - 0.9)
+      if (!mejor || dist < mejor.dist) mejor = { g, r, dist, nombre: x.monstruo.nombre }
+    })
+    if (!mejor) break
+    pasos.push({ delta, nombre: mejor.nombre, resumen: mejor.r })
+    actual = mejor.g
+    res = mejor.r
+  }
+  return { grupo: actual, resumen: res, pasos, alcanzado: res.dificultad === objetivo }
+}
+
+// Campaña: varios encuentros seguidos. Los PG, conjuros perdidos, pociones y munición se arrastran; el descanso (Reglas: 1 ración, 8 h)
+// recupera PG y conjuros. Quien sobrevive moribundo queda con 1 PG (aproximación). Las pociones y la munición no se recuperan.
+// encuentros: [{ grupo, mapa?, descansoDespues, minutos }]
+export function simularCampana(pjs, encuentros, opts = {}) {
+  const { n = 200, semilla = null, ...reglas } = opts
+  const rng = semilla == null ? Math.random : mulberry32(semilla)
+  const total = Math.max(1, n)
+  const gan = encuentros.map(() => 0)
+  const llega = encuentros.map(() => 0)
+  const muertes = Object.fromEntries(pjs.map((p) => [p.nombre, 0]))
+  const pgFinal = Object.fromEntries(pjs.map((p) => [p.nombre, 0]))
+  const rec = { raciones: 0, antorchas: 0, pociones: 0, flechas: 0, conjurosPerdidos: 0, descansos: 0 }
+  let completas = 0
+  let sinBajas = 0
+  for (let i = 0; i < total; i++) {
+    let vivos = pjs.map((p) => ({ ...p, conjuros: p.conjuros.map((c) => ({ ...c })), pociones: p.pociones.map((x) => ({ ...x })), municion: { ...p.municion } }))
+    let minutos = 0
+    let ok = true
+    let descansos = 0
+    for (let e = 0; e < encuentros.length && ok; e++) {
+      llega[e] += 1
+      const enc = encuentros[e]
+      const r = simularCombate([...vivos, ...expandirGrupo(enc.grupo)], { ...reglas, mapa: enc.mapa || null }, rng)
+      minutos += (r.rondas * SEGUNDOS_POR_RONDA) / 60 + (enc.minutos || 0)
+      rec.pociones += r.recursos.pociones
+      rec.flechas += r.recursos.flechas
+      rec.conjurosPerdidos += r.recursos.conjurosPerdidos
+      vivos = r.pjsFinal.filter((p) => !p.muerto)
+      if (r.ganador !== 'pj') { ok = false; break }
+      gan[e] += 1
+      if (enc.descansoDespues && e < encuentros.length - 1) {
+        descansos += 1
+        rec.raciones += vivos.length
+        vivos = vivos.map((p) => ({ ...p, pg: p.pgMax, conjuros: p.conjuros.map((c) => ({ ...c, perdido: false, usadoUnaVez: false })) }))
+      }
+    }
+    rec.descansos += descansos
+    rec.antorchas += Math.ceil(minutos / MINUTOS_ANTORCHA) + 3 * descansos // fogata: 3 antorchas por descanso (Reglas)
+    if (ok) completas += 1
+    const vivosNombres = new Set(vivos.map((p) => p.nombre))
+    if (ok && vivosNombres.size === pjs.length) sinBajas += 1
+    pjs.forEach((p) => {
+      if (!vivosNombres.has(p.nombre)) muertes[p.nombre] += 1
+      else pgFinal[p.nombre] += vivos.find((v) => v.nombre === p.nombre).pg
+    })
+  }
+  return {
+    n: total,
+    completas: completas / total,
+    sinBajas: sinBajas / total,
+    porEncuentro: encuentros.map((_, e) => ({ llega: llega[e] / total, gana: gan[e] / total })),
+    pjs: pjs.map((p) => ({ nombre: p.nombre, pgMax: p.pgMax, probMuerte: muertes[p.nombre] / total, pgFinalProm: pgFinal[p.nombre] / total })),
+    recursos: Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, v / total])),
+  }
 }
