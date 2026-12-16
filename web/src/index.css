@@ -6421,3 +6421,8 @@ summary {
 .ts-auto > summary { cursor: pointer; font-weight: 600 }
 .ts-auto .ts-set-new { margin-top: 6px }
 .ts-manual { border-color: #c9a227 !important; box-shadow: inset 3px 0 0 #c9a227 }
+
+.mc-name-num {
+  font-weight: 900;
+  white-space: nowrap
+}
