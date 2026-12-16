@@ -58,6 +58,19 @@ rules_version = '2';
 //   - activeMagicDeck: string (0..20000 chars) - serialized JSON active magic item deck
 //   - updatedAt: int (>= 0) | timestamp - last update timestamp
 //
+// Collection: /users/{uid}/stripSets/{setId}
+// Fields (all required; no extraneous fields allowed):
+//   - id: string (1..128 chars, immutable on update) - set identifier
+//   - name: string (1..120 chars) - set name
+//   - payload: string (2..700000 chars) - serialized JSON { strips, print }
+//   - updatedAt: int (>= 0) | timestamp - last update timestamp
+//
+// Collection: /users/{uid}/stripImages/{imageId}
+// Fields (all required; no extraneous fields allowed):
+//   - id: string (1..128 chars, immutable on update) - image identifier
+//   - data: string (20..380000 chars) - compressed image as a data URL
+//   - updatedAt: int (>= 0) | timestamp - last update timestamp
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -183,6 +196,22 @@ service cloud.firestore {
         isValidUpdatedAt(data.updatedAt);
     }
 
+    function isValidStripSet(data) {
+      return hasExactFields(['id', 'name', 'payload', 'updatedAt']) &&
+        isValidString(data.id, 1, 128) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.payload, 2, 700000) &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
+    function isValidStripImage(data) {
+      return hasExactFields(['id', 'data', 'updatedAt']) &&
+        isValidString(data.id, 1, 128) &&
+        isValidString(data.data, 20, 380000) &&
+        data.data.matches('^data:image/.*') &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
     function isValidUserPrefs(data) {
       return hasExactFields(['supplements', 'activeMonsterDeck', 'activeSpellDeck', 'activeMagicDeck', 'updatedAt']) &&
         isValidString(data.supplements, 0, 2000) &&
@@ -233,6 +262,24 @@ service cloud.firestore {
         allow update: if isOwner(uid) &&
           areImmutableFieldsUnchanged(['id']) &&
           isValidMonsterDeck(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      match /stripSets/{setId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidStripSet(request.resource.data);
+        allow update: if isOwner(uid) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidStripSet(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      match /stripImages/{imageId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidStripImage(request.resource.data);
+        allow update: if isOwner(uid) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidStripImage(request.resource.data);
         allow delete: if isOwner(uid);
       }
 

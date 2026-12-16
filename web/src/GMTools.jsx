@@ -440,7 +440,7 @@ export default function GMTools() {
         </div>
       )}
 
-      {tab === 'combate' && <CombatTracker />}
+      {tab === 'combate' && <CombatTracker onOpenStrips={() => setTab('tiras')} />}
 
       {tab === 'tiras' && <TrackerStrips />}
 
