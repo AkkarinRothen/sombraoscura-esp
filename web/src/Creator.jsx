@@ -2307,7 +2307,7 @@ export function armasEquipo(pj, D) {
   const bAtq = D.bonos?.atq || 0
   const vistos = new Set()
   return (pj.items || []).filter((it) => {
-    if (it.k !== 'arma' || vistos.has(it.id)) return false
+    if (it.k !== 'arma' || vistos.has(it.id) || !allArmas.some((x) => x.id === it.id)) return false
     vistos.add(it.id)
     return true
   }).map((it) => {
@@ -2740,7 +2740,7 @@ function Equipo({ pj, set, D, supps }) {
 
 
 
-function conjurosDe(pj) {
+export function conjurosDe(pj) {
   const spKey = spellListKey(pj.clase)
   const ids = [...(pj.clase === 'sacerdote' ? ['expulsar-no-muertos'] : []), ...(pj.conjuros || [])]
   return ids.map((id) => spells.find((x) => x.id === id)).filter(Boolean)

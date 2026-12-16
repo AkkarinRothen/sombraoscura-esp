@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   equilibrar,
   simularCampana,
+  compararSesion,
+  descansaTras,
   combatienteDeMonstruo,
   combatienteDePj,
   dificultad,
@@ -414,5 +416,47 @@ describe('ejecución en segundo plano (modo sin Worker)', () => {
     const lista = await ejecutar('compararEstrategias', { combatientes: cs, opts: { n: 100, semilla: 2 } })
     expect(lista.map((x) => x.clave)).toContain('ahorrar')
     expect(lista.every((x) => x.resumen.n === 100)).toBe(true)
+  })
+})
+
+describe('sesión continua con y sin descanso', () => {
+  const g4 = () => Array.from({ length: 4 }, (_, i) => combatienteDePj(pj({ nombre: `S${i + 1}`, pv: 12, pvMax: 12 })))
+  const sesion = () => Array.from({ length: 5 }, () => ({ grupo: [{ monstruo: { ...goblin, pg: 9, ca: 12 }, cantidad: 4 }], minutos: 10 }))
+  it('las políticas de descanso deciden dónde se descansa', () => {
+    expect(descansaTras('sin', 0, {}, [])).toBe(false)
+    expect(descansaTras('siempre', 0, {}, [])).toBe(true)
+    expect(descansaTras([1, 3], 1, {}, [])).toBe(true)
+    expect(descansaTras([1, 3], 2, {}, [])).toBe(false)
+    expect(descansaTras('plan', 0, { descansoDespues: true }, [])).toBe(true)
+    const herido = [{ pg: 3, pgMax: 12, conjuros: [] }]
+    const sano = [{ pg: 12, pgMax: 12, conjuros: [] }]
+    expect(descansaTras('auto', 0, {}, herido)).toBe(true)
+    expect(descansaTras('auto', 0, {}, sano)).toBe(false)
+  })
+  it('mide encuentros superados, rondas, horas y dónde cae el grupo', () => {
+    const r = simularCampana(g4(), sesion(), { n: 200, semilla: 5, descanso: 'sin' })
+    expect(r.superadosProm).toBeGreaterThan(0)
+    expect(r.superadosProm).toBeLessThanOrEqual(5)
+    expect(r.rondasProm).toBeGreaterThan(0)
+    expect(r.caida).toHaveLength(6)
+    expect(r.caida.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 5)
+    expect(r.caida[5]).toBeCloseTo(r.completas, 5)
+    expect(r.recursos.descansos).toBe(0)
+    expect(r.porEncuentro[0].pgAlLlegar).toBeCloseTo(1, 5)
+  })
+  it('descansar siempre aguanta al menos tanto como no descansar y cuenta las horas', () => {
+    const sin = simularCampana(g4(), sesion(), { n: 300, semilla: 5, descanso: 'sin' })
+    const con = simularCampana(g4(), sesion(), { n: 300, semilla: 5, descanso: 'siempre' })
+    expect(con.superadosProm).toBeGreaterThanOrEqual(sin.superadosProm)
+    expect(con.recursos.descansos).toBeGreaterThan(0)
+    expect(con.horasProm).toBeGreaterThan(sin.horasProm)
+    expect(con.recursos.raciones).toBeGreaterThan(0)
+  })
+  it('compara políticas y propone el mejor lugar para un único descanso', () => {
+    const r = compararSesion(g4(), sesion(), { n: 150, semilla: 7 })
+    expect(r.politicas.map((p) => p.clave)).toEqual(['sin', 'auto', 'siempre'])
+    expect(r.unSolo).toHaveLength(4)
+    expect(r.mejorUno.despuesDe).toBeGreaterThanOrEqual(0)
+    expect(r.mejorUno.despuesDe).toBeLessThan(4)
   })
 })
