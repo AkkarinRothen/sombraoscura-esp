@@ -159,6 +159,11 @@ function mesaMod(raw) {
 // equipo, idioma, trasfondo, retrato, etc. extra.spells: lista de conjuros del juego para completar círculo y CD.
 export function stripFromMesaPlayer(j, extra = {}) {
   const mods = Object.fromEntries(MOD_KEYS.map((k) => [k, mesaMod(j.mods?.[k])]))
+  // "14 (+2)" -> puntuación 14 (si solo viene el modificador, queda vacía)
+  const scores = Object.fromEntries(MOD_KEYS.map((k) => {
+    const m = String(j.mods?.[k] ?? '').trim().match(/^(\d{1,2})(?:\s*\(|$)/)
+    return [k, m ? m[1] : '']
+  }))
   const sub = [j.linaje, j.clase, j.titulo && j.titulo !== j.clase ? j.titulo : ''].filter(Boolean).join(' ')
   const claseKey = slugName(j.clase)
   const spells = extra.spells || []
@@ -189,6 +194,7 @@ export function stripFromMesaPlayer(j, extra = {}) {
     mv: 'cerca',
     manual: { ...(j.ca ? { ca: true } : {}), ...(j.pvMax ? { pg: true } : {}), mv: true, ...Object.fromEntries(MOD_KEYS.filter((k) => mods[k]).map((k) => [`mods.${k}`, true])) },
     mods,
+    scores,
     ataques: splitList(j.ataques).join('\n'),
     conjuros: conjuros.join('\n'),
     rasgos: rasgos.join('\n'),
