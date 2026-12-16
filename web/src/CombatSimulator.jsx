@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { getMonsters, getSpells, useSupplements } from './supplements'
 import { leerFichasMesa } from './lobbyPlayers'
 import { loadHomebrew } from './homebrew'
@@ -7,6 +7,8 @@ import { informeHtml } from './combatReport'
 import { ejecutar, cancelarTodo } from './combatRunner'
 import CombatChart from './CombatChart'
 import { EstrategiaPj, TacticasMonstruos } from './SimTacticas'
+import SimSesion from './SimSesion'
+import SimPjCreador from './SimPjCreador'
 import { ENTORNOS } from './combatGen'
 import { aMapaMotor, mapaVacio, resolverPosiciones } from './combatMapData'
 import {
@@ -20,7 +22,6 @@ import {
 
 const KEY_ENC = 'sombraoscura_encuentros_v1'
 const KEY_ESC = 'sombraoscura_sim_escenarios_v1'
-const KEY_CAMP = 'sombraoscura_sim_campana_v1'
 const KEY_COMBATE = 'sombraoscura_combate_v1'
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const pct = (x) => `${Math.round(x * 100)}%`
@@ -56,6 +57,7 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [fichas, setFichas] = useState(() => leerFichasMesa())
   const [excluidos, setExcluidos] = useState({})
   const [manuales, setManuales] = useState([])
+  const [delCreador, setDelCreador] = useState([])
   const [manual, setManual] = useState({ nombre: '', pg: '8', ca: '12', atq: '2', dado: '1d8' })
   const [grupo, setGrupo] = useState([])
   const [busca, setBusca] = useState('')
@@ -73,11 +75,8 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [res, setRes] = useState(null)
   const [aj, setAj] = useState(null)
   const [aviso, setAviso] = useState('')
+  const alCambiarCreados = useCallback((l) => { setDelCreador(l); setRes(null); setAj(null) }, [])
   const [escenarios, setEscenarios] = useState(leerEscenarios)
-  const [campana, setCampana] = useState(() => {
-    try { const c = JSON.parse(localStorage.getItem(KEY_CAMP) || '[]'); return Array.isArray(c) ? c : [] } catch { return [] }
-  })
-  const [resCamp, setResCamp] = useState(null)
   const [eq, setEq] = useState(null)
   const [nombreEsc, setNombreEsc] = useState('')
   const [comparar, setComparar] = useState(null)
@@ -103,12 +102,13 @@ export default function CombatSimulator({ onOpenCombat }) {
 
   const pjs = useMemo(() => {
     const deMesa = fichas.filter((f) => !excluidos[f.nombre]).map((f) => combatienteDePj(f, spells))
+    const creados = delCreador.map((f) => combatienteDePj(f, spells))
     const man = manuales.map((m) => combatienteDePj({
       nombre: m.nombre, pv: m.pg, pvMax: m.pg, ca: m.ca, nivel: 1, mods: {},
       ataques: `Ataque +${m.atq} (${m.dado})`,
     }, spells))
-    return [...deMesa, ...man]
-  }, [fichas, excluidos, manuales, spells])
+    return [...deMesa, ...creados, ...man]
+  }, [fichas, excluidos, manuales, delCreador, spells])
 
   const fichasMapa = useMemo(() => [
     ...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj' })),
@@ -224,18 +224,6 @@ export default function CombatSimulator({ onOpenCombat }) {
   }
   const verCombate = () => setLinea({ ...simularConRegistro([...pjs, ...expandir(grupo)], opts, opts.semilla), mapaUsado: usarMapa ? { mapa, fichas: fichasMapa } : null })
   const fijarComparacion = () => setComparar({ nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), res })
-  const guardarCampana = (lista) => {
-    setCampana(lista)
-    setResCamp(null)
-    try { localStorage.setItem(KEY_CAMP, JSON.stringify(lista)) } catch {}
-  }
-  const moverCampana = (i, d) => {
-    const j = i + d
-    if (j < 0 || j >= campana.length) return
-    const l = [...campana]
-    ;[l[i], l[j]] = [l[j], l[i]]
-    guardarCampana(l)
-  }
   const resolverEscenario = (esc) => {
     const g = esc.grupo.map((x) => ({ monstruo: bestiario.find((m) => m.id === x.id), cantidad: x.cantidad })).filter((x) => x.monstruo)
     const fichas = [
@@ -243,14 +231,6 @@ export default function CombatSimulator({ onOpenCombat }) {
       ...g.flatMap((x) => Array.from({ length: x.cantidad }, (_, i) => ({ nombre: x.cantidad > 1 ? `${x.monstruo.nombre} ${i + 1}` : x.monstruo.nombre, bando: 'monstruo' }))),
     ]
     return { grupo: g, mapa: esc.usarMapa && esc.mapa?.terreno ? aMapaMotor(esc.mapa, fichas) : null }
-  }
-  const correrCampana = () => {
-    const encuentros = campana.map((c) => {
-      const esc = escenarios.find((x) => x.id === c.id)
-      return esc ? { ...resolverEscenario(esc), descansoDespues: c.descanso, minutos: num(c.minutos, 0), nombre: esc.nombre } : null
-    }).filter(Boolean)
-    if (!encuentros.length || !pjs.length) return
-    tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...opts, mapa: null, n: Math.min(opts.n, 1000) } }, (r) => setResCamp({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
   const equilibrarJusto = () => tarea('Equilibrando…', 'equilibrar', { pjs, grupo, opts }, setEq)
   const compararEstr = () => tarea('Comparando estrategias…', 'compararEstrategias', { combatientes: [...pjs, ...expandir(grupo)], opts }, setResEstr)
@@ -348,10 +328,11 @@ export default function CombatSimulator({ onOpenCombat }) {
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
         <button type="button" className="btn ghost sm" onClick={refrescarMesa}>Leer personajes de la mesa</button>
       </div>
-      {!fichas.length && !manuales.length && <p className="hint">Sin personajes todavía: leelos de la mesa o agregá uno a mano.</p>}
+      <SimPjCreador nombresMesa={fichas.map((f) => f.nombre)} alCambiar={alCambiarCreados} setAviso={setAviso} />
+      {!fichas.length && !manuales.length && <p className="hint">Sin personajes todavía: leelos de la mesa, elegí uno del Creador o agregá uno a mano.</p>}
       <div style={{ display: 'grid', gap: 4 }}>
         {pjs.map((p) => {
-          const delaMesa = fichas.some((f) => f.nombre === p.nombre)
+          const delaMesa = fichas.some((f) => f.nombre === p.nombre) || delCreador.some((f) => f.nombre === p.nombre)
           return (
             <div key={p.id} className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <b>{p.nombre}</b>
@@ -629,47 +610,7 @@ export default function CombatSimulator({ onOpenCombat }) {
         </div>
       )}
 
-      <h3>Campaña (varios encuentros seguidos)</h3>
-      <p className="hint">Encadená escenarios guardados: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa. Usa los PJ de arriba y, por ahora, sin mapa.</p>
-      {!escenarios.length && <p className="hint">Guardá al menos un escenario (arriba) para armar una campaña.</p>}
-      {escenarios.length > 0 && (
-        <select style={inp} value="" onChange={(e) => { if (e.target.value) guardarCampana([...campana, { id: e.target.value, descanso: false, minutos: 30 }]) }}>
-          <option value="">Agregar escenario a la campaña…</option>
-          {escenarios.map((esc) => <option key={esc.id} value={esc.id}>{esc.nombre}</option>)}
-        </select>
-      )}
-      <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
-        {campana.map((c, i) => {
-          const esc = escenarios.find((x) => x.id === c.id)
-          return (
-            <div key={`${c.id}${i}`} className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <b>{i + 1}. {esc ? esc.nombre : '(escenario borrado)'}</b>
-              <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={c.descanso} onChange={(e) => guardarCampana(campana.map((x, k) => (k === i ? { ...x, descanso: e.target.checked } : x)))} /> descansar después (1 ración, 8 h)</label>
-              <label>min de exploración <input style={{ ...inp, width: 64 }} type="number" min="0" value={c.minutos} onChange={(e) => guardarCampana(campana.map((x, k) => (k === i ? { ...x, minutos: e.target.value } : x)))} /></label>
-              <button type="button" className="btn ghost sm" onClick={() => moverCampana(i, -1)} aria-label="Subir">↑</button>
-              <button type="button" className="btn ghost sm" onClick={() => moverCampana(i, 1)} aria-label="Bajar">↓</button>
-              <button type="button" className="btn ghost sm" onClick={() => guardarCampana(campana.filter((_, k) => k !== i))} aria-label="Quitar de la campaña">✕</button>
-            </div>
-          )
-        })}
-      </div>
-      {campana.length > 0 && <button type="button" className="btn" style={{ marginTop: 8 }} onClick={correrCampana} disabled={!pjs.length}>Simular campaña</button>}
-      {resCamp && (
-        <div style={{ marginTop: 10 }}>
-          <ul>
-            <li>El grupo supera toda la campaña: <b>{pct(resCamp.completas)}</b> · sin ninguna baja: <b>{pct(resCamp.sinBajas)}</b></li>
-            {resCamp.porEncuentro.map((e, i) => <li key={i}>{i + 1}. {resCamp.nombres[i]}: llegan {pct(e.llega)}, lo superan {pct(e.gana)}</li>)}
-            <li>Recursos (media): {resCamp.recursos.antorchas.toFixed(1)} antorchas (incluye 3 por fogata de descanso), {resCamp.recursos.raciones.toFixed(1)} raciones, {resCamp.recursos.pociones.toFixed(2)} pociones, {resCamp.recursos.flechas.toFixed(1)} disparos, {resCamp.recursos.conjurosPerdidos.toFixed(2)} conjuros perdidos</li>
-          </ul>
-          <div className="tablewrap">
-            <table>
-              <thead><tr><th>PJ</th><th>Muere en la campaña</th><th>PG al final (si sobrevive)</th></tr></thead>
-              <tbody>{resCamp.pjs.map((p) => <tr key={p.nombre}><td>{p.nombre}</td><td>{pct(p.probMuerte)}</td><td>{p.pgFinalProm.toFixed(1)} / {p.pgMax}</td></tr>)}</tbody>
-            </table>
-          </div>
-          <p className="hint">Aproximaciones: quien sobrevive moribundo queda con 1 PG; el descanso no se interrumpe; pociones y munición no se recuperan; los PJ muertos no vuelven.</p>
-        </div>
-      )}
+      <SimSesion escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} />
 
       <details style={{ marginTop: 16 }}>
         <summary>Qué se simula y qué no (aproximaciones)</summary>

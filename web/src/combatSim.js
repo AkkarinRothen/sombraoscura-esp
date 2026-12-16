@@ -41,6 +41,15 @@ const entero = (v, fb = 0) => {
   const n = parseInt(String(v ?? '').replace(/^\+-/, '-').replace(/^−/, '-'), 10)
   return Number.isNaN(n) ? fb : n
 }
+// Modificador de una característica tal como lo guarda la ficha: «+2», «-1», «14 / +2», «14 (+2)» o solo el valor «14».
+export function modDe(v) {
+  const s = String(v ?? '').trim().replace(/^−/, '-')
+  if (!s) return 0
+  const par = s.match(/^(\d{1,2})\s*(?:\/|\()\s*([+\-−]?\d+)\s*\)?$/)
+  if (par) return parseInt(par[2].replace('−', '-'), 10) || 0
+  if (/^\d{1,2}$/.test(s) && parseInt(s, 10) >= 5) return Math.floor((parseInt(s, 10) - 10) / 2)
+  return entero(s)
+}
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const RANGED = /arco|ballesta|honda|dardo|jabalina|cerbatana|lanzar|disparo|piedra|arrojad/i
 
@@ -202,7 +211,7 @@ function contarEquipo(equipo, re) {
 // ficha: objeto de leerFichasMesa (con pv/pvMax/ca/mods/ataques/conjuros/equipo) o un PJ manual.
 export function combatienteDePj(ficha, spells = []) {
   const noSimulado = []
-  const mods = { F: entero(ficha.mods?.F), D: entero(ficha.mods?.D), C: entero(ficha.mods?.C), I: entero(ficha.mods?.I), S: entero(ficha.mods?.S), Ca: entero(ficha.mods?.Ca) }
+  const mods = { F: modDe(ficha.mods?.F), D: modDe(ficha.mods?.D), C: modDe(ficha.mods?.C), I: modDe(ficha.mods?.I), S: modDe(ficha.mods?.S), Ca: modDe(ficha.mods?.Ca) }
   const entradas = String(ficha.ataques || '').split(/\s*[·\n]\s*/).map((s) => parseAttackEntry(s)).filter(Boolean)
   let ataques = entradas
     .filter((a) => a.dados?.length)
@@ -916,41 +925,78 @@ export function equilibrar(pjs, grupo, opts = {}, objetivo = 'justo', maxPasos =
 // Campaña: varios encuentros seguidos. Los PG, conjuros perdidos, pociones y munición se arrastran; el descanso (Reglas: 1 ración, 8 h)
 // recupera PG y conjuros. Quien sobrevive moribundo queda con 1 PG (aproximación). Las pociones y la munición no se recuperan.
 // encuentros: [{ grupo, mapa?, descansoDespues, minutos }]
+// ¿Descansa el grupo tras el encuentro e? politica: 'plan' (lo marcado en cada encuentro), 'sin', 'siempre',
+// 'auto' (criterio nuestro: media de PG < 60% o la mitad de los conjuros gastados) o una lista de posiciones (0 = tras el primero).
+export function descansaTras(politica, e, enc, vivos) {
+  if (politica === 'sin') return false
+  if (politica === 'siempre') return true
+  if (Array.isArray(politica)) return politica.includes(e)
+  if (politica === 'auto') {
+    if (!vivos.length) return false
+    const ratio = vivos.reduce((a, p) => a + p.pg, 0) / vivos.reduce((a, p) => a + p.pgMax, 0)
+    const conj = vivos.flatMap((p) => p.conjuros)
+    const gastados = conj.filter((c) => c.perdido || c.usadoUnaVez).length
+    return ratio < 0.6 || (conj.length > 0 && gastados / conj.length >= 0.5)
+  }
+  return !!enc.descansoDespues
+}
+
+export const HORAS_DESCANSO = 8 // Reglas: un descanso son 8 horas y 1 ración por PJ
+
 export function simularCampana(pjs, encuentros, opts = {}) {
-  const { n = 200, semilla = null, ...reglas } = opts
+  const { n = 200, semilla = null, descanso = 'plan', ...reglas } = opts
   const rng = semilla == null ? Math.random : mulberry32(semilla)
   const total = Math.max(1, n)
+  const E = encuentros.length
   const gan = encuentros.map(() => 0)
   const llega = encuentros.map(() => 0)
+  const descansa = encuentros.map(() => 0)
+  const entra = encuentros.map(() => 0) // suma de la fracción de PG del grupo al llegar a cada encuentro
+  const cae = Array(E + 1).fill(0) // cae[e] = sesiones que terminan en derrota en el encuentro e; cae[E] = completas
   const muertes = Object.fromEntries(pjs.map((p) => [p.nombre, 0]))
   const pgFinal = Object.fromEntries(pjs.map((p) => [p.nombre, 0]))
   const rec = { raciones: 0, antorchas: 0, pociones: 0, flechas: 0, conjurosPerdidos: 0, descansos: 0 }
+  const pgTotal = pjs.reduce((a, p) => a + p.pgMax, 0) || 1
   let completas = 0
   let sinBajas = 0
+  let superados = 0
+  let rondasTot = 0
+  let minutosTot = 0
+  let horasTot = 0
   for (let i = 0; i < total; i++) {
     let vivos = pjs.map((p) => ({ ...p, conjuros: p.conjuros.map((c) => ({ ...c })), pociones: p.pociones.map((x) => ({ ...x })), municion: { ...p.municion } }))
     let minutos = 0
     let ok = true
     let descansos = 0
-    for (let e = 0; e < encuentros.length && ok; e++) {
+    let rondas = 0
+    let cayoEn = E
+    for (let e = 0; e < E && ok; e++) {
       llega[e] += 1
+      entra[e] += vivos.reduce((a, p) => a + p.pg, 0) / pgTotal
       const enc = encuentros[e]
       const r = simularCombate([...vivos, ...expandirGrupo(enc.grupo, reglas.tacticas)], { ...reglas, mapa: enc.mapa || null }, rng)
+      rondas += r.rondas
       minutos += (r.rondas * SEGUNDOS_POR_RONDA) / 60 + (enc.minutos || 0)
       rec.pociones += r.recursos.pociones
       rec.flechas += r.recursos.flechas
       rec.conjurosPerdidos += r.recursos.conjurosPerdidos
       vivos = r.pjsFinal.filter((p) => !p.muerto)
-      if (r.ganador !== 'pj') { ok = false; break }
+      if (r.ganador !== 'pj') { ok = false; cayoEn = e; break }
       gan[e] += 1
-      if (enc.descansoDespues && e < encuentros.length - 1) {
+      if (e < E - 1 && descansaTras(descanso, e, enc, vivos)) {
         descansos += 1
+        descansa[e] += 1
         rec.raciones += vivos.length
         vivos = vivos.map((p) => ({ ...p, pg: p.pgMax, conjuros: p.conjuros.map((c) => ({ ...c, perdido: false, usadoUnaVez: false })) }))
       }
     }
     rec.descansos += descansos
     rec.antorchas += Math.ceil(minutos / MINUTOS_ANTORCHA) + 3 * descansos // fogata: 3 antorchas por descanso (Reglas)
+    cae[cayoEn] += 1
+    superados += ok ? E : cayoEn
+    rondasTot += rondas
+    minutosTot += minutos
+    horasTot += minutos / 60 + descansos * HORAS_DESCANSO
     if (ok) completas += 1
     const vivosNombres = new Set(vivos.map((p) => p.nombre))
     if (ok && vivosNombres.size === pjs.length) sinBajas += 1
@@ -963,10 +1009,34 @@ export function simularCampana(pjs, encuentros, opts = {}) {
     n: total,
     completas: completas / total,
     sinBajas: sinBajas / total,
-    porEncuentro: encuentros.map((_, e) => ({ llega: llega[e] / total, gana: gan[e] / total })),
+    superadosProm: superados / total, // encuentros superados antes de caer (o todos)
+    rondasProm: rondasTot / total,
+    minutosProm: minutosTot / total, // combate + exploración, sin contar las horas de descanso
+    horasProm: horasTot / total, // incluye las 8 h de cada descanso
+    caida: cae.map((c) => c / total),
+    porEncuentro: encuentros.map((_, e) => ({ llega: llega[e] / total, gana: gan[e] / total, descansa: descansa[e] / total, pgAlLlegar: llega[e] ? entra[e] / llega[e] : 0 })),
     pjs: pjs.map((p) => ({ nombre: p.nombre, pgMax: p.pgMax, probMuerte: muertes[p.nombre] / total, pgFinalProm: pgFinal[p.nombre] / total })),
     recursos: Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, v / total])),
   }
+}
+
+// Compara la misma sesión con distintas políticas de descanso y busca dónde conviene descansar.
+// Cada política es una simulación completa con las mismas semillas, así que son comparables entre sí.
+export function compararSesion(pjs, encuentros, opts = {}) {
+  const E = encuentros.length
+  const base = { ...opts, n: opts.n || 300 }
+  const correr = (descanso) => simularCampana(pjs, encuentros, { ...base, descanso })
+  const politicas = [
+    { clave: 'sin', nombre: 'Sin descanso', resumen: correr('sin') },
+    { clave: 'auto', nombre: 'Descansar cuando haga falta', nota: 'criterio nuestro: media de PG < 60% o la mitad de los conjuros gastados', resumen: correr('auto') },
+    { clave: 'siempre', nombre: 'Descansar tras cada encuentro', resumen: correr('siempre') },
+  ]
+  if (encuentros.some((e) => e.descansoDespues)) politicas.push({ clave: 'plan', nombre: 'Tu plan (descansos marcados)', resumen: correr('plan') })
+  // Un solo descanso, probado tras cada encuentro menos el último.
+  const unSolo = []
+  for (let k = 0; k < E - 1; k++) unSolo.push({ despuesDe: k, resumen: correr([k]) })
+  const mejorUno = unSolo.length ? unSolo.reduce((m, x) => (x.resumen.completas > m.resumen.completas + 1e-9 || (Math.abs(x.resumen.completas - m.resumen.completas) < 1e-9 && x.resumen.superadosProm > m.resumen.superadosProm) ? x : m)) : null
+  return { politicas, unSolo, mejorUno, encuentros: E }
 }
 
 // Corre las mismas simulaciones con cada estrategia de los PJ para compararlas.

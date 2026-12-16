@@ -1,0 +1,191 @@
+import { useState } from 'react'
+import { ENTORNOS } from './combatGen'
+
+const KEY_CAMP = 'sombraoscura_sim_campana_v1'
+const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '6px 8px', font: 'inherit', minWidth: 0 }
+const pct = (x) => `${Math.round(x * 100)}%`
+const num = (v, fb = 0) => {
+  const n = parseInt(v, 10)
+  return Number.isNaN(n) ? fb : n
+}
+const hhmm = (h) => (h >= 48 ? `${(h / 24).toFixed(1)} días` : `${h.toFixed(1)} h`)
+
+function leerCampana() {
+  try { const c = JSON.parse(localStorage.getItem(KEY_CAMP) || '[]'); return Array.isArray(c) ? c : [] } catch { return [] }
+}
+
+// Sesión de varios encuentros seguidos: se arma a mano, con el encuentro actual o sorteada por entorno,
+// y se compara con y sin descansos para ver cuántos encuentros aguanta el grupo y dónde conviene parar.
+export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario }) {
+  const [campana, setCampana] = useState(leerCampana)
+  const [res, setRes] = useState(null)
+  const [cmp, setCmp] = useState(null)
+  const [entorno, setEntorno] = useState('Bosque')
+  const [cuantos, setCuantos] = useState('5')
+
+  const guardar = (lista) => {
+    setCampana(lista)
+    setRes(null)
+    setCmp(null)
+    try { localStorage.setItem(KEY_CAMP, JSON.stringify(lista)) } catch { /* sin almacenamiento */ }
+  }
+  const mover = (i, d) => {
+    const j = i + d
+    if (j < 0 || j >= campana.length) return
+    const l = [...campana]
+    ;[l[i], l[j]] = [l[j], l[i]]
+    guardar(l)
+  }
+  const resolver = (c) => {
+    if (c.id) {
+      const esc = escenarios.find((x) => x.id === c.id)
+      return esc ? { ...resolverEscenario(esc), nombre: esc.nombre } : null
+    }
+    const g = (c.grupo || []).map((x) => ({ monstruo: bestiario.find((m) => m.id === x.id), cantidad: x.cantidad })).filter((x) => x.monstruo)
+    return g.length ? { grupo: g, mapa: null, nombre: c.nombre } : null
+  }
+  const nombreDe = (c) => resolver(c)?.nombre || '(encuentro no disponible)'
+  const armar = () => campana.map((c) => {
+    const r = resolver(c)
+    return r ? { ...r, descansoDespues: !!c.descanso, minutos: num(c.minutos, 0) } : null
+  }).filter(Boolean)
+
+  const agregarActual = () => {
+    if (!grupo.length) return
+    guardar([...campana, { grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), descanso: false, minutos: 10 }])
+  }
+  const generarSesion = () => tarea('Armando la sesión…', 'generarSesion', { pjs, entorno, bestiario, opts, semilla: opts.semilla, cantidad: Math.max(1, Math.min(12, num(cuantos, 5))) }, (lista) => {
+    if (!lista.length) return
+    guardar(lista.map((e) => ({ grupo: e.grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), nombre: e.nombre, descanso: false, minutos: 10 })))
+  })
+  const correr = () => {
+    const encuentros = armar()
+    if (!encuentros.length || !pjs.length) return
+    tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...opts, mapa: null, n: Math.min(opts.n, 1000) } }, (r) => setRes({ ...r, nombres: encuentros.map((e) => e.nombre) }))
+  }
+  const comparar = () => {
+    const encuentros = armar()
+    if (encuentros.length < 2 || !pjs.length) return
+    tarea('Comparando con y sin descanso…', 'compararSesion', { pjs, encuentros, opts: { ...opts, mapa: null, n: Math.min(opts.n, 400) } }, (r) => setCmp({ ...r, nombres: encuentros.map((e) => e.nombre) }))
+  }
+
+  const pol = cmp?.politicas || []
+  const fila = (etiqueta, f) => <tr><th scope="row" style={{ textAlign: 'left' }}>{etiqueta}</th>{pol.map((p) => <td key={p.clave}>{f(p.resumen)}</td>)}</tr>
+
+  return (
+    <>
+      <h3>Sesión (varios encuentros seguidos)</h3>
+      <p className="hint">Encadená encuentros: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa. Usa los PJ de arriba y, por ahora, sin mapa. Podés sumar escenarios guardados, el encuentro actual o sortear la sesión completa de un entorno.</p>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        {escenarios.length > 0 && (
+          <select aria-label="Agregar escenario" style={inp} value="" onChange={(e) => { if (e.target.value) guardar([...campana, { id: e.target.value, descanso: false, minutos: 10 }]) }}>
+            <option value="">Agregar escenario guardado…</option>
+            {escenarios.map((esc) => <option key={esc.id} value={esc.id}>{esc.nombre}</option>)}
+          </select>
+        )}
+        <button type="button" className="btn ghost sm" onClick={agregarActual} disabled={!grupo.length}>Agregar el encuentro actual</button>
+        {campana.length > 0 && <button type="button" className="btn ghost sm" onClick={() => guardar([])}>Vaciar</button>}
+      </div>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
+        <select aria-label="Entorno de la sesión" style={inp} value={entorno} onChange={(e) => setEntorno(e.target.value)}>{ENTORNOS.map((e) => <option key={e} value={e}>{e}</option>)}</select>
+        <label>encuentros <input style={{ ...inp, width: 56 }} type="number" min="1" max="12" value={cuantos} onChange={(e) => setCuantos(e.target.value)} /></label>
+        <button type="button" className="btn ghost sm" onClick={generarSesion} disabled={!pjs.length || !!ocupado}>Sortear sesión «Justa» (reemplaza la lista)</button>
+      </div>
+      <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
+        {campana.map((c, i) => (
+          <div key={`${c.id || c.nombre}${i}`} className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <b>{i + 1}. {nombreDe(c)}</b>
+            <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={!!c.descanso} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, descanso: e.target.checked } : x)))} /> descansar después (1 ración, 8 h)</label>
+            <label>min de exploración <input style={{ ...inp, width: 64 }} type="number" min="0" value={c.minutos} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, minutos: e.target.value } : x)))} /></label>
+            <button type="button" className="btn ghost sm" onClick={() => mover(i, -1)} aria-label="Subir">↑</button>
+            <button type="button" className="btn ghost sm" onClick={() => mover(i, 1)} aria-label="Bajar">↓</button>
+            <button type="button" className="btn ghost sm" onClick={() => guardar(campana.filter((_, k) => k !== i))} aria-label="Quitar de la campaña">✕</button>
+          </div>
+        ))}
+      </div>
+      {campana.length > 0 && (
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+          <button type="button" className="btn" onClick={comparar} disabled={!pjs.length || campana.length < 2 || !!ocupado}>Comparar con y sin descanso</button>
+          <button type="button" className="btn ghost" onClick={correr} disabled={!pjs.length || !!ocupado}>Simular con mis descansos marcados</button>
+        </div>
+      )}
+
+      {cmp && (
+        <div style={{ marginTop: 10 }}>
+          <h4 style={{ margin: '8px 0' }}>Sesión completa: con y sin descanso</h4>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th />{pol.map((p) => <th key={p.clave} title={p.nota || ''}>{p.nombre}</th>)}</tr></thead>
+              <tbody>
+                {fila('Superan toda la sesión', (r) => pct(r.completas))}
+                {fila('Encuentros superados (media)', (r) => `${r.superadosProm.toFixed(1)} de ${cmp.encuentros}`)}
+                {fila('Sin ninguna baja', (r) => pct(r.sinBajas))}
+                {fila('Rondas de combate (media)', (r) => r.rondasProm.toFixed(0))}
+                {fila('Tiempo de juego', (r) => hhmm(r.horasProm))}
+                {fila('Antorchas', (r) => r.recursos.antorchas.toFixed(1))}
+                {fila('Raciones', (r) => r.recursos.raciones.toFixed(1))}
+                {fila('Descansos', (r) => r.recursos.descansos.toFixed(1))}
+                {fila('Pociones gastadas', (r) => r.recursos.pociones.toFixed(2))}
+                {fila('Conjuros perdidos', (r) => r.recursos.conjurosPerdidos.toFixed(2))}
+              </tbody>
+            </table>
+          </div>
+          <h4 style={{ margin: '12px 0 4px' }}>Dónde cae el grupo y con cuántos PG llega</h4>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>Encuentro</th>{pol.map((p) => <th key={p.clave}>{p.nombre}</th>)}</tr></thead>
+              <tbody>
+                {cmp.nombres.map((nom, e) => (
+                  <tr key={e}>
+                    <th scope="row" style={{ textAlign: 'left' }}>{e + 1}. {nom}</th>
+                    {pol.map((p) => <td key={p.clave}>llegan con {pct(p.resumen.porEncuentro[e].pgAlLlegar)} de PG · caen {pct(p.resumen.caida[e])}</td>)}
+                  </tr>
+                ))}
+                <tr><th scope="row" style={{ textAlign: 'left' }}>Terminan la sesión</th>{pol.map((p) => <td key={p.clave}>{pct(p.resumen.caida[cmp.encuentros])}</td>)}</tr>
+              </tbody>
+            </table>
+          </div>
+          {cmp.unSolo.length > 0 && (
+            <>
+              <h4 style={{ margin: '12px 0 4px' }}>Dónde conviene descansar (un solo descanso)</h4>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th>Descansar después de…</th><th>Superan la sesión</th><th>Encuentros superados</th></tr></thead>
+                  <tbody>
+                    {cmp.unSolo.map((u) => (
+                      <tr key={u.despuesDe} style={u === cmp.mejorUno ? { fontWeight: 700 } : undefined}>
+                        <td>{u.despuesDe + 1}. {cmp.nombres[u.despuesDe]}{u === cmp.mejorUno ? ' ← mejor' : ''}</td>
+                        <td>{pct(u.resumen.completas)}</td>
+                        <td>{u.resumen.superadosProm.toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {cmp.mejorUno && <p style={{ margin: '6px 0' }}>Con un solo descanso, lo mejor es parar tras el encuentro <b>{cmp.mejorUno.despuesDe + 1}</b>: la sesión completa pasa de {pct(pol[0].resumen.completas)} (sin descanso) a {pct(cmp.mejorUno.resumen.completas)}.</p>}
+            </>
+          )}
+          <p className="hint">Aproximaciones: «descansar cuando haga falta» es criterio nuestro (media de PG bajo 60% o la mitad de los conjuros gastados); cada descanso son 8 horas, 1 ración por PJ y 3 antorchas de fogata, sin interrupciones, según la pestaña Reglas. Si el grupo cae, la sesión termina ahí. Los resultados usan los mismos dados simulados en cada política, así que son comparables entre sí.</p>
+        </div>
+      )}
+
+      {res && (
+        <div style={{ marginTop: 10 }}>
+          <ul>
+            <li>El grupo supera toda la sesión: <b>{pct(res.completas)}</b> · sin ninguna baja: <b>{pct(res.sinBajas)}</b> · encuentros superados: <b>{res.superadosProm.toFixed(1)}</b> de {res.nombres.length}</li>
+            {res.porEncuentro.map((e, i) => <li key={i}>{i + 1}. {res.nombres[i]}: llegan {pct(e.llega)}, lo superan {pct(e.gana)}{e.descansa > 0 ? `, descansan después ${pct(e.descansa)}` : ''}</li>)}
+            <li>Tiempo de juego: {hhmm(res.horasProm)} · {res.rondasProm.toFixed(0)} rondas de combate</li>
+            <li>Recursos (media): {res.recursos.antorchas.toFixed(1)} antorchas (incluye 3 por fogata de descanso), {res.recursos.raciones.toFixed(1)} raciones, {res.recursos.pociones.toFixed(2)} pociones, {res.recursos.flechas.toFixed(1)} disparos, {res.recursos.conjurosPerdidos.toFixed(2)} conjuros perdidos</li>
+          </ul>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>PJ</th><th>Muere en la sesión</th><th>PG al final (si sobrevive)</th></tr></thead>
+              <tbody>{res.pjs.map((p) => <tr key={p.nombre}><td>{p.nombre}</td><td>{pct(p.probMuerte)}</td><td>{p.pgFinalProm.toFixed(1)} / {p.pgMax}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p className="hint">Aproximaciones: quien sobrevive moribundo queda con 1 PG; el descanso no se interrumpe; pociones y munición no se recuperan; los PJ muertos no vuelven.</p>
+        </div>
+      )}
+    </>
+  )
+}
