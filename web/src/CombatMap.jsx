@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { TERRENOS } from './combatSim'
-import { MAPA_TAMANOS, mapaVacio } from './combatMapData'
+import { MAPA_TAMANOS, PLANTILLAS, mapaDePlantilla, mapaVacio } from './combatMapData'
 
 const CELDA = 56
 const COLOR_TERRENO = { l: 'transparent', c: 'rgba(76,175,122,.28)', m: '#3a3a3f', e: 'rgba(217,180,74,.3)' }
@@ -95,6 +95,10 @@ export function MapaEditor({ mapa, setMapa, fichas, posiciones }) {
         </div>
         <select aria-label="Tamaño del mapa" value={`${mapa.cols}x${mapa.rows}`} onChange={(e) => { const [c, r] = MAPA_TAMANOS[e.target.value]; setMapa(mapaVacio(c, r)) }} style={{ background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '4px 6px' }}>
           {Object.keys(MAPA_TAMANOS).map((k) => <option key={k} value={k}>{k.replace('x', ' × ')} zonas</option>)}
+        </select>
+        <select aria-label="Plantilla de mapa" value="" onChange={(e) => { if (e.target.value) setMapa(mapaDePlantilla(e.target.value)) }} style={{ background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '4px 6px' }}>
+          <option value="">Plantilla…</option>
+          {Object.entries(PLANTILLAS).map(([k, v]) => <option key={k} value={k}>{v.nombre}</option>)}
         </select>
         <button type="button" className="btn ghost sm" onClick={() => setMapa({ ...mapa, pos: {} })}>Reubicar fichas</button>
         <button type="button" className="btn ghost sm" onClick={() => setMapa({ ...mapa, terreno: mapaVacio(mapa.cols, mapa.rows).terreno })}>Limpiar terreno</button>

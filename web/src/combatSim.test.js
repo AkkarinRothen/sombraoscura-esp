@@ -12,6 +12,8 @@ import {
   simularMuchos,
   sugerirAjustes,
 } from './combatSim'
+import { PLANTILLAS, mapaDePlantilla } from './combatMapData'
+import { informeHtml } from './combatReport'
 import monsters from './monsters.json'
 import spells from './spells.json'
 
@@ -247,5 +249,59 @@ describe('mapa por zonas', () => {
     expect(rapido.vel).toBe(2)
     const r = simularConRegistro([espadachin(), rapido], { mapa: mapaLibre(8, 1), moral: false }, 2)
     expect(r.registro.at(-1).estado.find((x) => x.nombre === 'Esp')).toMatchObject({ x: expect.any(Number), pg: expect.any(Number) })
+  })
+})
+
+describe('plantillas, informe y poderes nuevos', () => {
+  it('las plantillas son rectangulares y sin caracteres raros', () => {
+    for (const k of Object.keys(PLANTILLAS)) {
+      const m = mapaDePlantilla(k)
+      expect(m.terreno.every((f) => f.length === m.cols && f.every((t) => 'lcme'.includes(t)))).toBe(true)
+    }
+  })
+  it('el informe HTML escapa texto y trae el resumen', () => {
+    const cs = [combatienteDePj(pj({ nombre: '<b>Aria</b>' })), ...expandirGrupo([{ monstruo: goblin, cantidad: 2 }])]
+    const res = simularMuchos(cs, { n: 50, semilla: 1 })
+    const html = informeHtml({ res, grupo: ['<b>Aria</b>'], encuentro: ['2× Goblin'], reglas: { moral: true, estabilizar: true, sorpresa: 'ninguna' } })
+    expect(html).toContain('&lt;b&gt;Aria')
+    expect(html).not.toContain('<b>Aria</b></p>')
+    expect(html).toContain('Victoria del grupo')
+  })
+  it('lee regeneración, aliento y sentidos agudos del Bestiario', () => {
+    const troll = combatienteDeMonstruo(monsters.find((m) => m.nombre === 'Troll'))
+    expect(troll.regenera).toBe('2d6')
+    const dragon = combatienteDeMonstruo(monsters.find((m) => m.nombre === 'Dragón de Fuego'))
+    expect(dragon.aliento).toEqual({ cd: 15, dado: '6d10' })
+    expect(combatienteDeMonstruo(monsters.find((m) => m.nombre === 'Goblin')).noSorprendible).toBe(true)
+    expect(combatienteDeMonstruo(monsters.find((m) => m.nombre === 'Golem de Arcilla')).soloMagico).toBe(true)
+  })
+  it('el aliento hace daño de área y la regeneración alarga el combate', () => {
+    const dragon = combatienteDeMonstruo({ ...goblin, nombre: 'Dragoncillo', pg: 200, ca: 5, stats: 'CA 5, PG 200, ATQ 1 mordisco +2 (1d4), MV cerca, F +0, D +0, C +0, I +0, S +0, Ca +0, AL N, NV 5', rasgos: ['Aliento de fuego. Llena un área. CD 30 DES o 6d10 de daño.'] })
+    const r = simularConRegistro([...[1, 2, 3].map((i) => combatienteDePj(pj({ nombre: `P${i}`, pv: 100, pvMax: 100 }))), dragon], { moral: false }, 3)
+    expect(r.registro.some((e) => /usa su aliento/.test(e.texto))).toBe(true)
+    const base = { ...goblin, pg: 30, ca: 8, stats: 'CA 8, PG 30, ATQ 1 maza +0 (1d4), MV cerca, F +0, D +0, C +0, I +0, S +0, Ca +0, AL N, NV 2', rasgos: [] }
+    const reg = { ...base, rasgos: ['Regeneración. Recupera 1d6 PG perdidos al inicio de su turno.'] }
+    const pjs = [combatienteDePj(pj({ pv: 100, pvMax: 100 }))]
+    const a = simularMuchos([...pjs, ...expandirGrupo([{ monstruo: base, cantidad: 1 }])], { n: 200, semilla: 2, moral: false })
+    const b = simularMuchos([...pjs, ...expandirGrupo([{ monstruo: reg, cantidad: 1 }])], { n: 200, semilla: 2, moral: false })
+    expect(b.rondasProm).toBeGreaterThan(a.rondasProm)
+  })
+  it('un muro bloquea los disparos y la línea de visión se puede apagar', () => {
+    const terreno = [['l', 'm', 'l']]
+    const mapa = { cols: 3, rows: 1, terreno, posiciones: { Arq: { x: 0, y: 0 } } }
+    const mon = expandirGrupo([{ monstruo: { ...goblin, pg: 8, ca: 5 }, cantidad: 1 }])
+    mapa.posiciones[mon[0].nombre] = { x: 2, y: 0 }
+    const arq = combatienteDePj(pj({ nombre: 'Arq', ataques: 'Arco +4 (1d6)' }))
+    const con = simularConRegistro([arq, mon[0]], { mapa, moral: false }, 5)
+    expect(con.registro.some((e) => /Arq ataca/.test(e.texto))).toBe(false)
+    const dispara = (lineaVision) => simularConRegistro([arq, mon[0]], { mapa, moral: false, lineaVision }, 5).registro.find((e) => /Arq ataca/.test(e.texto))
+    expect(dispara(false)?.estado.find((x) => x.nombre === 'Arq').x).toBe(0)
+  })
+  it('el ladrón usa los dados de furtivo de la ficha y el elfo suma +1 a conjuros', () => {
+    const l = combatienteDePj(pj({ clase: 'Ladrón', nivel: '3', ataques: 'Daga +3 (1d4) · Ataque furtivo: +3 dados de arma' }))
+    expect(l.furtivo).toBe(3)
+    expect(l.ataques).toHaveLength(1)
+    const e = combatienteDePj(pj({ clase: 'Mago', conjuros: 'Proyectil Mágico', rasgo: 'Agudeza (+1 conjuros)', mods: { F: '+0', D: '+0', C: '+0', I: '+2', S: '+0', Ca: '+0' } }), spells)
+    expect(e.conjuros[0].bono).toBe(3)
   })
 })

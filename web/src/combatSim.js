@@ -88,11 +88,11 @@ export function parseAtaquesMonstruo(atq) {
 }
 
 const SIN_MORAL = /sin moral|nunca (huye|se rinde)|no (hace|tira|realiza)[^.]*moral|fan[aá]tic|sin miedo|inmune[^.]*(moral|miedo)/i
-const SOLO_MAGICO = /solo recibe da[ñn]o (de fuentes )?m[aá]gic/i
+const SOLO_MAGICO = /solo recibe da[ñn]o (de fuentes )?m[aá]gic|inmune[^.]*fuentes no m[aá]gicas/i
 
 // Interpreta los rasgos del Bestiario que el motor sabe resolver. El resto queda en `noSimulado`.
 function leerRasgos(rasgos, noSimulado) {
-  const out = { sinMoral: false, soloMagico: false, furia: null, veneno: null }
+  const out = { sinMoral: false, soloMagico: false, furia: null, veneno: null, regenera: null, aliento: null, noSorprendible: false }
   rasgos.forEach((r) => {
     const txt = String(r)
     const titulo = txt.split(/[.(]/)[0].trim()
@@ -101,6 +101,19 @@ function leerRasgos(rasgos, noSimulado) {
     if (SOLO_MAGICO.test(txt)) { out.soloMagico = true; manejado = true }
     const furia = /^furia/i.test(titulo) && txt.match(/\+\s*(\d*d\d+)\s*de da[ñn]o\s*\((\d+) rondas?\)/i)
     if (furia) { out.furia = { dado: furia[1], rondas: parseInt(furia[2], 10) }; manejado = true }
+    if (/^regenera/i.test(titulo)) {
+      const dado = txt.match(/recupera\s+(\d*d\d+)\s+PG/i)?.[1]
+      if (dado) {
+        out.regenera = dado
+        manejado = true
+        if (/cauteriz|fuego o [aá]cido/i.test(txt)) noSimulado.push('regeneración: no se detiene con fuego o ácido (aquí siempre regenera)')
+      }
+    }
+    if (/^aliento/i.test(titulo)) {
+      const al = txt.match(/CD\s*(\d+)\s*DES\s*o\s*(\d*d\d+)\s*de da[ñn]o/i)
+      if (al) { out.aliento = { cd: parseInt(al[1], 10), dado: al[2] }; manejado = true; if (/congelado|\by\b[^.]*durante/i.test(txt)) noSimulado.push(`${titulo}: efecto adicional (${txt.split('de daño')[1]?.trim().replace(/\.$/, '') || 'estado'}) no simulado`) }
+    }
+    if (/no puede ser sorprendido/i.test(txt)) { out.noSorprendible = true; manejado = true }
     const ven = /^veneno/i.test(titulo) && txt.match(/CD\s*(\d+)\s*CON\s*o\s*([^.]*(?:\.[^.]+)?)/i)
     if (ven) {
       const cd = parseInt(ven[1], 10)
@@ -201,6 +214,9 @@ export function combatienteDePj(ficha, spells = []) {
   const pg = Math.max(1, Math.min(pgMax, entero(ficha.pv, pgMax)))
   const claseKey = norm(ficha.clase).replace(/[^a-z]/g, '')
   const nivel = Math.max(1, entero(ficha.nivel, 1))
+  // Bonos de linaje ya sumados por el Creador en la línea de ataque (Poderoso, Agudeza a distancia). El +1 de Agudeza a conjuros no está en la ficha numérica: se lee del rasgo.
+  if (/agudeza\s*\(\+1\s*conjuros\)/i.test(String(ficha.rasgo || ''))) { mods.I += 1; mods.S += 1; mods.Ca += 1 }
+  const furtivo = String(ficha.ataques || '').match(/ataque furtivo:\s*\+(\d+)/i)?.[1]
   const conjuros = leerConjuros(ficha.conjuros, claseKey, nivel, mods, spells, noSimulado)
   const equipo = String(ficha.equipo || '')
   const pociones = []
@@ -218,6 +234,8 @@ export function combatienteDePj(ficha, spells = []) {
     clase: ficha.clase || '',
     claseKey,
     nivel,
+    furtivo: furtivo ? parseInt(furtivo, 10) : null,
+    noSorprendible: /sentidos agudizados|imposible sorprender/i.test(`${ficha.rasgo || ''} ${ficha.equipo || ''}`),
     pgMax,
     pg,
     ca: Math.max(1, entero(ficha.ca, 10)),
@@ -325,7 +343,19 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     return out
   }
   // En un paso estrecho se pelea cuerpo a cuerpo con la zona contigua (el que está en la puerta y los que lo flanquean).
+  // Línea de visión (criterio nuestro): un muro entre dos zonas bloquea los ataques y conjuros a distancia; el cuerpo a cuerpo no la necesita.
+  const visible = (a, b) => {
+    if (!mapa || o.lineaVision === false) return true
+    const n = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))
+    for (let i = 1; i < n; i++) {
+      const x = Math.round(a.x + ((b.x - a.x) * i) / n)
+      const y = Math.round(a.y + ((b.y - a.y) * i) / n)
+      if (terr(x, y) === 'm') return false
+    }
+    return true
+  }
   const dentroAlcance = (pos, obj, alcZ) => {
+    if (alcZ > 0 && !visible(pos, obj.pos)) return false
     const extra = alcZ === 0 && (terr(pos.x, pos.y) === 'e' || terr(obj.pos.x, obj.pos.y) === 'e') ? 1 : 0
     return cheb(pos, obj.pos) <= alcZ + extra
   }
@@ -374,7 +404,8 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     if (modo === 'cercano') return masCercano(lista, c)
     return lista[Math.floor(rng() * lista.length)]
   }
-  let sorpresaActiva = false // durante el turno de sorpresa los blancos están «desprevenidos»
+  let sorpresaActiva = false // durante el turno de sorpresa de los PJ los blancos están «desprevenidos»
+  let enSorpresa = false // turno de sorpresa de cualquier bando
   const caDe = (c) => {
     if (!c.buff || ronda > c.buff.hasta) return c.ca
     return c.buff.fija != null ? Math.max(c.ca, c.buff.fija) : c.ca + c.buff.suma
@@ -403,6 +434,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
 
   const atacar = (atacante, atq, obj, ventaja) => {
     if (obj.imagenes > 0 && ronda <= obj.imagenesHasta) { obj.imagenes -= 1; reg(`${atacante.nombre} ataca a ${obj.nombre}: falla y se evapora una imagen`); return }
+    if (ventaja && enSorpresa && obj.noSorprendible) ventaja = false
     const cubierto = terr(obj.pos.x, obj.pos.y) === 'c'
     const modo = ventaja && !cubierto ? 'ventaja' : cubierto && !ventaja ? 'desventaja' : 'normal'
     const r1 = d(rng, 20)
@@ -413,9 +445,9 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     const mult = r === 20 ? 2 : 1
     if (atacante.bando === 'pj' && obj.soloMagico && !atq.magica) { reg(`${obj.nombre} solo recibe daño mágico: sin efecto`); return }
     let dmg = rollDiceExpr(atq.dado, mult, rng)?.total || 0
-    if (atacante.bando === 'pj' && atacante.claseKey === 'ladron' && sorpresaActiva) {
+    if (atacante.bando === 'pj' && atacante.claseKey === 'ladron' && sorpresaActiva && !obj.noSorprendible) {
       const lado = atq.dado.match(/d(\d+)/i)?.[1]
-      if (lado) dmg += rollDiceExpr(`${1 + Math.floor(atacante.nivel / 2)}d${lado}`, mult, rng)?.total || 0
+      if (lado) dmg += rollDiceExpr(`${atacante.furtivo ?? 1 + Math.floor(atacante.nivel / 2)}d${lado}`, mult, rng)?.total || 0
     }
     if (atacante.bando === 'monstruo' && atacante.furia && ronda <= atacante.furiaHasta) dmg += rollDiceExpr(atacante.furia.dado, mult, rng)?.total || 0
     danar(obj, dmg)
@@ -464,7 +496,25 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   // ---- mapa por zonas (cada zona ≈ «cerca»; misma zona = rango melee) ----
   const turnoMonstruo = (c, ventaja) => {
     if (c.furia && !c.furiaUsada) { reg(`${c.nombre} entra en furia`); c.furiaUsada = true; c.furiaHasta = ronda + c.furia.rondas - 1 }
+    if (c.regenera && c.pg < c.pgMax) {
+      const cura = rollDiceExpr(c.regenera, 1, rng)?.total || 0
+      c.pg = Math.min(c.pgMax, c.pg + cura)
+      reg(`${c.nombre} regenera ${cura} PG (${c.pg}/${c.pgMax})`)
+    }
     const objetivos = pjs.filter(enPie)
+    if (c.aliento && !c.alientoUsado) {
+      const area = objetivos.filter((p) => dentroAlcance(c.pos, p, 2))
+      if (area.length >= 2) {
+        c.alientoUsado = true
+        reg(`${c.nombre} usa su aliento sobre ${area.length} PJ`)
+        area.forEach((p) => {
+          const t = d(rng, 20) + (p.modD || 0)
+          reg(`${p.nombre}: salvación DES ${t} vs CD ${c.aliento.cd} → ${t >= c.aliento.cd ? 'se libra' : 'recibe el daño'}`, { de: c.nombre, a: p.nombre })
+          if (t < c.aliento.cd) danar(p, rollDiceExpr(c.aliento.dado, 1, rng)?.total || 0)
+        })
+        return
+      }
+    }
     if (!objetivos.length || !c.ataques.length) return
     const alcZ = c.ataques.some((a) => !a.rango) ? 0 : 99
     const alc1 = alcanceDesde(c, c.vel)
@@ -601,9 +651,11 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   // Turno de sorpresa: quien sorprende actúa antes de la iniciativa y con ventaja.
   if (o.sorpresa === 'pj' || o.sorpresa === 'monstruos') {
     sorpresaActiva = o.sorpresa === 'pj'
+    enSorpresa = true
     const bando = o.sorpresa === 'pj' ? 'pj' : 'monstruo'
     orden.filter((c) => c.bando === bando).forEach((c) => turno(c, o.sorpresa === 'pj', o.sorpresa === 'monstruos'))
     sorpresaActiva = false
+    enSorpresa = false
     ronda = 0
   }
 

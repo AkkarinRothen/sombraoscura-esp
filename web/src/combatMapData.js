@@ -22,3 +22,17 @@ export function aMapaMotor(mapa, fichas) {
   return { cols: mapa.cols, rows: mapa.rows, terreno: mapa.terreno, posiciones: resolverPosiciones(mapa, fichas) }
 }
 
+
+// Plantillas de terreno (l libre, c cobertura, m muro, e paso estrecho).
+export const PLANTILLAS = {
+  abierto: { nombre: 'Campo abierto', filas: ['llllllll', 'llllllll', 'llllllll', 'llllllll'] },
+  puerta: { nombre: 'Puerta en un muro', filas: ['lllmllll', 'lllellll', 'lllmllll', 'lllmllll'] },
+  pilares: { nombre: 'Sala con pilares', filas: ['lllllcll', 'lllmllll', 'llllmlll', 'llclllll'] },
+  barricada: { nombre: 'Barricada central', filas: ['lllcllll', 'lllcllll', 'lllcllll', 'lllcllll'] },
+  pasillo: { nombre: 'Pasillo con cuello de botella', filas: ['mmmmmmmmmm', 'llllllllll', 'lllllellll', 'llllllllll', 'mmmmmmmmmm'] },
+}
+
+export function mapaDePlantilla(clave) {
+  const filas = PLANTILLAS[clave].filas
+  return { cols: filas[0].length, rows: filas.length, terreno: filas.map((f) => f.split('')), pos: {} }
+}
