@@ -9,6 +9,7 @@ import SupplementToggle from './SupplementToggle'
 import HomebrewStudio from './HomebrewStudio'
 import CombatTracker from './CombatTracker'
 import TrackerStrips from './TrackerStrips'
+import CombatSimulator from './CombatSimulator'
 import { IconD20, IconMessage, IconScroll, IconSword, IconWrench } from './Icons'
 
 const d = (n) => 1 + Math.floor(Math.random() * n)
@@ -200,6 +201,7 @@ export default function GMTools() {
           ['tabernas', <><IconD20 size={15} /> Tabernas y Tiendas</>],
           ['rumores', <><IconMessage size={15} /> Rumores (50)</>],
           ['combate', <><IconSword size={15} /> Combate</>],
+          ['simulador', <><IconD20 size={15} /> Simulador</>],
           ['tiras', <><IconSword size={15} /> Tiras</>],
           ['homebrew', <><IconWrench size={15} /> Homebrew</>],
         ].map(([k, lbl]) => (
@@ -441,6 +443,8 @@ export default function GMTools() {
       )}
 
       {tab === 'combate' && <CombatTracker onOpenStrips={() => setTab('tiras')} />}
+
+      {tab === 'simulador' && <CombatSimulator />}
 
       {tab === 'tiras' && <TrackerStrips />}
 

@@ -1,0 +1,274 @@
+import { useMemo, useState } from 'react'
+import { getMonsters, getSpells, useSupplements } from './supplements'
+import { leerFichasMesa } from './lobbyPlayers'
+import { loadHomebrew } from './homebrew'
+import {
+  ETIQUETA_DIFICULTAD,
+  SEGUNDOS_POR_RONDA,
+  combatienteDePj,
+  expandirGrupo,
+  planRecursos,
+  simularMuchos,
+  sugerirAjustes,
+} from './combatSim'
+
+const KEY_ENC = 'sombraoscura_encuentros_v1'
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const pct = (x) => `${Math.round(x * 100)}%`
+const num = (v, fb = 0) => {
+  const n = parseInt(v, 10)
+  return Number.isNaN(n) ? fb : n
+}
+const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '6px 8px', font: 'inherit', minWidth: 0 }
+const COLOR = { facil: '#4caf7a', justo: '#d9b44a', duro: '#e08a3c', mortal: '#d9534f' }
+
+function leerEncuentros() {
+  try {
+    const e = JSON.parse(localStorage.getItem(KEY_ENC) || '[]')
+    return Array.isArray(e) ? e : []
+  } catch {
+    return []
+  }
+}
+
+export default function CombatSimulator() {
+  const { supps } = useSupplements()
+  const [fichas, setFichas] = useState(() => leerFichasMesa())
+  const [excluidos, setExcluidos] = useState({})
+  const [manuales, setManuales] = useState([])
+  const [manual, setManual] = useState({ nombre: '', pg: '8', ca: '12', atq: '2', dado: '1d8' })
+  const [grupo, setGrupo] = useState([])
+  const [busca, setBusca] = useState('')
+  const [encuentros] = useState(leerEncuentros)
+  const [n, setN] = useState(500)
+  const [moral, setMoral] = useState(true)
+  const [objMon, setObjMon] = useState('azar')
+  const [objPj, setObjPj] = useState('debil')
+  const [res, setRes] = useState(null)
+  const [aj, setAj] = useState(null)
+  const [aviso, setAviso] = useState('')
+  const [jornada, setJornada] = useState({ combates: 3, minutos: 120, dias: 1 })
+
+  const bestiario = useMemo(() => [...loadHomebrew().monsters, ...getMonsters(supps)], [supps])
+  const spells = useMemo(() => getSpells(supps), [supps])
+  const resultados = useMemo(() => {
+    const q = norm(busca).trim()
+    return q ? bestiario.filter((m) => norm(m.nombre).includes(q)).slice(0, 8) : []
+  }, [busca, bestiario])
+
+  const pjs = useMemo(() => {
+    const deMesa = fichas.filter((f) => !excluidos[f.nombre]).map((f) => combatienteDePj(f, spells))
+    const man = manuales.map((m) => combatienteDePj({
+      nombre: m.nombre, pv: m.pg, pvMax: m.pg, ca: m.ca, nivel: 1, mods: {},
+      ataques: `Ataque +${m.atq} (${m.dado})`,
+    }, spells))
+    return [...deMesa, ...man]
+  }, [fichas, excluidos, manuales, spells])
+
+  const opts = { n: Math.max(50, Math.min(5000, num(n, 500))), moral, objetivoMonstruos: objMon, objetivoPj: objPj }
+  const listo = pjs.length > 0 && grupo.length > 0
+
+  const sumar = (monstruo, cantidad = 1) => {
+    setGrupo((g) => {
+      const i = g.findIndex((x) => x.monstruo.id === monstruo.id)
+      if (i < 0) return [...g, { monstruo, cantidad }]
+      return g.map((x, k) => (k === i ? { ...x, cantidad: Math.min(30, x.cantidad + cantidad) } : x))
+    })
+    setBusca('')
+    setRes(null)
+    setAj(null)
+  }
+  const cambiar = (id, delta) => {
+    setGrupo((g) => g.map((x) => (x.monstruo.id === id ? { ...x, cantidad: x.cantidad + delta } : x)).filter((x) => x.cantidad > 0))
+    setRes(null)
+    setAj(null)
+  }
+  const cargarEncuentro = (enc) => {
+    const cuentas = new Map()
+    let sinId = 0
+    enc.combatientes.filter((c) => c.bando === 'monstruo').forEach((c) => {
+      const m = bestiario.find((x) => x.id === c.monsterId)
+      if (!m) { sinId += 1; return }
+      cuentas.set(m.id, { monstruo: m, cantidad: (cuentas.get(m.id)?.cantidad || 0) + 1 })
+    })
+    setGrupo([...cuentas.values()])
+    setAviso(sinId ? `${sinId} combatiente${sinId === 1 ? '' : 's'} del encuentro guardado no vienen del Bestiario y se omitieron.` : '')
+    setRes(null)
+    setAj(null)
+  }
+  const refrescarMesa = () => {
+    const f = leerFichasMesa()
+    setFichas(f)
+    setAviso(f.length ? `Se leyeron ${f.length} personajes de la mesa.` : 'No encontré personajes guardados. Abrí primero el Lobby (inicio) para que cargue la mesa.')
+  }
+  const agregarManual = (e) => {
+    e.preventDefault()
+    if (!manual.nombre.trim()) return
+    setManuales((m) => [...m, { ...manual, nombre: manual.nombre.trim(), pg: num(manual.pg, 1), ca: num(manual.ca, 10), atq: num(manual.atq, 0) }])
+    setManual({ ...manual, nombre: '' })
+    setRes(null)
+  }
+  const correr = () => {
+    const r = simularMuchos([...pjs, ...expandirGrupo(grupo)], opts)
+    setRes(r)
+    setAj(null)
+  }
+  const sugerir = () => setAj(sugerirAjustes(pjs, grupo, opts))
+
+  const plan = res ? planRecursos({ pjs: pjs.length, combates: num(jornada.combates, 1), minutosExploracion: num(jornada.minutos, 0), dias: num(jornada.dias, 1), resumen: res }) : null
+
+  return (
+    <div className="panel">
+      <h2 style={{ marginTop: 0 }}>Simulador de combate</h2>
+      <p className="hint">Tira cientos de combates entre tu grupo y un encuentro con las reglas de Shadowdark y te dice cuánto de peligroso es. Es una estimación: usa dados reales, pero no hay mapa, habilidades de clase ni efectos especiales (mirá «Qué se simula y qué no» al final).</p>
+
+      <h3>Grupo</h3>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+        <button type="button" className="btn ghost sm" onClick={refrescarMesa}>Leer personajes de la mesa</button>
+      </div>
+      {!fichas.length && !manuales.length && <p className="hint">Sin personajes todavía: leelos de la mesa o agregá uno a mano.</p>}
+      <div style={{ display: 'grid', gap: 4 }}>
+        {pjs.map((p) => {
+          const delaMesa = fichas.some((f) => f.nombre === p.nombre)
+          return (
+            <div key={p.id} className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <b>{p.nombre}</b>
+              <span className="hint" style={{ margin: 0 }}>{p.clase || 'PJ'} · PG {p.pg}/{p.pgMax} · CA {p.ca} · {p.ataques[0].nombre} {p.ataques[0].mod >= 0 ? '+' : ''}{p.ataques[0].mod} ({p.ataques[0].dado}){p.conjuros.length ? ` · ${p.conjuros.length} conjuro(s) simulado(s)` : ''}</span>
+              {!delaMesa && <button type="button" className="btn ghost sm" onClick={() => { setManuales((m) => m.filter((x) => x.nombre !== p.nombre)); setRes(null) }}>Quitar</button>}
+            </div>
+          )
+        })}
+        {fichas.map((f) => (
+          <label key={f.nombre} className="row" style={{ gap: 6, alignItems: 'center', fontSize: 13 }}>
+            <input type="checkbox" checked={!excluidos[f.nombre]} onChange={(e) => { setExcluidos({ ...excluidos, [f.nombre]: !e.target.checked }); setRes(null) }} />
+            Incluir a {f.nombre}
+          </label>
+        ))}
+      </div>
+      <form onSubmit={agregarManual} className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+        <input style={{ ...inp, width: 130 }} placeholder="PJ manual" value={manual.nombre} onChange={(e) => setManual({ ...manual, nombre: e.target.value })} />
+        <input style={{ ...inp, width: 60 }} type="number" min="1" title="PG" value={manual.pg} onChange={(e) => setManual({ ...manual, pg: e.target.value })} />
+        <input style={{ ...inp, width: 60 }} type="number" min="1" title="CA" value={manual.ca} onChange={(e) => setManual({ ...manual, ca: e.target.value })} />
+        <input style={{ ...inp, width: 60 }} type="number" title="Bono de ataque" value={manual.atq} onChange={(e) => setManual({ ...manual, atq: e.target.value })} />
+        <input style={{ ...inp, width: 80 }} title="Daño" value={manual.dado} onChange={(e) => setManual({ ...manual, dado: e.target.value })} />
+        <button type="submit" className="btn ghost sm">Agregar</button>
+        <span className="hint" style={{ margin: 0 }}>nombre · PG · CA · ataque · daño</span>
+      </form>
+
+      <h3>Encuentro</h3>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <input style={{ ...inp, flex: '1 1 200px' }} placeholder="Buscar en el Bestiario…" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        {encuentros.length > 0 && (
+          <select style={inp} value="" onChange={(e) => { const enc = encuentros.find((x) => x.id === e.target.value); if (enc) cargarEncuentro(enc) }}>
+            <option value="">Cargar encuentro guardado…</option>
+            {encuentros.map((enc) => <option key={enc.id} value={enc.id}>{enc.nombre}</option>)}
+          </select>
+        )}
+      </div>
+      {resultados.length > 0 && (
+        <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+          {resultados.map((m) => <button type="button" key={m.id} className="btn ghost sm" onClick={() => sumar(m)}>+ {m.nombre} (NV {m.nv}, PG {m.pg}, CA {m.ca})</button>)}
+        </div>
+      )}
+      {aviso && <p className="hint">{aviso}</p>}
+      {!grupo.length && <p className="hint">Buscá monstruos arriba o cargá un encuentro guardado desde la pestaña Combate.</p>}
+      <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
+        {grupo.map((x) => (
+          <div key={x.monstruo.id} className="row" style={{ gap: 8, alignItems: 'center' }}>
+            <button type="button" className="btn ghost sm" onClick={() => cambiar(x.monstruo.id, -1)} aria-label={`Menos ${x.monstruo.nombre}`}>−</button>
+            <b>{x.cantidad}×</b> {x.monstruo.nombre}
+            <button type="button" className="btn ghost sm" onClick={() => cambiar(x.monstruo.id, 1)} aria-label={`Más ${x.monstruo.nombre}`}>+</button>
+          </div>
+        ))}
+      </div>
+
+      <h3>Reglas de la simulación</h3>
+      <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="5000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
+        <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={moral} onChange={(e) => setMoral(e.target.checked)} /> Moral de monstruos</label>
+        <label>Monstruos atacan <select style={inp} value={objMon} onChange={(e) => setObjMon(e.target.value)}><option value="azar">a cualquiera (azar)</option><option value="debil">al PJ más herido</option></select></label>
+        <label>PJ atacan <select style={inp} value={objPj} onChange={(e) => setObjPj(e.target.value)}><option value="debil">al monstruo más herido</option><option value="azar">a cualquiera (azar)</option></select></label>
+      </div>
+      <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+        <button type="button" className="btn" onClick={correr} disabled={!listo}>Simular combate ⚔</button>
+        <button type="button" className="btn ghost" onClick={sugerir} disabled={!listo}>Sugerir ajustes</button>
+      </div>
+
+      {res && (
+        <div style={{ marginTop: 16 }}>
+          <h3 style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            Resultado
+            <span style={{ background: COLOR[res.dificultad], color: '#111', borderRadius: 6, padding: '2px 10px', fontSize: 14 }}>{ETIQUETA_DIFICULTAD[res.dificultad]}</span>
+          </h3>
+          <ul>
+            <li>Victoria del grupo: <b>{pct(res.victoria)}</b> · derrota total: {pct(res.derrota)}{res.tablas > 0 ? ` · sin resolver: ${pct(res.tablas)}` : ''}</li>
+            <li>Al menos un PJ cae a 0 PG: <b>{pct(res.probCaida)}</b> · al menos una muerte: <b>{pct(res.probMuerte)}</b></li>
+            <li>Duración: {res.rondasProm.toFixed(1)} rondas de media (90% de los combates dura {res.rondasP90} o menos)</li>
+            {moral && <li>Los monstruos huyen en el {pct(res.huidaMonstruos)} de los combates</li>}
+          </ul>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>PJ</th><th>PG perdidos (media)</th><th>% de sus PG</th><th>Cae a 0</th><th>Muere</th></tr></thead>
+              <tbody>
+                {res.pjs.map((p) => (
+                  <tr key={p.nombre}><td>{p.nombre}</td><td>{p.pgPerdidosProm.toFixed(1)} / {p.pgInicial}</td><td>{pct(p.pctPerdido)}</td><td>{pct(p.probCaida)}</td><td>{pct(p.probMuerte)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Recursos gastados (media por combate)</h3>
+          <ul>
+            <li>Tiempo: {(res.minutos * 60).toFixed(0)} s de juego ({res.rondasProm.toFixed(1)} rondas × {SEGUNDOS_POR_RONDA} s) = {(res.antorchas * 100).toFixed(1)}% de una antorcha de 60 min</li>
+            <li>Conjuros lanzados: {res.recursos.conjurosLanzados.toFixed(1)} · perdidos por tirada fallida: {res.recursos.conjurosPerdidos.toFixed(2)}{res.recursos.pifiasConjuro > 0 ? ` (de ellos ${res.recursos.pifiasConjuro.toFixed(2)} fueron 1 natural: la pifia/percance no se resuelve, tirala en Reglas)` : ''}</li>
+            <li>Pociones de curación bebidas: {res.recursos.pociones.toFixed(2)} · disparos con arco/ballesta: {res.recursos.flechas.toFixed(1)}</li>
+          </ul>
+          <details>
+            <summary>Calculadora de jornada (antorchas, raciones, munición)</summary>
+            <div className="row" style={{ gap: 10, flexWrap: 'wrap', margin: '8px 0' }}>
+              <label>Combates como este <input style={{ ...inp, width: 70 }} type="number" min="0" value={jornada.combates} onChange={(e) => setJornada({ ...jornada, combates: e.target.value })} /></label>
+              <label>Minutos de exploración <input style={{ ...inp, width: 80 }} type="number" min="0" value={jornada.minutos} onChange={(e) => setJornada({ ...jornada, minutos: e.target.value })} /></label>
+              <label>Días <input style={{ ...inp, width: 60 }} type="number" min="1" value={jornada.dias} onChange={(e) => setJornada({ ...jornada, dias: e.target.value })} /></label>
+            </div>
+            <ul>
+              <li>Luz: {plan.minutosLuz.toFixed(0)} min → <b>{plan.antorchas}</b> antorcha{plan.antorchas === 1 ? '' : 's'} (una dura 60 min)</li>
+              <li>Raciones: <b>{plan.raciones}</b> ({pjs.length} PJ × {Math.max(1, num(jornada.dias, 1))} día, una ración por PJ y día)</li>
+              <li>Munición: ~{plan.flechas} disparos · pociones: ~{plan.pociones.toFixed(1)} · conjuros perdidos: ~{plan.conjurosPerdidos.toFixed(1)}</li>
+            </ul>
+          </details>
+        </div>
+      )}
+
+      {aj && (
+        <div style={{ marginTop: 16 }}>
+          <h3>Ajustes sugeridos</h3>
+          <p className="hint">Situación actual: {ETIQUETA_DIFICULTAD[aj.base.dificultad]} ({pct(aj.base.victoria)} de victoria, {pct(aj.base.probMuerte)} de alguna muerte). Cada línea es una simulación real con ese cambio.</p>
+          {!aj.ajustes.length && <p className="hint">Este encuentro ya está en un punto medio: «Duro» o «Justo». Probá sumar o quitar monstruos a mano.</p>}
+          <ul>
+            {aj.ajustes.map((a) => (
+              <li key={`${a.nombre}${a.delta}`}>
+                {a.delta < 0 ? 'Quitar 1' : 'Sumar 1'} {a.nombre}: <b>{ETIQUETA_DIFICULTAD[a.resumen.dificultad]}</b> — victoria {pct(a.resumen.victoria)}, alguna muerte {pct(a.resumen.probMuerte)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <details style={{ marginTop: 16 }}>
+        <summary>Qué se simula y qué no (aproximaciones)</summary>
+        <ul>
+          <li><b>Se aplica:</b> ataque d20 + bono contra CA (20 natural impacta y dobla los dados, 1 natural falla), iniciativa (cada PJ tira; el MJ una vez por todos los monstruos; empate gana el PJ), muerte de monstruos a 0 PG, PJ a 0 PG moribundos 1d4 rondas, moral SAB CD 15 (primer caído, mitad del grupo, o mitad de PG si es uno solo), conjuros con tirada de lanzamiento CD 10 + círculo y pérdida al fallar.</li>
+          <li><b>Aproximado:</b> no hay mapa: «cerca/lejos» no cambia nada y los monstruos eligen blanco al azar o al más herido. Se asume que nadie estabiliza a un moribundo (si ganan antes de que acabe su contador, se salva). Si falla la moral, huye todo el grupo. Los conjuros de área golpean hasta 3 enemigos. Los PJ eligen: poción si tienen ≤⅓ de PG, curar si un aliado está a la mitad, conjuro de daño, o su mejor arma.</li>
+          <li><b>No simulado:</b> habilidades de clase y linaje, maestría de armas, ventaja/desventaja situacional, estados, rasgos y poderes especiales de monstruos (se listan abajo por monstruo), pifias de conjuro, conjuros que no sean Proyectil Mágico, Castigo, Bola de Fuego, Curar Heridas, Curar en Masa y Sanar, y solo magos y sacerdotes lanzan conjuros.</li>
+          <li>Los umbrales de dificultad (Fácil ≥95% de victoria y ≤5% de muerte, Justo ≥85% y ≤30%, Duro ≥55%, Mortal el resto) son criterio de este simulador, no una regla del juego.</li>
+        </ul>
+        {res && res.notas.length > 0 && (
+          <>
+            <b>En este encuentro quedó sin simular:</b>
+            <ul>{res.notas.map((t) => <li key={t}>{t}</li>)}</ul>
+          </>
+        )}
+      </details>
+    </div>
+  )
+}
