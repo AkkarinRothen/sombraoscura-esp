@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest'
 import monsters from './monsters.json'
 import {
   STRIPS_PER_PAGE,
+  MOD_LABELS,
+  groupStrips,
+  hasRoomForTrack,
+  renderData,
+  textScale,
+  textWeight,
   appendStrips,
   blankStrip,
   cleanPrintOptions,
@@ -278,5 +284,36 @@ describe('trackerStrips: segunda tanda', () => {
       // el ataque se interpreta bien (bono + daño) para la tira
       expect(parseAttack(s.ataques.split('\n')[0], s.mods).dmg).toMatch(/\d+d\d+/)
     }
+  })
+})
+
+describe('mejoras de tiras: puntuaciones, orden y espacio', () => {
+  it('deriva la puntuación del modificador si la planilla no la trae', () => {
+    const s = stripFromMesaPlayer({ nombre: 'Ana', mods: { F: '+2', D: '-1', C: '0', I: '14 (+2)', S: '+0', Ca: '+1' } })
+    expect(s.scores).toEqual({ F: '14', D: '8', C: '10', I: '14', S: '10', Ca: '12' })
+  })
+
+  it('renderData completa puntuaciones faltantes y etiqueta Carisma como Car', () => {
+    const r = renderData(blankStrip({ mods: { F: '+1', D: '', C: '', I: '', S: '', Ca: '+3' } }))
+    expect(r.scores.F).toBe('12')
+    expect(r.scores.Ca).toBe('16')
+    expect(MOD_LABELS.Ca).toBe('Car')
+  })
+
+  it('agrupa PJ, PNJ y monstruos conservando el orden interno', () => {
+    const l = [{ id: 'm1', kind: 'monster' }, { id: 'p1', kind: 'pj' }, { id: 'n1', kind: 'blank' }, { id: 'm2', kind: 'monster' }, { id: 'p2', kind: 'pj' }]
+    expect(groupStrips(l).map((s) => s.id)).toEqual(['p1', 'p2', 'n1', 'm1', 'm2'])
+  })
+
+  it('no parte las copias de una criatura entre hojas', () => {
+    const l = [{ id: 'a' }, { id: 'a' }, { id: 'a' }, { id: 'b' }, { id: 'b' }, { id: 'b' }]
+    expect(paginateStrips(l, 5, true).map((p) => p.map((s) => s.id).join(''))).toEqual(['aaa', 'bbb'])
+    expect(paginateStrips(l, 5).map((p) => p.length)).toEqual([5, 1])
+  })
+
+  it('detecta espacio libre y agranda el texto según la cantidad', () => {
+    expect(hasRoomForTrack(textWeight(blankStrip({ ataques: '1 mordisco +1 (1d4)' })), { stripW: 56, k: 1 })).toBe(true)
+    expect(hasRoomForTrack(textWeight(blankStrip({ rasgos: 'x'.repeat(600) })), { stripW: 56, k: 1 })).toBe(false)
+    expect(textScale(100)).toBeGreaterThan(textScale(900))
   })
 })

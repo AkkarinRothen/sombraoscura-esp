@@ -6330,7 +6330,7 @@ summary {
 .ts-meta { display: flex; flex-wrap: wrap; gap: 2mm; font-size: calc(6.5pt * var(--ts-k, 1)); font-weight: 700 }
 .ts-atq { margin: 0; padding: 0; list-style: none; font-size: calc(7pt * var(--ts-k, 1)) }
 .ts-atq li { border: .6pt solid #000; border-radius: 1mm; padding: .8mm 1.4mm; margin-bottom: .8mm }
-.ts-rasgos p, .ts-nota { font-size: calc(6.2pt * var(--ts-k, 1)); line-height: 1.25; margin: 0 0 1mm }
+.ts-rasgos p, .ts-nota { font-size: calc(6.2pt * var(--ts-k, 1) * var(--ts-t, 1)); line-height: 1.25; margin: 0 0 1mm }
 .ts-art { flex: 1; min-height: 0; border: 1.2pt solid #000; border-radius: 2mm; overflow: hidden; display: flex; align-items: center; justify-content: center }
 .ts-art img { width: 100%; height: 100%; object-fit: cover; display: block }
 .ts-atq sup { font-size: .7em; opacity: .7 }
@@ -6357,7 +6357,7 @@ summary {
 .ts-st-compact .ts-gm, .ts-st-compact .ts-player { gap: 1mm; padding: 2mm }
 .ts-st-compact .ts-atq li { padding: .4mm 1mm; margin-bottom: .4mm }
 .ts-st-compact .ts-rasgos p, .ts-st-compact .ts-nota { line-height: 1.15; margin-bottom: .5mm }
-.ts-equipo { font-size: calc(6pt * var(--ts-k, 1)); line-height: 1.2; margin: 0 0 1mm }
+.ts-equipo { font-size: calc(6pt * var(--ts-k, 1) * var(--ts-t, 1)); line-height: 1.2; margin: 0 0 1mm }
 .ts-lines { flex: 1 1 0; min-height: 8mm; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 4.6mm, #000 4.6mm, #000 4.8mm); opacity: .55 }
 .ts-st-notes .ts-gm > *:not(.ts-lines):not(.ts-banner) { flex-shrink: 0 }
 .ts-st-notes .ts-rasgos { max-height: 18mm; overflow: hidden }

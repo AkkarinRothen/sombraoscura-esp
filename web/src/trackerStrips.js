@@ -9,6 +9,13 @@ export const EXPORT_FORMAT = 'sombraoscura-tiras'
 export const TRACKER_KEY = 'sombraoscura_trackers_v1'
 export const STRIPS_PER_PAGE = 5
 export const MOD_KEYS = ['F', 'D', 'C', 'I', 'S', 'Ca']
+// Etiqueta visible: «Ca» (Carisma) se confundía con «CA» (armadura).
+export const MOD_LABELS = { F: 'F', D: 'D', C: 'C', I: 'I', S: 'S', Ca: 'Car' }
+// Puntuación a partir del modificador (10 + 2×mod, mínimo 3), como la tabla de Shadowdark.
+export function scoreFromMod(mod) {
+  const n = parseInt(String(mod ?? '').trim().replace(/^\+-/, '-').replace(/^−/, '-'), 10)
+  return Number.isNaN(n) ? '' : String(Math.max(3, 10 + 2 * n))
+}
 export const AL_OPTIONS = [['', '—'], ['L', 'Legal'], ['N', 'Neutral'], ['C', 'Caótico']]
 
 let seq = 0
@@ -85,10 +92,7 @@ export function stripFromMonster(m) {
   const traits = Array.isArray(m.rasgos) ? m.rasgos : []
   const mods = st.mods ? { ...st.mods } : { F: '', D: '', C: '', I: '', S: '', Ca: '' }
   // El bestiario solo trae el modificador: la puntuación se deriva (10 + 2×mod, mínimo 3), que respeta la tabla de Shadowdark.
-  const scores = Object.fromEntries(MOD_KEYS.map((k) => {
-    const n = parseInt(String(mods[k] ?? '').replace(/^\+-/, '-').replace(/^−/, '-'), 10)
-    return [k, Number.isNaN(n) ? '' : String(Math.max(3, 10 + 2 * n))]
-  }))
+  const scores = Object.fromEntries(MOD_KEYS.map((k) => [k, scoreFromMod(mods[k])]))
   return blankStrip({
     kind: 'monster',
     nombre: m.nombre || '',
@@ -165,10 +169,12 @@ function mesaMod(raw) {
 // equipo, idioma, trasfondo, retrato, etc. extra.spells: lista de conjuros del juego para completar círculo y CD.
 export function stripFromMesaPlayer(j, extra = {}) {
   const mods = Object.fromEntries(MOD_KEYS.map((k) => [k, mesaMod(j.mods?.[k])]))
-  // "14 (+2)" -> puntuación 14 (si solo viene el modificador, queda vacía)
+  // "14 (+2)" -> puntuación 14; si la planilla solo trae el modificador, la puntuación se deriva (10 + 2×mod).
   const scores = Object.fromEntries(MOD_KEYS.map((k) => {
-    const m = String(j.mods?.[k] ?? '').trim().match(/^(\d{1,2})(?:\s*\(|$)/)
-    return [k, m ? m[1] : '']
+    const raw = String(j.mods?.[k] ?? '').trim()
+    const m = raw.match(/^(\d{1,2})(\s*\(|$)/)
+    // un número suelto menor que 8 es un modificador, no una puntuación (coherente con mesaMod)
+    return [k, m && (m[2] || Number(m[1]) >= 8) ? m[1] : scoreFromMod(mods[k])]
   }))
   const sub = [j.linaje, j.clase, j.titulo && j.titulo !== j.clase ? j.titulo : ''].filter(Boolean).join(' ')
   const claseKey = slugName(j.clase)
@@ -280,9 +286,33 @@ export function cropStyle(crop) {
 }
 
 // Normaliza la tira para imprimir (líneas, imagen resuelta, copias acotadas).
+// Peso aproximado del texto del lado MJ, en caracteres con las líneas rellenadas hasta el ancho de una tira
+// de 5 por hoja (~34 caracteres). Sirve para decidir cuánto espacio libre queda y qué tamaño de letra usar.
+const LINE_CHARS = 34
+export function textWeight(s) {
+  const wrap = (txt) => lines(txt).reduce((n, l) => n + Math.max(1, Math.ceil(l.length / LINE_CHARS)) * LINE_CHARS, 0)
+  const atq = lines(s.ataques).reduce((n, l) => n + Math.max(1, Math.ceil(l.length / LINE_CHARS)) * LINE_CHARS + 20, 0)
+  const conj = lines(s.conjuros).length ? wrap(s.conjuros) + LINE_CHARS : 0
+  return atq + conj + wrap(s.rasgos) + wrap(s.equipo) + wrap(s.nota)
+}
+
+// Tamaño del texto largo (conjuros, talentos, equipo, notas) según cuánto hay: con poco texto crece, con mucho se achica un poco.
+export function textScale(weight) {
+  if (weight <= 220) return 1.35
+  if (weight <= 340) return 1.2
+  if (weight <= 460) return 1.1
+  if (weight <= 700) return 1
+  return 0.92
+}
+
 export function renderData(s, imgs = {}) {
+  const weight = textWeight(s)
+  const scores = Object.fromEntries(MOD_KEYS.map((k) => [k, s.scores?.[k] || scoreFromMod(s.mods?.[k])]))
   return {
     ...s,
+    scores,
+    weight,
+    textK: textScale(weight),
     ataquesList: lines(s.ataques),
     ataquesParsed: lines(s.ataques).map((l) => parseAttack(l, s.mods)),
     conjurosList: lines(s.conjuros),
@@ -302,9 +332,41 @@ export function expandStrips(strips, imgs = {}) {
   return out
 }
 
-export function paginateStrips(strips, perPage = STRIPS_PER_PAGE) {
+// Orden de impresión: PJ, PNJ (tiras en blanco) y monstruos; estable, así que el orden de la lista se respeta dentro de cada grupo.
+const KIND_ORDER = ['pj', 'blank', 'monster']
+export function groupStrips(strips) {
+  const rank = (s) => { const i = KIND_ORDER.indexOf(s.kind); return i < 0 ? KIND_ORDER.length : i }
+  return strips.map((s, i) => [s, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([s]) => s)
+}
+
+// Con keepTogether, las copias de una misma criatura no se parten entre hojas (si caben en una hoja).
+export function paginateStrips(strips, perPage = STRIPS_PER_PAGE, keepTogether = false) {
   const pages = []
-  for (let i = 0; i < strips.length; i += perPage) pages.push(strips.slice(i, i + perPage))
+  if (!keepTogether) {
+    for (let i = 0; i < strips.length; i += perPage) pages.push(strips.slice(i, i + perPage))
+    return pages
+  }
+  let cur = []
+  for (let i = 0; i < strips.length;) {
+    const id = strips[i].id
+    let j = i
+    while (j < strips.length && strips[j].id === id && id !== undefined) j++
+    if (j === i) j = i + 1
+    const run = strips.slice(i, j)
+    if (run.length <= perPage && cur.length + run.length > perPage) {
+      pages.push(cur)
+      cur = []
+    }
+    for (const s of run) {
+      if (cur.length === perPage) {
+        pages.push(cur)
+        cur = []
+      }
+      cur.push(s)
+    }
+    i = j
+  }
+  if (cur.length) pages.push(cur)
   return pages
 }
 
@@ -342,10 +404,11 @@ export const FIELD_OPTIONS = [
   ['rasgos', 'Rasgos / talentos'],
   ['equipo', 'Equipo (PJ)'],
   ['track', 'Casillas de PG y condiciones'],
+  ['fill', 'Usar el espacio libre del lado MJ para casillas de PG y condiciones'],
   ['nota', 'Nota del MJ'],
 ]
-export const DEFAULT_FIELDS = { mods: true, meta: true, ataques: true, conjuros: true, rasgos: true, equipo: true, nota: true, track: false }
-export const DEFAULT_PRINT = { paper: 'a4', perPage: 5, ink: 'color', style: 'classic', guides: true, fields: DEFAULT_FIELDS }
+export const DEFAULT_FIELDS = { mods: true, meta: true, ataques: true, conjuros: true, rasgos: true, equipo: true, nota: true, track: false, fill: true }
+export const DEFAULT_PRINT = { paper: 'a4', perPage: 5, ink: 'color', style: 'classic', guides: true, group: true, fields: DEFAULT_FIELDS }
 export const PRINT_KEY = 'sombraoscura_strip_print_v1'
 const MARGIN = 7
 
@@ -361,6 +424,7 @@ export function cleanPrintOptions(o = {}) {
     ink: o.ink === 'bw' ? 'bw' : 'color',
     style: STRIP_STYLES[o.style] ? o.style : 'classic',
     guides: o.guides !== false,
+    group: o.group !== false,
     fields: cleanFields(o.fields),
   }
 }
@@ -689,4 +753,12 @@ export function stripFromNpcTemplate(t) {
     ataques: t.ataques,
     rasgos: t.rasgos,
   })
+}
+
+// ¿Sobra espacio en el lado MJ para las casillas de PG y condiciones? Con tiras más anchas entra más texto por línea y con letra
+// más grande menos; la cota (~260) sale de medir el bloque de casillas (unos 18 mm) contra el alto útil del lado MJ.
+export function hasRoomForTrack(weight, layout) {
+  const w = Number(layout?.stripW) || 56
+  const k = Number(layout?.k) || 1
+  return (weight * k * k * 56) / w <= 260
 }
