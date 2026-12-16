@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { getAllArmas, getAllArmaduras, getAllClases, getMonsters, getSpells, useSupplements } from './supplements'
-import { linajes } from './data'
+import { fmtOro, linajes } from './data'
 import { loadHomebrew } from './homebrew'
 import { leerFichasMesa } from './lobbyPlayers'
 import { compressImageFile } from './MonsterCardsModal'
@@ -292,8 +292,7 @@ export default function TrackerStrips() {
       const conjuros = (pj.conjuros || []).map((id) => {
         const sp = spells.find((x) => x.id === id)
         if (!sp) return ''
-        const c = sp.circulos?.[pj.clase]
-        return `${sp.nombre}${c ? ` (círc. ${c})` : ''}${sp.alcance ? ` · ${sp.alcance}` : ''}${sp.duracion ? ` · ${sp.duracion}` : ''}`
+        return spellLine(sp, pj.clase)
       })
       const equipo = (pj.items || [])
         .filter((it) => it.k !== 'arma')
@@ -301,9 +300,10 @@ export default function TrackerStrips() {
           const inf = itemInfo(it)
           return inf ? `${String(inf.nombre).replace(/^✨\s*/, '')}${it.cant > 1 ? ` ×${it.cant}` : ''}` : ''
         })
-      return stripFromPj(pj, D, armasEquipo(pj, D), { conjuros, equipo })
+      const deidad = typeof pj.deidad === 'string' ? pj.deidad : (pj.deidad?.nombre || '')
+      return stripFromPj(pj, D, armasEquipo(pj, D), { conjuros, equipo, deidad, idiomas: pj.idiomas || [], oro: D.oroRest ? fmtOro(D.oroRest) : '' })
     })
-    const all = [...made, ...extra.map(stripFromMesaPlayer)]
+    const all = [...made, ...extra.map((j) => stripFromMesaPlayer(j, { spells }))]
     setStrips((l) => [...l, ...all])
     setSelId(all[0].id)
     flash(`Se agregaron ${all.length} jugador${all.length === 1 ? '' : 'es'}${extra.length ? ` (${extra.length} de la mesa)` : ''}`)

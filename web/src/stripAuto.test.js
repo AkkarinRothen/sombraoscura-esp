@@ -94,3 +94,37 @@ describe('Bestiario', () => {
     expect(fillFromMonster(s, m, { force: true }).ca).toBe('16')
   })
 })
+
+describe('importar PJ de la mesa y del Creador', () => {
+  it('toma imagen, conjuros con CD, idiomas, trasfondo y deja lo importado como manual', async () => {
+    const { stripFromMesaPlayer, stripFromPj, mesaPortrait, resolveStripImage } = await import('./trackerStrips')
+    const spells = [{ nombre: 'Proyectil Mágico', circulos: { mago: 1 }, alcance: 'Lejos', duracion: 'Instantáneo' }]
+    const j = {
+      nombre: 'Ilia', pvMax: 7, ca: 11, linaje: 'Elfo', clase: 'Mago', nivel: '2', alineamiento: 'Neutral', trasfondo: 'Erudita',
+      idiomas: 'Común, Élfico', oro: '12 mo', deidad: 'Ord', jugador: 'Ana', imagen: 'https://drive.google.com/file/d/ABC123/view',
+      mods: { F: '-1', D: '16', C: '12 (+1)', I: '+3', S: '', Ca: '' },
+      conjuros: 'Proyectil Mágico, Luz', ataques: 'Daga +1 (1d4)', equipo: 'Libro\nPluma', rasgo: 'Agudeza · Visión',
+    }
+    const s = stripFromMesaPlayer(j, { spells })
+    expect(s.image).toMatch(/drive\.google\.com/)
+    expect(s.conjuros).toBe('Proyectil Mágico (círc. 1) · CD 11 · Lejos · Instantáneo\nLuz')
+    expect(s.rasgos).toContain('Idiomas. Común, Élfico.')
+    expect(s.nota).toContain('Trasfondo: Erudita')
+    expect(s.nota).toContain('Jugador: Ana')
+    expect(s.al).toBe('N')
+    expect(s.mods.D).toBe('+3')
+    expect(s.mods.C).toBe('+1')
+    expect(s.manual.ca).toBe(true)
+    expect(recalcStrip(s, ctx).strip.ca).toBe('11')
+    // sin imagen: retrato de la clase
+    expect(mesaPortrait({ clase: 'Mago' })).toBe('img:mago')
+    expect(resolveStripImage('img:mago')).toMatch(/img\/mago\.webp$/)
+    expect(mesaPortrait({ clase: 'Rara', linaje: 'Humano' })).toBe('img:humano')
+    const pj = stripFromPj({ nombre: 'Bo', clase: 'guerrero', linaje: 'enano', nivel: 1, pg: 10, stats: { fue: 14, des: 10, con: 12, int: 10, sab: 10, car: 10 }, trasfondo: 'Soldado', idiomas: ['Enano'] }, { ca: 12, m: { fue: 2 }, lin: { nombre: 'Enano' }, cl: { nombre: 'Guerrero' } }, [], { oro: '5 mo', deidad: 'Gede', idiomas: ['Común', 'Enano'] })
+    expect(pj.nota).toContain('Idiomas: Común, Enano')
+    expect(pj.nota).toContain('Oro: 5 mo')
+    expect(pj.image).toBe('img:guerrero')
+    expect(pj.scores.F).toBe('14')
+    expect(pj.subtitulo).toBe('Enano · Guerrero')
+  })
+})

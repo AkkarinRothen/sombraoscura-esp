@@ -1,7 +1,7 @@
 // Autocompletado de las tiras según las reglas de Shadowdark: lógica pura (sin React).
 // Los campos que el usuario edita a mano quedan en strip.manual y "recalcular" no los pisa.
 import { mod as modOfScore } from './data'
-import { MOD_KEYS, blankStrip, moralText, stripFromMonster } from './trackerStrips'
+import { MOD_KEYS, blankStrip, moralText, spellLine, stripFromMonster } from './trackerStrips'
 
 export const SCORE_TO_MOD_KEY = { F: 'fue', D: 'des', C: 'con', I: 'int', S: 'sab', Ca: 'car' }
 // Campos que se derivan solos. La clave de `manual` es el nombre del campo ("mods.F" para cada modificador).
@@ -78,15 +78,7 @@ export function weaponLine(w, mods = {}) {
   return `1 ${name} ${sgn(bonus)} (${dado})`
 }
 
-// Línea de conjuro con CD (10 + círculo) cuando se conoce la clase; si no, solo alcance y duración.
-export function spellLine(sp, clase = '') {
-  const tier = Number(sp.circulos?.[clase]) || 0
-  const parts = [`${sp.nombre}${tier ? ` (círc. ${tier})` : ''}`]
-  if (tier) parts.push(`CD ${10 + tier}`)
-  if (sp.alcance) parts.push(sp.alcance)
-  if (sp.duracion) parts.push(sp.duracion)
-  return parts.join(' · ')
-}
+export { spellLine }
 
 // Agrega una línea al texto multilínea sin repetirla.
 export function addLine(text, line) {
