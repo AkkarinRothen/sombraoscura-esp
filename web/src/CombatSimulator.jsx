@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { getMonsters, getSpells, useSupplements } from './supplements'
 import { leerFichasMesa } from './lobbyPlayers'
 import { loadHomebrew } from './homebrew'
+import { MapaAnimado, MapaEditor } from './CombatMap'
+import { aMapaMotor, mapaVacio, resolverPosiciones } from './combatMapData'
 import {
   ETIQUETA_DIFICULTAD,
   SEGUNDOS_POR_RONDA,
@@ -56,7 +58,9 @@ export default function CombatSimulator() {
   const [sorpresa, setSorpresa] = useState('ninguna')
   const [estabilizar, setEstabilizar] = useState(true)
   const [semilla, setSemilla] = useState('')
-  const [objMon, setObjMon] = useState('azar')
+  const [objMon, setObjMon] = useState('cercano')
+  const [usarMapa, setUsarMapa] = useState(false)
+  const [mapa, setMapa] = useState(() => mapaVacio())
   const [objPj, setObjPj] = useState('debil')
   const [res, setRes] = useState(null)
   const [aj, setAj] = useState(null)
@@ -83,7 +87,12 @@ export default function CombatSimulator() {
     return [...deMesa, ...man]
   }, [fichas, excluidos, manuales, spells])
 
-  const opts = { n: Math.max(50, Math.min(5000, num(n, 500))), moral, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, semilla: semilla === '' ? null : num(semilla, 0) }
+  const fichasMapa = useMemo(() => [
+    ...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj' })),
+    ...grupo.flatMap((x) => Array.from({ length: x.cantidad }, (_, i) => ({ nombre: x.cantidad > 1 ? `${x.monstruo.nombre} ${i + 1}` : x.monstruo.nombre, bando: 'monstruo' }))),
+  ], [pjs, grupo])
+  const posiciones = useMemo(() => resolverPosiciones(mapa, fichasMapa), [mapa, fichasMapa])
+  const opts = { mapa: usarMapa ? aMapaMotor(mapa, fichasMapa) : null, n: Math.max(50, Math.min(5000, num(n, 500))), moral, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, semilla: semilla === '' ? null : num(semilla, 0) }
   const listo = pjs.length > 0 && grupo.length > 0
 
   const sumar = (monstruo, cantidad = 1) => {
@@ -139,7 +148,7 @@ export default function CombatSimulator() {
     e.preventDefault()
     const nombre = nombreEsc.trim()
     if (!nombre || !grupo.length) return
-    const esc = { id: `e${Date.now().toString(36)}`, nombre, grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), manuales, reglas: { moral, sorpresa, estabilizar, objMon, objPj } }
+    const esc = { id: `e${Date.now().toString(36)}`, nombre, grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), manuales, reglas: { moral, sorpresa, estabilizar, objMon, objPj }, usarMapa, mapa: { ...mapa, pos: posiciones } }
     guardarEscenarios([...escenarios.filter((x) => x.nombre !== nombre), esc])
     setNombreEsc('')
     setAviso(`Escenario «${nombre}» guardado en este navegador (encuentro, PJ manuales y reglas; los PJ de la mesa se leen siempre de la mesa).`)
@@ -152,14 +161,16 @@ export default function CombatSimulator() {
     setMoral(r.moral ?? true)
     setSorpresa(r.sorpresa || 'ninguna')
     setEstabilizar(r.estabilizar ?? true)
-    setObjMon(r.objMon || 'azar')
+    setObjMon(r.objMon || 'cercano')
+    setUsarMapa(!!esc.usarMapa)
+    setMapa(esc.mapa?.terreno ? esc.mapa : mapaVacio())
     setObjPj(r.objPj || 'debil')
     setRes(null)
     setAj(null)
     setLinea(null)
     setAviso(g.length < esc.grupo.length ? 'Algún monstruo del escenario ya no está en el Bestiario activo (¿suplemento apagado?) y se omitió.' : '')
   }
-  const verCombate = () => setLinea(simularConRegistro([...pjs, ...expandirGrupo(grupo)], opts, opts.semilla))
+  const verCombate = () => setLinea({ ...simularConRegistro([...pjs, ...expandirGrupo(grupo)], opts, opts.semilla), mapaUsado: usarMapa ? { mapa, fichas: fichasMapa } : null })
   const fijarComparacion = () => setComparar({ nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), res })
   const sugerir = () => setAj(sugerirAjustes(pjs, grupo, opts))
 
@@ -281,6 +292,11 @@ export default function CombatSimulator() {
         </div>
       )}
 
+      <h3>Mapa</h3>
+      <label className="row" style={{ gap: 6, alignItems: 'center' }}><input type="checkbox" checked={usarMapa} onChange={(e) => { setUsarMapa(e.target.checked); setRes(null); setAj(null); setLinea(null) }} /> Usar mapa por zonas (distancias, movimiento, cobertura)</label>
+      {!usarMapa && <p className="hint">Sin mapa todos pelean a rango melee desde la primera ronda.</p>}
+      {usarMapa && <MapaEditor mapa={mapa} setMapa={(m) => { setMapa(m); setRes(null); setAj(null); setLinea(null) }} fichas={fichasMapa} posiciones={posiciones} />}
+
       <h3>Reglas de la simulación</h3>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="5000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
@@ -288,8 +304,8 @@ export default function CombatSimulator() {
         <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={estabilizar} onChange={(e) => setEstabilizar(e.target.checked)} /> Aliados estabilizan moribundos</label>
         <label>Sorpresa <select style={inp} value={sorpresa} onChange={(e) => setSorpresa(e.target.value)}><option value="ninguna">ninguna</option><option value="pj">los PJ sorprenden</option><option value="monstruos">los monstruos sorprenden</option></select></label>
         <label>Semilla <input style={{ ...inp, width: 90 }} type="number" placeholder="azar" title="Con la misma semilla el resultado se repite" value={semilla} onChange={(e) => setSemilla(e.target.value)} /></label>
-        <label>Monstruos atacan <select style={inp} value={objMon} onChange={(e) => setObjMon(e.target.value)}><option value="azar">a cualquiera (azar)</option><option value="debil">al PJ más herido</option></select></label>
-        <label>PJ atacan <select style={inp} value={objPj} onChange={(e) => setObjPj(e.target.value)}><option value="debil">al monstruo más herido</option><option value="azar">a cualquiera (azar)</option></select></label>
+        <label>Monstruos atacan <select style={inp} value={objMon} onChange={(e) => setObjMon(e.target.value)}><option value="cercano">al PJ más cercano</option><option value="azar">a cualquiera (azar)</option><option value="debil">al PJ más herido</option></select></label>
+        <label>PJ atacan <select style={inp} value={objPj} onChange={(e) => setObjPj(e.target.value)}><option value="debil">al monstruo más herido</option><option value="cercano">al más cercano</option><option value="azar">a cualquiera (azar)</option></select></label>
       </div>
       <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         <button type="button" className="btn" onClick={correr} disabled={!listo}>Simular combate ⚔</button>
@@ -372,6 +388,7 @@ export default function CombatSimulator() {
         <div style={{ marginTop: 16 }}>
           <h3>Un combate paso a paso — {linea.ganador === 'pj' ? 'ganan los PJ' : linea.ganador === 'monstruo' ? 'ganan los monstruos' : 'sin resolver'} en {linea.rondas} ronda(s)</h3>
           <p className="hint">Es una sola muestra al azar (con semilla, siempre la misma). Cambiá los datos y volvé a tocar el botón para ver otra.</p>
+          {linea.mapaUsado && <MapaAnimado key={linea.registro.length + linea.ganador} mapa={linea.mapaUsado.mapa} fichas={linea.mapaUsado.fichas} registro={linea.registro} />}
           <ol style={{ maxHeight: 360, overflow: 'auto', paddingLeft: 20, fontSize: 13 }}>
             {linea.registro.map((e, i) => <li key={i} style={e.texto.startsWith('—') ? { listStyle: 'none', fontWeight: 700, marginTop: 6 } : undefined}>{e.texto}</li>)}
           </ol>
@@ -398,6 +415,7 @@ export default function CombatSimulator() {
         <summary>Qué se simula y qué no (aproximaciones)</summary>
         <ul>
           <li><b>Se aplica (según la pestaña Reglas):</b> ataque d20 + bono contra CA (20 natural impacta y dobla los dados, 1 natural falla), iniciativa DES (el MJ tira una vez con el mayor mod. de los monstruos; empate gana el PJ), sorpresa (turno previo con ventaja), PJ a 0 PG moribundos 1d4 + CON rondas con 20 natural para levantarse con 1 PG y estabilización con INT CD 15, moral SAB CD 15 al caer la mitad de los monstruos (o mitad de PG si es uno solo), conjuros con tirada d20 + atributo contra CD 10 + círculo (si fallan se pierden hasta descansar; 20 natural dobla el efecto numérico), beber una poción no gasta la acción, Ataque furtivo del Ladrón en el turno de sorpresa.</li>
+          <li><b>Mapa por zonas (criterio nuestro, no regla del juego):</b> la pestaña Reglas fija Melee 1,5 m, Cerca ≈ 9 m (un movimiento), Lejos = todo lo visible, y el turno de 1 acción + 1 movimiento (o 2 movimientos sin acción). El simulador lo traduce así: cada zona vale «cerca»; misma zona = melee; las armas y conjuros de distancia alcanzan cualquier zona, sin línea de visión (los muros solo bloquean el paso); los conjuros Melee exigen la misma zona y los Cerca una zona contigua. «Doble cerca» del Bestiario mueve 2 zonas. Cobertura = desventaja al atacar a quien está en esa zona. Muro = no se puede cruzar. Paso estrecho = cabe una criatura y se pelea contra ella desde las zonas contiguas. Un conjuro de área golpea a todos los enemigos de la zona elegida (sin mapa, hasta 3). Nadie se retira ni aprovecha cobertura por su cuenta, y volar, trepar o nadar no se distinguen.</li>
           <li><b>Monstruos:</b> se reconocen Veneno (daño, caer a 0 PG o parálisis tras fallar CON), Furia (una vez, +dado de daño 3 rondas e inmunidad a moral), «Inmune a las pruebas de moral» y «Solo recibe daño mágico» (las armas sin ✨ o «mágico» en el nombre no le hacen nada). El veneno se aplica a cada impacto del monstruo porque el Bestiario no dice a qué ataque pertenece.</li>
           <li><b>Aproximado:</b> no hay mapa ni cobertura: los monstruos eligen blanco al azar o al más herido y quien estabiliza lo hace sin importar la distancia (cuesta su acción). Si falla la moral, huye todo el grupo. Los conjuros de área golpean hasta 3 enemigos. Un conjuro de Dormir deja fuera de combate a criaturas de nivel 2 o menos hasta que reciban daño. Armadura de Mago, Piel Pétrea y Escudo de Fe se lanzan en la primera ronda. Si el combate lo ganan los PJ, los moribundos con contador vigente se salvan. Los PJ eligen: poción, curar, conjuro, estabilizar o su mejor arma.</li>
           <li><b>No simulado:</b> habilidades de clase y linaje (salvo Ataque furtivo; la maestría de armas ya viene sumada en la ficha), conjuros fuera de la lista simulada (Proyectil Mágico, Castigo, Golpe Flamígero, Bola de Fuego, Manos Ardientes, Relámpago, Desintegrar, Palabra de Muerte, Dormir, Curar Heridas, Curar en Masa, Sanar, Escudo de Fe, Armadura de Mago, Piel Pétrea, Imagen de Espejo), conjuros de concentración, pifias de conjuro, y los rasgos y poderes especiales de monstruos no listados arriba (se detallan por monstruo abajo). Lanzan conjuros magos, sacerdotes, videntes y brujas.</li>

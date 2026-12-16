@@ -195,3 +195,57 @@ describe('registro', () => {
     expect(a.registro.some((e) => /Ronda 1/.test(e.texto))).toBe(true)
   })
 })
+
+describe('mapa por zonas', () => {
+  const fila = (cols, c) => Array.from({ length: cols }, () => c)
+  const mapaLibre = (cols = 8, rows = 3) => ({ cols, rows, terreno: Array.from({ length: rows }, () => fila(cols, 'l')), posiciones: {} })
+  const monstruo = (extra = {}) => ({ ...goblin, pg: 6, ca: 8, stats: 'CA 8, PG 6, ATQ 1 maza +2 (1d6), MV cerca, F +0, D +0, C +0, I +0, S +0, Ca +0, AL N, NV 1', ...extra })
+  const arquero = (n = 'Arq') => combatienteDePj(pj({ nombre: n, pv: 20, pvMax: 20, ataques: 'Arco +4 (1d6)', equipo: '' }))
+  const espadachin = (n = 'Esp') => combatienteDePj(pj({ nombre: n, pv: 20, pvMax: 20, ataques: 'Espada +4 (1d8)' }))
+
+  it('sin mapa nada cambia: todos están a rango melee', () => {
+    const e = [espadachin(), ...expandirGrupo([{ monstruo: monstruo(), cantidad: 2 }])]
+    const r = simularConRegistro(e, {}, 1)
+    expect(r.registro.some((x) => /se mueve/.test(x.texto))).toBe(false)
+  })
+  it('el cuerpo a cuerpo debe acercarse y tarda más rondas que sin mapa', () => {
+    const e = [espadachin(), ...expandirGrupo([{ monstruo: monstruo(), cantidad: 1 }])]
+    const sin = simularMuchos(e, { n: 200, semilla: 3, moral: false })
+    const con = simularMuchos(e, { n: 200, semilla: 3, moral: false, mapa: mapaLibre() })
+    expect(con.rondasProm).toBeGreaterThan(sin.rondasProm + 1)
+  })
+  it('el arquero castiga a los monstruos que deben cruzar el mapa', () => {
+    const mons = expandirGrupo([{ monstruo: monstruo({ pg: 14 }), cantidad: 3 }])
+    const sin = simularMuchos([arquero(), ...mons], { n: 300, semilla: 4, moral: false })
+    const con = simularMuchos([arquero(), ...mons], { n: 300, semilla: 4, moral: false, mapa: mapaLibre() })
+    expect(con.pjs[0].pgPerdidosProm).toBeLessThan(sin.pjs[0].pgPerdidosProm)
+  })
+  it('el paso estrecho limita cuántos monstruos llegan a la vez', () => {
+    const cols = 5
+    const terreno = [fila(cols, 'm'), fila(cols, 'l'), fila(cols, 'm')]
+    terreno[1][2] = 'e'
+    const mapa = { cols, rows: 3, terreno, posiciones: { Esp: { x: 4, y: 1 } } }
+    const mons = expandirGrupo([{ monstruo: monstruo({ pg: 40, ca: 5 }), cantidad: 4 }])
+    mons.forEach((m, i) => { mapa.posiciones[m.nombre] = { x: i % 2, y: 1 } })
+    const abierto = { cols, rows: 3, terreno: terreno.map((f) => f.map(() => 'l')), posiciones: mapa.posiciones }
+    const duro = combatienteDePj(pj({ nombre: 'Esp', pv: 300, pvMax: 300, ataques: 'Espada +4 (1d8)' }))
+    const a = simularMuchos([duro, ...mons], { n: 200, semilla: 5, moral: false, mapa })
+    const b = simularMuchos([duro, ...mons], { n: 200, semilla: 5, moral: false, mapa: abierto })
+    expect(a.pjs[0].pgPerdidosProm).toBeLessThan(b.pjs[0].pgPerdidosProm)
+  })
+  it('la cobertura da desventaja a quien ataca al cubierto', () => {
+    const base = mapaLibre(1, 1)
+    const cub = { ...base, terreno: [['c']] }
+    const mons = expandirGrupo([{ monstruo: monstruo({ pg: 30, ca: 10 }), cantidad: 1 }])
+    const atq = { ...mons[0], ataques: [{ nombre: 'maza', n: 3, mod: 3, dado: '1d6', rango: false }] }
+    const a = simularMuchos([espadachin(), atq], { n: 400, semilla: 6, moral: false, mapa: base })
+    const b = simularMuchos([espadachin(), atq], { n: 400, semilla: 6, moral: false, mapa: cub })
+    expect(b.pjs[0].pgPerdidosProm).toBeLessThan(a.pjs[0].pgPerdidosProm)
+  })
+  it('la velocidad doble llega antes y el registro guarda el estado de cada ficha', () => {
+    const rapido = combatienteDeMonstruo({ ...monstruo(), stats: monstruo().stats.replace('MV cerca', 'MV doble cerca') })
+    expect(rapido.vel).toBe(2)
+    const r = simularConRegistro([espadachin(), rapido], { mapa: mapaLibre(8, 1), moral: false }, 2)
+    expect(r.registro.at(-1).estado.find((x) => x.nombre === 'Esp')).toMatchObject({ x: expect.any(Number), pg: expect.any(Number) })
+  })
+})
