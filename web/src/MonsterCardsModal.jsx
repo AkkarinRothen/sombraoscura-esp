@@ -65,7 +65,7 @@ function MonsterCard({ item, format, showHpBoxes, includeDesc, showExtras }) {
           </div>
         )}
         <div className="mc-title-wrap">
-          <h3 className="mc-name">{m.nombre}{copyTotal > 1 && <span className="mc-name-num"> #{copyIndex}</span>}</h3>
+          <h3 className="mc-name">{m.nombre}</h3>
           <div className="mc-sub">
             <span>{AL_LABEL[m.al] || m.al || '—'}</span>
             {m.homebrew && <span className="mc-hb">★ Propio</span>}
