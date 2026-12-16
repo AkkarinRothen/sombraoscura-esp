@@ -6414,3 +6414,9 @@ summary {
   body.printing-tracker-strips .ts-sheet:last-child { break-after: auto; page-break-after: auto }
   body.printing-tracker-strips .ts-strip { -webkit-print-color-adjust: exact; print-color-adjust: exact }
 }
+
+/* Tiras: autocompletado */
+.ts-auto { border: 1px dashed var(--border, #555); border-radius: 8px; padding: 8px 10px; margin: 8px 0 }
+.ts-auto > summary { cursor: pointer; font-weight: 600 }
+.ts-auto .ts-set-new { margin-top: 6px }
+.ts-manual { border-color: #c9a227 !important; box-shadow: inset 3px 0 0 #c9a227 }

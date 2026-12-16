@@ -59,5 +59,13 @@ export function leerFichasMesa(storage = globalThis.localStorage) {
       equipo: txt(p.equipo),
       rasgo: txt(p.rasgo),
       imagen: txt(p.imagen),
+      alineamiento: txt(p.alineamiento),
+      deidad: txt(p.deidad),
+      titulo: txt(p.titulo),
+      trasfondo: txt(p.trasfondo),
+      idiomas: txt(p.idiomas),
+      oro: txt(p.oro),
+      historia: txt(p.historia),
+      jugador: txt(p.jugador),
     }))
 }

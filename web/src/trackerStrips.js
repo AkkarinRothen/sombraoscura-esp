@@ -38,9 +38,20 @@ export function blankStrip(patch = {}) {
     nota: '',
     image: '',
     crop: { z: 1, x: 50, y: 50, fit: false },
+    clase: '',
+    linaje: '',
+    armadura: '',
+    escudo: false,
+    scores: { F: '', D: '', C: '', I: '', S: '', Ca: '' },
+    manual: {},
     qty: 1,
     ...patch,
   }
+}
+
+export function normalizeStrip(s) {
+  const b = blankStrip()
+  return blankStrip({ ...s, mods: { ...b.mods, ...(s.mods || {}) }, scores: { ...b.scores, ...(s.scores || {}) }, manual: { ...(s.manual || {}) }, crop: { ...b.crop, ...(s.crop || {}) } })
 }
 
 // Separa "2 tentáculos +5 (1d8) o 1 cola +5 (3d6)" en una línea por ataque.
@@ -57,6 +68,16 @@ export const isSpellTrait = (r) => /\(\s*conjuro\b/i.test(String(r))
 export function moralText(mods) {
   const s = mods?.S
   return s ? `CD 15 SAB (${s})` : 'CD 15 SAB'
+}
+
+// Línea de conjuro con CD (10 + círculo) cuando se conoce la clase; si no, solo alcance y duración.
+export function spellLine(sp, clase = '') {
+  const tier = Number(sp.circulos?.[clase]) || 0
+  const parts = [`${sp.nombre}${tier ? ` (círc. ${tier})` : ''}`]
+  if (tier) parts.push(`CD ${10 + tier}`)
+  if (sp.alcance) parts.push(sp.alcance)
+  if (sp.duracion) parts.push(sp.duracion)
+  return parts.join(' · ')
 }
 
 export function stripFromMonster(m) {
@@ -80,18 +101,35 @@ export function stripFromMonster(m) {
 }
 
 // pj: personaje guardado del Creador; D: resultado de derivados(); armas: resultado de armasEquipo()
-// extra: { conjuros: string[], equipo: string[] } ya resueltos por quien llama (nombres legibles).
+// extra: { conjuros: string[], equipo: string[], idiomas: string[], oro: string, deidad: string } ya resueltos por quien llama.
 export function stripFromPj(pj, D, armas = [], extra = {}) {
   const m = D?.m || {}
   const ataques = armas.map((a) => `${a.nombre} ${a.atq} (${a.dado}${a.dmg || ''})`.replace(/\s+/g, ' ').trim())
+  const stats = pj.stats || {}
+  const clean = (v) => (v === undefined || v === null || v === '' ? '' : String(v))
+  const notas = [
+    pj.trasfondo && `Trasfondo: ${pj.trasfondo}`,
+    extra.deidad && `Deidad: ${extra.deidad}`,
+    (extra.idiomas || []).length && `Idiomas: ${extra.idiomas.join(', ')}`,
+    extra.oro && `Oro: ${extra.oro}`,
+    pj.alineamiento && `Alineamiento: ${pj.alineamiento}`,
+  ].filter(Boolean).join(' · ')
+  const pg = pj.pg ? String(pj.pg) : ''
+  const ca = D ? String(D.ca) : ''
   return blankStrip({
     kind: 'pj',
     nombre: pj.nombre || '',
-    subtitulo: [D?.lin?.nombre, D?.titulo].filter(Boolean).join(' · '),
-    ca: D ? String(D.ca) : '',
-    pg: pj.pg ? String(pj.pg) : '',
+    subtitulo: [D?.lin?.nombre, D?.cl?.nombre, D?.titulo].filter(Boolean).join(' · '),
+    ca,
+    pg,
     nv: String(pj.nivel ?? 1),
     al: pj.alineamiento ? String(pj.alineamiento).charAt(0).toUpperCase() : '',
+    mv: 'cerca',
+    clase: clean(pj.clase),
+    linaje: clean(pj.linaje),
+    scores: { F: clean(stats.fue), D: clean(stats.des), C: clean(stats.con), I: clean(stats.int), S: clean(stats.sab), Ca: clean(stats.car) },
+    // lo importado del Creador manda: "Recalcular" no lo pisa salvo que se pida
+    manual: { ...(ca ? { ca: true } : {}), ...(pg ? { pg: true } : {}), mv: true, ...Object.fromEntries(MOD_KEYS.map((k) => [`mods.${k}`, true])) },
     mods: {
       F: sgn(m.fue ?? 0), D: sgn(m.des ?? 0), C: sgn(m.con ?? 0),
       I: sgn(m.int ?? 0), S: sgn(m.sab ?? 0), Ca: sgn(m.car ?? 0),
@@ -100,14 +138,46 @@ export function stripFromPj(pj, D, armas = [], extra = {}) {
     conjuros: (extra.conjuros || []).filter(Boolean).join('\n'),
     rasgos: (pj.talentos || []).map((t) => t.texto || t.nombre || '').filter(Boolean).join('\n'),
     equipo: (extra.equipo || []).filter(Boolean).join(', '),
-    image: /^data:image\//i.test(pj.imagen || '') || /^https?:\/\//i.test(pj.imagen || '') ? pj.imagen : '',
+    nota: notas.slice(0, 200),
+    image: isImgRef(pj.imagen || '') ? pj.imagen : (pj.clase && PORTRAITS.includes(slugName(pj.clase)) ? `img:${slugName(pj.clase)}` : ''),
   })
 }
 
-// j: jugador de la mesa. Si trae la ficha completa (leerFichasMesa) la tira también lleva atributos, ataques, conjuros y equipo.
-export function stripFromMesaPlayer(j) {
-  const mods = { ...blankStrip().mods, ...(j.mods || {}) }
-  const sub = [j.linaje, j.clase].filter(Boolean).join(' ')
+// "14 (+2)" -> "+2"; "+2" -> "+2"; "16" -> "+3"; vacío -> "".
+function mesaMod(raw) {
+  const t = String(raw ?? '').trim()
+  if (!t) return ''
+  const par = t.match(/\(([+-−]?\d+)\)/)
+  const base = par ? par[1] : t
+  const n = parseInt(String(base).replace(/^−/, '-').replace(/^\+-/, '-'), 10)
+  if (Number.isNaN(n)) return t
+  if (!par && /^\d/.test(String(base).trim()) && n >= 8) return sgn(n <= 3 ? -4 : n <= 5 ? -3 : n <= 7 ? -2 : n <= 9 ? -1 : n <= 11 ? 0 : n <= 13 ? 1 : n <= 15 ? 2 : n <= 17 ? 3 : 4)
+  return sgn(n)
+}
+
+// j: jugador de la mesa. Si trae la ficha completa (leerFichasMesa) la tira también lleva atributos, ataques, conjuros,
+// equipo, idioma, trasfondo, retrato, etc. extra.spells: lista de conjuros del juego para completar círculo y CD.
+export function stripFromMesaPlayer(j, extra = {}) {
+  const mods = Object.fromEntries(MOD_KEYS.map((k) => [k, mesaMod(j.mods?.[k])]))
+  const sub = [j.linaje, j.clase, j.titulo && j.titulo !== j.clase ? j.titulo : ''].filter(Boolean).join(' ')
+  const claseKey = slugName(j.clase)
+  const spells = extra.spells || []
+  const conjuros = String(j.conjuros || '').split(/\s*(?:\n|·|,(?![^(]*\)))\s*/).map((x) => x.trim()).filter(Boolean).map((name) => {
+    const bare = name.replace(/\([^)]*\)/g, '').trim()
+    const sp = spells.find((x) => slugName(x.nombre) === slugName(bare))
+    return sp ? spellLine(sp, claseKey) : name
+  })
+  const rasgos = [
+    ...String(j.rasgo || '').split(/\s*·\s*|\n/).map((x) => x.trim()).filter(Boolean),
+    j.idiomas ? `Idiomas. ${String(j.idiomas).replace(/\.$/, '')}.` : '',
+  ].filter(Boolean)
+  const notas = [
+    j.trasfondo && `Trasfondo: ${j.trasfondo}`,
+    j.deidad && `Deidad: ${j.deidad}`,
+    j.oro && `Oro: ${j.oro}`,
+    j.jugador && `Jugador: ${j.jugador}`,
+  ].filter(Boolean).join(' · ')
+  const al = String(j.alineamiento || '').trim().charAt(0).toUpperCase()
   return blankStrip({
     kind: 'pj',
     nombre: j.nombre,
@@ -115,12 +185,16 @@ export function stripFromMesaPlayer(j) {
     ca: j.ca ? String(j.ca) : '',
     pg: j.pvMax ? String(j.pvMax) : '',
     nv: j.nivel ? String(j.nivel) : '',
+    al: ['L', 'N', 'C'].includes(al) ? al : '',
+    mv: 'cerca',
+    manual: { ...(j.ca ? { ca: true } : {}), ...(j.pvMax ? { pg: true } : {}), mv: true, ...Object.fromEntries(MOD_KEYS.filter((k) => mods[k]).map((k) => [`mods.${k}`, true])) },
     mods,
     ataques: splitList(j.ataques).join('\n'),
-    conjuros: splitList(j.conjuros).join('\n'),
-    rasgos: j.rasgo ? String(j.rasgo) : '',
+    conjuros: conjuros.join('\n'),
+    rasgos: rasgos.join('\n'),
     equipo: String(j.equipo || '').replace(/\s*\n\s*/g, ', '),
-    image: /^data:image\//i.test(j.imagen || '') || /^https?:\/\//i.test(j.imagen || '') ? j.imagen : '',
+    nota: notas.slice(0, 200),
+    image: mesaPortrait(j),
   })
 }
 
@@ -156,10 +230,28 @@ export function parseAttack(line, mods = {}) {
   return { text, n: parseInt(n, 10), name: name.trim(), range: range || '', bonus: b, dmg: dmg || '', computed }
 }
 
+// Retratos incluidos en el sitio (public/img). "img:guerrero" se resuelve contra la base del sitio.
+export const PORTRAITS = ['bruja', 'brujo', 'caballero-san-ydris', 'elfo', 'enano', 'goblin', 'guerrero', 'humano', 'jinete-desierto', 'ladron', 'lobo-de-mar', 'luchador-foso', 'mago', 'mediano', 'ras-godai', 'sacerdote', 'semiorco', 'vidente']
+const slugName = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const isImgRef = (v) => /^data:image\//i.test(v) || /^https?:\/\//i.test(v)
+
+// Imagen de un PJ de la mesa: la de la planilla (URL / Drive / data), el retrato del sitio que nombre la columna,
+// o el retrato de su clase o linaje.
+export function mesaPortrait(j) {
+  const raw = String(j?.imagen || '').trim()
+  if (isImgRef(raw)) return raw
+  for (const c of [raw, j?.clase, j?.linaje]) {
+    const k = slugName(c)
+    if (PORTRAITS.includes(k)) return `img:${k}`
+  }
+  return ''
+}
+
 // Resuelve la imagen de una tira: "cloud:ID" usa el mapa de imágenes ya descargadas.
 export function resolveStripImage(raw, imgs = {}) {
   const s = String(raw || '').trim()
   if (s.startsWith('cloud:')) return imgs[s.slice(6)] || ''
+  if (s.startsWith('img:')) return PORTRAITS.includes(s.slice(4)) ? `${import.meta.env.BASE_URL}img/${s.slice(4)}.webp` : ''
   return resolveCardImage(s)
 }
 
@@ -208,7 +300,7 @@ export function loadStrips(storage = globalThis.localStorage) {
   try {
     const raw = JSON.parse(storage?.getItem(TRACKER_KEY) || 'null')
     if (!Array.isArray(raw)) return []
-    return raw.filter((s) => s && typeof s === 'object').map((s) => blankStrip({ ...s, mods: { ...blankStrip().mods, ...(s.mods || {}) }, crop: { ...blankStrip().crop, ...(s.crop || {}) } }))
+    return raw.filter((s) => s && typeof s === 'object').map((s) => normalizeStrip(s))
   } catch {
     return []
   }
@@ -297,7 +389,7 @@ export function cleanSet(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.strips)) return null
   const strips = raw.strips
     .filter((s) => s && typeof s === 'object')
-    .map((s) => blankStrip({ ...s, mods: { ...blankStrip().mods, ...(s.mods || {}) }, crop: { ...blankStrip().crop, ...(s.crop || {}) } }))
+    .map((s) => normalizeStrip(s))
   return {
     id: String(raw.id || newId()).slice(0, 120),
     name: String(raw.name || 'Set importado').trim().slice(0, 80) || 'Set importado',
@@ -536,7 +628,7 @@ export function hpBoxCount(pg) {
 export function duplicateStrip(list, id) {
   const i = list.findIndex((s) => s.id === id)
   if (i < 0) return list
-  const copy = { ...list[i], id: newId(), mods: { ...list[i].mods }, crop: { ...list[i].crop } }
+  const copy = { ...normalizeStrip(list[i]), id: newId() }
   const next = [...list]
   next.splice(i + 1, 0, copy)
   return next
