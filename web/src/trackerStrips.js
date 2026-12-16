@@ -38,9 +38,20 @@ export function blankStrip(patch = {}) {
     nota: '',
     image: '',
     crop: { z: 1, x: 50, y: 50, fit: false },
+    clase: '',
+    linaje: '',
+    armadura: '',
+    escudo: false,
+    scores: { F: '', D: '', C: '', I: '', S: '', Ca: '' },
+    manual: {},
     qty: 1,
     ...patch,
   }
+}
+
+export function normalizeStrip(s) {
+  const b = blankStrip()
+  return blankStrip({ ...s, mods: { ...b.mods, ...(s.mods || {}) }, scores: { ...b.scores, ...(s.scores || {}) }, manual: { ...(s.manual || {}) }, crop: { ...b.crop, ...(s.crop || {}) } })
 }
 
 // Separa "2 tentáculos +5 (1d8) o 1 cola +5 (3d6)" en una línea por ataque.
@@ -208,7 +219,7 @@ export function loadStrips(storage = globalThis.localStorage) {
   try {
     const raw = JSON.parse(storage?.getItem(TRACKER_KEY) || 'null')
     if (!Array.isArray(raw)) return []
-    return raw.filter((s) => s && typeof s === 'object').map((s) => blankStrip({ ...s, mods: { ...blankStrip().mods, ...(s.mods || {}) }, crop: { ...blankStrip().crop, ...(s.crop || {}) } }))
+    return raw.filter((s) => s && typeof s === 'object').map((s) => normalizeStrip(s))
   } catch {
     return []
   }
@@ -297,7 +308,7 @@ export function cleanSet(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.strips)) return null
   const strips = raw.strips
     .filter((s) => s && typeof s === 'object')
-    .map((s) => blankStrip({ ...s, mods: { ...blankStrip().mods, ...(s.mods || {}) }, crop: { ...blankStrip().crop, ...(s.crop || {}) } }))
+    .map((s) => normalizeStrip(s))
   return {
     id: String(raw.id || newId()).slice(0, 120),
     name: String(raw.name || 'Set importado').trim().slice(0, 80) || 'Set importado',
@@ -536,7 +547,7 @@ export function hpBoxCount(pg) {
 export function duplicateStrip(list, id) {
   const i = list.findIndex((s) => s.id === id)
   if (i < 0) return list
-  const copy = { ...list[i], id: newId(), mods: { ...list[i].mods }, crop: { ...list[i].crop } }
+  const copy = { ...normalizeStrip(list[i]), id: newId() }
   const next = [...list]
   next.splice(i + 1, 0, copy)
   return next

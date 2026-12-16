@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { getMonsters, getSpells, useSupplements } from './supplements'
+import { getAllArmas, getAllArmaduras, getAllClases, getMonsters, getSpells, useSupplements } from './supplements'
+import { linajes } from './data'
 import { loadHomebrew } from './homebrew'
 import { leerFichasMesa } from './lobbyPlayers'
 import { compressImageFile } from './MonsterCardsModal'
@@ -51,6 +52,19 @@ import {
   stripFromNpcTemplate,
   stripFromPj,
 } from './trackerStrips'
+import {
+  AUTO_FIELDS,
+  addLine,
+  applyClassAndLineage,
+  fillFromMonster,
+  findMonsterByName,
+  isStatless,
+  markManual,
+  normalizeMod,
+  recalcStrip,
+  spellLine,
+  weaponLine,
+} from './stripAuto'
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
@@ -352,7 +366,53 @@ export default function TrackerStrips() {
     document.getElementById('sd-ts-page-style')?.remove()
   }, [])
 
-  const setMod = (k, v) => patch(sel.id, { mods: { ...sel.mods, [k]: v } })
+  const ctx = useMemo(() => ({ armaduras: getAllArmaduras(), clases: getAllClases() }), [])
+  const armas = useMemo(() => getAllArmas(), [])
+  const spellList = useMemo(() => getSpells({ cs1: true, cs3: true }), [])
+  const [wpn, setWpn] = useState('')
+  const [spl, setSpl] = useState('')
+
+  // Aplica un cambio a la tira seleccionada y recalcula lo que no esté editado a mano.
+  // `release`: campos que el usuario pidió explícitamente recalcular al tocar este control.
+  const update = (fn, release = []) => {
+    if (!sel) return
+    setStrips((l) => l.map((s) => {
+      if (s.id !== sel.id) return s
+      let next = fn(s)
+      for (const f of release) next = markManual(next, f, false)
+      return recalcStrip(next, ctx).strip
+    }))
+  }
+  // Edición directa de un campo derivable: queda como "manual" (vacío = vuelve a ser automático).
+  const editAuto = (field, value) => update((s) => markManual({ ...s, [field]: value }, field, String(value).trim() !== ''))
+  const setMod = (k, v) => update((s) => markManual({ ...s, mods: { ...s.mods, [k]: v } }, `mods.${k}`, String(v).trim() !== ''))
+  const setScore = (k, v) => update((s) => ({ ...s, scores: { ...s.scores, [k]: v.replace(/[^\d]/g, '').slice(0, 2) } }), [`mods.${k}`, 'ca', 'pg', 'moral'])
+  const doRecalc = (force) => {
+    update((s) => (force ? { ...s, manual: {} } : s))
+    flash(force ? 'Recalculado todo (se pisaron las ediciones manuales)' : 'Recalculado (se respetó lo editado a mano)')
+  }
+  const monsterMatch = sel ? findMonsterByName(sel.nombre, monsters) : null
+  const onName = (v) => {
+    const m = findMonsterByName(v, monsters)
+    if (m && sel && isStatless(sel) && sel.kind !== 'pj') {
+      update((s) => ({ ...fillFromMonster({ ...s, nombre: v }, m) }))
+      flash(`Rellenado desde el Bestiario: ${m.nombre}`)
+    } else patch(sel.id, { nombre: v })
+  }
+  const pickClass = (id) => update((s) => applyClassAndLineage(s, { cl: ctx.clases.find((c) => c.id === id), lin: linajes.find((x) => x.id === s.linaje), nivel: s.nv }), ['pg'])
+  const pickLineage = (id) => update((s) => applyClassAndLineage(s, { cl: ctx.clases.find((c) => c.id === s.clase), lin: linajes.find((x) => x.id === id), nivel: s.nv }), ['pg'])
+  const addWeapon = () => {
+    const w = armas.find((a) => norm(a.nombre) === norm(wpn))
+    if (!w) { flash('Elegí un arma de la lista'); return }
+    update((s) => ({ ...s, ataques: addLine(s.ataques, weaponLine(w, s.mods)) }))
+    setWpn('')
+  }
+  const addSpell = () => {
+    const sp = spellList.find((x) => norm(x.nombre) === norm(spl))
+    if (!sp) { flash('Elegí un conjuro de la lista'); return }
+    update((s) => ({ ...s, conjuros: addLine(s.conjuros, spellLine(sp, s.clase)) }))
+    setSpl('')
+  }
   const setCrop = (p) => patch(sel.id, { crop: { ...blankStrip().crop, ...sel.crop, ...p } })
 
   // ---- Sets ----
@@ -652,22 +712,22 @@ export default function TrackerStrips() {
         <div className="ts-editor">
           <div className="ts-ed-grid">
             <label className="f">Nombre
-              <input value={sel.nombre} onChange={(e) => patch(sel.id, { nombre: e.target.value })} maxLength={40} />
+              <input list="ts-dl-monsters" value={sel.nombre} onChange={(e) => onName(e.target.value)} maxLength={40} placeholder="Escribí un monstruo del Bestiario para rellenar la tira" />
             </label>
             <label className="f">Subtítulo
               <input value={sel.subtitulo} onChange={(e) => patch(sel.id, { subtitulo: e.target.value })} maxLength={50} placeholder="Linaje · título" />
             </label>
             <label className="f">CA
-              <input value={sel.ca} onChange={(e) => patch(sel.id, { ca: e.target.value })} maxLength={12} />
+              <input value={sel.ca} onChange={(e) => editAuto('ca', e.target.value)} maxLength={12} className={sel.manual?.ca ? 'ts-manual' : ''} title={sel.manual?.ca ? 'Editado a mano' : 'Automático si elegís armadura'} />
             </label>
             <label className="f">PG
-              <input value={sel.pg} onChange={(e) => patch(sel.id, { pg: e.target.value })} maxLength={8} />
+              <input value={sel.pg} onChange={(e) => editAuto('pg', e.target.value)} maxLength={8} className={sel.manual?.pg ? 'ts-manual' : ''} title={sel.manual?.pg ? 'Editado a mano' : 'Automático según clase/nivel'} />
             </label>
             <label className="f">PG actual
               <input value={sel.pgActual ?? ''} onChange={(e) => patch(sel.id, { pgActual: e.target.value })} maxLength={8} placeholder="(vacío para anotar a mano)" />
             </label>
             <label className="f">NV
-              <input value={sel.nv} onChange={(e) => patch(sel.id, { nv: e.target.value })} maxLength={4} />
+              <input value={sel.nv} onChange={(e) => update((s) => ({ ...s, nv: e.target.value }), sel.clase ? ['pg'] : [])} maxLength={4} />
             </label>
             <label className="f">Alineamiento
               <select value={sel.al} onChange={(e) => patch(sel.id, { al: e.target.value })}>
@@ -675,19 +735,70 @@ export default function TrackerStrips() {
               </select>
             </label>
             <label className="f">Movimiento
-              <input value={sel.mv} onChange={(e) => patch(sel.id, { mv: e.target.value })} maxLength={30} placeholder="cerca, doble…" />
+              <input value={sel.mv} onChange={(e) => editAuto('mv', e.target.value)} maxLength={30} placeholder="cerca, doble…" className={sel.manual?.mv ? 'ts-manual' : ''} />
             </label>
             <label className="f">Moral
-              <input value={sel.moral ?? ''} onChange={(e) => patch(sel.id, { moral: e.target.value })} maxLength={30} placeholder="CD 15 SAB (+0)" />
+              <input value={sel.moral ?? ''} onChange={(e) => editAuto('moral', e.target.value)} maxLength={30} placeholder="CD 15 SAB (+0)" className={sel.manual?.moral ? 'ts-manual' : ''} />
             </label>
           </div>
           <div className="ts-ed-mods">
             {MOD_KEYS.map((k) => (
               <label key={k} className="f">{k}
-                <input value={sel.mods?.[k] || ''} onChange={(e) => setMod(k, e.target.value)} maxLength={4} />
+                <input value={sel.mods?.[k] || ''} onChange={(e) => setMod(k, e.target.value)} onBlur={(e) => { const v = normalizeMod(e.target.value); if (v !== e.target.value) setMod(k, v) }} maxLength={4} className={sel.manual?.[`mods.${k}`] ? 'ts-manual' : ''} title="Podés escribir +2, 2 o la puntuación (14 → +2)" />
               </label>
             ))}
           </div>
+          <details className="ts-auto" open>
+            <summary>Autocompletar ({AUTO_FIELDS.filter((k) => sel.manual?.[k]).length} campos a mano)</summary>
+            <div className="ts-ed-grid">
+              <label className="f">Clase
+                <select value={sel.clase || ''} onChange={(e) => pickClass(e.target.value)}>
+                  <option value="">—</option>
+                  {ctx.clases.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                </select>
+              </label>
+              <label className="f">Linaje
+                <select value={sel.linaje || ''} onChange={(e) => pickLineage(e.target.value)}>
+                  <option value="">—</option>
+                  {linajes.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                </select>
+              </label>
+              <label className="f">Armadura
+                <select value={sel.armadura || ''} onChange={(e) => update((s) => ({ ...s, armadura: e.target.value }), ['ca'])}>
+                  <option value="">— (no calcular CA)</option>
+                  <option value="ninguna">Sin armadura (10 + DES)</option>
+                  {ctx.armaduras.filter((a) => !a.escudo).map((a) => <option key={a.id} value={a.id}>{a.nombre} ({a.base}{a.des ? ' + DES' : ''})</option>)}
+                </select>
+              </label>
+              <label className="ts-check"><input type="checkbox" checked={Boolean(sel.escudo)} onChange={(e) => update((s) => ({ ...s, escudo: e.target.checked }), ['ca'])} /> Escudo (+2 CA)</label>
+            </div>
+            <div className="ts-ed-mods">
+              {MOD_KEYS.map((k) => (
+                <label key={k} className="f">{k} (punt.)
+                  <input inputMode="numeric" value={sel.scores?.[k] || ''} onChange={(e) => setScore(k, e.target.value)} maxLength={2} placeholder="10" />
+                </label>
+              ))}
+            </div>
+            <p className="hint">Con las puntuaciones se calculan los modificadores; con la armadura y DES, la CA; con la clase, el nivel y CON, los PG medios; la moral sale de SAB. Lo que escribas a mano (borde marcado) no se pisa; vaciar el campo lo vuelve automático.</p>
+            <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+              <button type="button" className="btn sm" onClick={() => doRecalc(false)}>Recalcular</button>
+              <button type="button" className="btn ghost sm" onClick={() => doRecalc(true)}>Recalcular todo (pisar lo manual)</button>
+              {monsterMatch && !isStatless(sel) && (
+                <button type="button" className="btn ghost sm" onClick={() => { update((s) => fillFromMonster(s, monsterMatch, { force: true })); flash(`Rellenado desde ${monsterMatch.nombre}`) }}>Rellenar desde el Bestiario: {monsterMatch.nombre}</button>
+              )}
+            </div>
+            <div className="ts-set-new">
+              <input list="ts-dl-armas" value={wpn} onChange={(e) => setWpn(e.target.value)} placeholder="Agregar arma (bono y daño automáticos)" aria-label="Agregar arma" />
+              <button type="button" className="btn ghost sm" onClick={addWeapon} disabled={!wpn.trim()}>Agregar ataque</button>
+            </div>
+            <div className="ts-set-new">
+              <input list="ts-dl-spells" value={spl} onChange={(e) => setSpl(e.target.value)} placeholder="Agregar conjuro (círculo y CD según la clase)" aria-label="Agregar conjuro" />
+              <button type="button" className="btn ghost sm" onClick={addSpell} disabled={!spl.trim()}>Agregar conjuro</button>
+            </div>
+            <datalist id="ts-dl-monsters">{monsters.map((m) => <option key={m.id} value={m.nombre} />)}</datalist>
+            <datalist id="ts-dl-armas">{armas.map((a) => <option key={a.id} value={a.nombre} />)}</datalist>
+            <datalist id="ts-dl-spells">{spellList.map((x) => <option key={x.id} value={x.nombre} />)}</datalist>
+          </details>
           <label className="f">Ataques (uno por línea; si falta el bono se calcula con F o D)
             <textarea rows={3} value={sel.ataques} onChange={(e) => patch(sel.id, { ataques: e.target.value })} />
           </label>
