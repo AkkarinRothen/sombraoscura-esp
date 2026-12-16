@@ -1,46 +1,64 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { getMonsters, useSupplements } from './supplements'
+import { getMonsters, getSpells, useSupplements } from './supplements'
 import { loadHomebrew } from './homebrew'
-import { leerJugadoresMesa } from './lobbyPlayers'
+import { leerFichasMesa, leerJugadoresMesa } from './lobbyPlayers'
 import { compressImageFile } from './MonsterCardsModal'
 import { useAuth } from './auth'
 import { isFirebaseConfigured } from './firebaseConfig'
-import { cloudReady, deleteCloudSet, listCloudSets, loadCloudImage, saveCloudImage, saveCloudSet } from './stripsCloud'
+import { cloudReady, deleteCloudSet, listCloudImages, listCloudSets, loadCloudImage, saveCloudImage, saveCloudSet } from './stripsCloud'
 import { IconPrint, IconTrash, IconUpload } from './Icons'
 import {
   AL_OPTIONS,
+  FIELD_OPTIONS,
   IMG_CACHE_KEY,
   MOD_KEYS,
+  NPC_TEMPLATES,
   PAPERS,
   PER_PAGE_OPTIONS,
+  STRIP_STYLES,
   blankStrip,
+  CONDITIONS,
+  buildImageLibrary,
   cropStyle,
+  duplicateStrip,
+  hpBoxCount,
   expandStrips,
   exportSetJson,
+  filterImageLibrary,
+  itemsFromText,
+  loadEncounters,
   loadPrintOptions,
   loadSets,
   loadStrips,
   mergeSets,
+  moveStrip,
+  newEncounter,
   newSet,
   paginateStrips,
   parseSetJson,
   printLayout,
   renderData,
+  saveEncounters,
   saveSets,
+  shiftStrip,
+  sortStrips,
+  stripsFromEncounter,
   savePrintOptions,
   saveStrips,
   stripFromMesaPlayer,
   stripFromMonster,
+  stripFromNpcTemplate,
   stripFromPj,
 } from './trackerStrips'
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
-function Strip({ s }) {
+function Strip({ s, fields = {}, style = 'classic' }) {
+  const f = (k) => fields[k] !== false
   const pgBox = s.pgActual !== '' && s.pgActual !== undefined ? s.pgActual : ''
   return (
-    <div className="ts-strip">
+    <div className={`ts-strip ts-st-${style}`}>
       <div className="ts-gm">
         <div className="ts-banner">{s.nombre || ' '}</div>
         {s.subtitulo && <div className="ts-sub">{s.subtitulo}</div>}
@@ -50,18 +68,22 @@ function Strip({ s }) {
           <div className="ts-box ts-blank"><b>{pgBox}</b><small>PG actual</small></div>
           <div className="ts-box"><b>{s.nv || ''}</b><small>NV</small></div>
         </div>
-        <div className="ts-mods">
-          {MOD_KEYS.map((k) => (
-            <div key={k} className="ts-mod"><small>{k}</small><b>{s.mods?.[k] || ''}</b></div>
-          ))}
-        </div>
-        <div className="ts-meta">
-          {s.al && <span>AL {s.al}</span>}
-          {s.mv && <span>MV {s.mv}</span>}
-          {s.moral && <span>Moral {s.moral}</span>}
-          {s.kind === 'pj' && <span>XP ____ · Suerte ☐</span>}
-        </div>
-        {s.ataquesParsed?.length > 0 && (
+        {f('mods') && (
+          <div className="ts-mods">
+            {MOD_KEYS.map((k) => (
+              <div key={k} className="ts-mod"><small>{k}</small><b>{s.mods?.[k] || ''}</b></div>
+            ))}
+          </div>
+        )}
+        {f('meta') && (
+          <div className="ts-meta">
+            {s.al && <span>AL {s.al}</span>}
+            {s.mv && <span>MV {s.mv}</span>}
+            {s.moral && <span>Moral {s.moral}</span>}
+            {s.kind === 'pj' && <span>XP ____ · Suerte ☐</span>}
+          </div>
+        )}
+        {f('ataques') && s.ataquesParsed?.length > 0 && (
           <ul className="ts-atq">
             {s.ataquesParsed.map((a, i) => (
               <li key={i}>
@@ -76,18 +98,31 @@ function Strip({ s }) {
             ))}
           </ul>
         )}
-        {s.conjurosList?.length > 0 && (
+        {f('conjuros') && s.conjurosList?.length > 0 && (
           <div className="ts-rasgos ts-spells">
             <div className="ts-h">Conjuros</div>
             {s.conjurosList.map((r, i) => <TraitLine key={i} text={r} />)}
           </div>
         )}
-        {s.rasgosList.length > 0 && (
+        {f('rasgos') && s.rasgosList.length > 0 && (
           <div className="ts-rasgos">
             {s.rasgosList.map((r, i) => <TraitLine key={i} text={r} />)}
           </div>
         )}
-        {s.nota && <p className="ts-nota"><b>Nota:</b> {s.nota}</p>}
+        {f('track') && (
+          <div className="ts-track">
+            {hpBoxCount(s.pg) > 0 && (
+              <div className="ts-hp" aria-label="Casillas de PG">
+                {Array.from({ length: hpBoxCount(s.pg) }, (_, i) => <i key={i} />)}
+              </div>
+            )}
+            <div className="ts-cond">{CONDITIONS.map((c) => <span key={c}>☐ {c}</span>)}</div>
+            <div className="ts-cond"><span>Iniciativa ____</span><span>Ronda ____</span></div>
+          </div>
+        )}
+        {f('equipo') && s.equipoText && <p className="ts-equipo"><b>Equipo:</b> {s.equipoText}</p>}
+        {f('nota') && s.nota && <p className="ts-nota"><b>Nota:</b> {s.nota}</p>}
+        {style === 'notes' && <div className="ts-lines" aria-hidden="true" />}
       </div>
       <div className="ts-fold" aria-hidden="true" />
       <div className="ts-player">
@@ -104,10 +139,10 @@ function TraitLine({ text }) {
   return <p>{title ? <><b>{text.slice(0, dot + 1)}</b>{text.slice(dot + 1)}</> : text}</p>
 }
 
-function Pages({ pages }) {
+function Pages({ pages, opts }) {
   return pages.map((p, i) => (
     <div key={i} className="ts-sheet">
-      {p.map((s) => <Strip key={s.key} s={s} />)}
+      {p.map((s) => <Strip key={s.key} s={s} fields={opts.fields} style={opts.style} />)}
     </div>
   ))
 }
@@ -144,6 +179,14 @@ export default function TrackerStrips() {
   const [sets, setSets] = useState(loadSets)
   const [setName, setSetName] = useState('')
   const [busy, setBusy] = useState(false)
+  const [encounters, setEncounters] = useState(loadEncounters)
+  const [encText, setEncText] = useState('')
+  const [encItems, setEncItems] = useState([])
+  const [encName, setEncName] = useState('')
+  const [libQ, setLibQ] = useState('')
+  const [libBusy, setLibBusy] = useState(false)
+  const [dragId, setDragId] = useState('')
+  const [overId, setOverId] = useState('')
   const fileRef = useRef(null)
   const importRef = useRef(null)
 
@@ -160,6 +203,7 @@ export default function TrackerStrips() {
   useEffect(() => saveStrips(strips), [strips])
   useEffect(() => savePrintOptions(print), [print])
   useEffect(() => { saveSets(sets) }, [sets])
+  useEffect(() => { saveEncounters(encounters) }, [encounters])
 
   const layout = useMemo(() => printLayout(print), [print])
   const printable = useMemo(() => expandStrips(strips, imgs), [strips, imgs])
@@ -220,22 +264,35 @@ export default function TrackerStrips() {
       const a = JSON.parse(localStorage.getItem('sombraoscura_pjs_v1'))
       roster = Array.isArray(a) ? a.filter((p) => p?.stats) : []
     } catch { /* lista vacía */ }
-    const mesa = leerJugadoresMesa()
+    const mesa = leerFichasMesa()
     const names = new Set(roster.map((p) => String(p.nombre || '').trim()))
     const extra = mesa.filter((j) => !names.has(j.nombre))
     if (!roster.length && !extra.length) {
       flash('No hay personajes guardados. Creá uno en el Creador o abrí el Lobby para cargar la mesa.')
       return
     }
-    const { derivados, armasEquipo } = await import('./Creator')
+    const { derivados, armasEquipo, itemInfo } = await import('./Creator')
+    const spells = getSpells({ cs1: true, cs3: true })
     const made = roster.map((pj) => {
       const D = derivados(pj)
-      return stripFromPj(pj, D, armasEquipo(pj, D))
+      const conjuros = (pj.conjuros || []).map((id) => {
+        const sp = spells.find((x) => x.id === id)
+        if (!sp) return ''
+        const c = sp.circulos?.[pj.clase]
+        return `${sp.nombre}${c ? ` (círc. ${c})` : ''}${sp.alcance ? ` · ${sp.alcance}` : ''}${sp.duracion ? ` · ${sp.duracion}` : ''}`
+      })
+      const equipo = (pj.items || [])
+        .filter((it) => it.k !== 'arma')
+        .map((it) => {
+          const inf = itemInfo(it)
+          return inf ? `${String(inf.nombre).replace(/^✨\s*/, '')}${it.cant > 1 ? ` ×${it.cant}` : ''}` : ''
+        })
+      return stripFromPj(pj, D, armasEquipo(pj, D), { conjuros, equipo })
     })
     const all = [...made, ...extra.map(stripFromMesaPlayer)]
     setStrips((l) => [...l, ...all])
     setSelId(all[0].id)
-    flash(`Se agregaron ${all.length} jugador${all.length === 1 ? '' : 'es'}`)
+    flash(`Se agregaron ${all.length} jugador${all.length === 1 ? '' : 'es'}${extra.length ? ` (${extra.length} de la mesa)` : ''}`)
   }
 
   const onFile = async (e) => {
@@ -353,6 +410,76 @@ export default function TrackerStrips() {
     }
   }
 
+  // ---- Plantillas de encuentro ----
+  const encAdd = () => {
+    const { items, missing } = itemsFromText(encText, monsters)
+    if (items.length) {
+      setEncItems((cur) => {
+        const next = [...cur]
+        for (const it of items) {
+          const at = next.findIndex((x) => x.monsterId === it.monsterId)
+          if (at >= 0) next[at] = { ...next[at], qty: next[at].qty + it.qty }
+          else next.push(it)
+        }
+        return next
+      })
+      setEncText('')
+    }
+    if (missing.length) flash(`No encontré en el Bestiario: ${missing.join(', ')}`)
+  }
+  const encGenerate = (items, append = true) => {
+    const { strips: made, missing } = stripsFromEncounter(items, monsters)
+    if (!made.length) {
+      flash('Ese encuentro no tiene criaturas válidas (¿falta algún suplemento o homebrew?)')
+      return
+    }
+    setStrips((l) => (append ? [...l, ...made] : made))
+    setSelId(made[0].id)
+    flash(`${made.length} tira${made.length === 1 ? '' : 's'} (${made.reduce((n, x) => n + x.qty, 0)} copias)${missing.length ? ` · faltan ${missing.length} criatura(s) no disponibles` : ''}`)
+  }
+  const encSave = () => {
+    if (!encItems.length) return
+    const enc = newEncounter(encName || encItems.map((i) => `${i.qty} ${monsters.find((m) => m.id === i.monsterId)?.nombre || ''}`).join(', '), encItems)
+    setEncounters((l) => [enc, ...l])
+    setEncName('')
+    flash(`Plantilla «${enc.name}» guardada en este navegador`)
+  }
+  const encLabel = (items) => items.map((i) => `${i.qty}× ${monsters.find((m) => m.id === i.monsterId)?.nombre || i.monsterId}`).join(', ')
+
+  // ---- Biblioteca de ilustraciones ----
+  const library = useMemo(() => filterImageLibrary(buildImageLibrary(imgs, strips), libQ), [imgs, strips, libQ])
+  const loadCloudLibrary = async () => {
+    if (!cloudReady(uid)) {
+      flash(isFirebaseConfigured ? 'Iniciá sesión para ver las ilustraciones de tu cuenta.' : 'La nube no está configurada en este sitio.')
+      return
+    }
+    setLibBusy(true)
+    try {
+      const all = await listCloudImages(uid)
+      const ids = Object.keys(all || {})
+      ids.forEach((id) => { if (!imgs[id]) cacheImg(id, all[id]) })
+      flash(`${ids.length} ilustraciones en tu nube`)
+    } catch {
+      flash('No se pudo leer la nube.')
+    } finally {
+      setLibBusy(false)
+    }
+  }
+  const useLibraryImage = (ref) => {
+    if (!sel) {
+      flash('Elegí primero una tira para ponerle la ilustración.')
+      return
+    }
+    patch(sel.id, { image: ref })
+  }
+
+  // ---- Reordenar ----
+  const onDropStrip = (targetId) => {
+    if (dragId && targetId) setStrips((l) => moveStrip(l, dragId, targetId))
+    setDragId('')
+    setOverId('')
+  }
+
   const layoutVars = { '--ts-w': `${layout.stripW}mm`, '--ts-h': `${layout.stripH}mm`, '--ts-k': layout.k }
 
   return (
@@ -384,6 +511,18 @@ export default function TrackerStrips() {
           )}
         </div>
         <button type="button" className="btn ghost sm" onClick={addPjs}>+ Mis personajes / mesa</button>
+        <select
+          className="ts-npc"
+          value=""
+          aria-label="Agregar un PNJ genérico"
+          onChange={(e) => {
+            const t = NPC_TEMPLATES.find((x) => x.id === e.target.value)
+            if (t) add(stripFromNpcTemplate(t))
+          }}
+        >
+          <option value="">+ PNJ genérico…</option>
+          {NPC_TEMPLATES.map((t) => <option key={t.id} value={t.id}>{t.nombre} (NV {t.nv})</option>)}
+        </select>
         <button type="button" className="btn ghost sm" onClick={() => add(blankStrip())}>+ Tira en blanco</button>
         <button type="button" className="btn sm" onClick={doPrint} disabled={!printable.length}>
           <IconPrint size={14} /> Imprimir / PDF
@@ -407,13 +546,88 @@ export default function TrackerStrips() {
             <option value="bw">Ahorro de tinta (B/N)</option>
           </select>
         </label>
+        <label className="f">Líneas de corte y doblez
+          <select value={print.guides ? 'on' : 'off'} onChange={(e) => setPrint({ ...print, guides: e.target.value === 'on' })}>
+            <option value="on">Mostrar (recomendado)</option>
+            <option value="off">Ocultar</option>
+          </select>
+        </label>
+        <label className="f">Estilo de tira
+          <select value={print.style} onChange={(e) => setPrint({ ...print, style: e.target.value })}>
+            {Object.entries(STRIP_STYLES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+          </select>
+        </label>
       </div>
+      <details className="ts-fields">
+        <summary>Campos que se muestran ({FIELD_OPTIONS.filter(([k]) => print.fields[k]).length}/{FIELD_OPTIONS.length}) · {STRIP_STYLES[print.style].hint}</summary>
+        <div className="ts-field-grid">
+          {FIELD_OPTIONS.map(([k, label]) => (
+            <label key={k} className="ts-check">
+              <input type="checkbox" checked={print.fields[k]} onChange={(e) => setPrint({ ...print, fields: { ...print.fields, [k]: e.target.checked } })} /> {label}
+            </label>
+          ))}
+        </div>
+      </details>
+
+      <details className="ts-enc" open={encounters.length > 0 || encItems.length > 0}>
+        <summary>Plantillas de encuentro ({encounters.length})</summary>
+        <p className="hint">
+          Escribí el encuentro como lo dirías en la mesa (por ejemplo «3 goblins y un jefe») y se generan todas sus tiras de una vez.
+          Podés guardarlo como plantilla para reusarlo. Las plantillas quedan en este navegador.
+        </p>
+        <div className="ts-set-new">
+          <input
+            value={encText}
+            onChange={(e) => setEncText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); encAdd() } }}
+            placeholder="3 goblins y un jefe goblin, 2 lobos…"
+            aria-label="Describir el encuentro"
+          />
+          <button type="button" className="btn ghost sm" onClick={encAdd} disabled={!encText.trim()}>Armar</button>
+        </div>
+        {encItems.length > 0 && (
+          <div className="ts-enc-items">
+            {encItems.map((it) => (
+              <div key={it.monsterId} className="ts-set">
+                <span className="ts-set-name">{monsters.find((m) => m.id === it.monsterId)?.nombre || it.monsterId}</span>
+                <label className="ts-qty">×
+                  <input type="number" min="1" max="20" value={it.qty} onChange={(e) => setEncItems((l) => l.map((x) => (x.monsterId === it.monsterId ? { ...x, qty: Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1)) } : x)))} aria-label={`Cantidad de ${it.monsterId}`} />
+                </label>
+                <button type="button" className="btn ghost sm" onClick={() => setEncItems((l) => l.filter((x) => x.monsterId !== it.monsterId))} aria-label="Quitar del encuentro"><IconTrash size={13} /></button>
+              </div>
+            ))}
+            <div className="ts-set-new">
+              <input value={encName} onChange={(e) => setEncName(e.target.value)} maxLength={80} placeholder="Nombre de la plantilla (opcional)" aria-label="Nombre de la plantilla" />
+              <button type="button" className="btn sm" onClick={() => encGenerate(encItems, true)}>Generar tiras</button>
+              <button type="button" className="btn ghost sm" onClick={encSave}>Guardar plantilla</button>
+              <button type="button" className="btn ghost sm" onClick={() => setEncItems([])}>Vaciar</button>
+            </div>
+          </div>
+        )}
+        {encounters.map((enc) => (
+          <div key={enc.id} className="ts-set">
+            <span className="ts-set-name">{enc.name} <small>{encLabel(enc.items)}</small></span>
+            <button type="button" className="btn ghost sm" onClick={() => encGenerate(enc.items, true)}>Generar</button>
+            <button type="button" className="btn ghost sm" onClick={() => encGenerate(enc.items, false)}>Reemplazar tiras</button>
+            <button type="button" className="btn ghost sm" onClick={() => setEncItems(enc.items)}>Editar</button>
+            <button type="button" className="btn ghost sm" onClick={() => setEncounters((l) => l.filter((x) => x.id !== enc.id))} aria-label={`Borrar la plantilla ${enc.name}`}><IconTrash size={13} /></button>
+          </div>
+        ))}
+      </details>
 
       {notice && <div className="mc-notice" role="status">{notice}</div>}
 
       {strips.length === 0 ? (
         <p className="hint">Todavía no hay tiras. Buscá un monstruo, traé a tus jugadores o empezá con una en blanco.</p>
       ) : (
+        <>
+        <div className="ts-sortbar">
+          <span>Ordenar:</span>
+          <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => sortStrips(l, 'nombre'))}>Nombre</button>
+          <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => sortStrips(l, 'nv'))}>Nivel</button>
+          <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => sortStrips(l, 'tipo'))}>PJ primero</button>
+          <button type="button" className="btn ghost sm" onClick={() => { if (window.confirm('¿Quitar todas las tiras de la hoja actual? (los sets guardados no se tocan)')) { setStrips([]); setSelId('') } }}>Vaciar</button>
+        </div>
         <div className="ts-list">
           {strips.map((s) => (
             <div key={s.id} className={`ts-item${s.id === selId ? ' on' : ''}`}>
@@ -424,12 +638,14 @@ export default function TrackerStrips() {
               <label className="ts-qty">×
                 <input type="number" min="1" max="20" value={s.qty} onChange={(e) => patch(s.id, { qty: e.target.value })} aria-label={`Copias de ${s.nombre}`} />
               </label>
+              <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => duplicateStrip(l, s.id))} aria-label={`Duplicar ${s.nombre || 'tira'}`} title="Duplicar">⧉</button>
               <button type="button" className="btn ghost sm" onClick={() => remove(s.id)} aria-label={`Quitar ${s.nombre || 'tira'}`}>
                 <IconTrash size={13} />
               </button>
             </div>
           ))}
         </div>
+        </>
       )}
 
       {sel && (
@@ -481,6 +697,9 @@ export default function TrackerStrips() {
           <label className="f">Rasgos / talentos (uno por línea)
             <textarea rows={4} value={sel.rasgos} onChange={(e) => patch(sel.id, { rasgos: e.target.value })} />
           </label>
+          <label className="f">Equipo (separado por comas; se usa en tiras de PJ)
+            <input value={sel.equipo ?? ''} onChange={(e) => patch(sel.id, { equipo: e.target.value })} maxLength={400} />
+          </label>
           <label className="f">Nota del MJ
             <input value={sel.nota} onChange={(e) => patch(sel.id, { nota: e.target.value })} maxLength={200} />
           </label>
@@ -521,16 +740,74 @@ export default function TrackerStrips() {
       {sel && (
         <div className="ts-preview">
           <div className="ts-preview-label">Vista previa</div>
-          <div className={`ts-print-vars${print.ink === 'bw' ? ' ts-bw' : ''}`} style={layoutVars}>
-            <Strip s={{ ...renderData(sel, imgs), copyIndex: 1, copyTotal: 1 }} />
+          <div className={`ts-print-vars${print.ink === 'bw' ? ' ts-bw' : ''}${print.guides ? '' : ' ts-noguides'}`} style={layoutVars}>
+            <Strip s={{ ...renderData(sel, imgs), copyIndex: 1, copyTotal: 1 }} fields={layout.fields} style={layout.style} />
           </div>
         </div>
       )}
+
+      <details className="ts-lib">
+        <summary>Biblioteca de ilustraciones ({buildImageLibrary(imgs, strips).length})</summary>
+        <p className="hint">
+          Las imágenes que ya subiste (en la nube o en este navegador). Tocá una para ponérsela a la tira seleccionada{sel ? ` («${sel.nombre || 'sin nombre'}»)` : ''}.
+        </p>
+        <div className="ts-set-new">
+          <input value={libQ} onChange={(e) => setLibQ(e.target.value)} placeholder="Buscar por nombre de tira que la usa…" aria-label="Buscar ilustración" />
+          <button type="button" className="btn ghost sm" onClick={loadCloudLibrary} disabled={libBusy}>{libBusy ? 'Cargando…' : '☁ Traer de mi nube'}</button>
+        </div>
+        {library.length === 0 ? (
+          <p className="hint">No hay ilustraciones{libQ ? ' que coincidan' : ' todavía: subí una desde una tira o traé las de tu nube'}.</p>
+        ) : (
+          <div className="ts-lib-grid">
+            {library.map((e) => (
+              <button key={e.ref.slice(0, 60)} type="button" className={`ts-lib-item${sel && sel.image === e.ref ? ' on' : ''}`} onClick={() => useLibraryImage(e.ref)} title={e.names.length ? `Usada en: ${e.names.join(', ')}` : 'Sin usar'}>
+                <img src={e.src} alt={e.names[0] || 'Ilustración guardada'} loading="lazy" />
+                <small>{e.names.length ? e.names.slice(0, 2).join(', ') : 'sin usar'}</small>
+              </button>
+            ))}
+          </div>
+        )}
+      </details>
 
       {printable.length > 0 && (
         <p className="hint">
           {printable.length} {printable.length === 1 ? 'tira' : 'tiras'} · {pages.length} {pages.length === 1 ? 'hoja' : 'hojas'} {PAPERS[layout.paper].label} horizontal ({layout.perPage} por hoja)
         </p>
+      )}
+
+      {printable.length > 0 && (
+        <details className="ts-sheetview">
+          <summary>Vista previa de la hoja ({pages.length} {pages.length === 1 ? 'hoja' : 'hojas'}) · reordená arrastrando</summary>
+          <p className="hint">Arrastrá una tira sobre otra para cambiar su lugar, o usá las flechas. Las copias de una misma tira se mueven juntas. Así se verá al imprimir.</p>
+          <div className={`ts-print-vars ts-pv${print.ink === 'bw' ? ' ts-bw' : ''}${print.guides ? '' : ' ts-noguides'}`} style={layoutVars}>
+            {pages.map((pg, i) => (
+              <div key={i} className="ts-pv-page" style={{ width: `${layout.pageW - layout.margin * 2}mm` }}>
+                <div className="ts-pv-num">Hoja {i + 1}</div>
+                <div className="ts-pv-row">
+                  {pg.map((st) => (
+                    <div
+                      key={st.key}
+                      className={`ts-pv-item${dragId === st.id ? ' drag' : ''}${overId === st.key && dragId !== st.id ? ' over' : ''}`}
+                      draggable
+                      onDragStart={(e) => { setDragId(st.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', st.id) }}
+                      onDragOver={(e) => { e.preventDefault(); setOverId(st.key) }}
+                      onDragLeave={() => setOverId((c) => (c === st.key ? '' : c))}
+                      onDrop={(e) => { e.preventDefault(); onDropStrip(st.id) }}
+                      onDragEnd={() => { setDragId(''); setOverId('') }}
+                    >
+                      <div className="ts-pv-tools noprint">
+                        <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => shiftStrip(l, st.id, -1))} aria-label={`Mover ${st.nombre || 'tira'} antes`}>◀</button>
+                        <button type="button" className="btn ghost sm" onClick={() => { setSelId(st.id) }} aria-label={`Editar ${st.nombre || 'tira'}`}>✎</button>
+                        <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => shiftStrip(l, st.id, 1))} aria-label={`Mover ${st.nombre || 'tira'} después`}>▶</button>
+                      </div>
+                      <Strip s={st} fields={layout.fields} style={layout.style} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
       )}
 
       <details className="ts-sets" open={sets.length > 0}>
@@ -560,7 +837,7 @@ export default function TrackerStrips() {
       </details>
 
       {printable.length > 0 && createPortal(
-        <div className={`ts-print-root${print.ink === 'bw' ? ' ts-bw' : ''}`} style={layoutVars} aria-hidden="true"><Pages pages={pages} /></div>,
+        <div className={`ts-print-root${print.ink === 'bw' ? ' ts-bw' : ''}${print.guides ? '' : ' ts-noguides'}`} style={layoutVars} aria-hidden="true"><Pages pages={pages} opts={layout} /></div>,
         document.body
       )}
     </div>
