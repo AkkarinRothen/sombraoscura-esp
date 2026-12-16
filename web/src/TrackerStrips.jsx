@@ -85,7 +85,10 @@ function Strip({ s, fields = {}, style = 'classic' }) {
         {f('mods') && (
           <div className="ts-mods">
             {MOD_KEYS.map((k) => (
-              <div key={k} className="ts-mod"><small>{k}</small><b>{s.mods?.[k] || ''}</b></div>
+              <div key={k} className="ts-mod">
+                <small>{k}</small>
+                {s.scores?.[k] ? <><b>{s.scores[k]}</b><em>{s.mods?.[k] || ''}</em></> : <b>{s.mods?.[k] || ''}</b>}
+              </div>
             ))}
           </div>
         )}

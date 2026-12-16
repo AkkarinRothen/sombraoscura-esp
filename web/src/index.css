@@ -6326,6 +6326,7 @@ summary {
 .ts-mod { border: .8pt solid #000; border-radius: 1mm; text-align: center; padding: .6mm 0 }
 .ts-mod small { display: block; font-size: calc(5pt * var(--ts-k, 1)); text-transform: uppercase }
 .ts-mod b { font-size: calc(8pt * var(--ts-k, 1)) }
+.ts-mod em { display: block; font-style: normal; font-size: calc(6pt * var(--ts-k, 1)); line-height: 1 }
 .ts-meta { display: flex; flex-wrap: wrap; gap: 2mm; font-size: calc(6.5pt * var(--ts-k, 1)); font-weight: 700 }
 .ts-atq { margin: 0; padding: 0; list-style: none; font-size: calc(7pt * var(--ts-k, 1)) }
 .ts-atq li { border: .6pt solid #000; border-radius: 1mm; padding: .8mm 1.4mm; margin-bottom: .8mm }
