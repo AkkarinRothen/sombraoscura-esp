@@ -10,6 +10,7 @@ import { EstrategiaPj, TacticasMonstruos } from './SimTacticas'
 import SimSesion from './SimSesion'
 import { BarrasResultado, HistogramaRondas, MapaCalor, TarjetaDificultad } from './SimGraficos'
 import { retratosDeFichas, retratosDeTiras } from './retratos'
+import { datosCronica, generarCronica, textoCronica } from './cronica'
 import SimPjCreador from './SimPjCreador'
 import { ENTORNOS } from './combatGen'
 import { aMapaMotor, mapaVacio, resolverPosiciones } from './combatMapData'
@@ -108,6 +109,7 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [nombreEsc, setNombreEsc] = useState('')
   const [comparar, setComparar] = useState(null)
   const [linea, setLinea] = useState(null)
+  const [cronica, setCronica] = useState(null)
   const [usarTacticas, setUsarTacticas] = useState(true)
   const [tacticasMon, setTacticasMon] = useState({})
   const [estrategia, setEstrategia] = useState({ curar: 'normal', conjuros: 'siempre' })
@@ -254,6 +256,33 @@ export default function CombatSimulator({ onOpenCombat }) {
     setAviso(g.length < esc.grupo.length ? 'Algún monstruo del escenario ya no está en el Bestiario activo (¿suplemento apagado?) y se omitió.' : '')
   }
   const verCombate = () => setLinea({ ...simularConRegistro([...pjs, ...expandir(grupo)], opts, opts.semilla), mapaUsado: { mapa: usarMapa ? mapa : null, fichas: fichasMapa } })
+  const cerrarCronica = () => {
+    setCronica((c) => { if (c?.url) URL.revokeObjectURL(c.url); return null })
+  }
+  const hacerCronica = async () => {
+    if (!linea) return
+    const d = datosCronica(linea, grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '))
+    try {
+      const blob = await generarCronica(d, retratos)
+      setCronica((c) => { if (c?.url) URL.revokeObjectURL(c.url); return { url: URL.createObjectURL(blob), blob, texto: textoCronica(d) } })
+    } catch (e) { setAviso(`No pude armar la crónica: ${e.message}`) }
+  }
+  const bajarCronica = () => {
+    if (!cronica) return
+    const a = document.createElement('a')
+    a.href = cronica.url
+    a.download = 'cronica-de-batalla.png'
+    a.click()
+  }
+  const copiarCronicaImagen = async () => {
+    try {
+      await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': cronica.blob })])
+      setAviso('Imagen copiada: pegala en Discord o donde quieras.')
+    } catch { setAviso('Este navegador no deja copiar la imagen: usá «Descargar PNG».') }
+  }
+  const copiarCronicaTexto = async () => {
+    try { await navigator.clipboard.writeText(cronica.texto); setAviso('Texto de la crónica copiado.') } catch { setAviso('No pude copiar el texto.') }
+  }
   const fijarComparacion = () => setComparar({ nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), res })
   const resolverEscenario = (esc) => {
     const g = esc.grupo.map((x) => ({ monstruo: bestiario.find((m) => m.id === x.id), cantidad: x.cantidad })).filter((x) => x.monstruo)
@@ -627,7 +656,18 @@ export default function CombatSimulator({ onOpenCombat }) {
         <div style={{ marginTop: 16 }}>
           <h3>Un combate paso a paso — {linea.ganador === 'pj' ? 'ganan los PJ' : linea.ganador === 'monstruo' ? 'ganan los monstruos' : 'sin resolver'} en {linea.rondas} ronda(s)</h3>
           <p className="hint">Es una sola muestra al azar (con semilla, siempre la misma). Cambiá los datos y volvé a tocar el botón para ver otra.</p>
-          {linea.mapaUsado && <MapaAnimado key={linea.registro.length + linea.ganador} mapa={linea.mapaUsado.mapa} fichas={linea.mapaUsado.fichas} registro={linea.registro} retratos={retratos} />}
+          {linea.mapaUsado && <MapaAnimado key={linea.registro.length + linea.ganador} mapa={linea.mapaUsado.mapa} fichas={linea.mapaUsado.fichas} registro={linea.registro} retratos={retratos} onCronica={hacerCronica} />}
+          {cronica && (
+            <div style={{ margin: '8px 0' }}>
+              <img src={cronica.url} alt="Crónica de batalla" style={{ maxWidth: '100%', width: 520, border: '1px solid var(--line)', borderRadius: 8 }} />
+              <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+                <button type="button" className="btn sm" onClick={bajarCronica}>Descargar PNG</button>
+                <button type="button" className="btn ghost sm" onClick={copiarCronicaImagen}>Copiar imagen</button>
+                <button type="button" className="btn ghost sm" onClick={copiarCronicaTexto}>Copiar texto</button>
+                <button type="button" className="btn ghost sm" onClick={cerrarCronica}>Cerrar</button>
+              </div>
+            </div>
+          )}
           <details><summary>Registro completo como texto</summary>
           <ol style={{ maxHeight: 360, overflow: 'auto', paddingLeft: 20, fontSize: 13 }}>
             {linea.registro.map((e, i) => <li key={i} style={e.texto.startsWith('—') ? { listStyle: 'none', fontWeight: 700, marginTop: 6 } : undefined}>{e.texto}</li>)}

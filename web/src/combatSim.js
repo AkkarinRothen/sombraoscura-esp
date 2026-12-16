@@ -314,6 +314,8 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   const mons = cs.filter((c) => c.bando === 'monstruo')
   const contrib = Object.fromEntries(pjs.map((p) => [p.nombre, { hecho: 0, recibido: 0, kills: 0, curado: 0 }]))
   let critActual = false
+  let actorActual = ''
+  let conjuroActual = null
   const calor = {} // daño recibido por zona: "x,y" → [PJ, monstruos]
   const res = { flechas: 0, pociones: 0, conjurosLanzados: 0, conjurosPerdidos: 0, pifiasConjuro: 0, estabilizaciones: 0 }
   if (!pjs.length || !mons.length) return { ganador: pjs.length ? 'pj' : 'monstruo', rondas: 0, pjs: [], monstruosHuyeron: false, recursos: res, contrib, serie: [{ pj: 1, mon: 1 }], pjsFinal: [] }
@@ -322,7 +324,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   const reg = (texto, extra) => {
     if (!o.registro) return
     const estado = cs.map((c) => ({ nombre: c.nombre, bando: c.bando, x: c.pos.x, y: c.pos.y, pg: c.pg, pgMax: c.pgMax, caido: !!c.moribundo, muerto: !!c.muerto, huyo: !!c.huyo, dormido: !!c.dormido }))
-    o.registro.push({ ronda, texto, ...extra, estado })
+    o.registro.push({ ronda, texto, actor: actorActual, ...extra, estado })
   }
 
   // Movimiento por zonas. Aproximaciones nuestras (las Reglas solo dicen: Melee 1,5 m, Cerca ≈ 9 m = un movimiento, Lejos = lo visible;
@@ -453,7 +455,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     const antes = obj.pg
     obj.pg = Math.min(obj.pgMax, obj.pg + cant)
     if (por && contrib[por.nombre]) contrib[por.nombre].curado += obj.pg - antes
-    reg(`${obj.nombre} recupera ${cant} PG (${obj.pg}/${obj.pgMax})`, { evento: 'cura', a: obj.nombre, cura: obj.pg - antes })
+    reg(`${obj.nombre} recupera ${cant} PG (${obj.pg}/${obj.pgMax})`, { evento: 'cura', a: obj.nombre, cura: obj.pg - antes, conjuro: conjuroActual?.nombre || null, de: por?.nombre })
     if (obj.moribundo && obj.pg > 0) { obj.moribundo = false; obj.estable = false; obj.contador = 0 }
   }
 
@@ -497,7 +499,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     ...mons.map((m) => ({ c: m, v: iniMon, pri: 0 })),
   ].sort((a, b) => b.v - a.v || b.pri - a.pri).map((x) => x.c)
 
-  reg(`Iniciativa: ${orden.map((c) => c.nombre).join(' → ')}${o.sorpresa !== 'ninguna' ? ` (sorpresa: ${o.sorpresa === 'pj' ? 'los PJ' : 'los monstruos'})` : ''}`)
+  reg(`Iniciativa: ${orden.map((c) => c.nombre).join(' → ')}${o.sorpresa !== 'ninguna' ? ` (sorpresa: ${o.sorpresa === 'pj' ? 'los PJ' : 'los monstruos'})` : ''}`, { evento: 'iniciativa', orden: orden.map((c) => c.nombre) })
   const totalMon = mons.length
   let mitadMon = false
   let mitadSolo = false
@@ -622,7 +624,8 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
       const r1 = d(rng, 20)
       const r = conj.ventaja ? Math.max(r1, d(rng, 20)) : r1
       const exito = r === 20 || (r !== 1 && r + conj.bono >= conj.cd)
-      reg(`${c.nombre} lanza ${conj.nombre}: d20=${r} ${conj.bono >= 0 ? '+' : ''}${conj.bono} vs CD ${conj.cd} → ${exito ? 'éxito' : 'falla y pierde el conjuro'}`)
+      reg(`${c.nombre} lanza ${conj.nombre}: d20=${r} ${conj.bono >= 0 ? '+' : ''}${conj.bono} vs CD ${conj.cd} → ${exito ? 'éxito' : 'falla y pierde el conjuro'}`, { evento: 'conjuro', conjuro: conj.nombre, ctipo: conj.tipo, area: !!conj.area, exito, de: c.nombre })
+      conjuroActual = exito ? conj : null
       if (!exito) {
         conj.perdido = true
         res.conjurosPerdidos += 1
@@ -638,12 +641,12 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
         const objs = conj.area
           ? (mapa ? enemigos.filter((m) => cheb(m.pos, principal.pos) === 0) : [...enemigos].sort((a, b) => a.pg - b.pg).slice(0, AREA_MAX))
           : [principal]
-        objs.forEach((m) => { reg(`${c.nombre} → ${m.nombre}`, { de: c.nombre, a: m.nombre }); if (conj.mataHasta != null && m.nv <= conj.mataHasta) danar(m, m.pg, c); else danar(m, tira(conj.dado), c) })
+        objs.forEach((m) => { reg(`${c.nombre} → ${m.nombre}`, { de: c.nombre, a: m.nombre, evento: 'conjuroObjetivo', conjuro: conj.nombre, ctipo: 'dano', area: !!conj.area }); if (conj.mataHasta != null && m.nv <= conj.mataHasta) danar(m, m.pg, c); else danar(m, tira(conj.dado), c) })
       } else if (conj.tipo === 'mata') {
         const m = alcanzables(conj).filter((x) => x.nv <= conj.mataHasta).sort((a, b) => b.pg - a.pg)[0]
         if (m) { acercarA(c, m, alcanceZonas(conj.alcance), alc1); danar(m, m.pg, c) }
       } else if (conj.tipo === 'dormir') {
-        dormibles.slice(0, c.nivel).forEach((m) => { m.dormido = true; reg(`${m.nombre} se duerme`) })
+        dormibles.slice(0, c.nivel).forEach((m) => { m.dormido = true; reg(`${m.nombre} se duerme`, { evento: 'conjuroObjetivo', conjuro: conj.nombre, ctipo: 'dormir', de: c.nombre, a: m.nombre }) })
       } else if (conj.tipo === 'cura') {
         const obj = gravesAlcance.reduce((a, b) => (b.pg / b.pgMax < a.pg / a.pgMax ? b : a))
         acercarA(c, obj, 0, alc1)
@@ -663,6 +666,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
         c.imagenesHasta = ronda + conj.rondas - 1
         c.buffActivo = true
       }
+      conjuroActual = null
       return
     }
     const atq = mejorAtaque(c)
@@ -682,6 +686,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
 
   const turno = (c, ventajaPj, ventajaMon) => {
     if (finalizado()) return
+    actorActual = c.nombre
     if (c.bando === 'monstruo') {
       if (!vivo(c) || c.dormido || c.paralizado) return
       turnoMonstruo(c, ventajaMon)
