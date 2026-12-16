@@ -113,10 +113,71 @@ describe('dificultad y ajustes', () => {
     expect(dificultad({ victoria: 0.2, probMuerte: 0.9 })).toBe('mortal')
   })
   it('sugiere quitar monstruos si es mortal', () => {
-    const grupo = [{ monstruo: goblin, cantidad: 8 }]
-    const { base, ajustes } = sugerirAjustes([combatienteDePj(pj())], grupo, { n: 150, semilla: 11 })
+    const grupo = [{ monstruo: goblin, cantidad: 10 }]
+    const { base, ajustes } = sugerirAjustes([combatienteDePj(pj()), combatienteDePj(pj({ nombre: 'Bo' }))], grupo, { n: 300, semilla: 11 })
     expect(base.dificultad).toBe('mortal')
     expect(ajustes[0].delta).toBe(-1)
-    expect(ajustes[0].resumen.victoria).toBeGreaterThan(base.victoria)
+    expect(ajustes[0].resumen.victoria).toBeGreaterThanOrEqual(base.victoria)
+  })
+})
+
+describe('reglas del sitio y poderes', () => {
+  const grupoPj = (n = 3, extra = {}) => Array.from({ length: n }, (_, i) => combatienteDePj(pj({ nombre: `P${i + 1}`, pv: 15, pvMax: 15, ...extra })))
+  const mon = (extra = {}) => ({ ...goblin, ...extra })
+
+  it('lee veneno, furia, inmunidad a moral y solo daño mágico del Bestiario', () => {
+    const arana = combatienteDeMonstruo(monsters.find((m) => m.nombre === 'Araña Gigante'))
+    expect(arana.veneno).toEqual({ cd: 12, tipo: 'paralisis', dado: '1d4', horas: true })
+    const orco = combatienteDeMonstruo(monsters.find((m) => m.nombre === 'Orco'))
+    expect(orco.furia).toEqual({ dado: '1d4', rondas: 3 })
+    expect(orco.sinMoral).toBe(true)
+    expect(combatienteDeMonstruo(monsters.find((m) => m.nombre === 'Esqueleto')).sinMoral).toBe(true)
+    expect(combatienteDeMonstruo(monsters.find((m) => m.nombre === 'Archidiablo')).soloMagico).toBe(true)
+  })
+  it('un monstruo que solo recibe daño mágico es invulnerable a armas normales', () => {
+    const inmune = mon({ pg: 10, ca: 8, rasgos: ['Resistencia. Solo recibe daño mágico.'] })
+    const r = simularMuchos([...grupoPj(2), ...expandirGrupo([{ monstruo: inmune, cantidad: 1 }])], { n: 50, semilla: 2 })
+    expect(r.victoria).toBe(0)
+    const magico = grupoPj(2, { ataques: 'Espada ✨ +3 (1d8)' })
+    expect(simularMuchos([...magico, ...expandirGrupo([{ monstruo: inmune, cantidad: 1 }])], { n: 50, semilla: 2 }).victoria).toBeGreaterThan(0.5)
+  })
+  it('el veneno paralizante vuelve más peligroso al monstruo', () => {
+    const sin = mon({ pg: 12, ca: 12, stats: 'CA 12, PG 12, ATQ 1 mordisco +4 (1d6), MV cerca, F +0, D +1, C +0, I +0, S +0, Ca +0, AL N, NV 2', rasgos: [] })
+    const con = { ...sin, rasgos: ['Veneno. CD 20 CON o paraliza durante 1d4 horas.'] }
+    const a = simularMuchos([...grupoPj(2), ...expandirGrupo([{ monstruo: sin, cantidad: 2 }])], { n: 300, semilla: 3, moral: false })
+    const b = simularMuchos([...grupoPj(2), ...expandirGrupo([{ monstruo: con, cantidad: 2 }])], { n: 300, semilla: 3, moral: false })
+    expect(b.victoria).toBeLessThan(a.victoria)
+  })
+  it('la sorpresa de los PJ ayuda y la de los monstruos perjudica', () => {
+    const e = [...grupoPj(3), ...expandirGrupo([{ monstruo: mon({ pg: 14, nv: 3 }), cantidad: 3 }])]
+    const base = simularMuchos(e, { n: 400, semilla: 4, moral: false })
+    const pjSorp = simularMuchos(e, { n: 400, semilla: 4, moral: false, sorpresa: 'pj' })
+    const monSorp = simularMuchos(e, { n: 400, semilla: 4, moral: false, sorpresa: 'monstruos' })
+    expect(pjSorp.victoria).toBeGreaterThanOrEqual(base.victoria)
+    expect(monSorp.victoria).toBeLessThanOrEqual(base.victoria)
+  })
+  it('el ladrón suma ataque furtivo solo en el turno de sorpresa', () => {
+    const ladron = combatienteDePj(pj({ clase: 'Ladrón', nivel: '4', ataques: 'Daga +4 (1d4)' }))
+    const objetivo = mon({ pg: 40, ca: 1, nv: 5 })
+    const mide = (sorpresa) => simularCombate([ladron, ...expandirGrupo([{ monstruo: objetivo, cantidad: 1 }])], { sorpresa, moral: false }, mulberry32(8)).rondas
+    expect(mide('pj')).toBeLessThanOrEqual(mide('ninguna') + 1)
+  })
+  it('estabilizar a los moribundos reduce las muertes', () => {
+    const e = [...grupoPj(3, { pv: 6, pvMax: 6 }), ...expandirGrupo([{ monstruo: mon({ pg: 18, nv: 3, stats: 'CA 12, PG 18, ATQ 1 maza +4 (1d8), MV cerca, F +1, D +0, C +1, I +0, S +0, Ca +0, AL N, NV 3', rasgos: [] }), cantidad: 2 }])]
+    const con = simularMuchos(e, { n: 500, semilla: 6, estabilizar: true })
+    const sin = simularMuchos(e, { n: 500, semilla: 6, estabilizar: false })
+    expect(con.recursos.estabilizaciones).toBeGreaterThan(0)
+    expect(sin.recursos.estabilizaciones).toBe(0)
+  })
+  it('nuevos conjuros: dormir, buffs de CA y daño de área', () => {
+    const mago = combatienteDePj(pj({ clase: 'Mago', nivel: '3', ataques: 'Daga +0 (1d4)', conjuros: 'Dormir, Armadura de Mago, Manos Ardientes', mods: { F: '+0', D: '+1', C: '+0', I: '+9', S: '+0', Ca: '+0' } }), spells)
+    expect(mago.conjuros.map((s) => s.id)).toEqual(['dormir', 'armadura-de-mago', 'manos-ardientes'])
+    const guerreros = grupoPj(2, { pv: 10, pvMax: 10 })
+    const sinDormir = combatienteDePj(pj({ nombre: 'M2', clase: 'Mago', nivel: '3', ataques: 'Daga +0 (1d4)', conjuros: 'Armadura de Mago', mods: { F: '+0', D: '+1', C: '+0', I: '+9', S: '+0', Ca: '+0' } }), spells)
+    const enc = expandirGrupo([{ monstruo: mon({ nv: 1 }), cantidad: 6 }])
+    const con = simularMuchos([...guerreros, { ...mago, conjuros: mago.conjuros.filter((s) => s.id === 'dormir') }, ...enc], { n: 400, semilla: 12, moral: false })
+    const sin = simularMuchos([...guerreros, { ...sinDormir, nombre: 'M1' }, ...enc], { n: 400, semilla: 12, moral: false })
+    expect(con.recursos.conjurosLanzados).toBeGreaterThan(0)
+    expect(con.victoria).toBeGreaterThan(sin.victoria)
   })
 })

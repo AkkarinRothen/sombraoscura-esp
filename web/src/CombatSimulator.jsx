@@ -42,6 +42,9 @@ export default function CombatSimulator() {
   const [encuentros] = useState(leerEncuentros)
   const [n, setN] = useState(500)
   const [moral, setMoral] = useState(true)
+  const [sorpresa, setSorpresa] = useState('ninguna')
+  const [estabilizar, setEstabilizar] = useState(true)
+  const [semilla, setSemilla] = useState('')
   const [objMon, setObjMon] = useState('azar')
   const [objPj, setObjPj] = useState('debil')
   const [res, setRes] = useState(null)
@@ -65,7 +68,7 @@ export default function CombatSimulator() {
     return [...deMesa, ...man]
   }, [fichas, excluidos, manuales, spells])
 
-  const opts = { n: Math.max(50, Math.min(5000, num(n, 500))), moral, objetivoMonstruos: objMon, objetivoPj: objPj }
+  const opts = { n: Math.max(50, Math.min(5000, num(n, 500))), moral, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, semilla: semilla === '' ? null : num(semilla, 0) }
   const listo = pjs.length > 0 && grupo.length > 0
 
   const sumar = (monstruo, cantidad = 1) => {
@@ -114,6 +117,42 @@ export default function CombatSimulator() {
     setAj(null)
   }
   const sugerir = () => setAj(sugerirAjustes(pjs, grupo, opts))
+
+  const textoResumen = () => {
+    if (!res) return ''
+    const mon = grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', ')
+    return [
+      `Simulador de combate (${res.n} combates) — ${ETIQUETA_DIFICULTAD[res.dificultad]}`,
+      `Grupo: ${pjs.map((p) => p.nombre).join(', ')}`,
+      `Encuentro: ${mon}`,
+      `Victoria ${pct(res.victoria)} · alguna caída ${pct(res.probCaida)} · alguna muerte ${pct(res.probMuerte)} · ${res.rondasProm.toFixed(1)} rondas`,
+      ...res.pjs.map((p) => `- ${p.nombre}: pierde ${p.pgPerdidosProm.toFixed(1)}/${p.pgInicial} PG, cae ${pct(p.probCaida)}, muere ${pct(p.probMuerte)}`),
+    ].join('\n')
+  }
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(textoResumen())
+      setAviso('Resumen copiado al portapapeles.')
+    } catch {
+      setAviso('No pude copiar: el navegador bloqueó el portapapeles.')
+    }
+  }
+  const descargar = () => {
+    const datos = {
+      formato: 'sombraoscura-simulacion',
+      fecha: new Date().toISOString(),
+      reglas: opts,
+      grupo: pjs.map((p) => ({ nombre: p.nombre, clase: p.clase, pg: p.pg, ca: p.ca })),
+      encuentro: grupo.map((x) => ({ id: x.monstruo.id, nombre: x.monstruo.nombre, cantidad: x.cantidad })),
+      resultado: res,
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'simulacion-combate.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   const plan = res ? planRecursos({ pjs: pjs.length, combates: num(jornada.combates, 1), minutosExploracion: num(jornada.minutos, 0), dias: num(jornada.dias, 1), resumen: res }) : null
 
@@ -186,12 +225,17 @@ export default function CombatSimulator() {
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="5000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
         <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={moral} onChange={(e) => setMoral(e.target.checked)} /> Moral de monstruos</label>
+        <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={estabilizar} onChange={(e) => setEstabilizar(e.target.checked)} /> Aliados estabilizan moribundos</label>
+        <label>Sorpresa <select style={inp} value={sorpresa} onChange={(e) => setSorpresa(e.target.value)}><option value="ninguna">ninguna</option><option value="pj">los PJ sorprenden</option><option value="monstruos">los monstruos sorprenden</option></select></label>
+        <label>Semilla <input style={{ ...inp, width: 90 }} type="number" placeholder="azar" title="Con la misma semilla el resultado se repite" value={semilla} onChange={(e) => setSemilla(e.target.value)} /></label>
         <label>Monstruos atacan <select style={inp} value={objMon} onChange={(e) => setObjMon(e.target.value)}><option value="azar">a cualquiera (azar)</option><option value="debil">al PJ más herido</option></select></label>
         <label>PJ atacan <select style={inp} value={objPj} onChange={(e) => setObjPj(e.target.value)}><option value="debil">al monstruo más herido</option><option value="azar">a cualquiera (azar)</option></select></label>
       </div>
       <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         <button type="button" className="btn" onClick={correr} disabled={!listo}>Simular combate ⚔</button>
         <button type="button" className="btn ghost" onClick={sugerir} disabled={!listo}>Sugerir ajustes</button>
+        {res && <button type="button" className="btn ghost sm" onClick={copiar}>Copiar resumen</button>}
+        {res && <button type="button" className="btn ghost sm" onClick={descargar}>Descargar JSON</button>}
       </div>
 
       {res && (
@@ -221,7 +265,7 @@ export default function CombatSimulator() {
           <ul>
             <li>Tiempo: {(res.minutos * 60).toFixed(0)} s de juego ({res.rondasProm.toFixed(1)} rondas × {SEGUNDOS_POR_RONDA} s) = {(res.antorchas * 100).toFixed(1)}% de una antorcha de 60 min</li>
             <li>Conjuros lanzados: {res.recursos.conjurosLanzados.toFixed(1)} · perdidos por tirada fallida: {res.recursos.conjurosPerdidos.toFixed(2)}{res.recursos.pifiasConjuro > 0 ? ` (de ellos ${res.recursos.pifiasConjuro.toFixed(2)} fueron 1 natural: la pifia/percance no se resuelve, tirala en Reglas)` : ''}</li>
-            <li>Pociones de curación bebidas: {res.recursos.pociones.toFixed(2)} · disparos con arco/ballesta: {res.recursos.flechas.toFixed(1)}</li>
+            <li>Pociones de curación bebidas: {res.recursos.pociones.toFixed(2)} · disparos con arco/ballesta: {res.recursos.flechas.toFixed(1)} · intentos de estabilizar: {res.recursos.estabilizaciones.toFixed(2)}</li>
           </ul>
           <details>
             <summary>Calculadora de jornada (antorchas, raciones, munición)</summary>
@@ -257,9 +301,10 @@ export default function CombatSimulator() {
       <details style={{ marginTop: 16 }}>
         <summary>Qué se simula y qué no (aproximaciones)</summary>
         <ul>
-          <li><b>Se aplica:</b> ataque d20 + bono contra CA (20 natural impacta y dobla los dados, 1 natural falla), iniciativa (cada PJ tira; el MJ una vez por todos los monstruos; empate gana el PJ), muerte de monstruos a 0 PG, PJ a 0 PG moribundos 1d4 rondas, moral SAB CD 15 (primer caído, mitad del grupo, o mitad de PG si es uno solo), conjuros con tirada de lanzamiento CD 10 + círculo y pérdida al fallar.</li>
-          <li><b>Aproximado:</b> no hay mapa: «cerca/lejos» no cambia nada y los monstruos eligen blanco al azar o al más herido. Se asume que nadie estabiliza a un moribundo (si ganan antes de que acabe su contador, se salva). Si falla la moral, huye todo el grupo. Los conjuros de área golpean hasta 3 enemigos. Los PJ eligen: poción si tienen ≤⅓ de PG, curar si un aliado está a la mitad, conjuro de daño, o su mejor arma.</li>
-          <li><b>No simulado:</b> habilidades de clase y linaje, maestría de armas, ventaja/desventaja situacional, estados, rasgos y poderes especiales de monstruos (se listan abajo por monstruo), pifias de conjuro, conjuros que no sean Proyectil Mágico, Castigo, Bola de Fuego, Curar Heridas, Curar en Masa y Sanar, y solo magos y sacerdotes lanzan conjuros.</li>
+          <li><b>Se aplica (según la pestaña Reglas):</b> ataque d20 + bono contra CA (20 natural impacta y dobla los dados, 1 natural falla), iniciativa DES (el MJ tira una vez con el mayor mod. de los monstruos; empate gana el PJ), sorpresa (turno previo con ventaja), PJ a 0 PG moribundos 1d4 + CON rondas con 20 natural para levantarse con 1 PG y estabilización con INT CD 15, moral SAB CD 15 al caer la mitad de los monstruos (o mitad de PG si es uno solo), conjuros con tirada d20 + atributo contra CD 10 + círculo (si fallan se pierden hasta descansar; 20 natural dobla el efecto numérico), beber una poción no gasta la acción, Ataque furtivo del Ladrón en el turno de sorpresa.</li>
+          <li><b>Monstruos:</b> se reconocen Veneno (daño, caer a 0 PG o parálisis tras fallar CON), Furia (una vez, +dado de daño 3 rondas e inmunidad a moral), «Inmune a las pruebas de moral» y «Solo recibe daño mágico» (las armas sin ✨ o «mágico» en el nombre no le hacen nada). El veneno se aplica a cada impacto del monstruo porque el Bestiario no dice a qué ataque pertenece.</li>
+          <li><b>Aproximado:</b> no hay mapa ni cobertura: los monstruos eligen blanco al azar o al más herido y quien estabiliza lo hace sin importar la distancia (cuesta su acción). Si falla la moral, huye todo el grupo. Los conjuros de área golpean hasta 3 enemigos. Un conjuro de Dormir deja fuera de combate a criaturas de nivel 2 o menos hasta que reciban daño. Armadura de Mago, Piel Pétrea y Escudo de Fe se lanzan en la primera ronda. Si el combate lo ganan los PJ, los moribundos con contador vigente se salvan. Los PJ eligen: poción, curar, conjuro, estabilizar o su mejor arma.</li>
+          <li><b>No simulado:</b> habilidades de clase y linaje (salvo Ataque furtivo; la maestría de armas ya viene sumada en la ficha), conjuros fuera de la lista simulada (Proyectil Mágico, Castigo, Golpe Flamígero, Bola de Fuego, Manos Ardientes, Relámpago, Desintegrar, Palabra de Muerte, Dormir, Curar Heridas, Curar en Masa, Sanar, Escudo de Fe, Armadura de Mago, Piel Pétrea, Imagen de Espejo), conjuros de concentración, pifias de conjuro, y los rasgos y poderes especiales de monstruos no listados arriba (se detallan por monstruo abajo). Lanzan conjuros magos, sacerdotes, videntes y brujas.</li>
           <li>Los umbrales de dificultad (Fácil ≥95% de victoria y ≤5% de muerte, Justo ≥85% y ≤30%, Duro ≥55%, Mortal el resto) son criterio de este simulador, no una regla del juego.</li>
         </ul>
         {res && res.notas.length > 0 && (

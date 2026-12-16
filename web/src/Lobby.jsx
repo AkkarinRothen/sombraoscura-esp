@@ -45,6 +45,7 @@ import {
   serializeTableMagicItems,
   tituloExt,
 } from './lobbyAdmin'
+import { ADMIN_KEY } from './adminSession'
 
 const clases = getAllClases()
 const armas = getAllArmas()
@@ -60,7 +61,6 @@ const CFG_KEY = 'sombraoscura_lobby_cfg_v1'
 const DEMO_KEY = 'sombraoscura_lobby_demo_v1'
 const HP_KEY = 'sombraoscura_lobby_hp_v1'
 const PLAY_KEY = 'sombraoscura_lobby_play_v1'
-const ADMIN_KEY = 'sombraoscura_mj_key'
 const IMGS = new Set(['guerrero', 'ladron', 'mago', 'sacerdote', 'caballero-san-ydris', 'brujo', 'bruja', 'enano', 'elfo', 'goblin', 'humano', 'mediano', 'semiorco'])
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
 const fmtMod = (n) => (n >= 0 ? `+${n}` : `${n}`)

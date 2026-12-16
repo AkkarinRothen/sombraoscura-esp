@@ -1,17 +1,19 @@
 // Motor del simulador de combate (Monte Carlo). Puro: sin React ni localStorage, con RNG inyectable para tests.
 //
-// Reglas de Shadowdark que SÍ se aplican (según el reglamento del sitio):
-//  - Ataque: d20 + modificador ≥ CA. 20 natural siempre impacta y dobla los dados de daño; 1 natural siempre falla.
-//  - Iniciativa: cada PJ tira d20 + DES; el MJ tira una sola vez por todos los monstruos. Empate: primero los PJ.
-//  - A 0 PG un PJ cae moribundo: 1d4 rondas para morir (se asume que nadie lo estabiliza durante el combate;
-//    si el combate termina antes de que acabe el contador, sobrevive). Un monstruo a 0 PG muere.
-//  - Moral (opcional): tirada de SAB CD 15 del monstruo al caer el primer aliado, al caer la mitad del grupo
-//    (o al quedar a la mitad de PG si está solo). Si falla, todos los que quedan huyen.
-//  - Conjuros: tirada d20 + atributo ≥ 10 + círculo. Si falla (o sale 1) el conjuro se pierde hasta descansar.
+// Reglas aplicadas (tomadas de la pestaña Reglas del sitio, «Combate y muerte» y «Magia»):
+//  - Ataque: d20 + modificador ≥ CA. 20 natural siempre impacta y dobla los dados de daño (o el efecto numérico de un conjuro); 1 natural falla.
+//  - Iniciativa: todos tiran DES; el MJ usa el mayor modificador de DES de los monstruos y tira una vez. Empate: primero los PJ.
+//  - Sorpresa (opcional): quien sorprende actúa un turno completo antes de la iniciativa y ataca con ventaja.
+//  - 0 PG: el PJ queda moribundo y muere en 1d4 + CON (mín. 1) rondas. En cada turno suyo, 20 natural con 1d20 = se levanta con 1 PG.
+//    Un aliado puede estabilizarlo con INT CD 15 (opcional). Curación o poción lo levantan. Un monstruo a 0 PG muere.
+//  - Moral (opcional): al caer la mitad de los monstruos (o llegar a la mitad de PG si es uno solo), SAB CD 15 o huyen todos.
+//  - Conjuros: d20 + atributo ≥ 10 + círculo. Si falla, no se puede volver a lanzar hasta descansar. Beber una poción no consume la acción.
+//  - Talentos de clase que aparecen en la ficha (maestría de armas ★) ya vienen sumados en el ataque; no se vuelven a sumar.
 //
-// APROXIMACIONES (se muestran en la interfaz): sin mapa ni distancias (no hay «más cercano»: se elige al azar o al
-// más débil), sin habilidades de clase (puñalada, maestría de armas, etc.), sin estados, sin efectos especiales de monstruos,
-// sin curación externa, pifias de conjuro no resueltas, conjuros de área golpean a un máximo de AREA_MAX enemigos.
+// APROXIMACIONES (se muestran en la interfaz): sin mapa ni distancias (no hay «más cercano»: se elige al azar o al más débil),
+// sin cobertura, sin habilidades de clase salvo Ataque furtivo del Ladrón (solo en sorpresa), sin estados salvo los listados,
+// efectos de monstruos solo los que el motor reconoce (veneno, furia, inmunidad a moral, «solo daño mágico»), pifias de conjuro
+// sin resolver, conjuros de área golpean hasta AREA_MAX enemigos, y quien estabiliza lo hace sin importar la distancia.
 import { parseAttackEntry, rollDiceExpr } from './dice'
 import { isSpellTrait } from './trackerStrips'
 import { parseMonsterStats } from './monsterCards'
@@ -85,15 +87,43 @@ export function parseAtaquesMonstruo(atq) {
   return { ataques: elegida ? elegida.lista : [], noSimulado }
 }
 
-const SIN_MORAL = /sin moral|nunca (huye|se rinde)|no (hace|tira|realiza)[^.]*moral|fan[aá]tic|sin miedo|inmune[^.]*miedo/i
+const SIN_MORAL = /sin moral|nunca (huye|se rinde)|no (hace|tira|realiza)[^.]*moral|fan[aá]tic|sin miedo|inmune[^.]*(moral|miedo)/i
+const SOLO_MAGICO = /solo recibe da[ñn]o (de fuentes )?m[aá]gic/i
+
+// Interpreta los rasgos del Bestiario que el motor sabe resolver. El resto queda en `noSimulado`.
+function leerRasgos(rasgos, noSimulado) {
+  const out = { sinMoral: false, soloMagico: false, furia: null, veneno: null }
+  rasgos.forEach((r) => {
+    const txt = String(r)
+    const titulo = txt.split(/[.(]/)[0].trim()
+    let manejado = false
+    if (SIN_MORAL.test(txt)) { out.sinMoral = true; manejado = true }
+    if (SOLO_MAGICO.test(txt)) { out.soloMagico = true; manejado = true }
+    const furia = /^furia/i.test(titulo) && txt.match(/\+\s*(\d*d\d+)\s*de da[ñn]o\s*\((\d+) rondas?\)/i)
+    if (furia) { out.furia = { dado: furia[1], rondas: parseInt(furia[2], 10) }; manejado = true }
+    const ven = /^veneno/i.test(titulo) && txt.match(/CD\s*(\d+)\s*CON\s*o\s*([^.]*(?:\.[^.]+)?)/i)
+    if (ven) {
+      const cd = parseInt(ven[1], 10)
+      const efecto = ven[2]
+      const dano = efecto.match(/recibe\s*(\d*d\d+)\s*de da[ñn]o/i)?.[1]
+      const cae = efecto.match(/(?:cae|baja) a 0 PG(?: en (\d*d\d+) rondas)?/i)
+      const para = efecto.match(/paraliz\w*\s+durante\s+(\d*d\d+)\s+(rondas|horas)/i)
+      if (dano) { out.veneno = { cd, tipo: 'dano', dado: dano }; manejado = true }
+      else if (cae) { out.veneno = { cd, tipo: 'cero', dado: cae[1] || '' }; manejado = true }
+      else if (para) { out.veneno = { cd, tipo: 'paralisis', dado: para[1], horas: para[2] === 'horas' }; manejado = true }
+    }
+    if (!manejado && /^resistencia/i.test(titulo) && !/solo recibe/i.test(txt)) noSimulado.push(`resistencia (afecta solo a conjuros de ese elemento): ${txt.replace(/^Resistencia\.\s*/i, '')}`)
+    else if (!manejado) noSimulado.push(`rasgo: ${titulo}`)
+  })
+  return out
+}
 
 export function combatienteDeMonstruo(m, nombre) {
   const st = parseMonsterStats(m)
   const { ataques, noSimulado } = parseAtaquesMonstruo(st.atq)
   const rasgos = Array.isArray(m.rasgos) ? m.rasgos : []
   rasgos.filter(isSpellTrait).forEach((r) => noSimulado.push(`conjuro/poder: ${String(r).split('.')[0]}`))
-  const otros = rasgos.filter((r) => !isSpellTrait(r))
-  if (otros.length) noSimulado.push(`rasgos sin simular: ${otros.map((r) => String(r).split('.')[0]).join(', ')}`)
+  const poderes = leerRasgos(rasgos.filter((r) => !isSpellTrait(r)), noSimulado)
   if (!ataques.length) noSimulado.push('sin ataques simulables: no hace daño en la simulación')
   const pg = Math.max(1, entero(m.pg, entero(st.pgNum, 1)))
   return {
@@ -107,22 +137,32 @@ export function combatienteDeMonstruo(m, nombre) {
     ca: entero(st.caText, entero(m.ca, 10)),
     modD: entero(st.mods?.D, 0),
     modS: entero(st.mods?.S, 0),
-    sinMoral: otros.some((r) => SIN_MORAL.test(r)),
+    ...poderes,
     ataques,
     noSimulado,
   }
 }
 
-// Conjuros que el motor sabe resolver. Los demás se listan como «no simulados». Valores copiados de la descripción del conjuro.
+// Conjuros que el motor sabe resolver (valores copiados de la descripción del conjuro). Los demás se listan como «no simulados».
 export const CONJUROS_SIM = {
   'proyectil-magico': { tipo: 'dano', dado: '1d4', ventaja: true },
   castigo: { tipo: 'dano', dado: '1d6' },
+  'golpe-flamigero': { tipo: 'dano', dado: '2d6' },
   'bola-de-fuego': { tipo: 'dano', dado: '4d6', area: true },
-  'curar-heridas': { tipo: 'cura', porNivel: true }, // 1 + nivel/2 dados d6
+  'manos-ardientes': { tipo: 'dano', dado: '1d6', area: true },
+  relampago: { tipo: 'dano', dado: '3d6', area: true },
+  desintegrar: { tipo: 'dano', dado: '3d8', mataHasta: 5 }, // NV 5 o menos muere
+  'palabra-de-muerte': { tipo: 'mata', mataHasta: 9 },
+  dormir: { tipo: 'dormir', hastaNv: 2 },
+  'curar-heridas': { tipo: 'cura' }, // 1 + nivel/2 dados d6
   'curar-en-masa': { tipo: 'cura-masa', dado: '2d6' },
-  sanar: { tipo: 'cura-total', unaVez: true },
+  sanar: { tipo: 'cura-total' },
+  'escudo-de-fe': { tipo: 'buff-ca', suma: 2, rondas: 5 },
+  'armadura-de-mago': { tipo: 'buff-ca', fija: 14, fijaCrit: 18, rondas: 10 },
+  'piel-petrea': { tipo: 'buff-ca', fija: 17, fijaCrit: 20, rondas: 10 },
+  'imagen-de-espejo': { tipo: 'imagenes', rondas: 5 },
 }
-const ATRIBUTO_LANZAR = { mago: 'I', sacerdote: 'S' }
+const ATRIBUTO_LANZAR = { mago: 'I', sacerdote: 'S', vidente: 'S', bruja: 'Ca' }
 
 function leerConjuros(texto, claseKey, nivel, mods, spells, noSimulado) {
   const nombres = String(texto || '').split(/\s*[,;·\n]\s*/).map((s) => s.trim()).filter(Boolean)
@@ -134,28 +174,26 @@ function leerConjuros(texto, claseKey, nivel, mods, spells, noSimulado) {
     const attr = ATRIBUTO_LANZAR[claseKey]
     const circulo = sp.circulos?.[claseKey]
     if (!regla || !attr || !circulo) { noSimulado.push(`conjuro «${sp.nombre}» (efecto no simulado)`); return }
-    out.push({ id: sp.id, nombre: sp.nombre, cd: 10 + circulo, bono: mods[attr] || 0, nivel, ...regla, perdido: false, usado: false })
+    out.push({ id: sp.id, nombre: sp.nombre, cd: 10 + circulo, bono: mods[attr] || 0, nivel, ...regla, perdido: false })
   })
   return out
 }
 
 function contarEquipo(equipo, re) {
-  const items = String(equipo || '').split(/\s*[,;·\n]\s*/)
-  return items.filter((s) => re.test(s))
+  return String(equipo || '').split(/\s*[,;·\n]\s*/).filter((s) => re.test(s))
 }
+
 
 // ficha: objeto de leerFichasMesa (con pv/pvMax/ca/mods/ataques/conjuros/equipo) o un PJ manual.
 export function combatienteDePj(ficha, spells = []) {
   const noSimulado = []
   const mods = { F: entero(ficha.mods?.F), D: entero(ficha.mods?.D), C: entero(ficha.mods?.C), I: entero(ficha.mods?.I), S: entero(ficha.mods?.S), Ca: entero(ficha.mods?.Ca) }
-  const entradas = Array.isArray(ficha.ataquesLista)
-    ? ficha.ataquesLista
-    : String(ficha.ataques || '').split(/\s*[·\n]\s*/).map((s) => parseAttackEntry(s)).filter(Boolean)
+  const entradas = String(ficha.ataques || '').split(/\s*[·\n]\s*/).map((s) => parseAttackEntry(s)).filter(Boolean)
   let ataques = entradas
     .filter((a) => a.dados?.length)
-    .map((a) => ({ nombre: a.nombre, n: 1, mod: a.atqMod ?? 0, dado: String(a.dados[0]).replace(/\s+/g, ''), rango: RANGED.test(a.nombre) }))
+    .map((a) => ({ nombre: a.nombre, n: 1, mod: a.atqMod ?? 0, dado: String(a.dados[0]).replace(/\s+/g, ''), rango: RANGED.test(a.nombre), magica: /✨|m[aá]gic/i.test(a.nombre) }))
   if (!ataques.length) {
-    ataques = [{ nombre: 'Ataque improvisado', n: 1, mod: Math.max(mods.F, mods.D), dado: '1d6', rango: false }]
+    ataques = [{ nombre: 'Ataque improvisado', n: 1, mod: Math.max(mods.F, mods.D), dado: '1d6', rango: false, magica: false }]
     noSimulado.push('la ficha no trae ataques: se usó un ataque genérico (1d6, mejor de F/D)')
   }
   const pgMax = Math.max(1, entero(ficha.pvMax, entero(ficha.pg, 1)))
@@ -177,11 +215,14 @@ export function combatienteDePj(ficha, spells = []) {
     nombre: ficha.nombre,
     bando: 'pj',
     clase: ficha.clase || '',
+    claseKey,
     nivel,
     pgMax,
     pg,
     ca: Math.max(1, entero(ficha.ca, 10)),
     modD: mods.D,
+    modC: mods.C,
+    modI: mods.I,
     ataques,
     conjuros,
     pociones,
@@ -194,36 +235,12 @@ export function combatienteDePj(ficha, spells = []) {
 
 const vivo = (c) => c.pg > 0 && !c.huyo && !c.muerto
 const enPie = (c) => vivo(c) && !c.moribundo
+const puedeActuar = (c) => enPie(c) && !c.paralizado && !c.dormido
 
 function elegirObjetivo(lista, modo, rng) {
   if (!lista.length) return null
   if (modo === 'debil') return lista.reduce((a, b) => (b.pg < a.pg ? b : a))
   return lista[Math.floor(rng() * lista.length)]
-}
-
-function tirarAtaque(atq, objetivo, rng) {
-  const r = d(rng, 20)
-  const impacta = r === 20 || (r !== 1 && r + atq.mod >= objetivo.ca)
-  if (!impacta) return 0
-  const dmg = rollDiceExpr(atq.dado, r === 20 ? 2 : 1, rng)
-  return dmg ? dmg.total : 0
-}
-
-function danar(obj, cant, rng) {
-  if (cant <= 0 || obj.muerto) return
-  obj.pg = Math.max(0, obj.pg - cant)
-  if (obj.pg === 0) {
-    if (obj.bando === 'pj') {
-      if (!obj.moribundo) { obj.moribundo = true; obj.contador = d(rng, 4) }
-    } else obj.muerto = true
-  }
-}
-
-function curar(obj, cant) {
-  if (obj.muerto || obj.pg >= obj.pgMax) return
-  const estabaCaido = obj.moribundo
-  obj.pg = Math.min(obj.pgMax, obj.pg + cant)
-  if (estabaCaido && obj.pg > 0) { obj.moribundo = false; obj.contador = 0 }
 }
 
 function mejorAtaque(pj) {
@@ -238,20 +255,72 @@ function mejorAtaque(pj) {
   return pool.reduce((a, b) => (promedioDado(b.dado) * (1 + b.mod / 20) > promedioDado(a.dado) * (1 + a.mod / 20) ? b : a))
 }
 
+const DEFAULTS = { moral: true, objetivoMonstruos: 'azar', objetivoPj: 'debil', sorpresa: 'ninguna', estabilizar: true }
+
 export function simularCombate(combatientes, opts = {}, rng = Math.random) {
-  const o = { moral: true, objetivoMonstruos: 'azar', objetivoPj: 'debil', ...opts }
+  const o = { ...DEFAULTS, ...opts }
   const cs = combatientes.map((c) => ({
     ...c,
     conjuros: (c.conjuros || []).map((s) => ({ ...s, perdido: false, usado: false })),
     pociones: (c.pociones || []).map((p) => ({ ...p })),
     municion: c.municion ? { ...c.municion } : { arco: null, ballesta: null },
     pgInicial: c.pg,
-    moribundo: false, contador: 0, muerto: false, huyo: false,
+    moribundo: false, estable: false, contador: 0, muerto: false, huyo: false, dormido: false,
+    paralizado: 0, venenoCero: 0, buff: null, imagenes: 0, imagenesHasta: 0, furiaHasta: 0, furiaUsada: false,
   }))
   const pjs = cs.filter((c) => c.bando === 'pj')
   const mons = cs.filter((c) => c.bando === 'monstruo')
-  const res = { flechas: 0, pociones: 0, conjurosLanzados: 0, conjurosPerdidos: 0, pifiasConjuro: 0 }
+  const res = { flechas: 0, pociones: 0, conjurosLanzados: 0, conjurosPerdidos: 0, pifiasConjuro: 0, estabilizaciones: 0 }
   if (!pjs.length || !mons.length) return { ganador: pjs.length ? 'pj' : 'monstruo', rondas: 0, pjs: [], monstruosHuyeron: false, recursos: res }
+
+  let ronda = 0
+  let sorpresaActiva = false // durante el turno de sorpresa los blancos están «desprevenidos»
+  const caDe = (c) => {
+    if (!c.buff || ronda > c.buff.hasta) return c.ca
+    return c.buff.fija != null ? Math.max(c.ca, c.buff.fija) : c.ca + c.buff.suma
+  }
+
+  const danar = (obj, cant) => {
+    if (cant <= 0 || obj.muerto) return
+    obj.dormido = false
+    obj.pg = Math.max(0, obj.pg - cant)
+    if (obj.pg === 0) {
+      if (obj.bando === 'pj') {
+        if (!obj.moribundo) { obj.moribundo = true; obj.estable = false; obj.contador = Math.max(1, d(rng, 4) + (obj.modC || 0)) }
+      } else obj.muerto = true
+    }
+  }
+  const curar = (obj, cant) => {
+    if (obj.muerto || obj.pg >= obj.pgMax) return
+    obj.pg = Math.min(obj.pgMax, obj.pg + cant)
+    if (obj.moribundo && obj.pg > 0) { obj.moribundo = false; obj.estable = false; obj.contador = 0 }
+  }
+
+  const atacar = (atacante, atq, obj, ventaja) => {
+    if (obj.imagenes > 0 && ronda <= obj.imagenesHasta) { obj.imagenes -= 1; return }
+    const r1 = d(rng, 20)
+    const r = ventaja ? Math.max(r1, d(rng, 20)) : r1
+    const impacta = r === 20 || (r !== 1 && r + atq.mod >= caDe(obj))
+    if (!impacta) return
+    const mult = r === 20 ? 2 : 1
+    if (atacante.bando === 'pj' && obj.soloMagico && !atq.magica) return
+    let dmg = rollDiceExpr(atq.dado, mult, rng)?.total || 0
+    if (atacante.bando === 'pj' && atacante.claseKey === 'ladron' && sorpresaActiva) {
+      const lado = atq.dado.match(/d(\d+)/i)?.[1]
+      if (lado) dmg += rollDiceExpr(`${1 + Math.floor(atacante.nivel / 2)}d${lado}`, mult, rng)?.total || 0
+    }
+    if (atacante.bando === 'monstruo' && atacante.furia && ronda <= atacante.furiaHasta) dmg += rollDiceExpr(atacante.furia.dado, mult, rng)?.total || 0
+    danar(obj, dmg)
+    const v = atacante.veneno
+    if (v && atacante.bando === 'monstruo' && obj.bando === 'pj' && !obj.muerto) {
+      const salva = d(rng, 20) + (obj.modC || 0) >= v.cd
+      if (!salva) {
+        if (v.tipo === 'dano') danar(obj, rollDiceExpr(v.dado, 1, rng)?.total || 0)
+        else if (v.tipo === 'cero') { if (v.dado) obj.venenoCero = Math.max(1, rollDiceExpr(v.dado, 1, rng)?.total || 1); else danar(obj, obj.pg) }
+        else if (v.tipo === 'paralisis') obj.paralizado = v.horas ? Infinity : (rollDiceExpr(v.dado, 1, rng)?.total || 1)
+      }
+    }
+  }
 
   // Iniciativa
   const iniMon = d(rng, 20) + Math.max(...mons.map((m) => m.modD || 0))
@@ -261,128 +330,161 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   ].sort((a, b) => b.v - a.v || b.pri - a.pri).map((x) => x.c)
 
   const totalMon = mons.length
-  let huboMuerteMon = false
   let mitadMon = false
   let mitadSolo = false
   let monstruosHuyeron = false
-
   const chequeoMoral = () => {
     if (!o.moral) return
     const activos = mons.filter(vivo)
-    if (!activos.length) return
-    const lider = activos[0]
-    if (lider.sinMoral) return
-    const r = d(rng, 20) + (lider.modS || 0)
+    if (!activos.length || activos.some((m) => m.sinMoral || (m.furiaUsada && m.furia))) return
+    const r = d(rng, 20) + (activos[0].modS || 0)
     if (r < CD_MORAL) { activos.forEach((m) => { m.huyo = true }); monstruosHuyeron = true }
   }
   const revisarMoral = () => {
-    const caidos = mons.filter((m) => !vivo(m)).length
     if (totalMon === 1) {
       const m = mons[0]
       if (!mitadSolo && vivo(m) && m.pg <= m.pgMax / 2) { mitadSolo = true; chequeoMoral() }
       return
     }
-    if (!huboMuerteMon && caidos >= 1) { huboMuerteMon = true; chequeoMoral() }
-    if (!mitadMon && caidos >= totalMon / 2) { mitadMon = true; chequeoMoral() }
+    if (!mitadMon && mons.filter((m) => !vivo(m)).length >= totalMon / 2) { mitadMon = true; chequeoMoral() }
   }
-
   const finalizado = () => !pjs.some(enPie) || !mons.some(vivo)
 
-  let ronda = 0
-  while (ronda < MAX_RONDAS && !finalizado()) {
-    ronda += 1
-    pjs.forEach((p) => {
-      if (p.moribundo && !p.muerto) { p.contador -= 1; if (p.contador <= 0) p.muerto = true }
-    })
-    if (!pjs.some(enPie)) break
-    for (const c of orden) {
-      if (finalizado()) break
-      if (c.bando === 'monstruo') {
-        if (!vivo(c)) continue
-        for (const a of c.ataques) {
-          for (let i = 0; i < a.n; i++) {
-            const obj = elegirObjetivo(pjs.filter(enPie), o.objetivoMonstruos, rng)
-            if (!obj) break
-            danar(obj, tirarAtaque(a, obj, rng), rng)
-          }
-        }
-      } else {
-        if (!enPie(c)) continue
-        const enemigos = mons.filter(vivo)
-        const aliadosHeridos = pjs.filter((p) => !p.muerto && p.pg < p.pgMax)
-        // 1) poción si está muy herido
-        if (c.pg <= c.pgMax / 3 && c.pociones.length) {
-          const p = c.pociones.shift()
-          curar(c, rollDiceExpr(p.dado, 1, rng)?.total || 0)
-          res.pociones += 1
-          continue
-        }
-        // 2) conjuro útil
-        const disponibles = c.conjuros.filter((s) => !s.perdido && !(s.unaVez && s.usado))
-        let conj = null
-        const sanador = disponibles.find((s) => s.tipo === 'cura-masa' && aliadosHeridos.filter((p) => p.pg <= p.pgMax / 2).length >= 2)
-          || disponibles.find((s) => (s.tipo === 'cura' || s.tipo === 'cura-total') && aliadosHeridos.some((p) => p.pg <= p.pgMax / 2))
-        if (sanador) conj = sanador
-        else {
-          const danos = disponibles.filter((s) => s.tipo === 'dano')
-          conj = danos.find((s) => s.area && enemigos.length >= 2) || danos.find((s) => !s.area) || danos[0] || null
-        }
-        if (conj) {
-          res.conjurosLanzados += 1
-          const r1 = d(rng, 20)
-          const r2 = conj.ventaja ? d(rng, 20) : 0
-          const r = Math.max(r1, r2)
-          const ok = r === 20 || (r !== 1 && r + conj.bono >= conj.cd)
-          if (!ok) {
-            conj.perdido = true
-            res.conjurosPerdidos += 1
-            if (r === 1) res.pifiasConjuro += 1
-            continue
-          }
-          conj.usado = true
-          if (conj.tipo === 'dano') {
-            const dmg = rollDiceExpr(conj.dado, 1, rng)?.total || 0
-            const objs = conj.area
-              ? [...enemigos].sort((a, b) => a.pg - b.pg).slice(0, AREA_MAX)
-              : [elegirObjetivo(enemigos, o.objetivoPj, rng)]
-            objs.forEach((m) => danar(m, conj.area ? (rollDiceExpr(conj.dado, 1, rng)?.total || 0) : dmg, rng))
-          } else if (conj.tipo === 'cura') {
-            const obj = aliadosHeridos.reduce((a, b) => (b.pg / b.pgMax < a.pg / a.pgMax ? b : a))
-            curar(obj, rollDiceExpr(`${1 + Math.floor(conj.nivel / 2)}d6`, 1, rng)?.total || 0)
-          } else if (conj.tipo === 'cura-masa') {
-            aliadosHeridos.forEach((p) => curar(p, rollDiceExpr(conj.dado, 1, rng)?.total || 0))
-          } else if (conj.tipo === 'cura-total') {
-            const obj = aliadosHeridos.reduce((a, b) => (b.pg / b.pgMax < a.pg / a.pgMax ? b : a))
-            curar(obj, obj.pgMax)
-          }
-          revisarMoral()
-          continue
-        }
-        // 3) ataque con arma
-        const atq = mejorAtaque(c)
-        const obj = elegirObjetivo(enemigos, o.objetivoPj, rng)
-        if (!atq || !obj) continue
-        if (atq.rango) {
-          const clave = /ballesta/i.test(atq.nombre) ? 'ballesta' : 'arco'
-          if (c.municion[clave] != null) c.municion[clave] -= 1
-          res.flechas += 1
-        }
-        danar(obj, tirarAtaque(atq, obj, rng), rng)
+  const turnoMonstruo = (c, ventaja) => {
+    if (c.furia && !c.furiaUsada) { c.furiaUsada = true; c.furiaHasta = ronda + c.furia.rondas - 1 }
+    for (const a of c.ataques) {
+      for (let i = 0; i < a.n; i++) {
+        const obj = elegirObjetivo(pjs.filter(enPie), o.objetivoMonstruos, rng)
+        if (!obj) return
+        atacar(c, a, obj, ventaja)
       }
-      revisarMoral()
     }
   }
 
+  const turnoPj = (c, ventaja) => {
+    const enemigos = mons.filter(vivo)
+    const heridos = pjs.filter((p) => !p.muerto && p.pg < p.pgMax)
+    // Beber una poción no consume la acción: primero a un aliado moribundo, si no a sí mismo si está muy herido.
+    const caido = pjs.find((p) => p.moribundo && !p.muerto)
+    if (caido && c.pociones.length) {
+      curar(caido, rollDiceExpr(c.pociones.shift().dado, 1, rng)?.total || 0)
+      res.pociones += 1
+    } else if (c.pg <= c.pgMax / 3 && c.pociones.length) {
+      curar(c, rollDiceExpr(c.pociones.shift().dado, 1, rng)?.total || 0)
+      res.pociones += 1
+    }
+    // Conjuros
+    const disponibles = c.conjuros.filter((s) => !s.perdido && !s.usadoUnaVez)
+    const graves = heridos.filter((p) => p.pg <= p.pgMax / 2)
+    let conj = disponibles.find((s) => s.tipo === 'cura-masa' && graves.length >= 2)
+      || disponibles.find((s) => (s.tipo === 'cura' || s.tipo === 'cura-total') && graves.length)
+    const dormibles = enemigos.filter((m) => m.nv <= 2 && !m.dormido)
+    if (!conj && !c.buffActivo) conj = disponibles.find((s) => (s.tipo === 'buff-ca' || s.tipo === 'imagenes') && enemigos.length && ronda <= 1)
+    if (!conj) conj = disponibles.find((s) => s.tipo === 'dormir' && dormibles.length >= 2)
+    if (!conj) conj = disponibles.find((s) => s.tipo === 'mata' && enemigos.some((m) => m.nv <= s.mataHasta))
+    if (!conj) {
+      const danos = disponibles.filter((s) => s.tipo === 'dano')
+      conj = danos.find((s) => s.area && enemigos.length >= 2) || danos.find((s) => !s.area) || danos[0] || null
+    }
+    // Estabilizar a un aliado moribundo (acción) si no hay curación a mano.
+    const sin = pjs.find((p) => p.moribundo && !p.estable && !p.muerto)
+    if (o.estabilizar && sin && !(conj && (conj.tipo === 'cura' || conj.tipo === 'cura-total' || conj.tipo === 'cura-masa'))) {
+      res.estabilizaciones += 1
+      if (d(rng, 20) + (c.modI || 0) >= 15) sin.estable = true
+      return
+    }
+    if (conj) {
+      res.conjurosLanzados += 1
+      const r1 = d(rng, 20)
+      const r = conj.ventaja ? Math.max(r1, d(rng, 20)) : r1
+      if (!(r === 20 || (r !== 1 && r + conj.bono >= conj.cd))) {
+        conj.perdido = true
+        res.conjurosPerdidos += 1
+        if (r === 1) res.pifiasConjuro += 1
+        return
+      }
+      const mult = r === 20 ? 2 : 1
+      const tira = (expr) => rollDiceExpr(expr, mult, rng)?.total || 0
+      if (conj.tipo === 'dano') {
+        const objs = conj.area ? [...enemigos].sort((a, b) => a.pg - b.pg).slice(0, AREA_MAX) : [elegirObjetivo(enemigos, o.objetivoPj, rng)]
+        objs.forEach((m) => { if (conj.mataHasta != null && m.nv <= conj.mataHasta) danar(m, m.pg); else danar(m, tira(conj.dado)) })
+      } else if (conj.tipo === 'mata') {
+        const m = enemigos.filter((x) => x.nv <= conj.mataHasta).sort((a, b) => b.pg - a.pg)[0]
+        if (m) danar(m, m.pg)
+      } else if (conj.tipo === 'dormir') {
+        dormibles.slice(0, c.nivel).forEach((m) => { m.dormido = true })
+      } else if (conj.tipo === 'cura') {
+        const obj = heridos.reduce((a, b) => (b.pg / b.pgMax < a.pg / a.pgMax ? b : a))
+        curar(obj, tira(`${1 + Math.floor(c.nivel / 2)}d6`))
+      } else if (conj.tipo === 'cura-masa') {
+        heridos.forEach((p) => curar(p, tira(conj.dado)))
+      } else if (conj.tipo === 'cura-total') {
+        const obj = heridos.reduce((a, b) => (b.pg / b.pgMax < a.pg / a.pgMax ? b : a))
+        curar(obj, obj.pgMax)
+        conj.usadoUnaVez = true
+      } else if (conj.tipo === 'buff-ca') {
+        c.buff = { suma: conj.suma, fija: r === 20 ? conj.fijaCrit : conj.fija, hasta: ronda + conj.rondas - 1 }
+        c.buffActivo = true
+      } else if (conj.tipo === 'imagenes') {
+        c.imagenes = Math.max(1, Math.floor(c.nivel / 2))
+        c.imagenesHasta = ronda + conj.rondas - 1
+        c.buffActivo = true
+      }
+      return
+    }
+    const atq = mejorAtaque(c)
+    const obj = elegirObjetivo(enemigos, o.objetivoPj, rng)
+    if (!atq || !obj) return
+    if (atq.rango) {
+      const clave = /ballesta/i.test(atq.nombre) ? 'ballesta' : 'arco'
+      if (c.municion[clave] != null) c.municion[clave] -= 1
+      res.flechas += 1
+    }
+    atacar(c, atq, obj, ventaja)
+  }
+
+  const turno = (c, ventajaPj, ventajaMon) => {
+    if (finalizado()) return
+    if (c.bando === 'monstruo') {
+      if (!vivo(c) || c.dormido || c.paralizado) return
+      turnoMonstruo(c, ventajaMon)
+    } else {
+      if (c.moribundo && !c.muerto && !c.estable && d(rng, 20) === 20) { c.pg = 1; c.moribundo = false; c.contador = 0 }
+      if (!puedeActuar(c)) return
+      turnoPj(c, ventajaPj)
+    }
+    revisarMoral()
+  }
+
+  // Turno de sorpresa: quien sorprende actúa antes de la iniciativa y con ventaja.
+  if (o.sorpresa === 'pj' || o.sorpresa === 'monstruos') {
+    sorpresaActiva = o.sorpresa === 'pj'
+    const bando = o.sorpresa === 'pj' ? 'pj' : 'monstruo'
+    orden.filter((c) => c.bando === bando).forEach((c) => turno(c, o.sorpresa === 'pj', o.sorpresa === 'monstruos'))
+    sorpresaActiva = false
+    ronda = 0
+  }
+
+  while (ronda < MAX_RONDAS && !finalizado()) {
+    ronda += 1
+    pjs.forEach((p) => {
+      if (p.moribundo && !p.muerto && !p.estable) { p.contador -= 1; if (p.contador <= 0) p.muerto = true }
+      if (p.paralizado > 0 && p.paralizado !== Infinity) p.paralizado -= 1
+      if (p.venenoCero > 0) { p.venenoCero -= 1; if (p.venenoCero === 0 && vivo(p)) danar(p, p.pg) }
+    })
+    if (!pjs.some(enPie)) break
+    for (const c of orden) turno(c, false, false)
+  }
+
   const pjEnPie = pjs.some(enPie)
-  const monVivos = mons.some(vivo)
   let ganador = 'tablas'
-  if (!monVivos && pjEnPie) ganador = 'pj'
+  if (!mons.some(vivo) && pjEnPie) ganador = 'pj'
   else if (!pjEnPie) ganador = 'monstruo'
-  // Si perdieron los PJ, los moribundos mueren; si ganaron, los moribundos con contador vigente se salvan.
-  pjs.forEach((p) => { if (ganador === 'monstruo' && p.moribundo) p.muerto = true })
+  // Si perdieron los PJ, los moribundos sin estabilizar mueren; si ganaron, los moribundos con contador vigente se salvan.
+  pjs.forEach((p) => { if (ganador === 'monstruo' && p.moribundo && !p.estable) p.muerto = true })
   return {
     ganador,
-    rondas: ronda,
+    rondas: ronda + (o.sorpresa !== 'ninguna' ? 1 : 0),
     monstruosHuyeron,
     pjs: pjs.map((p) => ({ nombre: p.nombre, pgPerdidos: p.pgInicial - p.pg, pgMax: p.pgMax, pgInicial: p.pgInicial, murio: p.muerto, cayo: p.moribundo || p.muerto })),
     recursos: res,
@@ -397,7 +499,7 @@ export function simularMuchos(combatientes, opts = {}) {
   const total = Math.max(1, n)
   let victorias = 0, tpk = 0, tablas = 0, huidas = 0, conMuerte = 0, conCaida = 0, rondasSum = 0
   const rondas = []
-  const rec = { flechas: 0, pociones: 0, conjurosLanzados: 0, conjurosPerdidos: 0, pifiasConjuro: 0 }
+  const rec = { flechas: 0, pociones: 0, conjurosLanzados: 0, conjurosPerdidos: 0, pifiasConjuro: 0, estabilizaciones: 0 }
   const porPj = {}
   for (let i = 0; i < total; i++) {
     const r = simularCombate(combatientes, reglas, rng)
