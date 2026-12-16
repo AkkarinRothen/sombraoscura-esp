@@ -8,6 +8,7 @@ import { useSupplements } from './supplements'
 import SupplementToggle from './SupplementToggle'
 import HomebrewStudio from './HomebrewStudio'
 import CombatTracker from './CombatTracker'
+import TrackerStrips from './TrackerStrips'
 import { IconD20, IconMessage, IconScroll, IconSword, IconWrench } from './Icons'
 
 const d = (n) => 1 + Math.floor(Math.random() * n)
@@ -199,6 +200,7 @@ export default function GMTools() {
           ['tabernas', <><IconD20 size={15} /> Tabernas y Tiendas</>],
           ['rumores', <><IconMessage size={15} /> Rumores (50)</>],
           ['combate', <><IconSword size={15} /> Combate</>],
+          ['tiras', <><IconSword size={15} /> Tiras</>],
           ['homebrew', <><IconWrench size={15} /> Homebrew</>],
         ].map(([k, lbl]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{lbl}</button>
@@ -439,6 +441,8 @@ export default function GMTools() {
       )}
 
       {tab === 'combate' && <CombatTracker />}
+
+      {tab === 'tiras' && <TrackerStrips />}
 
       {tab === 'pnj' && (
         <div className="panel">

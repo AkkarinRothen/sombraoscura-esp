@@ -17,7 +17,7 @@ import {
   saveDeckPreset,
 } from './monsterCards'
 
-function compressImageFile(file, maxSide = 320) {
+export function compressImageFile(file, maxSide = 320) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onerror = () => reject(new Error('No se pudo leer la imagen'))

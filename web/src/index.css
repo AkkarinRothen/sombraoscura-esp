@@ -6286,3 +6286,70 @@ summary {
   background: rgba(0, 0, 0, 0.3);
   color: inherit;
 }
+
+/* ===== TIRAS DE SEGUIMIENTO (carpas plegables) ===== */
+.ts-print-root { display: none }
+.ts-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-bottom: 10px }
+.ts-search { position: relative; flex: 1; min-width: 200px }
+.ts-search input { width: 100%; box-sizing: border-box }
+.ts-results { position: absolute; z-index: 5; left: 0; right: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column }
+.ts-results button { text-align: left; background: none; border: 0; color: var(--text); padding: 7px 10px; cursor: pointer; font: inherit }
+.ts-results button:hover { background: rgba(214, 175, 84, .12) }
+.ts-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px }
+.ts-item { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px }
+.ts-item.on { border-color: var(--accent) }
+.ts-item-name { flex: 1; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 6px 4px; cursor: pointer; display: flex; gap: 8px; align-items: baseline }
+.ts-item-name small { opacity: .65 }
+.ts-qty { display: flex; align-items: center; gap: 3px; font-size: .85rem }
+.ts-qty input { width: 3.2rem; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 5px; font: inherit }
+.ts-editor { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 }
+.ts-ed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px }
+.ts-ed-mods { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px }
+.ts-editor textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; width: 100%; box-sizing: border-box }
+.ts-preview { margin: 10px 0 }
+.ts-preview-label { font-size: .8rem; opacity: .7; margin-bottom: 4px }
+
+/* tira: 56 x 190 mm; el lado MJ va rotado 180° para leerse desde el otro lado */
+.ts-strip { width: 56mm; height: 190mm; box-sizing: border-box; display: flex; flex-direction: column; background: #fff; color: #000; border: .4pt dashed #666; font-family: Georgia, serif; overflow: hidden }
+.ts-preview .ts-strip { transform-origin: top left; zoom: .8 }
+.ts-gm, .ts-player { flex: 1 1 0; min-height: 0; box-sizing: border-box; padding: 2.5mm; display: flex; flex-direction: column; gap: 1.6mm; overflow: hidden }
+.ts-gm { transform: rotate(180deg) }
+.ts-fold { border-top: .5pt dashed #000; flex: none }
+.ts-banner { border: 1.2pt solid #000; border-radius: 2mm; text-align: center; font-weight: 700; letter-spacing: .5pt; text-transform: uppercase; font-size: 10pt; padding: 1.6mm 1mm; overflow-wrap: anywhere; line-height: 1.1 }
+.ts-sub { font-size: 6.5pt; text-align: center; font-style: italic }
+.ts-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2mm }
+.ts-box { border: 1pt solid #000; border-radius: 1.5mm; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 11mm; padding: 0.6mm 0 }
+.ts-box b { font-size: 11pt; line-height: 1; min-height: 5mm; display: block }
+.ts-box small { font-size: 5pt; text-transform: uppercase }
+.ts-mods { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1mm }
+.ts-mod { border: .8pt solid #000; border-radius: 1mm; text-align: center; padding: .6mm 0 }
+.ts-mod small { display: block; font-size: 5pt; text-transform: uppercase }
+.ts-mod b { font-size: 8pt }
+.ts-meta { display: flex; flex-wrap: wrap; gap: 2mm; font-size: 6.5pt; font-weight: 700 }
+.ts-atq { margin: 0; padding: 0; list-style: none; font-size: 7pt }
+.ts-atq li { border: .6pt solid #000; border-radius: 1mm; padding: .8mm 1.4mm; margin-bottom: .8mm }
+.ts-rasgos p, .ts-nota { font-size: 6.2pt; line-height: 1.25; margin: 0 0 1mm }
+.ts-art { flex: 1; min-height: 0; border: 1.2pt solid #000; border-radius: 2mm; overflow: hidden; display: flex; align-items: center; justify-content: center }
+.ts-art img { width: 100%; height: 100%; object-fit: cover; display: block }
+
+@media print {
+  body.printing-tracker-strips #root,
+  body.printing-tracker-strips .sd-print-doc,
+  body.printing-tracker-strips .modal-bg,
+  body.printing-tracker-strips .mc-dock { display: none !important }
+
+  body.printing-tracker-strips .ts-print-root { display: block !important; background: #fff !important }
+
+  body.printing-tracker-strips .ts-sheet {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+    height: 192mm;
+    break-after: page;
+    page-break-after: always
+  }
+
+  body.printing-tracker-strips .ts-sheet:last-child { break-after: auto; page-break-after: auto }
+  body.printing-tracker-strips .ts-strip { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+}
