@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { fechaIso } from './printTitle'
 import { Link } from 'react-router-dom'
 import monstersOfficial from './monsters.json'
 import { IconCopy, IconDownload, IconDragon, IconEdit, IconPrint, IconSparkles, IconTrash, IconUpload } from './Icons'
@@ -110,7 +111,7 @@ export default function HomebrewStudio() {
     const blob = new Blob([JSON.stringify(hb, null, 2)], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = 'sombraoscura-homebrew.json'
+    a.download = `sombraoscura-homebrew-${fechaIso()}.json`
     a.click()
     URL.revokeObjectURL(a.href)
     flash('⬇ Paquete homebrew exportado')

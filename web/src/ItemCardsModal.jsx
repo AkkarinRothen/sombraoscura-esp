@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { printConTitulo } from './printTitle'
 import { createPortal } from 'react-dom'
 import { IconBook, IconClose, IconPrint, IconSparkles, IconTrash } from './Icons'
 import {
@@ -210,7 +211,7 @@ export default function ItemCardsModal({
     }
     window.addEventListener('afterprint', cleanup)
     requestAnimationFrame(() => {
-      window.print()
+      printConTitulo(`Cartas de objetos Shadowdark (${cards.length} cartas)`)
       setTimeout(cleanup, 1500)
     })
   }
