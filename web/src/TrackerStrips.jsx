@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { getMonsters, getSpells, useSupplements } from './supplements'
 import { loadHomebrew } from './homebrew'
-import { leerFichasMesa, leerJugadoresMesa } from './lobbyPlayers'
+import { leerFichasMesa } from './lobbyPlayers'
 import { compressImageFile } from './MonsterCardsModal'
 import { useAuth } from './auth'
 import { isFirebaseConfigured } from './firebaseConfig'
@@ -465,7 +465,7 @@ export default function TrackerStrips() {
       setLibBusy(false)
     }
   }
-  const useLibraryImage = (ref) => {
+  const pickLibraryImage = (ref) => {
     if (!sel) {
       flash('Elegí primero una tira para ponerle la ilustración.')
       return
@@ -760,7 +760,7 @@ export default function TrackerStrips() {
         ) : (
           <div className="ts-lib-grid">
             {library.map((e) => (
-              <button key={e.ref.slice(0, 60)} type="button" className={`ts-lib-item${sel && sel.image === e.ref ? ' on' : ''}`} onClick={() => useLibraryImage(e.ref)} title={e.names.length ? `Usada en: ${e.names.join(', ')}` : 'Sin usar'}>
+              <button key={e.ref.slice(0, 60)} type="button" className={`ts-lib-item${sel && sel.image === e.ref ? ' on' : ''}`} onClick={() => pickLibraryImage(e.ref)} title={e.names.length ? `Usada en: ${e.names.join(', ')}` : 'Sin usar'}>
                 <img src={e.src} alt={e.names[0] || 'Ilustración guardada'} loading="lazy" />
                 <small>{e.names.length ? e.names.slice(0, 2).join(', ') : 'sin usar'}</small>
               </button>
