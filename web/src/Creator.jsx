@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { printConTitulo, tituloPersonaje } from './printTitle'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { linajes, trasfondos as coreTrasfondos, alineamientos, deidades, idiomasPopulares, idiomasRaros, idiomasBase, nombres, dadoVida as coreDadoVida, mod, equipoBasico, kitIncursor, armaduras, armasPermitidas as coreArmasPermitidas, armadurasPermitidas as coreArmadurasPermitidas, fmtPrecio, fmtOro, tituloDe as coreTituloDe } from './data'
@@ -755,7 +756,7 @@ export default function Creator() {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     const slug = (pj.nombre || 'personaje').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
-    a.download = `${slug}.shadowdark.json`
+    a.download = `${slug}${pj.nivel ? `-nivel-${pj.nivel}` : ''}.shadowdark.json`
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -1847,7 +1848,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     const slug = (pj.nombre || 'personaje').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
-    a.download = `${slug}.shadowdark.json`
+    a.download = `${slug}${pj.nivel ? `-nivel-${pj.nivel}` : ''}.shadowdark.json`
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -1915,7 +1916,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     <>
       <section className="sheet noprint-sheet">
         <div className="noprint sheet-actions">
-          <button className="btn" onClick={() => window.print()}><IconPrint size={15} /> Imprimir / guardar PDF</button>
+          <button className="btn" onClick={() => printConTitulo(tituloPersonaje(pj))}><IconPrint size={15} /> Imprimir / guardar PDF</button>
           {charSpellDeck.length > 0 && (
             <button
               type="button"

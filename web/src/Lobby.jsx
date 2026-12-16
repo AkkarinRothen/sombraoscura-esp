@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { printConTitulo, tituloPersonaje } from './printTitle'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { APPS_SCRIPT_CODE, CSV_PARTIDA, CSV_PLANTILLA, DEMO_PERSONAJES, LOBBY_CONFIG } from './lobbyConfig'
@@ -1778,7 +1779,7 @@ function FichaModal({ p, partida, hp, setHp, isAdmin = false, savingAdmin = fals
             <button type="button" className="btn ghost sm" onClick={abrirEnCreador} title="Abrir este personaje en el Creador para editar o subir de nivel">
               <IconQuill size={15} /> Creador
             </button>
-            <button type="button" className="btn sm" onClick={() => window.print()}><IconPrint size={15} /> PDF</button>
+            <button type="button" className="btn sm" onClick={() => printConTitulo(tituloPersonaje(p))}><IconPrint size={15} /> PDF</button>
             <button type="button" className="btn ghost sm" onClick={cerrar} aria-label="Cerrar"><IconClose size={15} /></button>
           </div>
         </div>
