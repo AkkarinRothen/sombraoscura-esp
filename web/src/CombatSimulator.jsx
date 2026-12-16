@@ -8,6 +8,7 @@ import { ejecutar, cancelarTodo } from './combatRunner'
 import CombatChart from './CombatChart'
 import { EstrategiaPj, TacticasMonstruos } from './SimTacticas'
 import SimSesion from './SimSesion'
+import Pestanas from './SimLayout'
 import { BarrasResultado, HistogramaRondas, MapaCalor, TarjetaDificultad } from './SimGraficos'
 import { retratosDeFichas, retratosDeTiras } from './retratos'
 import { datosCronica, generarCronica, textoCronica } from './cronica'
@@ -62,6 +63,35 @@ const TEMA = `
 .sim-root details > summary { color: var(--accent); cursor: pointer }
 .sim-pantalla { overflow: auto; padding: 24px clamp(16px, 4vw, 48px); background: var(--bg); border: none; border-radius: 0 }
 .sim-pantalla .sim-barra { position: sticky; top: 0 }
+.sim-root:not(.sim-pantalla) { overflow: visible; overflow-x: clip; width: min(1500px, 96vw); margin-left: calc(50% - min(750px, 48vw)); max-width: none }
+.sim-cab { z-index: 4; background: #15111a; backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); margin: -8px -8px 12px; padding: 8px 8px 10px }
+.sim-cab .sim-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.sim-chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #00000055 }
+.sim-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px }
+.sim-mas { position: relative }
+.sim-mas > summary { list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px }
+.sim-mas > summary::-webkit-details-marker { display: none }
+.sim-mas-lista { position: absolute; right: 0; top: calc(100% + 4px); z-index: 6; min-width: 230px; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: #1a1620; border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 8px 24px #000a }
+.sim-aviso { border-left: 3px solid var(--accent); padding: 6px 10px; margin-top: 8px; background: #00000044 }
+.sim-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start }
+.sim-col { min-width: 0 }
+@media (min-width: 1100px) {
+  .sim-cab { position: sticky; top: 64px }
+  .sim-pantalla .sim-cab { top: 0 }
+  .sim-grid { grid-template-columns: minmax(380px, 5fr) minmax(0, 7fr) }
+  .sim-grid.ancho { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr) }
+  .sim-col { max-height: calc(100vh - 190px); overflow-y: auto; padding-right: 6px }
+  .sim-pantalla .sim-col { max-height: calc(100vh - 150px) }
+}
+.sim-tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 10px; position: sticky; top: 0; background: #15111a; z-index: 2; scrollbar-width: thin }
+.sim-tabs button { background: none; border: none; border-bottom: 3px solid transparent; color: var(--muted, #aaa); padding: 10px 14px; cursor: pointer; font: inherit; white-space: nowrap }
+.sim-tabs button:hover { color: var(--text) }
+.sim-tabs button.on { color: var(--accent); border-bottom-color: var(--accent) }
+.sim-ins { display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #111; font-size: 11px; text-align: center }
+.sim-panel[hidden] { display: none }
+.sim-panel > h3:first-child { display: none }
+.sim-vacio { border: 1px dashed var(--line); border-radius: 8px; padding: 28px 16px; text-align: center; opacity: .75 }
+@media (pointer: coarse) { .sim-tabs button { padding: 12px 16px } }
 `
 
 const DIF_COLOR = { facil: '#4caf7a', justo: '#d9b44a', duro: '#e08a3c', mortal: '#d9534f' }
@@ -110,6 +140,8 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [comparar, setComparar] = useState(null)
   const [linea, setLinea] = useState(null)
   const [cronica, setCronica] = useState(null)
+  const [tabIzq, setTabIzq] = useState('grupo')
+  const [tabDer, setTabDer] = useState('resultado')
   const [usarTacticas, setUsarTacticas] = useState(true)
   const [tacticasMon, setTacticasMon] = useState({})
   const [estrategia, setEstrategia] = useState({ curar: 'normal', conjuros: 'siempre' })
@@ -378,19 +410,62 @@ export default function CombatSimulator({ onOpenCombat }) {
 
   const plan = res ? planRecursos({ pjs: pjs.length, combates: num(jornada.combates, 1), minutosExploracion: num(jornada.minutos, 0), dias: num(jornada.dias, 1), resumen: res }) : null
 
+  const totalMon = grupo.reduce((a, x) => a + x.cantidad, 0)
+  const irA = (t, f) => () => { setTabDer(t); f() }
+  const insEnc = totalMon ? `${totalMon}` : ''
+
   return (
     <div className={`panel sim-root${pantalla ? ' sim-pantalla' : ''}`} ref={raiz} style={{ zoom }}>
       <style>{TEMA}</style>
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <h2 style={{ marginTop: 0 }}>Simulador de combate</h2>
-        <div className="row sim-barra" style={{ gap: 6, alignItems: 'center' }}>
+      <header className="sim-cab">
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div className="row" style={{ gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <h2 style={{ margin: 0 }}>Simulador de combate</h2>
+            <span className="sim-chip">{pjs.length} PJ · {totalMon} monstruo{totalMon === 1 ? '' : 's'}</span>
+            {res && <span className="sim-chip" style={{ background: DIF_COLOR[res.dificultad], color: '#111' }}>{ETIQUETA_DIFICULTAD[res.dificultad]} · {pct(res.victoria)}</span>}
+          </div>
+        <div className="row" style={{ gap: 6, alignItems: 'center' }}>
           <button type="button" className="btn ghost sm" onClick={() => setZoom((z) => Math.max(0.8, Math.round((z - 0.1) * 10) / 10))} aria-label="Achicar" disabled={zoom <= 0.8}>A−</button>
           <button type="button" className="btn ghost sm" onClick={() => setZoom((z) => Math.min(1.6, Math.round((z + 0.1) * 10) / 10))} aria-label="Agrandar" disabled={zoom >= 1.6}>A+</button>
           <button type="button" className="btn ghost sm" onClick={alternarPantalla}>{pantalla ? 'Salir de pantalla completa' : '⛶ Pantalla completa'}</button>
+          </div>
         </div>
-      </div>
+        <div className="row sim-acciones" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button type="button" className="btn" onClick={irA('resultado', correr)} disabled={!listo || !!ocupado}>Simular combate ⚔</button>
+          <button type="button" className="btn ghost" onClick={irA('paso', verCombate)} disabled={!listo}>Ver un combate paso a paso</button>
+          <button type="button" className="btn ghost" onClick={irA('resultado', equilibrarJusto)} disabled={!listo || !!ocupado} title="Quita o suma monstruos hasta que el encuentro sea «Justo»">Equilibrar a «Justo»</button>
+          <details className="sim-mas">
+            <summary className="btn ghost sm">Más acciones ▾</summary>
+            <div className="sim-mas-lista">
+              <button type="button" className="btn ghost sm" onClick={irA('resultado', sugerir)} disabled={!listo || !!ocupado}>Sugerir ajustes</button>
+              <button type="button" className="btn ghost sm" onClick={irA('resultado', compararEstr)} disabled={!listo || !!ocupado}>Comparar estrategias de los PJ</button>
+              <button type="button" className="btn ghost sm" onClick={enviarAlCombate} disabled={!listo} title="Carga este grupo y encuentro en la pestaña Combate">Enviar al Combate en vivo</button>
+              {res && <button type="button" className="btn ghost sm" onClick={fijarComparacion}>Fijar para comparar</button>}
+              {res && <button type="button" className="btn ghost sm" onClick={copiar}>Copiar resumen</button>}
+              {res && <button type="button" className="btn ghost sm" onClick={descargar}>Descargar JSON</button>}
+              {res && <button type="button" className="btn ghost sm" onClick={descargarInforme} title="Página HTML lista para imprimir o guardar como PDF">Descargar informe</button>}
+            </div>
+          </details>
+        </div>
+      {ocupado && (
+        <div role="status" style={{ marginTop: 10 }}>
+          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+            <span>{ocupado.texto} {ocupado.progreso > 0 ? `${Math.round(ocupado.progreso * 100)}%` : ''}</span>
+            <button type="button" className="btn ghost sm" onClick={cancelar}>Cancelar</button>
+          </div>
+          <progress value={ocupado.progreso} max="1" style={{ width: '100%' }} />
+        </div>
+      )}
+
+        {aviso && <p className="hint sim-aviso" role="status">{aviso} <button type="button" className="btn ghost sm" onClick={() => setAviso('')} aria-label="Cerrar aviso">✕</button></p>}
+      </header>
       <p className="hint">Tira cientos de combates entre tu grupo y un encuentro con las reglas de Shadowdark y te dice cuánto de peligroso es. Es una estimación: usa dados reales, pero no hay mapa, habilidades de clase ni efectos especiales (mirá «Qué se simula y qué no» al final).</p>
 
+
+      <div className={`sim-grid${tabIzq === 'mapa' ? ' ancho' : ''}`}>
+        <section className="sim-col" aria-label="Preparación">
+          <Pestanas valor={tabIzq} alCambiar={setTabIzq} etiqueta="Preparar el combate" items={[['grupo', 'Grupo', pjs.length ? String(pjs.length) : ''], ['encuentro', 'Encuentro', insEnc], ['mapa', 'Mapa', usarMapa ? '✓' : ''], ['reglas', 'Reglas', '']]} />
+          <div role="tabpanel" id="sim-panel-grupo" aria-labelledby="sim-tab-grupo" className="sim-panel" hidden={tabIzq !== 'grupo'}>
       <h3>Grupo</h3>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
         <button type="button" className="btn ghost sm" onClick={refrescarMesa}>Leer personajes de la mesa</button>
@@ -425,6 +500,8 @@ export default function CombatSimulator({ onOpenCombat }) {
         <span className="hint" style={{ margin: 0 }}>nombre · PG · CA · ataque · daño</span>
       </form>
 
+          </div>
+          <div role="tabpanel" id="sim-panel-encuentro" aria-labelledby="sim-tab-encuentro" className="sim-panel" hidden={tabIzq !== 'encuentro'}>
       <h3>Encuentro</h3>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <input style={{ ...inp, flex: '1 1 200px' }} placeholder="Buscar en el Bestiario…" value={busca} onChange={(e) => setBusca(e.target.value)} />
@@ -440,7 +517,6 @@ export default function CombatSimulator({ onOpenCombat }) {
           {resultados.map((m) => <button type="button" key={m.id} className="btn ghost sm" onClick={() => sumar(m)}>+ {m.nombre} (NV {m.nv}, PG {m.pg}, CA {m.ca})</button>)}
         </div>
       )}
-      {aviso && <p className="hint">{aviso}</p>}
       {!grupo.length && <p className="hint">Buscá monstruos arriba o cargá un encuentro guardado desde la pestaña Combate.</p>}
       <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
         {grupo.map((x) => (
@@ -507,12 +583,16 @@ export default function CombatSimulator({ onOpenCombat }) {
         </>
       )}
 
+          </div>
+          <div role="tabpanel" id="sim-panel-mapa" aria-labelledby="sim-tab-mapa" className="sim-panel" hidden={tabIzq !== 'mapa'}>
       <h3>Mapa</h3>
       <label className="row" style={{ gap: 6, alignItems: 'center' }}><input type="checkbox" checked={usarMapa} onChange={(e) => { setUsarMapa(e.target.checked); setRes(null); setAj(null); setLinea(null) }} /> Usar mapa por zonas (distancias, movimiento, cobertura)</label>
       {!usarMapa && <p className="hint">Sin mapa todos pelean a rango melee desde la primera ronda.</p>}
       {usarMapa && <label className="row" style={{ gap: 6, alignItems: 'center' }}><input type="checkbox" checked={lineaVision} onChange={(e) => { setLineaVision(e.target.checked); setRes(null); setAj(null) }} /> Línea de visión: los muros bloquean ataques y conjuros a distancia</label>}
       {usarMapa && <MapaEditor mapa={mapa} setMapa={(m) => { setMapa(m); setRes(null); setAj(null); setLinea(null) }} fichas={fichasMapa} posiciones={posiciones} retratos={retratos} />}
 
+          </div>
+          <div role="tabpanel" id="sim-panel-reglas" aria-labelledby="sim-tab-reglas" className="sim-panel" hidden={tabIzq !== 'reglas'}>
       <h3>Reglas de la simulación</h3>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="20000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
@@ -524,29 +604,12 @@ export default function CombatSimulator({ onOpenCombat }) {
         <label>PJ atacan <select style={inp} value={objPj} onChange={(e) => setObjPj(e.target.value)}><option value="debil">al monstruo más herido</option><option value="amenaza">al más peligroso (mayor NV)</option><option value="cercano">al más cercano</option><option value="azar">a cualquiera (azar)</option></select></label>
         <EstrategiaPj estrategia={estrategia} setEstrategia={(e) => { setEstrategia(e); setRes(null) }} />
       </div>
-      <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-        <button type="button" className="btn" onClick={correr} disabled={!listo || !!ocupado}>Simular combate ⚔</button>
-        <button type="button" className="btn ghost" onClick={sugerir} disabled={!listo || !!ocupado}>Sugerir ajustes</button>
-        <button type="button" className="btn ghost" onClick={equilibrarJusto} disabled={!listo || !!ocupado} title="Quita o suma monstruos hasta que el encuentro sea «Justo»">Equilibrar a «Justo»</button>
-        <button type="button" className="btn ghost sm" onClick={enviarAlCombate} disabled={!listo} title="Carga este grupo y encuentro en la pestaña Combate">Enviar al Combate en vivo</button>
-        <button type="button" className="btn ghost sm" onClick={compararEstr} disabled={!listo || !!ocupado}>Comparar estrategias de los PJ</button>
-        <button type="button" className="btn ghost sm" onClick={verCombate} disabled={!listo}>Ver un combate paso a paso</button>
-        {res && <button type="button" className="btn ghost sm" onClick={fijarComparacion}>Fijar para comparar</button>}
-        {res && <button type="button" className="btn ghost sm" onClick={copiar}>Copiar resumen</button>}
-        {res && <button type="button" className="btn ghost sm" onClick={descargar}>Descargar JSON</button>}
-        {res && <button type="button" className="btn ghost sm" onClick={descargarInforme} title="Página HTML lista para imprimir o guardar como PDF">Descargar informe</button>}
-      </div>
-
-      {ocupado && (
-        <div role="status" style={{ marginTop: 10 }}>
-          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-            <span>{ocupado.texto} {ocupado.progreso > 0 ? `${Math.round(ocupado.progreso * 100)}%` : ''}</span>
-            <button type="button" className="btn ghost sm" onClick={cancelar}>Cancelar</button>
           </div>
-          <progress value={ocupado.progreso} max="1" style={{ width: '100%' }} />
-        </div>
-      )}
-
+        </section>
+        <section className="sim-col" aria-label="Resultados">
+          <Pestanas valor={tabDer} alCambiar={setTabDer} etiqueta="Resultados" items={[['resultado', 'Resultado', res ? ETIQUETA_DIFICULTAD[res.dificultad] : ''], ['paso', 'Paso a paso', linea ? '●' : ''], ['sesion', 'Sesión', ''], ['ayuda', 'Qué se simula', '']]} />
+          <div role="tabpanel" id="sim-panel-resultado" aria-labelledby="sim-tab-resultado" className="sim-panel" hidden={tabDer !== 'resultado'}>
+            {!res && !resEstr && !eq && !comparar && !aj && <div className="sim-vacio"><p><b>Todavía no hay resultados.</b></p><p className="hint">Armá el grupo y el encuentro a la izquierda y tocá «Simular combate».</p></div>}
       {res && (
         <div style={{ marginTop: 16 }}>
           <h3>Resultado</h3>
@@ -652,6 +715,24 @@ export default function CombatSimulator({ onOpenCombat }) {
         </div>
       )}
 
+      {aj && (
+        <div style={{ marginTop: 16 }}>
+          <h3>Ajustes sugeridos</h3>
+          <p className="hint">Situación actual: {ETIQUETA_DIFICULTAD[aj.base.dificultad]} ({pct(aj.base.victoria)} de victoria, {pct(aj.base.probMuerte)} de alguna muerte). Cada línea es una simulación real con ese cambio.</p>
+          {!aj.ajustes.length && <p className="hint">Este encuentro ya está en un punto medio: «Duro» o «Justo». Probá sumar o quitar monstruos a mano.</p>}
+          <ul>
+            {aj.ajustes.map((a) => (
+              <li key={`${a.nombre}${a.delta}`}>
+                {a.delta < 0 ? 'Quitar 1' : 'Sumar 1'} {a.nombre}: <b>{ETIQUETA_DIFICULTAD[a.resumen.dificultad]}</b> — victoria {pct(a.resumen.victoria)}, alguna muerte {pct(a.resumen.probMuerte)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+          </div>
+          <div role="tabpanel" id="sim-panel-paso" aria-labelledby="sim-tab-paso" className="sim-panel" hidden={tabDer !== 'paso'}>
+            {!linea && <div className="sim-vacio"><p><b>Ningún combate para mirar.</b></p><p className="hint">Tocá «Ver un combate paso a paso» para reproducir una muestra con animación, registro de tiradas y crónica.</p></div>}
       {linea && (
         <div style={{ marginTop: 16 }}>
           <h3>Un combate paso a paso — {linea.ganador === 'pj' ? 'ganan los PJ' : linea.ganador === 'monstruo' ? 'ganan los monstruos' : 'sin resolver'} en {linea.rondas} ronda(s)</h3>
@@ -677,23 +758,12 @@ export default function CombatSimulator({ onOpenCombat }) {
         </div>
       )}
 
-      {aj && (
-        <div style={{ marginTop: 16 }}>
-          <h3>Ajustes sugeridos</h3>
-          <p className="hint">Situación actual: {ETIQUETA_DIFICULTAD[aj.base.dificultad]} ({pct(aj.base.victoria)} de victoria, {pct(aj.base.probMuerte)} de alguna muerte). Cada línea es una simulación real con ese cambio.</p>
-          {!aj.ajustes.length && <p className="hint">Este encuentro ya está en un punto medio: «Duro» o «Justo». Probá sumar o quitar monstruos a mano.</p>}
-          <ul>
-            {aj.ajustes.map((a) => (
-              <li key={`${a.nombre}${a.delta}`}>
-                {a.delta < 0 ? 'Quitar 1' : 'Sumar 1'} {a.nombre}: <b>{ETIQUETA_DIFICULTAD[a.resumen.dificultad]}</b> — victoria {pct(a.resumen.victoria)}, alguna muerte {pct(a.resumen.probMuerte)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
+          </div>
+          <div role="tabpanel" id="sim-panel-sesion" aria-labelledby="sim-tab-sesion" className="sim-panel" hidden={tabDer !== 'sesion'}>
       <SimSesion escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} />
 
+          </div>
+          <div role="tabpanel" id="sim-panel-ayuda" aria-labelledby="sim-tab-ayuda" className="sim-panel" hidden={tabDer !== 'ayuda'}>
       <details style={{ marginTop: 16 }}>
         <summary>Qué se simula y qué no (aproximaciones)</summary>
         <ul>
@@ -712,6 +782,9 @@ export default function CombatSimulator({ onOpenCombat }) {
           </>
         )}
       </details>
+          </div>
+        </section>
+      </div>
     </div>
   )
 }
