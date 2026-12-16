@@ -25,6 +25,9 @@ import {
   duplicateStrip,
   hpBoxCount,
   expandStrips,
+  groupStrips,
+  hasRoomForTrack,
+  MOD_LABELS,
   exportSetJson,
   filterImageLibrary,
   itemsFromText,
@@ -68,11 +71,12 @@ import {
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
-function Strip({ s, fields = {}, style = 'classic' }) {
+function Strip({ s, fields = {}, style = 'classic', layout }) {
   const f = (k) => fields[k] !== false
+  const showTrack = fields.track === true || (f('fill') && s.weight !== undefined && hasRoomForTrack(s.weight, layout))
   const pgBox = s.pgActual !== '' && s.pgActual !== undefined ? s.pgActual : ''
   return (
-    <div className={`ts-strip ts-st-${style}`}>
+    <div className={`ts-strip ts-st-${style}`} style={{ '--ts-t': s.textK || 1 }}>
       <div className="ts-gm">
         <div className="ts-banner">{s.nombre || ' '}{s.copyTotal > 1 ? ` #${s.copyIndex}` : ''}</div>
         {s.subtitulo && <div className="ts-sub">{s.subtitulo}</div>}
@@ -86,7 +90,7 @@ function Strip({ s, fields = {}, style = 'classic' }) {
           <div className="ts-mods">
             {MOD_KEYS.map((k) => (
               <div key={k} className="ts-mod">
-                <small>{k}</small>
+                <small>{MOD_LABELS[k] || k}</small>
                 {s.scores?.[k] ? <><b>{s.scores[k]}</b><em>{s.mods?.[k] || ''}</em></> : <b>{s.mods?.[k] || ''}</b>}
               </div>
             ))}
@@ -126,7 +130,7 @@ function Strip({ s, fields = {}, style = 'classic' }) {
             {s.rasgosList.map((r, i) => <TraitLine key={i} text={r} />)}
           </div>
         )}
-        {f('track') && (
+        {showTrack && (
           <div className="ts-track">
             {hpBoxCount(s.pg) > 0 && (
               <div className="ts-hp" aria-label="Casillas de PG">
@@ -159,7 +163,7 @@ function TraitLine({ text }) {
 function Pages({ pages, opts }) {
   return pages.map((p, i) => (
     <div key={i} className="ts-sheet">
-      {p.map((s) => <Strip key={s.key} s={s} fields={opts.fields} style={opts.style} />)}
+      {p.map((s) => <Strip key={s.key} s={s} fields={opts.fields} style={opts.style} layout={opts} />)}
     </div>
   ))
 }
@@ -223,8 +227,11 @@ export default function TrackerStrips() {
   useEffect(() => { saveEncounters(encounters) }, [encounters])
 
   const layout = useMemo(() => printLayout(print), [print])
-  const printable = useMemo(() => expandStrips(strips, imgs), [strips, imgs])
-  const pages = useMemo(() => paginateStrips(printable, layout.perPage), [printable, layout.perPage])
+  const printable = useMemo(() => {
+    const ex = expandStrips(strips, imgs)
+    return print.group === false ? ex : groupStrips(ex)
+  }, [strips, imgs, print.group])
+  const pages = useMemo(() => paginateStrips(printable, layout.perPage, print.group !== false), [printable, layout.perPage, print.group])
   const sel = strips.find((s) => s.id === selId) || null
 
   const flash = (m) => {
@@ -615,6 +622,12 @@ export default function TrackerStrips() {
             <option value="off">Ocultar</option>
           </select>
         </label>
+        <label className="f">Orden de la hoja
+          <select value={print.group === false ? 'off' : 'on'} onChange={(e) => setPrint({ ...print, group: e.target.value === 'on' })}>
+            <option value="on">Agrupar PJ, PNJ y monstruos; no partir copias entre hojas</option>
+            <option value="off">Tal cual la lista</option>
+          </select>
+        </label>
         <label className="f">Estilo de tira
           <select value={print.style} onChange={(e) => setPrint({ ...print, style: e.target.value })}>
             {Object.entries(STRIP_STYLES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
@@ -777,7 +790,7 @@ export default function TrackerStrips() {
             </div>
             <div className="ts-ed-mods">
               {MOD_KEYS.map((k) => (
-                <label key={k} className="f">{k} (punt.)
+                <label key={k} className="f">{MOD_LABELS[k] || k} (punt.)
                   <input inputMode="numeric" value={sel.scores?.[k] || ''} onChange={(e) => setScore(k, e.target.value)} maxLength={2} placeholder="10" />
                 </label>
               ))}
@@ -855,7 +868,7 @@ export default function TrackerStrips() {
         <div className="ts-preview">
           <div className="ts-preview-label">Vista previa</div>
           <div className={`ts-print-vars${print.ink === 'bw' ? ' ts-bw' : ''}${print.guides ? '' : ' ts-noguides'}`} style={layoutVars}>
-            <Strip s={{ ...renderData(sel, imgs), copyIndex: 1, copyTotal: 1 }} fields={layout.fields} style={layout.style} />
+            <Strip s={{ ...renderData(sel, imgs), copyIndex: 1, copyTotal: 1 }} fields={layout.fields} style={layout.style} layout={layout} />
           </div>
         </div>
       )}
@@ -914,7 +927,7 @@ export default function TrackerStrips() {
                         <button type="button" className="btn ghost sm" onClick={() => { setSelId(st.id) }} aria-label={`Editar ${st.nombre || 'tira'}`}>✎</button>
                         <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => shiftStrip(l, st.id, 1))} aria-label={`Mover ${st.nombre || 'tira'} después`}>▶</button>
                       </div>
-                      <Strip s={st} fields={layout.fields} style={layout.style} />
+                      <Strip s={st} fields={layout.fields} style={layout.style} layout={layout} />
                     </div>
                   ))}
                 </div>
