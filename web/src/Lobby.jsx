@@ -84,6 +84,14 @@ function parseStat(raw) {
   return { val: '', mod: fmtMod(n), num: n }
 }
 
+// Valor "tipico" (el mas bajo del rango) para un modificador, usado en la hoja impresa
+// cuando la planilla solo trae el modificador y el casillero del valor quedaria en blanco.
+const VAL_POR_MOD = { '-4': 3, '-3': 4, '-2': 6, '-1': 8, '0': 10, '1': 12, '2': 14, '3': 16, '4': 18 }
+function statParaHoja(raw) {
+  const { val, mod, num } = parseStat(raw)
+  return [val || (String(raw ?? '').trim() ? String(VAL_POR_MOD[String(num)] ?? '') : ''), mod]
+}
+
 function fallbackImagen(p) {
   const cl = norm(p.clase)
   if (IMGS.has(cl)) return `${BASE}img/${cl}.webp`
@@ -1727,12 +1735,12 @@ function FichaModal({ p, partida, hp, setHp, isAdmin = false, savingAdmin = fals
     trasfondo: p.trasfondo || '',
     deidad: p.deidad || '',
     stats: {
-      fue: [parseStat(p.fue).val, parseStat(p.fue).mod],
-      des: [parseStat(p.des).val, parseStat(p.des).mod],
-      con: [parseStat(p.con).val, parseStat(p.con).mod],
-      int: [parseStat(p.int).val, parseStat(p.int).mod],
-      sab: [parseStat(p.sab).val, parseStat(p.sab).mod],
-      car: [parseStat(p.car).val, parseStat(p.car).mod],
+      fue: statParaHoja(p.fue),
+      des: statParaHoja(p.des),
+      con: statParaHoja(p.con),
+      int: statParaHoja(p.int),
+      sab: statParaHoja(p.sab),
+      car: statParaHoja(p.car),
     },
     pg: p.pg || '',
     ca: p.ca || '',
