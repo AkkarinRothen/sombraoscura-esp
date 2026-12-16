@@ -74,7 +74,7 @@ function Strip({ s, fields = {}, style = 'classic' }) {
   return (
     <div className={`ts-strip ts-st-${style}`}>
       <div className="ts-gm">
-        <div className="ts-banner">{s.nombre || ' '}</div>
+        <div className="ts-banner">{s.nombre || ' '}{s.copyTotal > 1 ? ` #${s.copyIndex}` : ''}</div>
         {s.subtitulo && <div className="ts-sub">{s.subtitulo}</div>}
         <div className="ts-boxes">
           <div className="ts-box"><b>{s.ca || ''}</b><small>CA</small></div>
