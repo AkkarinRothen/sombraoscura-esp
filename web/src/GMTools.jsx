@@ -9,6 +9,8 @@ import SupplementToggle from './SupplementToggle'
 import HomebrewStudio from './HomebrewStudio'
 import CombatTracker from './CombatTracker'
 import TrackerStrips from './TrackerStrips'
+import CombatSimulator from './CombatSimulator'
+import { esAdmin } from './adminSession'
 import { IconD20, IconMessage, IconScroll, IconSword, IconWrench } from './Icons'
 
 const d = (n) => 1 + Math.floor(Math.random() * n)
@@ -93,6 +95,7 @@ function genTaberna(nivel) {
 export default function GMTools() {
   const { supps } = useSupplements()
   const [tab, setTab] = useState('encuentros')
+  const admin = esAdmin()
   const [env, setEnv] = useState('Túneles')
   const [encRoll, setEncRoll] = useState(null)
   const [crepTerr, setCrepTerr] = useState('Bosque')
@@ -200,6 +203,7 @@ export default function GMTools() {
           ['tabernas', <><IconD20 size={15} /> Tabernas y Tiendas</>],
           ['rumores', <><IconMessage size={15} /> Rumores (50)</>],
           ['combate', <><IconSword size={15} /> Combate</>],
+          ...(admin ? [['simulador', <><IconD20 size={15} /> Simulador</>]] : []),
           ['tiras', <><IconSword size={15} /> Tiras</>],
           ['homebrew', <><IconWrench size={15} /> Homebrew</>],
         ].map(([k, lbl]) => (
@@ -441,6 +445,8 @@ export default function GMTools() {
       )}
 
       {tab === 'combate' && <CombatTracker onOpenStrips={() => setTab('tiras')} />}
+
+      {admin && tab === 'simulador' && <CombatSimulator onOpenCombat={() => setTab('combate')} />}
 
       {tab === 'tiras' && <TrackerStrips />}
 
