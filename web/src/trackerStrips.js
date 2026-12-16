@@ -84,6 +84,11 @@ export function stripFromMonster(m) {
   const st = parseMonsterStats(m)
   const traits = Array.isArray(m.rasgos) ? m.rasgos : []
   const mods = st.mods ? { ...st.mods } : { F: '', D: '', C: '', I: '', S: '', Ca: '' }
+  // El bestiario solo trae el modificador: la puntuación se deriva (10 + 2×mod, mínimo 3), que respeta la tabla de Shadowdark.
+  const scores = Object.fromEntries(MOD_KEYS.map((k) => {
+    const n = parseInt(String(mods[k] ?? '').replace(/^\+-/, '-').replace(/^−/, '-'), 10)
+    return [k, Number.isNaN(n) ? '' : String(Math.max(3, 10 + 2 * n))]
+  }))
   return blankStrip({
     kind: 'monster',
     nombre: m.nombre || '',
@@ -94,6 +99,7 @@ export function stripFromMonster(m) {
     mv: st.mv || '',
     moral: moralText(st.mods),
     mods,
+    scores,
     ataques: st.atq ? splitAttacks(st.atq).join('\n') : (st.structured ? '' : st.fallbackRaw),
     conjuros: traits.filter(isSpellTrait).join('\n'),
     rasgos: traits.filter((r) => !isSpellTrait(r)).join('\n'),
