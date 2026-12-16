@@ -6380,6 +6380,12 @@ summary {
 .ts-pv-item:hover .ts-pv-tools, .ts-pv-item:focus-within .ts-pv-tools { display: flex }
 .ts-pv-tools .btn { zoom: 1.6 }
 
+.ts-track { display: flex; flex-direction: column; gap: .8mm }
+.ts-hp { display: flex; flex-wrap: wrap; gap: .5mm }
+.ts-hp i { width: 2.6mm; height: 2.6mm; border: .5pt solid #000; border-radius: .4mm; display: block }
+.ts-cond { display: flex; flex-wrap: wrap; gap: .4mm 2mm; font-size: calc(5.4pt * var(--ts-k, 1)) }
+.ts-sortbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; font-size: .85rem }
+
 @media print {
   body.printing-tracker-strips #root,
   body.printing-tracker-strips .sd-print-doc,

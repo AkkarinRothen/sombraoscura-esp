@@ -25,7 +25,10 @@ import {
   stripFromMonster,
   stripFromPj,
   buildImageLibrary,
+  duplicateStrip,
   filterImageLibrary,
+  hpBoxCount,
+  sortStrips,
   itemsFromText,
   loadEncounters,
   moveStrip,
@@ -242,5 +245,21 @@ describe('trackerStrips: segunda tanda', () => {
     expect(lib.find((e) => e.ref === 'cloud:a').names).toEqual(['Orco'])
     expect(filterImageLibrary(lib, 'lob')).toHaveLength(1)
     expect(filterImageLibrary(lib, '')).toHaveLength(3)
+  })
+
+  it('cuenta casillas de PG y duplica / ordena tiras', () => {
+    expect(hpBoxCount('39')).toBe(39)
+    expect(hpBoxCount('250')).toBe(40)
+    expect(hpBoxCount('1d8')).toBe(0)
+    expect(hpBoxCount('')).toBe(0)
+    expect(cleanPrintOptions({}).fields.track).toBe(false)
+    const a = blankStrip({ nombre: 'Orco', nv: '2' })
+    const b = blankStrip({ nombre: 'Ala', nv: '5', kind: 'pj' })
+    const d = duplicateStrip([a, b], a.id)
+    expect(d.map((x) => x.nombre)).toEqual(['Orco', 'Orco', 'Ala'])
+    expect(d[1].id).not.toBe(a.id)
+    expect(sortStrips([a, b], 'nombre').map((x) => x.nombre)).toEqual(['Ala', 'Orco'])
+    expect(sortStrips([a, b], 'nv').map((x) => x.nombre)).toEqual(['Ala', 'Orco'])
+    expect(sortStrips([a, b], 'tipo')[0].kind).toBe('pj')
   })
 })

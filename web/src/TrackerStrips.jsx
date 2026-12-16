@@ -17,8 +17,11 @@ import {
   PER_PAGE_OPTIONS,
   STRIP_STYLES,
   blankStrip,
+  CONDITIONS,
   buildImageLibrary,
   cropStyle,
+  duplicateStrip,
+  hpBoxCount,
   expandStrips,
   exportSetJson,
   filterImageLibrary,
@@ -38,6 +41,7 @@ import {
   saveEncounters,
   saveSets,
   shiftStrip,
+  sortStrips,
   stripsFromEncounter,
   savePrintOptions,
   saveStrips,
@@ -101,6 +105,17 @@ function Strip({ s, fields = {}, style = 'classic' }) {
         {f('rasgos') && s.rasgosList.length > 0 && (
           <div className="ts-rasgos">
             {s.rasgosList.map((r, i) => <TraitLine key={i} text={r} />)}
+          </div>
+        )}
+        {f('track') && (
+          <div className="ts-track">
+            {hpBoxCount(s.pg) > 0 && (
+              <div className="ts-hp" aria-label="Casillas de PG">
+                {Array.from({ length: hpBoxCount(s.pg) }, (_, i) => <i key={i} />)}
+              </div>
+            )}
+            <div className="ts-cond">{CONDITIONS.map((c) => <span key={c}>☐ {c}</span>)}</div>
+            <div className="ts-cond"><span>Iniciativa ____</span><span>Ronda ____</span></div>
           </div>
         )}
         {f('equipo') && s.equipoText && <p className="ts-equipo"><b>Equipo:</b> {s.equipoText}</p>}
@@ -585,6 +600,14 @@ export default function TrackerStrips() {
       {strips.length === 0 ? (
         <p className="hint">Todavía no hay tiras. Buscá un monstruo, traé a tus jugadores o empezá con una en blanco.</p>
       ) : (
+        <>
+        <div className="ts-sortbar">
+          <span>Ordenar:</span>
+          <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => sortStrips(l, 'nombre'))}>Nombre</button>
+          <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => sortStrips(l, 'nv'))}>Nivel</button>
+          <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => sortStrips(l, 'tipo'))}>PJ primero</button>
+          <button type="button" className="btn ghost sm" onClick={() => { if (window.confirm('¿Quitar todas las tiras de la hoja actual? (los sets guardados no se tocan)')) { setStrips([]); setSelId('') } }}>Vaciar</button>
+        </div>
         <div className="ts-list">
           {strips.map((s) => (
             <div key={s.id} className={`ts-item${s.id === selId ? ' on' : ''}`}>
@@ -595,12 +618,14 @@ export default function TrackerStrips() {
               <label className="ts-qty">×
                 <input type="number" min="1" max="20" value={s.qty} onChange={(e) => patch(s.id, { qty: e.target.value })} aria-label={`Copias de ${s.nombre}`} />
               </label>
+              <button type="button" className="btn ghost sm" onClick={() => setStrips((l) => duplicateStrip(l, s.id))} aria-label={`Duplicar ${s.nombre || 'tira'}`} title="Duplicar">⧉</button>
               <button type="button" className="btn ghost sm" onClick={() => remove(s.id)} aria-label={`Quitar ${s.nombre || 'tira'}`}>
                 <IconTrash size={13} />
               </button>
             </div>
           ))}
         </div>
+        </>
       )}
 
       {sel && (

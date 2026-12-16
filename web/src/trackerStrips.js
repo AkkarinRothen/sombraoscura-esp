@@ -237,9 +237,10 @@ export const FIELD_OPTIONS = [
   ['conjuros', 'Conjuros'],
   ['rasgos', 'Rasgos / talentos'],
   ['equipo', 'Equipo (PJ)'],
+  ['track', 'Casillas de PG y condiciones'],
   ['nota', 'Nota del MJ'],
 ]
-export const DEFAULT_FIELDS = { mods: true, meta: true, ataques: true, conjuros: true, rasgos: true, equipo: true, nota: true }
+export const DEFAULT_FIELDS = { mods: true, meta: true, ataques: true, conjuros: true, rasgos: true, equipo: true, nota: true, track: false }
 export const DEFAULT_PRINT = { paper: 'a4', perPage: 5, ink: 'color', style: 'classic', fields: DEFAULT_FIELDS }
 export const PRINT_KEY = 'sombraoscura_strip_print_v1'
 const MARGIN = 7
@@ -518,4 +519,38 @@ export function filterImageLibrary(lib, q) {
   const nq = fold(q)
   if (!nq) return lib
   return lib.filter((e) => e.names.some((n) => fold(n).includes(nq)))
+}
+
+// ---- Seguimiento a mano: casillas de PG y condiciones -------------------------------------------
+export const CONDITIONS = ['Aturdido', 'Cegado', 'Envenenado', 'Paralizado', 'Asustado', 'Caído']
+export const MAX_HP_BOXES = 40
+
+// Cantidad de casillas de PG a imprimir ("39" -> 39, "1d8" o vacío -> 0). Acotada para que entren en la tira.
+export function hpBoxCount(pg) {
+  const m = String(pg ?? '').trim().match(/^\d{1,3}$/)
+  return m ? Math.min(MAX_HP_BOXES, parseInt(m[0], 10)) : 0
+}
+
+// ---- Edición de la lista ---------------------------------------------------------------------------
+export function duplicateStrip(list, id) {
+  const i = list.findIndex((s) => s.id === id)
+  if (i < 0) return list
+  const copy = { ...list[i], id: newId(), mods: { ...list[i].mods }, crop: { ...list[i].crop } }
+  const next = [...list]
+  next.splice(i + 1, 0, copy)
+  return next
+}
+
+const numLevel = (s) => {
+  const n = parseFloat(String(s.nv ?? ''))
+  return Number.isNaN(n) ? -1 : n
+}
+
+export function sortStrips(list, by = 'nombre') {
+  const key = {
+    nombre: (a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'),
+    nv: (a, b) => numLevel(b) - numLevel(a) || String(a.nombre).localeCompare(String(b.nombre), 'es'),
+    tipo: (a, b) => ['pj', 'monster', 'blank'].indexOf(a.kind) - ['pj', 'monster', 'blank'].indexOf(b.kind) || String(a.nombre).localeCompare(String(b.nombre), 'es'),
+  }[by] || (() => 0)
+  return [...list].sort(key)
 }
