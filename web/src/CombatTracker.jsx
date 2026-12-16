@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getMonsters, useSupplements } from './supplements'
 import { leerJugadoresMesa } from './lobbyPlayers'
+import { loadHomebrew } from './homebrew'
+import { appendStrips, stripFromCombatRow } from './trackerStrips'
 
 const KEY = 'sombraoscura_combate_v1'
 const KEY_ENC = 'sombraoscura_encuentros_v1'
@@ -32,7 +34,7 @@ const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-
 
 const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '6px 8px', font: 'inherit', minWidth: 0 }
 
-export default function CombatTracker() {
+export default function CombatTracker({ onOpenStrips }) {
   const { supps } = useSupplements()
   const [{ filas, turno, ronda }, setEstado] = useState(cargar)
   const [encuentros, setEncuentros] = useState(() => {
@@ -46,6 +48,7 @@ export default function CombatTracker() {
   const [busca, setBusca] = useState('')
   const [nombreEnc, setNombreEnc] = useState('')
   const [avisoMesa, setAvisoMesa] = useState('')
+  const [avisoTiras, setAvisoTiras] = useState(false)
 
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify({ filas, turno, ronda })) } catch {}
@@ -108,6 +111,14 @@ export default function CombatTracker() {
     setAvisoMesa(nuevos.length ? `Se agregaron ${nuevos.length} jugador${nuevos.length === 1 ? '' : 'es'} de la mesa. Cargá su iniciativa.` : 'Los jugadores de la mesa ya estaban en el combate.')
   }
 
+  // Manda combatientes a la pestaña Tiras con su PG actual (los monstruos usan sus datos del Bestiario).
+  const enviarATiras = (lista) => {
+    if (!lista.length) return
+    const bestiario = [...loadHomebrew().monsters, ...monstruos]
+    appendStrips(lista.map((f) => stripFromCombatRow(f, bestiario)))
+    setAvisoTiras(lista.length)
+  }
+
   const ordenar = () => set({ filas: [...filas].sort((a, b) => b.ini - a.ini), turno: 0 })
 
   const siguiente = () => {
@@ -161,6 +172,7 @@ export default function CombatTracker() {
         <h2 style={{ margin: 0 }}>Combate — Ronda {ronda}</h2>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="btn ghost sm" onClick={traerJugadores}>Traer jugadores de la mesa</button>
+          <button type="button" className="btn ghost sm" onClick={() => enviarATiras(filas.filter((f) => f.bando !== 'pj'))} disabled={!filas.some((f) => f.bando !== 'pj')} title="Crea una tira imprimible por cada monstruo, con su PG actual">Enviar monstruos a Tiras</button>
           <button type="button" className="btn ghost sm" onClick={ordenar} disabled={!filas.length}>Ordenar por iniciativa</button>
           <button type="button" className="btn" onClick={siguiente} disabled={!filas.length}>Siguiente turno ▶</button>
           <button type="button" className="btn ghost sm" onClick={reiniciar} disabled={!filas.length && ronda === 1}>Vaciar</button>
@@ -168,6 +180,12 @@ export default function CombatTracker() {
       </div>
 
       {avisoMesa && <p className="hint" role="status">{avisoMesa}</p>}
+      {avisoTiras > 0 && (
+        <p className="hint" role="status">
+          Se {avisoTiras === 1 ? 'agregó 1 tira' : `agregaron ${avisoTiras} tiras`} a la pestaña Tiras.{' '}
+          {onOpenStrips && <button type="button" className="btn ghost sm" onClick={onOpenStrips}>Ir a Tiras</button>}
+        </p>
+      )}
 
       <div style={{ marginBottom: 14 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -224,6 +242,7 @@ export default function CombatTracker() {
                 {f.pvMax > 0 && <small> /{f.pvMax}</small>}
               </span>
               <button type="button" className="btn ghost sm" onClick={() => upd(f.id, { pv: f.pv + 1 })} aria-label={`Sumar 1 PV a ${f.nombre}`}>+</button>
+              <button type="button" className="btn ghost sm" onClick={() => enviarATiras([f])} aria-label={`Enviar ${f.nombre} a Tiras`} title="Enviar a Tiras (con el PG actual)">🖨</button>
               <button type="button" className="btn ghost sm" onClick={() => quitar(f.id)} aria-label={`Quitar a ${f.nombre}`}>✕</button>
             </div>
           )

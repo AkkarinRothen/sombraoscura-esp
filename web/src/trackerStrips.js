@@ -2,6 +2,10 @@
 // Cada tira tiene lado MJ (stats de Shadowdark, rotado 180°) y lado jugadores (nombre + ilustración).
 import { parseMonsterStats, resolveCardImage } from './monsterCards'
 
+export const SETS_KEY = 'sombraoscura_strip_sets_v1'
+export const IMG_CACHE_KEY = 'sombraoscura_strip_imgs_v1'
+export const EXPORT_FORMAT = 'sombraoscura-tiras'
+
 export const TRACKER_KEY = 'sombraoscura_trackers_v1'
 export const STRIPS_PER_PAGE = 5
 export const MOD_KEYS = ['F', 'D', 'C', 'I', 'S', 'Ca']
@@ -21,14 +25,18 @@ export function blankStrip(patch = {}) {
     subtitulo: '',
     ca: '',
     pg: '',
+    pgActual: '',
     nv: '',
     al: '',
     mv: '',
+    moral: '',
     mods: { F: '', D: '', C: '', I: '', S: '', Ca: '' },
     ataques: '',
+    conjuros: '',
     rasgos: '',
     nota: '',
     image: '',
+    crop: { z: 1, x: 50, y: 50, fit: false },
     qty: 1,
     ...patch,
   }
@@ -42,8 +50,18 @@ export function splitAttacks(atq) {
     .filter(Boolean)
 }
 
+// Un rasgo es "conjuro" si el Bestiario lo marca como tal (p. ej. "Rayo Mágico (Conjuro INT). CD 11. …").
+export const isSpellTrait = (r) => /\(\s*conjuro\b/i.test(String(r))
+
+export function moralText(mods) {
+  const s = mods?.S
+  return s ? `CD 15 SAB (${s})` : 'CD 15 SAB'
+}
+
 export function stripFromMonster(m) {
   const st = parseMonsterStats(m)
+  const traits = Array.isArray(m.rasgos) ? m.rasgos : []
+  const mods = st.mods ? { ...st.mods } : { F: '', D: '', C: '', I: '', S: '', Ca: '' }
   return blankStrip({
     kind: 'monster',
     nombre: m.nombre || '',
@@ -52,9 +70,11 @@ export function stripFromMonster(m) {
     nv: m.nv === undefined || m.nv === null ? '' : String(m.nv),
     al: m.al || '',
     mv: st.mv || '',
-    mods: st.mods ? { ...st.mods } : { F: '', D: '', C: '', I: '', S: '', Ca: '' },
+    moral: moralText(st.mods),
+    mods,
     ataques: st.atq ? splitAttacks(st.atq).join('\n') : (st.structured ? '' : st.fallbackRaw),
-    rasgos: (Array.isArray(m.rasgos) ? m.rasgos : []).join('\n'),
+    conjuros: traits.filter(isSpellTrait).join('\n'),
+    rasgos: traits.filter((r) => !isSpellTrait(r)).join('\n'),
   })
 }
 
@@ -89,21 +109,71 @@ export function stripFromMesaPlayer(j) {
   })
 }
 
+const modNum = (v) => {
+  const n = parseInt(String(v ?? '').replace(/^\+-/, '-'), 10)
+  return Number.isNaN(n) ? null : n
+}
+
+// "2 tentáculos (cerca) +5 (1d8 + maldición)" -> partes. Si falta el bono pero hay daño, se calcula
+// con el modificador de F (cuerpo a cuerpo) o D (a distancia) y se marca como calculado.
+export function parseAttack(line, mods = {}) {
+  const text = String(line || '').trim()
+  const m = text.match(/^(\d+)\s+(.+?)(?:\s*\(([^()]*)\))?(?:\s+([+-]\d+))?(?:\s*\(([^()]*\d+d\d+[^()]*)\))?\s*$/i)
+  if (!m) return { text, n: 0, name: text, range: '', bonus: '', dmg: '', computed: false }
+  let [, n, name, range, bonus, dmg] = m
+  if (!dmg && range && /\d+d\d+/i.test(range)) {
+    dmg = range
+    range = ''
+  }
+  let b = bonus || ''
+  let computed = false
+  if (!b && dmg) {
+    const ranged = /distancia|lejos|arco|ballesta|honda|jabalina|arroj|disparo|dardo/i.test(`${name} ${range || ''}`)
+    const mod = modNum(ranged ? mods?.D : mods?.F)
+    if (mod !== null) {
+      b = sgn(mod)
+      computed = true
+    }
+  }
+  return { text, n: parseInt(n, 10), name: name.trim(), range: range || '', bonus: b, dmg: dmg || '', computed }
+}
+
+// Resuelve la imagen de una tira: "cloud:ID" usa el mapa de imágenes ya descargadas.
+export function resolveStripImage(raw, imgs = {}) {
+  const s = String(raw || '').trim()
+  if (s.startsWith('cloud:')) return imgs[s.slice(6)] || ''
+  return resolveCardImage(s)
+}
+
+export function cropStyle(crop) {
+  const z = Math.max(1, Math.min(3, Number(crop?.z) || 1))
+  const x = Math.max(0, Math.min(100, Number(crop?.x ?? 50)))
+  const y = Math.max(0, Math.min(100, Number(crop?.y ?? 50)))
+  return {
+    objectFit: crop?.fit ? 'contain' : 'cover',
+    objectPosition: `${x}% ${y}%`,
+    transform: z > 1 ? `scale(${z})` : undefined,
+    transformOrigin: `${x}% ${y}%`,
+  }
+}
+
 // Normaliza la tira para imprimir (líneas, imagen resuelta, copias acotadas).
-export function renderData(s) {
+export function renderData(s, imgs = {}) {
   return {
     ...s,
     ataquesList: lines(s.ataques),
+    ataquesParsed: lines(s.ataques).map((l) => parseAttack(l, s.mods)),
+    conjurosList: lines(s.conjuros),
     rasgosList: lines(s.rasgos),
-    imageSrc: resolveCardImage(s.image),
+    imageSrc: resolveStripImage(s.image, imgs),
     copies: Math.max(1, Math.min(20, parseInt(s.qty, 10) || 1)),
   }
 }
 
-export function expandStrips(strips) {
+export function expandStrips(strips, imgs = {}) {
   const out = []
   for (const s of strips || []) {
-    const r = renderData(s)
+    const r = renderData(s, imgs)
     for (let i = 1; i <= r.copies; i++) out.push({ ...r, key: `${s.id}::${i}`, copyIndex: i, copyTotal: r.copies })
   }
   return out
@@ -119,7 +189,7 @@ export function loadStrips(storage = globalThis.localStorage) {
   try {
     const raw = JSON.parse(storage?.getItem(TRACKER_KEY) || 'null')
     if (!Array.isArray(raw)) return []
-    return raw.filter((s) => s && typeof s === 'object').map((s) => blankStrip({ ...s, mods: { ...blankStrip().mods, ...(s.mods || {}) } }))
+    return raw.filter((s) => s && typeof s === 'object').map((s) => blankStrip({ ...s, mods: { ...blankStrip().mods, ...(s.mods || {}) }, crop: { ...blankStrip().crop, ...(s.crop || {}) } }))
   } catch {
     return []
   }
@@ -131,4 +201,135 @@ export function saveStrips(list, storage = globalThis.localStorage) {
   } catch {
     // almacenamiento lleno (imágenes grandes): se ignora, la sesión sigue funcionando
   }
+}
+
+// ---- Opciones de impresión -------------------------------------------------------------------
+export const PAPERS = { a4: { label: 'A4', w: 297, h: 210 }, letter: { label: 'Carta', w: 279.4, h: 215.9 } }
+export const PER_PAGE_OPTIONS = [5, 3, 2]
+export const DEFAULT_PRINT = { paper: 'a4', perPage: 5, ink: 'color' }
+export const PRINT_KEY = 'sombraoscura_strip_print_v1'
+const MARGIN = 7
+
+export function cleanPrintOptions(o = {}) {
+  return {
+    paper: PAPERS[o.paper] ? o.paper : DEFAULT_PRINT.paper,
+    perPage: PER_PAGE_OPTIONS.includes(Number(o.perPage)) ? Number(o.perPage) : DEFAULT_PRINT.perPage,
+    ink: o.ink === 'bw' ? 'bw' : 'color',
+  }
+}
+
+// Medidas (mm) de la hoja y de cada tira. Con menos tiras por hoja cada una es más ancha y la letra crece.
+export function printLayout(opts) {
+  const o = cleanPrintOptions(opts)
+  const pg = PAPERS[o.paper]
+  const usableW = pg.w - MARGIN * 2
+  const stripH = Math.floor(pg.h - MARGIN * 2 - 4)
+  const width = Math.min(o.perPage === 5 ? 56 : o.perPage === 3 ? 88 : 120, Math.floor(usableW / o.perPage))
+  const k = o.perPage === 5 ? 1 : o.perPage === 3 ? 1.3 : 1.5
+  return { ...o, pageW: pg.w, pageH: pg.h, margin: MARGIN, stripW: width, stripH, k, pageRule: `@page { size: ${pg.w}mm ${pg.h}mm; margin: ${MARGIN}mm; }` }
+}
+
+export function loadPrintOptions(storage = globalThis.localStorage) {
+  try {
+    return cleanPrintOptions(JSON.parse(storage?.getItem(PRINT_KEY) || 'null') || {})
+  } catch {
+    return { ...DEFAULT_PRINT }
+  }
+}
+
+export function savePrintOptions(o, storage = globalThis.localStorage) {
+  try {
+    storage?.setItem(PRINT_KEY, JSON.stringify(cleanPrintOptions(o)))
+  } catch { /* sin almacenamiento */ }
+}
+
+// ---- Sets guardados, export/import ------------------------------------------------------------
+export function newSet(name, strips, print) {
+  return { id: newId(), name: String(name || '').trim().slice(0, 80) || 'Set sin nombre', strips: strips || [], print: cleanPrintOptions(print), updatedAt: Date.now() }
+}
+
+export function cleanSet(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.strips)) return null
+  const strips = raw.strips
+    .filter((s) => s && typeof s === 'object')
+    .map((s) => blankStrip({ ...s, mods: { ...blankStrip().mods, ...(s.mods || {}) }, crop: { ...blankStrip().crop, ...(s.crop || {}) } }))
+  return {
+    id: String(raw.id || newId()).slice(0, 120),
+    name: String(raw.name || 'Set importado').trim().slice(0, 80) || 'Set importado',
+    strips,
+    print: cleanPrintOptions(raw.print),
+    updatedAt: Number(raw.updatedAt) || Date.now(),
+  }
+}
+
+export function loadSets(storage = globalThis.localStorage) {
+  try {
+    const raw = JSON.parse(storage?.getItem(SETS_KEY) || 'null')
+    return Array.isArray(raw) ? raw.map(cleanSet).filter(Boolean) : []
+  } catch {
+    return []
+  }
+}
+
+export function saveSets(list, storage = globalThis.localStorage) {
+  try {
+    storage?.setItem(SETS_KEY, JSON.stringify(list))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function mergeSets(local = [], cloud = []) {
+  const map = new Map()
+  for (const s of local) map.set(s.id, s)
+  for (const s of cloud) {
+    const cur = map.get(s.id)
+    if (!cur || (s.updatedAt || 0) >= (cur.updatedAt || 0)) map.set(s.id, s)
+  }
+  return [...map.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+}
+
+// Las imágenes "cloud:ID" se embeben (imgs = id -> data URL) para que el archivo sirva en cualquier cuenta.
+export function exportSetJson(set, imgs = {}) {
+  const strips = (set.strips || []).map((s) => {
+    if (String(s.image || '').startsWith('cloud:')) return { ...s, image: imgs[s.image.slice(6)] || '' }
+    return s
+  })
+  return JSON.stringify({ format: EXPORT_FORMAT, version: 1, set: { ...set, strips } }, null, 2)
+}
+
+export function parseSetJson(text) {
+  let data
+  try {
+    data = JSON.parse(text)
+  } catch {
+    throw new Error('El archivo no es un JSON válido')
+  }
+  const raw = data?.format === EXPORT_FORMAT ? data.set : Array.isArray(data) ? { name: 'Tiras importadas', strips: data } : null
+  const set = cleanSet(raw)
+  if (!set) throw new Error('El archivo no parece un set de tiras de Sombraoscura')
+  // id nuevo: importar nunca pisa un set existente
+  return { ...set, id: newId(), updatedAt: Date.now() }
+}
+
+// ---- Desde el tracker de Combate ---------------------------------------------------------------
+// fila: { nombre, bando, pv, pvMax, ca, monsterId }; monsters: lista del Bestiario (incluye homebrew)
+export function stripFromCombatRow(fila, monsters = []) {
+  const m = fila.monsterId ? monsters.find((x) => x.id === fila.monsterId) : null
+  const base = m ? stripFromMonster(m) : blankStrip({ kind: fila.bando === 'pj' ? 'pj' : 'blank' })
+  const hasPv = Number(fila.pvMax) > 0
+  return {
+    ...base,
+    nombre: fila.nombre || base.nombre,
+    ca: fila.ca ? String(fila.ca) : base.ca,
+    pg: hasPv ? String(fila.pvMax) : base.pg,
+    pgActual: hasPv ? String(Math.max(0, Number(fila.pv) || 0)) : '',
+  }
+}
+
+export function appendStrips(list, storage = globalThis.localStorage) {
+  const cur = loadStrips(storage)
+  saveStrips([...cur, ...list], storage)
+  return list.length
 }
