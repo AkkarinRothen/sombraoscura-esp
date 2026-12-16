@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getMonsters, useSupplements } from './supplements'
-import { leerJugadoresMesa } from './lobbyPlayers'
+import { leerFichasMesa, leerJugadoresMesa } from './lobbyPlayers'
+import { retratosDeFichas, retratosDeTiras } from './retratos'
 import { loadHomebrew } from './homebrew'
 import { appendStrips, stripFromCombatRow } from './trackerStrips'
 import { MapaVivo } from './CombatMap'
@@ -71,6 +72,11 @@ export default function CombatTracker({ onOpenStrips }) {
   }, [busca, monstruos])
 
   const set = (patch) => setEstado((s) => ({ ...s, ...patch }))
+  const retratos = useMemo(() => {
+    if (!mapa) return {}
+    const info = Object.fromEntries(leerFichasMesa().map((f) => [f.nombre, { imagen: f.imagen, clase: f.clase, linaje: f.linaje }]))
+    return retratosDeFichas(filas.map((f) => ({ nombre: f.nombre, bando: f.bando === 'pj' ? 'pj' : 'monstruo' })), info, { tiras: retratosDeTiras(), urlBase: import.meta.env.BASE_URL })
+  }, [mapa, filas])
   const upd = (id, patch) => set({ filas: filas.map((f) => (f.id === id ? { ...f, ...patch } : f)) })
 
   const crear = (base, n, extra) => {
@@ -190,7 +196,7 @@ export default function CombatTracker({ onOpenStrips }) {
             <b>Mapa por zonas</b>
             <button type="button" className="btn ghost sm" onClick={() => set({ mapa: null })}>Quitar mapa</button>
           </div>
-          <MapaVivo mapa={mapa} filas={filas} turnoId={filas[turno]?.id} onMover={(id, x, y) => upd(id, { pos: { x, y } })} />
+          <MapaVivo retratos={retratos} mapa={mapa} filas={filas} turnoId={filas[turno]?.id} onMover={(id, x, y) => upd(id, { pos: { x, y } })} />
         </div>
       )}
 
