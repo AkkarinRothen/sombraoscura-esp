@@ -34,6 +34,7 @@ export function blankStrip(patch = {}) {
     ataques: '',
     conjuros: '',
     rasgos: '',
+    equipo: '',
     nota: '',
     image: '',
     crop: { z: 1, x: 50, y: 50, fit: false },
@@ -79,7 +80,8 @@ export function stripFromMonster(m) {
 }
 
 // pj: personaje guardado del Creador; D: resultado de derivados(); armas: resultado de armasEquipo()
-export function stripFromPj(pj, D, armas = []) {
+// extra: { conjuros: string[], equipo: string[] } ya resueltos por quien llama (nombres legibles).
+export function stripFromPj(pj, D, armas = [], extra = {}) {
   const m = D?.m || {}
   const ataques = armas.map((a) => `${a.nombre} ${a.atq} (${a.dado}${a.dmg || ''})`.replace(/\s+/g, ' ').trim())
   return blankStrip({
@@ -95,19 +97,35 @@ export function stripFromPj(pj, D, armas = []) {
       I: sgn(m.int ?? 0), S: sgn(m.sab ?? 0), Ca: sgn(m.car ?? 0),
     },
     ataques: ataques.join('\n'),
+    conjuros: (extra.conjuros || []).filter(Boolean).join('\n'),
     rasgos: (pj.talentos || []).map((t) => t.texto || t.nombre || '').filter(Boolean).join('\n'),
+    equipo: (extra.equipo || []).filter(Boolean).join(', '),
     image: /^data:image\//i.test(pj.imagen || '') || /^https?:\/\//i.test(pj.imagen || '') ? pj.imagen : '',
   })
 }
 
+// j: jugador de la mesa. Si trae la ficha completa (leerFichasMesa) la tira también lleva atributos, ataques, conjuros y equipo.
 export function stripFromMesaPlayer(j) {
+  const mods = { ...blankStrip().mods, ...(j.mods || {}) }
+  const sub = [j.linaje, j.clase].filter(Boolean).join(' ')
   return blankStrip({
     kind: 'pj',
     nombre: j.nombre,
+    subtitulo: sub,
     ca: j.ca ? String(j.ca) : '',
     pg: j.pvMax ? String(j.pvMax) : '',
+    nv: j.nivel ? String(j.nivel) : '',
+    mods,
+    ataques: splitList(j.ataques).join('\n'),
+    conjuros: splitList(j.conjuros).join('\n'),
+    rasgos: j.rasgo ? String(j.rasgo) : '',
+    equipo: String(j.equipo || '').replace(/\s*\n\s*/g, ', '),
+    image: /^data:image\//i.test(j.imagen || '') || /^https?:\/\//i.test(j.imagen || '') ? j.imagen : '',
   })
 }
+
+// Separa por saltos de línea o " · " (los ataques/conjuros de la planilla vienen en una sola celda).
+const splitList = (t) => String(t || '').split(/\s*(?:\n|·)\s*/).map((x) => x.trim()).filter(Boolean)
 
 const modNum = (v) => {
   const n = parseInt(String(v ?? '').replace(/^\+-/, '-'), 10)
@@ -165,6 +183,7 @@ export function renderData(s, imgs = {}) {
     ataquesParsed: lines(s.ataques).map((l) => parseAttack(l, s.mods)),
     conjurosList: lines(s.conjuros),
     rasgosList: lines(s.rasgos),
+    equipoText: String(s.equipo || '').trim(),
     imageSrc: resolveStripImage(s.image, imgs),
     copies: Math.max(1, Math.min(20, parseInt(s.qty, 10) || 1)),
   }
@@ -206,26 +225,50 @@ export function saveStrips(list, storage = globalThis.localStorage) {
 // ---- Opciones de impresión -------------------------------------------------------------------
 export const PAPERS = { a4: { label: 'A4', w: 297, h: 210 }, letter: { label: 'Carta', w: 279.4, h: 215.9 } }
 export const PER_PAGE_OPTIONS = [5, 3, 2]
-export const DEFAULT_PRINT = { paper: 'a4', perPage: 5, ink: 'color' }
+export const STRIP_STYLES = {
+  classic: { label: 'Clásico', hint: 'El diseño de siempre' },
+  compact: { label: 'Compacto', hint: 'Letra y cajas más chicas: entra más texto' },
+  notes: { label: 'Con espacio para notas', hint: 'Recorta el texto y deja renglones para anotar a mano' },
+}
+export const FIELD_OPTIONS = [
+  ['mods', 'Modificadores'],
+  ['meta', 'AL / MV / Moral'],
+  ['ataques', 'Ataques'],
+  ['conjuros', 'Conjuros'],
+  ['rasgos', 'Rasgos / talentos'],
+  ['equipo', 'Equipo (PJ)'],
+  ['nota', 'Nota del MJ'],
+]
+export const DEFAULT_FIELDS = { mods: true, meta: true, ataques: true, conjuros: true, rasgos: true, equipo: true, nota: true }
+export const DEFAULT_PRINT = { paper: 'a4', perPage: 5, ink: 'color', style: 'classic', fields: DEFAULT_FIELDS }
 export const PRINT_KEY = 'sombraoscura_strip_print_v1'
 const MARGIN = 7
+
+export function cleanFields(f = {}) {
+  const src = f && typeof f === 'object' ? f : {}
+  return Object.fromEntries(Object.keys(DEFAULT_FIELDS).map((k) => [k, src[k] === undefined ? DEFAULT_FIELDS[k] : Boolean(src[k])]))
+}
 
 export function cleanPrintOptions(o = {}) {
   return {
     paper: PAPERS[o.paper] ? o.paper : DEFAULT_PRINT.paper,
     perPage: PER_PAGE_OPTIONS.includes(Number(o.perPage)) ? Number(o.perPage) : DEFAULT_PRINT.perPage,
     ink: o.ink === 'bw' ? 'bw' : 'color',
+    style: STRIP_STYLES[o.style] ? o.style : 'classic',
+    fields: cleanFields(o.fields),
   }
 }
 
 // Medidas (mm) de la hoja y de cada tira. Con menos tiras por hoja cada una es más ancha y la letra crece.
+// El estilo compacto reduce la letra; "notes" la deja como el clásico y reserva renglones al final.
 export function printLayout(opts) {
   const o = cleanPrintOptions(opts)
   const pg = PAPERS[o.paper]
   const usableW = pg.w - MARGIN * 2
   const stripH = Math.floor(pg.h - MARGIN * 2 - 4)
   const width = Math.min(o.perPage === 5 ? 56 : o.perPage === 3 ? 88 : 120, Math.floor(usableW / o.perPage))
-  const k = o.perPage === 5 ? 1 : o.perPage === 3 ? 1.3 : 1.5
+  const base = o.perPage === 5 ? 1 : o.perPage === 3 ? 1.3 : 1.5
+  const k = o.style === 'compact' ? Math.round(base * 0.85 * 100) / 100 : base
   return { ...o, pageW: pg.w, pageH: pg.h, margin: MARGIN, stripW: width, stripH, k, pageRule: `@page { size: ${pg.w}mm ${pg.h}mm; margin: ${MARGIN}mm; }` }
 }
 
@@ -332,4 +375,147 @@ export function appendStrips(list, storage = globalThis.localStorage) {
   const cur = loadStrips(storage)
   saveStrips([...cur, ...list], storage)
   return list.length
+}
+
+// ---- Reordenar ---------------------------------------------------------------------------------
+// Mueve la tira `id` a la posición de la tira `targetId` (antes de ella). Si no existen, devuelve la lista igual.
+export function moveStrip(list, id, targetId) {
+  const from = list.findIndex((s) => s.id === id)
+  const to = list.findIndex((s) => s.id === targetId)
+  if (from < 0 || to < 0 || from === to) return list
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item)
+  return next
+}
+
+export function shiftStrip(list, id, delta) {
+  const from = list.findIndex((s) => s.id === id)
+  const to = from + delta
+  if (from < 0 || to < 0 || to >= list.length) return list
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item)
+  return next
+}
+
+// ---- Plantillas de encuentro -------------------------------------------------------------------
+export const ENCOUNTERS_KEY = 'sombraoscura_strip_encounters_v1'
+const NUM_WORDS = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 }
+const fold = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+const singular = (w) => w.replace(/(ces)$/, 'z').replace(/(es)$/, '').replace(/s$/, '')
+const stem = (t) => fold(t).split(/\s+/).map(singular).join(' ')
+
+// "3 goblins y un jefe" -> [{ qty: 3, text: 'goblins' }, { qty: 1, text: 'jefe' }]
+export function parseEncounterText(text) {
+  const parts = String(text || '').split(/\s*(?:,|;|\by\b|\be\b|\+|\n)\s*/i).map((x) => x.trim()).filter(Boolean)
+  const out = []
+  for (const part of parts) {
+    const m = part.match(/^(\d{1,2}|[a-záéíóú]+)\s*[x×]?\s+(.+)$/i)
+    let qty = 1
+    let name = part
+    if (m) {
+      const n = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : NUM_WORDS[fold(m[1])]
+      if (n) {
+        qty = n
+        name = m[2]
+      }
+    }
+    name = name.replace(/^(el|la|los|las|un|una)\s+/i, '').trim()
+    if (name) out.push({ qty: Math.max(1, Math.min(20, qty)), text: name })
+  }
+  return out
+}
+
+// Busca el monstruo cuyo nombre coincide con el texto (exacto > empieza con > contiene), tolerando plurales.
+export function matchMonster(text, monsters) {
+  const t = stem(text)
+  if (!t) return null
+  const scored = monsters.map((m) => {
+    const n = stem(m.nombre)
+    if (n === t) return [3, m]
+    if (n.startsWith(t) || t.startsWith(n)) return [2, m]
+    if (n.includes(t)) return [1, m]
+    return [0, m]
+  }).filter(([sc]) => sc > 0)
+  scored.sort((a, b) => b[0] - a[0] || a[1].nombre.length - b[1].nombre.length)
+  return scored[0]?.[1] || null
+}
+
+// Plantilla: { id, name, items: [{ monsterId, qty }] }. Devuelve las tiras (una por monstruo, con qty copias) y lo no encontrado.
+export function stripsFromEncounter(items, monsters) {
+  const strips = []
+  const missing = []
+  for (const it of items || []) {
+    const m = monsters.find((x) => x.id === it.monsterId)
+    if (!m) {
+      missing.push(it.monsterId || it.text || '?')
+      continue
+    }
+    strips.push({ ...stripFromMonster(m), qty: Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1)) })
+  }
+  return { strips, missing }
+}
+
+export function itemsFromText(text, monsters) {
+  const items = []
+  const missing = []
+  for (const p of parseEncounterText(text)) {
+    const m = matchMonster(p.text, monsters)
+    if (m) items.push({ monsterId: m.id, qty: p.qty })
+    else missing.push(p.text)
+  }
+  return { items, missing }
+}
+
+export function newEncounter(name, items) {
+  return {
+    id: newId(),
+    name: String(name || '').trim().slice(0, 80) || 'Encuentro sin nombre',
+    items: (items || []).map((i) => ({ monsterId: String(i.monsterId), qty: Math.max(1, Math.min(20, parseInt(i.qty, 10) || 1)) })),
+    updatedAt: Date.now(),
+  }
+}
+
+export function loadEncounters(storage = globalThis.localStorage) {
+  try {
+    const raw = JSON.parse(storage?.getItem(ENCOUNTERS_KEY) || 'null')
+    if (!Array.isArray(raw)) return []
+    return raw.filter((e) => e && typeof e === 'object' && Array.isArray(e.items)).map((e) => ({ ...newEncounter(e.name, e.items), id: String(e.id || newId()), updatedAt: Number(e.updatedAt) || 0 }))
+  } catch {
+    return []
+  }
+}
+
+export function saveEncounters(list, storage = globalThis.localStorage) {
+  try {
+    storage?.setItem(ENCOUNTERS_KEY, JSON.stringify(list))
+    return true
+  } catch {
+    return false
+  }
+}
+
+// ---- Biblioteca de ilustraciones ---------------------------------------------------------------
+// Une las imágenes de la caché (nube) y las locales embebidas en tiras: [{ ref, src, names }].
+// `ref` es el valor que se guarda en strip.image ("cloud:ID" o la data URL).
+export function buildImageLibrary(imgs = {}, strips = []) {
+  const byRef = new Map()
+  const add = (ref, src) => { if (src && !byRef.has(ref)) byRef.set(ref, { ref, src, names: [] }) }
+  for (const id of Object.keys(imgs).reverse()) add(`cloud:${id}`, imgs[id])
+  for (const s of strips) {
+    const v = String(s.image || '')
+    if (/^data:image\//i.test(v)) add(v, v)
+  }
+  for (const s of strips) {
+    const e = byRef.get(String(s.image || ''))
+    if (e) e.names.push(s.nombre || '(sin nombre)')
+  }
+  return [...byRef.values()]
+}
+
+export function filterImageLibrary(lib, q) {
+  const nq = fold(q)
+  if (!nq) return lib
+  return lib.filter((e) => e.names.some((n) => fold(n).includes(nq)))
 }

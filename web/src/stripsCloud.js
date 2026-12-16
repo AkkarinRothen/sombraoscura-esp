@@ -80,3 +80,16 @@ export async function deleteCloudImage(uid, id) {
   const { db, doc, deleteDoc } = await fs()
   await deleteDoc(doc(db, 'users', uid, 'stripImages', id))
 }
+
+// Todas las ilustraciones guardadas en la cuenta (id -> data URL), las más nuevas primero, hasta `max`.
+export async function listCloudImages(uid, max = 40) {
+  if (!cloudReady(uid)) return null
+  const { db, collection, getDocs, query, orderBy, limit } = await fs()
+  const snap = await getDocs(query(collection(db, 'users', uid, 'stripImages'), orderBy('updatedAt', 'desc'), limit(max)))
+  const out = {}
+  for (const d of snap.docs) {
+    const v = d.data()
+    if (v?.id && v?.data) out[v.id] = v.data
+  }
+  return out
+}

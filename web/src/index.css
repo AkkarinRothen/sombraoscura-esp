@@ -6351,6 +6351,35 @@ summary {
 .ts-set { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line) }
 .ts-set-name { flex: 1 1 180px } .ts-set-name small { opacity: .65 }
 
+/* Estilos de tira, plantillas, biblioteca y vista previa de hoja */
+.ts-st-compact .ts-box { height: 9mm }
+.ts-st-compact .ts-gm, .ts-st-compact .ts-player { gap: 1mm; padding: 2mm }
+.ts-st-compact .ts-atq li { padding: .4mm 1mm; margin-bottom: .4mm }
+.ts-st-compact .ts-rasgos p, .ts-st-compact .ts-nota { line-height: 1.15; margin-bottom: .5mm }
+.ts-equipo { font-size: calc(6pt * var(--ts-k, 1)); line-height: 1.2; margin: 0 0 1mm }
+.ts-lines { flex: 1 1 0; min-height: 8mm; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 4.6mm, #000 4.6mm, #000 4.8mm); opacity: .55 }
+.ts-st-notes .ts-gm > *:not(.ts-lines):not(.ts-banner) { flex-shrink: 0 }
+.ts-st-notes .ts-rasgos { max-height: 18mm; overflow: hidden }
+.ts-fields, .ts-enc, .ts-lib, .ts-sheetview { margin: 8px 0; border-top: 1px solid var(--line); padding-top: 6px }
+.ts-fields summary, .ts-enc summary, .ts-lib summary, .ts-sheetview summary { cursor: pointer; font-weight: 700 }
+.ts-field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; margin-top: 6px }
+.ts-enc .ts-set small { display: block; opacity: .65 }
+.ts-lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin-top: 8px }
+.ts-lib-item { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px; cursor: pointer; color: var(--text); font: inherit; display: flex; flex-direction: column; gap: 2px }
+.ts-lib-item.on { border-color: var(--accent) }
+.ts-lib-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; display: block }
+.ts-lib-item small { font-size: .7rem; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ts-pv { display: flex; flex-direction: column; gap: 14px; margin-top: 8px }
+.ts-pv-page { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 3mm; zoom: .55; max-width: 100% }
+.ts-pv-num { font: 600 11pt sans-serif; color: #555; margin-bottom: 2mm }
+.ts-pv-row { display: flex; justify-content: center; gap: 0 }
+.ts-pv-item { position: relative; cursor: grab }
+.ts-pv-item.drag { opacity: .35 }
+.ts-pv-item.over { outline: 3px solid var(--accent); outline-offset: -3px }
+.ts-pv-tools { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 2; display: none; gap: 2px; background: rgba(0,0,0,.75); padding: 2px; border-radius: 6px }
+.ts-pv-item:hover .ts-pv-tools, .ts-pv-item:focus-within .ts-pv-tools { display: flex }
+.ts-pv-tools .btn { zoom: 1.6 }
+
 @media print {
   body.printing-tracker-strips #root,
   body.printing-tracker-strips .sd-print-doc,

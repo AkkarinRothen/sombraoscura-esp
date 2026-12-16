@@ -24,6 +24,16 @@ import {
   stripFromMesaPlayer,
   stripFromMonster,
   stripFromPj,
+  buildImageLibrary,
+  filterImageLibrary,
+  itemsFromText,
+  loadEncounters,
+  moveStrip,
+  newEncounter,
+  parseEncounterText,
+  saveEncounters,
+  shiftStrip,
+  stripsFromEncounter,
 } from './trackerStrips'
 
 const memStorage = () => {
@@ -118,7 +128,7 @@ describe('trackerStrips: mejoras', () => {
     expect(printLayout({ perPage: 3 }).stripW).toBe(88)
     expect(printLayout({ paper: 'letter', perPage: 5 }).stripW).toBeLessThanOrEqual(Math.floor((279.4 - 14) / 5))
     expect(printLayout({ paper: 'letter' }).pageRule).toContain('279.4mm 215.9mm')
-    expect(cleanPrintOptions({ paper: 'x', perPage: 9, ink: 'bw' })).toEqual({ paper: 'a4', perPage: 5, ink: 'bw' })
+    expect(cleanPrintOptions({ paper: "x", perPage: 9, ink: "bw" })).toMatchObject({ paper: "a4", perPage: 5, ink: "bw", style: "classic" })
     expect(paginateStrips([1, 2, 3, 4, 5, 6, 7], 3).map((p) => p.length)).toEqual([3, 3, 1])
   })
 
@@ -161,5 +171,76 @@ describe('trackerStrips: mejoras', () => {
     expect(cropStyle(undefined).transform).toBeUndefined()
     expect(resolveStripImage('cloud:x', { x: 'data:image/png;base64,AA' })).toBe('data:image/png;base64,AA')
     expect(resolveStripImage('cloud:y', {})).toBe('')
+  })
+})
+
+describe('trackerStrips: segunda tanda', () => {
+  const bestiary = monsters.slice(0, 400)
+
+  it('parsea un encuentro escrito en lenguaje natural', () => {
+    expect(parseEncounterText('3 goblins y un jefe')).toEqual([{ qty: 3, text: 'goblins' }, { qty: 1, text: 'jefe' }])
+    expect(parseEncounterText('dos lobos, 4 esqueletos + el aboleth')).toEqual([
+      { qty: 2, text: 'lobos' }, { qty: 4, text: 'esqueletos' }, { qty: 1, text: 'aboleth' },
+    ])
+    expect(parseEncounterText('')).toEqual([])
+  })
+
+  it('arma las tiras de un encuentro con sus copias', () => {
+    const { items, missing } = itemsFromText('2 aboleth y 3 criaturaquenoexiste', monsters)
+    expect(items).toEqual([{ monsterId: 'aboleth', qty: 2 }])
+    expect(missing).toEqual(['criaturaquenoexiste'])
+    const { strips, missing: m2 } = stripsFromEncounter([...items, { monsterId: 'nada', qty: 1 }], monsters)
+    expect(strips).toHaveLength(1)
+    expect(strips[0]).toMatchObject({ nombre: 'Aboleth', qty: 2 })
+    expect(m2).toEqual(['nada'])
+    expect(expandStrips(strips)).toHaveLength(2)
+    expect(bestiary.length).toBeGreaterThan(0)
+  })
+
+  it('guarda plantillas y tolera datos rotos', () => {
+    const st = memStorage()
+    const enc = newEncounter('Puente', [{ monsterId: 'aboleth', qty: 99 }])
+    expect(enc.items[0].qty).toBe(20)
+    saveEncounters([enc], st)
+    expect(loadEncounters(st)[0]).toMatchObject({ name: 'Puente', items: [{ monsterId: 'aboleth', qty: 20 }] })
+    st.setItem('sombraoscura_strip_encounters_v1', 'xx')
+    expect(loadEncounters(st)).toEqual([])
+  })
+
+  it('aplica estilo y campos a las opciones de impresión', () => {
+    const o = cleanPrintOptions({ style: 'compact', fields: { ataques: false } })
+    expect(o.style).toBe('compact')
+    expect(o.fields).toMatchObject({ ataques: false, mods: true, equipo: true })
+    expect(cleanPrintOptions({ style: 'raro' }).style).toBe('classic')
+    expect(printLayout({ style: 'compact' }).k).toBeLessThan(printLayout({}).k)
+  })
+
+  it('suma conjuros y equipo a la tira de un PJ y de un jugador de la mesa', () => {
+    const pj = { nombre: 'Kira', nivel: 2, pg: 9, talentos: [] }
+    const D = { ca: 12, m: { fue: 0, des: 0, con: 0, int: 2, sab: 0, car: 0 } }
+    const s = stripFromPj(pj, D, [], { conjuros: ['Luz (círc. 1)', 'Escudo (círc. 1)'], equipo: ['Antorcha ×2', 'Cuerda'] })
+    expect(s.conjuros).toBe('Luz (círc. 1)\nEscudo (círc. 1)')
+    expect(s.equipo).toBe('Antorcha ×2, Cuerda')
+    const j = stripFromMesaPlayer({ nombre: 'Bran', pvMax: 9, ca: 12, linaje: 'Enano', clase: 'Guerrero', nivel: '3', mods: { F: '+3' }, ataques: 'Hacha +4 (1d8) · Daga +1 (1d4)', conjuros: '', equipo: 'Cuerda\nAntorcha' })
+    expect(j).toMatchObject({ subtitulo: 'Enano Guerrero', nv: '3', equipo: 'Cuerda, Antorcha' })
+    expect(j.mods.F).toBe('+3')
+    expect(j.ataques.split('\n')).toHaveLength(2)
+  })
+
+  it('reordena tiras', () => {
+    const [a, b, c] = ['A', 'B', 'C'].map((n) => blankStrip({ nombre: n }))
+    expect(moveStrip([a, b, c], c.id, a.id).map((s) => s.nombre)).toEqual(['C', 'A', 'B'])
+    expect(moveStrip([a, b, c], a.id, c.id).map((s) => s.nombre)).toEqual(['B', 'C', 'A'])
+    expect(shiftStrip([a, b, c], b.id, 1).map((s) => s.nombre)).toEqual(['A', 'C', 'B'])
+    expect(shiftStrip([a, b, c], a.id, -1).map((s) => s.nombre)).toEqual(['A', 'B', 'C'])
+  })
+
+  it('arma la biblioteca de ilustraciones y la filtra por nombre', () => {
+    const strips = [blankStrip({ nombre: 'Orco', image: 'cloud:a' }), blankStrip({ nombre: 'Lobo', image: 'data:image/jpeg;base64,ZZ' })]
+    const lib = buildImageLibrary({ a: 'data:image/jpeg;base64,AA', b: 'data:image/jpeg;base64,BB' }, strips)
+    expect(lib.map((e) => e.ref)).toEqual(['cloud:b', 'cloud:a', 'data:image/jpeg;base64,ZZ'])
+    expect(lib.find((e) => e.ref === 'cloud:a').names).toEqual(['Orco'])
+    expect(filterImageLibrary(lib, 'lob')).toHaveLength(1)
+    expect(filterImageLibrary(lib, '')).toHaveLength(3)
   })
 })
