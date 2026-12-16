@@ -7,6 +7,7 @@ import {
   mulberry32,
   parseAtaquesMonstruo,
   planRecursos,
+  simularConRegistro,
   simularCombate,
   simularMuchos,
   sugerirAjustes,
@@ -179,5 +180,18 @@ describe('reglas del sitio y poderes', () => {
     const sin = simularMuchos([...guerreros, { ...sinDormir, nombre: 'M1' }, ...enc], { n: 400, semilla: 12, moral: false })
     expect(con.recursos.conjurosLanzados).toBeGreaterThan(0)
     expect(con.victoria).toBeGreaterThan(sin.victoria)
+  })
+})
+
+describe('registro', () => {
+  it('devuelve la línea de tiempo y coincide con la simulación sin registro', () => {
+    const cs = [combatienteDePj(pj()), ...expandirGrupo([{ monstruo: goblin, cantidad: 2 }])]
+    const a = simularConRegistro(cs, {}, 21)
+    const b = simularCombate(cs, {}, mulberry32(21))
+    expect(a.ganador).toBe(b.ganador)
+    expect(a.rondas).toBe(b.rondas)
+    expect(a.registro[0].texto).toMatch(/^Iniciativa/)
+    expect(a.registro.some((e) => /ataca a/.test(e.texto))).toBe(true)
+    expect(a.registro.some((e) => /Ronda 1/.test(e.texto))).toBe(true)
   })
 })

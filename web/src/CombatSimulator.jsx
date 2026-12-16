@@ -8,11 +8,13 @@ import {
   combatienteDePj,
   expandirGrupo,
   planRecursos,
+  simularConRegistro,
   simularMuchos,
   sugerirAjustes,
 } from './combatSim'
 
 const KEY_ENC = 'sombraoscura_encuentros_v1'
+const KEY_ESC = 'sombraoscura_sim_escenarios_v1'
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const pct = (x) => `${Math.round(x * 100)}%`
 const num = (v, fb = 0) => {
@@ -25,6 +27,15 @@ const COLOR = { facil: '#4caf7a', justo: '#d9b44a', duro: '#e08a3c', mortal: '#d
 function leerEncuentros() {
   try {
     const e = JSON.parse(localStorage.getItem(KEY_ENC) || '[]')
+    return Array.isArray(e) ? e : []
+  } catch {
+    return []
+  }
+}
+
+function leerEscenarios() {
+  try {
+    const e = JSON.parse(localStorage.getItem(KEY_ESC) || '[]')
     return Array.isArray(e) ? e : []
   } catch {
     return []
@@ -50,6 +61,10 @@ export default function CombatSimulator() {
   const [res, setRes] = useState(null)
   const [aj, setAj] = useState(null)
   const [aviso, setAviso] = useState('')
+  const [escenarios, setEscenarios] = useState(leerEscenarios)
+  const [nombreEsc, setNombreEsc] = useState('')
+  const [comparar, setComparar] = useState(null)
+  const [linea, setLinea] = useState(null)
   const [jornada, setJornada] = useState({ combates: 3, minutos: 120, dias: 1 })
 
   const bestiario = useMemo(() => [...loadHomebrew().monsters, ...getMonsters(supps)], [supps])
@@ -116,6 +131,36 @@ export default function CombatSimulator() {
     setRes(r)
     setAj(null)
   }
+  const guardarEscenarios = (lista) => {
+    setEscenarios(lista)
+    try { localStorage.setItem(KEY_ESC, JSON.stringify(lista)) } catch {}
+  }
+  const guardarEscenario = (e) => {
+    e.preventDefault()
+    const nombre = nombreEsc.trim()
+    if (!nombre || !grupo.length) return
+    const esc = { id: `e${Date.now().toString(36)}`, nombre, grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), manuales, reglas: { moral, sorpresa, estabilizar, objMon, objPj } }
+    guardarEscenarios([...escenarios.filter((x) => x.nombre !== nombre), esc])
+    setNombreEsc('')
+    setAviso(`Escenario «${nombre}» guardado en este navegador (encuentro, PJ manuales y reglas; los PJ de la mesa se leen siempre de la mesa).`)
+  }
+  const cargarEscenario = (esc) => {
+    const g = esc.grupo.map((x) => ({ monstruo: bestiario.find((m) => m.id === x.id), cantidad: x.cantidad })).filter((x) => x.monstruo)
+    setGrupo(g)
+    setManuales(esc.manuales || [])
+    const r = esc.reglas || {}
+    setMoral(r.moral ?? true)
+    setSorpresa(r.sorpresa || 'ninguna')
+    setEstabilizar(r.estabilizar ?? true)
+    setObjMon(r.objMon || 'azar')
+    setObjPj(r.objPj || 'debil')
+    setRes(null)
+    setAj(null)
+    setLinea(null)
+    setAviso(g.length < esc.grupo.length ? 'Algún monstruo del escenario ya no está en el Bestiario activo (¿suplemento apagado?) y se omitió.' : '')
+  }
+  const verCombate = () => setLinea(simularConRegistro([...pjs, ...expandirGrupo(grupo)], opts, opts.semilla))
+  const fijarComparacion = () => setComparar({ nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), res })
   const sugerir = () => setAj(sugerirAjustes(pjs, grupo, opts))
 
   const textoResumen = () => {
@@ -221,6 +266,21 @@ export default function CombatSimulator() {
         ))}
       </div>
 
+      <form onSubmit={guardarEscenario} className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+        <input style={{ ...inp, width: 200 }} placeholder="Nombre del escenario" value={nombreEsc} onChange={(e) => setNombreEsc(e.target.value)} />
+        <button type="submit" className="btn ghost sm" disabled={!grupo.length}>Guardar escenario</button>
+      </form>
+      {escenarios.length > 0 && (
+        <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+          {escenarios.map((esc) => (
+            <span key={esc.id} className="row" style={{ gap: 2 }}>
+              <button type="button" className="btn ghost sm" onClick={() => cargarEscenario(esc)}>▶ {esc.nombre}</button>
+              <button type="button" className="btn ghost sm" aria-label={`Borrar escenario ${esc.nombre}`} onClick={() => guardarEscenarios(escenarios.filter((x) => x.id !== esc.id))}>✕</button>
+            </span>
+          ))}
+        </div>
+      )}
+
       <h3>Reglas de la simulación</h3>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="5000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
@@ -234,6 +294,8 @@ export default function CombatSimulator() {
       <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
         <button type="button" className="btn" onClick={correr} disabled={!listo}>Simular combate ⚔</button>
         <button type="button" className="btn ghost" onClick={sugerir} disabled={!listo}>Sugerir ajustes</button>
+        <button type="button" className="btn ghost sm" onClick={verCombate} disabled={!listo}>Ver un combate paso a paso</button>
+        {res && <button type="button" className="btn ghost sm" onClick={fijarComparacion}>Fijar para comparar</button>}
         {res && <button type="button" className="btn ghost sm" onClick={copiar}>Copiar resumen</button>}
         {res && <button type="button" className="btn ghost sm" onClick={descargar}>Descargar JSON</button>}
       </div>
@@ -280,6 +342,40 @@ export default function CombatSimulator() {
               <li>Munición: ~{plan.flechas} disparos · pociones: ~{plan.pociones.toFixed(1)} · conjuros perdidos: ~{plan.conjurosPerdidos.toFixed(1)}</li>
             </ul>
           </details>
+        </div>
+      )}
+
+      {comparar && res && (
+        <div style={{ marginTop: 16 }}>
+          <h3>Comparación</h3>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th></th><th>Fijado: {comparar.nombre}</th><th>Actual: {grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', ') || '—'}</th></tr></thead>
+              <tbody>
+                {[
+                  ['Dificultad', (r) => ETIQUETA_DIFICULTAD[r.dificultad]],
+                  ['Victoria', (r) => pct(r.victoria)],
+                  ['Alguna caída', (r) => pct(r.probCaida)],
+                  ['Alguna muerte', (r) => pct(r.probMuerte)],
+                  ['Rondas (media)', (r) => r.rondasProm.toFixed(1)],
+                  ['Conjuros perdidos', (r) => r.recursos.conjurosPerdidos.toFixed(2)],
+                  ['Pociones usadas', (r) => r.recursos.pociones.toFixed(2)],
+                ].map(([t, f]) => <tr key={t}><td>{t}</td><td>{f(comparar.res)}</td><td>{f(res)}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" className="btn ghost sm" onClick={() => setComparar(null)}>Quitar comparación</button>
+        </div>
+      )}
+
+      {linea && (
+        <div style={{ marginTop: 16 }}>
+          <h3>Un combate paso a paso — {linea.ganador === 'pj' ? 'ganan los PJ' : linea.ganador === 'monstruo' ? 'ganan los monstruos' : 'sin resolver'} en {linea.rondas} ronda(s)</h3>
+          <p className="hint">Es una sola muestra al azar (con semilla, siempre la misma). Cambiá los datos y volvé a tocar el botón para ver otra.</p>
+          <ol style={{ maxHeight: 360, overflow: 'auto', paddingLeft: 20, fontSize: 13 }}>
+            {linea.registro.map((e, i) => <li key={i} style={e.texto.startsWith('—') ? { listStyle: 'none', fontWeight: 700, marginTop: 6 } : undefined}>{e.texto}</li>)}
+          </ol>
+          <button type="button" className="btn ghost sm" onClick={() => setLinea(null)}>Cerrar</button>
         </div>
       )}
 
