@@ -49,3 +49,42 @@ export function efectoDe(cuadro, i) {
   return null
 }
 
+
+// Cuadrícula automática para una imagen propia: con `cols` zonas de ancho, las filas siguen la proporción de la imagen.
+export function cuadriculaParaImagen(ancho, alto, cols = 10) {
+  const c = Math.max(3, Math.min(14, Math.round(cols)))
+  if (!(ancho > 0) || !(alto > 0)) return { cols: c, rows: Math.max(2, Math.round(c / 2)) }
+  return { cols: c, rows: Math.max(2, Math.min(10, Math.round((c * alto) / ancho))) }
+}
+
+// Cambia el tamaño conservando el terreno que cabe (lo nuevo es libre) y las fichas que siguen dentro.
+export function redimensionarMapa(mapa, cols, rows) {
+  const c = Math.max(3, Math.min(14, cols))
+  const r = Math.max(2, Math.min(10, rows))
+  const terreno = Array.from({ length: r }, (_, y) => Array.from({ length: c }, (_, x) => mapa.terreno[y]?.[x] || 'l'))
+  const pos = Object.fromEntries(Object.entries(mapa.pos || {}).filter(([, p]) => p.x < c && p.y < r && terreno[p.y][p.x] !== 'm'))
+  return { ...mapa, cols: c, rows: r, terreno, pos }
+}
+
+// Pinta una zona con el pincel; los muros no se ponen sobre una ficha.
+export function pintarZona(mapa, x, y, pincel, ocupadas = []) {
+  if (!mapa.terreno[y] || mapa.terreno[y][x] == null || mapa.terreno[y][x] === pincel) return mapa
+  if (pincel === 'm' && ocupadas.some((p) => p.x === x && p.y === y)) return mapa
+  return { ...mapa, terreno: mapa.terreno.map((f, j) => (j === y ? f.map((t, i) => (i === x ? pincel : t)) : f)) }
+}
+
+// Biblioteca de mapas guardados en este navegador.
+export const KEY_MAPAS = 'sombraoscura_sim_mapas_v1'
+export function leerMapas(storage = globalThis.localStorage) {
+  try {
+    const a = JSON.parse(storage?.getItem(KEY_MAPAS) || '[]')
+    return Array.isArray(a) ? a.filter((m) => m && m.id && Array.isArray(m.terreno) && m.cols > 0 && m.rows > 0) : []
+  } catch { return [] }
+}
+export function guardarMapas(lista, storage = globalThis.localStorage) {
+  try { storage.setItem(KEY_MAPAS, JSON.stringify(lista)); return true } catch { return false }
+}
+export function nuevoRegistroMapa(nombre, mapa) {
+  const { pos: _pos, ...resto } = mapa
+  return { id: `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, nombre: String(nombre || 'Mapa sin nombre').trim().slice(0, 40) || 'Mapa sin nombre', ...resto }
+}
