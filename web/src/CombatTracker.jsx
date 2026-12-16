@@ -3,6 +3,7 @@ import { getMonsters, useSupplements } from './supplements'
 import { leerJugadoresMesa } from './lobbyPlayers'
 import { loadHomebrew } from './homebrew'
 import { appendStrips, stripFromCombatRow } from './trackerStrips'
+import { MapaVivo } from './CombatMap'
 
 const KEY = 'sombraoscura_combate_v1'
 const KEY_ENC = 'sombraoscura_encuentros_v1'
@@ -21,8 +22,12 @@ function leer(key, fallback) {
 
 function cargar() {
   const raw = leer(KEY, null)
-  if (raw && Array.isArray(raw.filas)) return { filas: raw.filas, turno: Number(raw.turno) || 0, ronda: Number(raw.ronda) || 1 }
-  return { filas: [], turno: 0, ronda: 1 }
+  if (raw && Array.isArray(raw.filas)) {
+    const m = raw.mapa
+    const mapa = m && m.cols > 0 && m.rows > 0 && Array.isArray(m.terreno) ? m : null
+    return { filas: raw.filas, turno: Number(raw.turno) || 0, ronda: Number(raw.ronda) || 1, mapa }
+  }
+  return { filas: [], turno: 0, ronda: 1, mapa: null }
 }
 
 const num = (v, fb = 0) => {
@@ -36,7 +41,7 @@ const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid 
 
 export default function CombatTracker({ onOpenStrips }) {
   const { supps } = useSupplements()
-  const [{ filas, turno, ronda }, setEstado] = useState(cargar)
+  const [{ filas, turno, ronda, mapa }, setEstado] = useState(cargar)
   const [encuentros, setEncuentros] = useState(() => {
     const e = leer(KEY_ENC, [])
     return Array.isArray(e) ? e : []
@@ -51,8 +56,8 @@ export default function CombatTracker({ onOpenStrips }) {
   const [avisoTiras, setAvisoTiras] = useState(false)
 
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify({ filas, turno, ronda })) } catch {}
-  }, [filas, turno, ronda])
+    try { localStorage.setItem(KEY, JSON.stringify({ filas, turno, ronda, mapa })) } catch {}
+  }, [filas, turno, ronda, mapa])
 
   useEffect(() => {
     try { localStorage.setItem(KEY_ENC, JSON.stringify(encuentros)) } catch {}
@@ -137,7 +142,7 @@ export default function CombatTracker({ onOpenStrips }) {
 
   const reiniciar = () => {
     if (filas.length && !window.confirm('¿Vaciar el combate?')) return
-    setEstado({ filas: [], turno: 0, ronda: 1 })
+    setEstado({ filas: [], turno: 0, ronda: 1, mapa: null })
   }
 
   const guardarEncuentro = (e) => {
@@ -178,6 +183,16 @@ export default function CombatTracker({ onOpenStrips }) {
           <button type="button" className="btn ghost sm" onClick={reiniciar} disabled={!filas.length && ronda === 1}>Vaciar</button>
         </div>
       </div>
+
+      {mapa && (
+        <div style={{ marginBottom: 14 }}>
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+            <b>Mapa por zonas</b>
+            <button type="button" className="btn ghost sm" onClick={() => set({ mapa: null })}>Quitar mapa</button>
+          </div>
+          <MapaVivo mapa={mapa} filas={filas} turnoId={filas[turno]?.id} onMover={(id, x, y) => upd(id, { pos: { x, y } })} />
+        </div>
+      )}
 
       {avisoMesa && <p className="hint" role="status">{avisoMesa}</p>}
       {avisoTiras > 0 && (

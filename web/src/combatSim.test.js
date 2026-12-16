@@ -16,6 +16,8 @@ import {
 } from './combatSim'
 import { PLANTILLAS, mapaDePlantilla } from './combatMapData'
 import { informeHtml } from './combatReport'
+import { ESTRATEGIAS_PJ, tacticaAutomatica } from './combatTactics'
+import { entradasDeEntorno, generarEncuentro } from './combatGen'
 import monsters from './monsters.json'
 import spells from './spells.json'
 
@@ -349,5 +351,68 @@ describe('contribución, equilibrio y campaña', () => {
       { grupo: [{ monstruo: { ...goblin, pg: 40, ca: 5 }, cantidad: 1 }] },
     ], { n: 100, semilla: 2 })
     expect(unico(false).recursos.conjurosPerdidos).toBeLessThan(unico(true).recursos.conjurosPerdidos)
+  })
+})
+
+describe('tácticas, estrategias, series y generador', () => {
+  const grupoPj = (n = 3) => Array.from({ length: n }, (_, i) => combatienteDePj(pj({ nombre: `P${i + 1}`, pv: 14, pvMax: 14 })))
+  it('asigna táctica por cantidad y tipo, y se puede editar', () => {
+    const orco = monsters.find((m) => m.nombre === 'Orco')
+    expect(tacticaAutomatica(orco, 6, 6, false).clave).toBe('rodear')
+    const arch = monsters.find((m) => m.nombre === 'Archimago')
+    expect(['jefe', 'lanzador']).toContain(tacticaAutomatica(arch, 1, 4, true).clave)
+    const ex = expandirGrupo([{ monstruo: goblin, cantidad: 2 }], { goblin: 'cobarde' })
+    expect(ex[0].tacticaClave).toBe('cobarde')
+    expect(expandirGrupo([{ monstruo: goblin, cantidad: 2 }])[0].tactica).toBeUndefined()
+  })
+  it('los cobardes huyen antes y los valientes nunca', () => {
+    const base = (t) => simularMuchos([...grupoPj(4), ...expandirGrupo([{ monstruo: { ...goblin, pg: 8 }, cantidad: 6 }], { goblin: t })], { n: 300, semilla: 2 })
+    expect(base('cobarde').huidaMonstruos).toBeGreaterThan(base('rodear').huidaMonstruos)
+    expect(base('valiente').huidaMonstruos).toBe(0)
+  })
+  it('el jefe espera atrás con mapa', () => {
+    const mapa = { cols: 8, rows: 1, terreno: [Array(8).fill('l')], posiciones: {} }
+    const cs = [combatienteDePj(pj({ nombre: 'F', pv: 60, pvMax: 60 })), ...expandirGrupo([{ monstruo: { ...goblin, pg: 30, ca: 12 }, cantidad: 3 }], { goblin: 'jefe' })]
+    const r = simularConRegistro(cs, { mapa, moral: false }, 4)
+    expect(r.registro.some((e) => /espera atrás/.test(e.texto))).toBe(true)
+  })
+  it('las estrategias de PJ cambian el resultado y la serie de PG baja', () => {
+    const mago = (extra) => combatienteDePj(pj({ nombre: 'Mg', clase: 'Mago', pv: 8, pvMax: 8, ataques: 'Daga +0 (1d4)', conjuros: 'Bola de Fuego', mods: { F: '+0', D: '+0', C: '+0', I: '+9', S: '+0', Ca: '+0' }, ...extra }), spells)
+    const mons = [{ monstruo: { ...goblin, pg: 6 }, cantidad: 6 }]
+    const a = simularMuchos([mago(), ...grupoPj(2), ...expandirGrupo(mons)], { n: 300, semilla: 3, estrategiaPj: ESTRATEGIAS_PJ.base })
+    const b = simularMuchos([mago(), ...grupoPj(2), ...expandirGrupo(mons)], { n: 300, semilla: 3, estrategiaPj: ESTRATEGIAS_PJ.ahorrar })
+    expect(a.recursos.conjurosLanzados).toBeGreaterThan(b.recursos.conjurosLanzados)
+    expect(a.serie[0]).toEqual({ pj: 1, mon: 1 })
+    expect(a.serie.at(-1).mon).toBeLessThan(0.5)
+  })
+  it('el generador reconoce criaturas del Bestiario en el entorno y equilibra', () => {
+    const entradas = entradasDeEntorno('Cripta', monsters)
+    expect(entradas.length).toBeGreaterThan(2)
+    const e = entradasDeEntorno('Ártico', monsters).find((x) => /bandidos/.test(x.texto))
+    expect(e?.unidades.map((u) => u.monstruo.nombre)).toContain('Bandido')
+    const r = generarEncuentro(grupoPj(4), 'Bosque', monsters, { n: 100, semilla: 5 }, mulberry32(9))
+    expect(r).not.toBeNull()
+    expect(r.grupo.length).toBeGreaterThan(0)
+    expect(['facil', 'justo', 'duro', 'mortal']).toContain(r.resumen.dificultad)
+  })
+})
+
+describe('ejecución en segundo plano (modo sin Worker)', () => {
+  it('la tabla da el mismo resultado que simularMuchos y reporta progreso', async () => {
+    const { ejecutar } = await import('./combatRunner')
+    const cs = [combatienteDePj(pj()), ...expandirGrupo([{ monstruo: goblin, cantidad: 3 }])]
+    const avances = []
+    const r = await ejecutar('simularMuchos', { combatientes: cs, opts: { n: 600, semilla: 5 } }, (p) => avances.push(p))
+    expect(r.n).toBe(600)
+    expect(avances.at(-1)).toBe(1)
+    expect(avances.length).toBeGreaterThan(1)
+    expect(r.victoria).toBeCloseTo(simularMuchos(cs, { n: 600, semilla: 5 }).victoria, 10)
+  })
+  it('compara estrategias de los PJ', async () => {
+    const { ejecutar } = await import('./combatRunner')
+    const cs = [combatienteDePj(pj()), ...expandirGrupo([{ monstruo: goblin, cantidad: 3 }])]
+    const lista = await ejecutar('compararEstrategias', { combatientes: cs, opts: { n: 100, semilla: 2 } })
+    expect(lista.map((x) => x.clave)).toContain('ahorrar')
+    expect(lista.every((x) => x.resumen.n === 100)).toBe(true)
   })
 })

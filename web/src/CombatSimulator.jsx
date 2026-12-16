@@ -4,18 +4,18 @@ import { leerFichasMesa } from './lobbyPlayers'
 import { loadHomebrew } from './homebrew'
 import { MapaAnimado, MapaEditor } from './CombatMap'
 import { informeHtml } from './combatReport'
+import { ejecutar, cancelarTodo } from './combatRunner'
+import CombatChart from './CombatChart'
+import { EstrategiaPj, TacticasMonstruos } from './SimTacticas'
+import { ENTORNOS } from './combatGen'
 import { aMapaMotor, mapaVacio, resolverPosiciones } from './combatMapData'
 import {
   ETIQUETA_DIFICULTAD,
   SEGUNDOS_POR_RONDA,
   combatienteDePj,
   expandirGrupo,
-  equilibrar,
   planRecursos,
-  simularCampana,
   simularConRegistro,
-  simularMuchos,
-  sugerirAjustes,
 } from './combatSim'
 
 const KEY_ENC = 'sombraoscura_encuentros_v1'
@@ -49,6 +49,8 @@ function leerEscenarios() {
   }
 }
 
+const DIF_COLOR = { facil: '#4caf7a', justo: '#d9b44a', duro: '#e08a3c', mortal: '#d9534f' }
+
 export default function CombatSimulator({ onOpenCombat }) {
   const { supps } = useSupplements()
   const [fichas, setFichas] = useState(() => leerFichasMesa())
@@ -80,6 +82,16 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [nombreEsc, setNombreEsc] = useState('')
   const [comparar, setComparar] = useState(null)
   const [linea, setLinea] = useState(null)
+  const [usarTacticas, setUsarTacticas] = useState(true)
+  const [tacticasMon, setTacticasMon] = useState({})
+  const [estrategia, setEstrategia] = useState({ curar: 'normal', conjuros: 'siempre' })
+  const [resEstr, setResEstr] = useState(null)
+  const [ocupado, setOcupado] = useState(null)
+  const [entorno, setEntorno] = useState('Bosque')
+  const [gen, setGen] = useState(null)
+  const [etiquetasEsc, setEtiquetasEsc] = useState('')
+  const [filtroEtiqueta, setFiltroEtiqueta] = useState('')
+  const [antorchaIni, setAntorchaIni] = useState(60)
   const [jornada, setJornada] = useState({ combates: 3, minutos: 120, dias: 1 })
 
   const bestiario = useMemo(() => [...loadHomebrew().monsters, ...getMonsters(supps)], [supps])
@@ -103,7 +115,9 @@ export default function CombatSimulator({ onOpenCombat }) {
     ...grupo.flatMap((x) => Array.from({ length: x.cantidad }, (_, i) => ({ nombre: x.cantidad > 1 ? `${x.monstruo.nombre} ${i + 1}` : x.monstruo.nombre, bando: 'monstruo' }))),
   ], [pjs, grupo])
   const posiciones = useMemo(() => resolverPosiciones(mapa, fichasMapa), [mapa, fichasMapa])
-  const opts = { mapa: usarMapa ? aMapaMotor(mapa, fichasMapa) : null, lineaVision, n: Math.max(50, Math.min(5000, num(n, 500))), moral, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, semilla: semilla === '' ? null : num(semilla, 0) }
+  const tacticas = usarTacticas ? tacticasMon : null
+  const expandir = (g) => expandirGrupo(g, tacticas)
+  const opts = { mapa: usarMapa ? aMapaMotor(mapa, fichasMapa) : null, lineaVision, n: Math.max(50, Math.min(20000, num(n, 500))), moral, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, estrategiaPj: { objetivo: objPj, ...estrategia }, tacticas, semilla: semilla === '' ? null : num(semilla, 0) }
   const listo = pjs.length > 0 && grupo.length > 0
 
   const sumar = (monstruo, cantidad = 1) => {
@@ -146,23 +160,47 @@ export default function CombatSimulator({ onOpenCombat }) {
     setManual({ ...manual, nombre: '' })
     setRes(null)
   }
-  const correr = () => {
-    const r = simularMuchos([...pjs, ...expandirGrupo(grupo)], opts)
-    setRes(r)
-    setAj(null)
+  // Las simulaciones pesadas corren en un Web Worker: la pantalla no se traba y se pueden cancelar.
+  const tarea = async (texto, fn, args, alTerminar) => {
+    setOcupado({ texto, progreso: 0 })
+    try {
+      alTerminar(await ejecutar(fn, args, (p) => setOcupado({ texto, progreso: p })))
+    } catch (e) {
+      if (e.message !== 'cancelado') setAviso(`No pude completar la simulación: ${e.message}`)
+    } finally {
+      setOcupado(null)
+    }
   }
+  const cancelar = () => cancelarTodo()
+  const correr = () => tarea('Simulando combates…', 'simularMuchos', { combatientes: [...pjs, ...expandir(grupo)], opts }, (r) => { setRes(r); setAj(null); setResEstr(null) })
   const guardarEscenarios = (lista) => {
+    try {
+      localStorage.setItem(KEY_ESC, JSON.stringify(lista))
+    } catch {
+      setAviso('No pude guardar: el navegador no tiene espacio (¿imagen de fondo muy grande?).')
+      return false
+    }
     setEscenarios(lista)
-    try { localStorage.setItem(KEY_ESC, JSON.stringify(lista)) } catch {}
+    return true
+  }
+  const resimularEscenario = (esc) => {
+    const r = resolverEscenario(esc)
+    const combatientes = [...pjs, ...expandirGrupo(r.grupo, esc.usarTacticas ? esc.tacticas || {} : null)]
+    tarea(`Simulando «${esc.nombre}»…`, 'simularMuchos', { combatientes, opts: { ...opts, mapa: r.mapa, tacticas: esc.usarTacticas ? esc.tacticas || {} : null } }, (out) => {
+      const nivelProm = pjs.reduce((a, p) => a + p.nivel, 0) / Math.max(1, pjs.length)
+      guardarEscenarios(escenarios.map((x) => (x.id === esc.id ? { ...x, dificultad: out.dificultad, victoria: out.victoria, firma: `${pjs.length} PJ, nivel medio ${nivelProm.toFixed(1)}` } : x)))
+    })
   }
   const guardarEscenario = (e) => {
     e.preventDefault()
     const nombre = nombreEsc.trim()
     if (!nombre || !grupo.length) return
-    const esc = { id: `e${Date.now().toString(36)}`, nombre, grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), manuales, reglas: { moral, sorpresa, estabilizar, objMon, objPj }, usarMapa, lineaVision, mapa: { ...mapa, pos: posiciones } }
-    guardarEscenarios([...escenarios.filter((x) => x.nombre !== nombre), esc])
+    const nivelProm = pjs.length ? pjs.reduce((a, p) => a + p.nivel, 0) / pjs.length : 0
+    const esc = { id: `e${Date.now().toString(36)}`, nombre, etiquetas: etiquetasEsc.split(',').map((t) => t.trim()).filter(Boolean), dificultad: res?.dificultad ?? null, victoria: res?.victoria ?? null, firma: `${pjs.length} PJ, nivel medio ${nivelProm.toFixed(1)}`, usarTacticas, tacticas: tacticasMon, grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), manuales, reglas: { moral, sorpresa, estabilizar, objMon, objPj }, usarMapa, lineaVision, mapa: { ...mapa, pos: posiciones } }
+    if (!guardarEscenarios([...escenarios.filter((x) => x.nombre !== nombre), esc])) return
     setNombreEsc('')
-    setAviso(`Escenario «${nombre}» guardado en este navegador (encuentro, PJ manuales y reglas; los PJ de la mesa se leen siempre de la mesa).`)
+    setEtiquetasEsc('')
+    setAviso(`Encuentro «${nombre}» guardado en el banco (este navegador). Guarda grupo de monstruos, mapa, reglas y tácticas; los PJ de la mesa se leen siempre de la mesa.${res ? '' : ' Simulalo para que quede registrada su dificultad.'}`)
   }
   const cargarEscenario = (esc) => {
     const g = esc.grupo.map((x) => ({ monstruo: bestiario.find((m) => m.id === x.id), cantidad: x.cantidad })).filter((x) => x.monstruo)
@@ -177,12 +215,14 @@ export default function CombatSimulator({ onOpenCombat }) {
     setLineaVision(esc.lineaVision ?? true)
     setMapa(esc.mapa?.terreno ? esc.mapa : mapaVacio())
     setObjPj(r.objPj || 'debil')
+    setUsarTacticas(esc.usarTacticas ?? true)
+    setTacticasMon(esc.tacticas || {})
     setRes(null)
     setAj(null)
     setLinea(null)
     setAviso(g.length < esc.grupo.length ? 'Algún monstruo del escenario ya no está en el Bestiario activo (¿suplemento apagado?) y se omitió.' : '')
   }
-  const verCombate = () => setLinea({ ...simularConRegistro([...pjs, ...expandirGrupo(grupo)], opts, opts.semilla), mapaUsado: usarMapa ? { mapa, fichas: fichasMapa } : null })
+  const verCombate = () => setLinea({ ...simularConRegistro([...pjs, ...expandir(grupo)], opts, opts.semilla), mapaUsado: usarMapa ? { mapa, fichas: fichasMapa } : null })
   const fijarComparacion = () => setComparar({ nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), res })
   const guardarCampana = (lista) => {
     setCampana(lista)
@@ -210,9 +250,19 @@ export default function CombatSimulator({ onOpenCombat }) {
       return esc ? { ...resolverEscenario(esc), descansoDespues: c.descanso, minutos: num(c.minutos, 0), nombre: esc.nombre } : null
     }).filter(Boolean)
     if (!encuentros.length || !pjs.length) return
-    setResCamp({ ...simularCampana(pjs, encuentros, { ...opts, mapa: null, n: Math.min(opts.n, 1000) }), nombres: encuentros.map((e) => e.nombre) })
+    tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...opts, mapa: null, n: Math.min(opts.n, 1000) } }, (r) => setResCamp({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
-  const equilibrarJusto = () => setEq(equilibrar(pjs, grupo, opts, 'justo'))
+  const equilibrarJusto = () => tarea('Equilibrando…', 'equilibrar', { pjs, grupo, opts }, setEq)
+  const compararEstr = () => tarea('Comparando estrategias…', 'compararEstrategias', { combatientes: [...pjs, ...expandir(grupo)], opts }, setResEstr)
+  const generar = () => tarea('Generando encuentro…', 'generarEncuentro', { pjs, entorno, bestiario, opts: { ...opts, n: 150 }, semilla: opts.semilla }, (r) => {
+    setGen(r || { vacio: true })
+  })
+  const usarGenerado = () => {
+    setGrupo(gen.grupo)
+    setGen(null)
+    setRes(null)
+    setAj(null)
+  }
   const aplicarEquilibrio = () => {
     setGrupo(eq.grupo)
     setEq(null)
@@ -225,13 +275,14 @@ export default function CombatSimulator({ onOpenCombat }) {
     if (previas && !window.confirm('El Combate en vivo ya tiene combatientes. ¿Reemplazarlos por este encuentro?')) return
     const d20 = () => 1 + Math.floor(Math.random() * 20)
     const filas = [
-      ...pjs.map((p, i) => ({ id: `s${Date.now().toString(36)}p${i}`, nombre: p.nombre, bando: 'pj', ini: 0, pv: p.pg, pvMax: p.pgMax, ca: p.ca })),
-      ...expandirGrupo(grupo).map((m, i) => ({ id: `s${Date.now().toString(36)}m${i}`, nombre: m.nombre, bando: 'monstruo', ini: d20(), pv: m.pgMax, pvMax: m.pgMax, ca: m.ca, monsterId: m.id })),
+      ...pjs.map((p, i) => ({ id: `s${Date.now().toString(36)}p${i}`, nombre: p.nombre, bando: 'pj', ini: 0, pv: p.pg, pvMax: p.pgMax, ca: p.ca, pos: usarMapa ? posiciones[p.nombre] : undefined })),
+      ...expandir(grupo).map((m, i) => ({ id: `s${Date.now().toString(36)}m${i}`, nombre: m.nombre, bando: 'monstruo', ini: d20(), pv: m.pgMax, pvMax: m.pgMax, ca: m.ca, monsterId: m.id, pos: usarMapa ? posiciones[m.nombre] : undefined })),
     ]
-    try { localStorage.setItem(KEY_COMBATE, JSON.stringify({ filas, turno: 0, ronda: 1 })) } catch {}
+    const mapaVivo = usarMapa ? { cols: mapa.cols, rows: mapa.rows, terreno: mapa.terreno, fondo: mapa.fondo || '' } : null
+    try { localStorage.setItem(KEY_COMBATE, JSON.stringify({ filas, turno: 0, ronda: 1, mapa: mapaVivo })) } catch { setAviso('No pude guardar el combate: el navegador no tiene espacio.'); return }
     if (onOpenCombat) onOpenCombat()
   }
-  const sugerir = () => setAj(sugerirAjustes(pjs, grupo, opts))
+  const sugerir = () => tarea('Buscando ajustes…', 'sugerirAjustes', { pjs, grupo, opts }, setAj)
 
   const textoResumen = () => {
     if (!res) return ''
@@ -353,19 +404,59 @@ export default function CombatSimulator({ onOpenCombat }) {
         ))}
       </div>
 
-      <form onSubmit={guardarEscenario} className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-        <input style={{ ...inp, width: 200 }} placeholder="Nombre del escenario" value={nombreEsc} onChange={(e) => setNombreEsc(e.target.value)} />
-        <button type="submit" className="btn ghost sm" disabled={!grupo.length}>Guardar escenario</button>
+      <TacticasMonstruos grupo={grupo} usar={usarTacticas} setUsar={(v) => { setUsarTacticas(v); setRes(null) }} tacticas={tacticasMon} setTacticas={(t) => { setTacticasMon(t); setRes(null) }} />
+
+      <h3>Encuentro aleatorio equilibrado</h3>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <select aria-label="Entorno" style={inp} value={entorno} onChange={(e) => setEntorno(e.target.value)}>
+          {ENTORNOS.map((e) => <option key={e} value={e}>{e}</option>)}
+        </select>
+        <button type="button" className="btn ghost" onClick={generar} disabled={!pjs.length || !!ocupado}>Generar encuentro «Justo»</button>
+        <span className="hint" style={{ margin: 0 }}>Sortea de la tabla del entorno y ajusta cantidades para tu grupo.</span>
+      </div>
+      {gen?.vacio && <p className="hint">No encontré criaturas del Bestiario en esa tabla para el nivel de tu grupo.</p>}
+      {gen && !gen.vacio && (
+        <div style={{ marginTop: 8 }}>
+          <p style={{ margin: '4px 0' }}><i>«{gen.entrada.texto}»</i></p>
+          <p style={{ margin: '4px 0' }}>Propuesta: <b>{gen.grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', ')}</b> → {ETIQUETA_DIFICULTAD[gen.resumen.dificultad]} (victoria {pct(gen.resumen.victoria)}, alguna muerte {pct(gen.resumen.probMuerte)}){gen.alcanzado ? '' : ' · no logré llegar a «Justo» con esta entrada'}</p>
+          <div className="row" style={{ gap: 8 }}>
+            <button type="button" className="btn sm" onClick={usarGenerado}>Usar este encuentro</button>
+            <button type="button" className="btn ghost sm" onClick={generar} disabled={!!ocupado}>Otro</button>
+            <button type="button" className="btn ghost sm" onClick={() => setGen(null)}>Descartar</button>
+          </div>
+          <p className="hint">Criterio nuestro: la tabla del entorno no depende del nivel; se descartan criaturas de más de 4 niveles sobre el grupo y las cantidades se ajustan con el simulador.</p>
+        </div>
+      )}
+
+      <h3>Banco de encuentros</h3>
+      <form onSubmit={guardarEscenario} className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        <input style={{ ...inp, width: 200 }} placeholder="Nombre del encuentro" value={nombreEsc} onChange={(e) => setNombreEsc(e.target.value)} />
+        <input style={{ ...inp, width: 200 }} placeholder="Etiquetas (coma): cripta, jefe…" value={etiquetasEsc} onChange={(e) => setEtiquetasEsc(e.target.value)} />
+        <button type="submit" className="btn ghost sm" disabled={!grupo.length}>Guardar en el banco</button>
       </form>
       {escenarios.length > 0 && (
-        <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-          {escenarios.map((esc) => (
-            <span key={esc.id} className="row" style={{ gap: 2 }}>
-              <button type="button" className="btn ghost sm" onClick={() => cargarEscenario(esc)}>▶ {esc.nombre}</button>
-              <button type="button" className="btn ghost sm" aria-label={`Borrar escenario ${esc.nombre}`} onClick={() => guardarEscenarios(escenarios.filter((x) => x.id !== esc.id))}>✕</button>
-            </span>
-          ))}
-        </div>
+        <>
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '8px 0' }}>
+            <select aria-label="Filtrar por etiqueta" style={inp} value={filtroEtiqueta} onChange={(e) => setFiltroEtiqueta(e.target.value)}>
+              <option value="">Todas las etiquetas</option>
+              {[...new Set(escenarios.flatMap((x) => x.etiquetas || []))].map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+            <span className="hint" style={{ margin: 0 }}>La dificultad es la que se simuló al guardar o re-simular, con el grupo indicado.</span>
+          </div>
+          <div style={{ display: 'grid', gap: 6 }}>
+            {escenarios.filter((x) => !filtroEtiqueta || (x.etiquetas || []).includes(filtroEtiqueta)).map((esc) => (
+              <div key={esc.id} className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', borderBottom: '1px solid var(--line)', paddingBottom: 6 }}>
+                <b>{esc.nombre}</b>
+                {esc.dificultad && <span style={{ background: DIF_COLOR[esc.dificultad], color: '#111', borderRadius: 6, padding: '1px 8px', fontSize: 12 }} title={esc.firma}>{ETIQUETA_DIFICULTAD[esc.dificultad]} {pct(esc.victoria)}</span>}
+                {(esc.etiquetas || []).map((t) => <span key={t} className="tag">{t}</span>)}
+                <span className="hint" style={{ margin: 0 }}>{esc.grupo.map((x) => `${x.cantidad}× ${bestiario.find((m) => m.id === x.id)?.nombre || x.id}`).join(', ')}{esc.firma ? ` · ${esc.firma}` : ''}</span>
+                <button type="button" className="btn ghost sm" onClick={() => cargarEscenario(esc)}>▶ Cargar</button>
+                <button type="button" className="btn ghost sm" disabled={!!ocupado || !pjs.length} onClick={() => resimularEscenario(esc)}>↻ Re-simular</button>
+                <button type="button" className="btn ghost sm" aria-label={`Borrar ${esc.nombre}`} onClick={() => guardarEscenarios(escenarios.filter((x) => x.id !== esc.id))}>✕</button>
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       <h3>Mapa</h3>
@@ -376,25 +467,37 @@ export default function CombatSimulator({ onOpenCombat }) {
 
       <h3>Reglas de la simulación</h3>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="5000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
+        <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="20000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
         <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={moral} onChange={(e) => setMoral(e.target.checked)} /> Moral de monstruos</label>
         <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={estabilizar} onChange={(e) => setEstabilizar(e.target.checked)} /> Aliados estabilizan moribundos</label>
         <label>Sorpresa <select style={inp} value={sorpresa} onChange={(e) => setSorpresa(e.target.value)}><option value="ninguna">ninguna</option><option value="pj">los PJ sorprenden</option><option value="monstruos">los monstruos sorprenden</option></select></label>
         <label>Semilla <input style={{ ...inp, width: 90 }} type="number" placeholder="azar" title="Con la misma semilla el resultado se repite" value={semilla} onChange={(e) => setSemilla(e.target.value)} /></label>
         <label>Monstruos atacan <select style={inp} value={objMon} onChange={(e) => setObjMon(e.target.value)}><option value="cercano">al PJ más cercano</option><option value="azar">a cualquiera (azar)</option><option value="debil">al PJ más herido</option></select></label>
-        <label>PJ atacan <select style={inp} value={objPj} onChange={(e) => setObjPj(e.target.value)}><option value="debil">al monstruo más herido</option><option value="cercano">al más cercano</option><option value="azar">a cualquiera (azar)</option></select></label>
+        <label>PJ atacan <select style={inp} value={objPj} onChange={(e) => setObjPj(e.target.value)}><option value="debil">al monstruo más herido</option><option value="amenaza">al más peligroso (mayor NV)</option><option value="cercano">al más cercano</option><option value="azar">a cualquiera (azar)</option></select></label>
+        <EstrategiaPj estrategia={estrategia} setEstrategia={(e) => { setEstrategia(e); setRes(null) }} />
       </div>
       <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-        <button type="button" className="btn" onClick={correr} disabled={!listo}>Simular combate ⚔</button>
-        <button type="button" className="btn ghost" onClick={sugerir} disabled={!listo}>Sugerir ajustes</button>
-        <button type="button" className="btn ghost" onClick={equilibrarJusto} disabled={!listo} title="Quita o suma monstruos hasta que el encuentro sea «Justo»">Equilibrar a «Justo»</button>
+        <button type="button" className="btn" onClick={correr} disabled={!listo || !!ocupado}>Simular combate ⚔</button>
+        <button type="button" className="btn ghost" onClick={sugerir} disabled={!listo || !!ocupado}>Sugerir ajustes</button>
+        <button type="button" className="btn ghost" onClick={equilibrarJusto} disabled={!listo || !!ocupado} title="Quita o suma monstruos hasta que el encuentro sea «Justo»">Equilibrar a «Justo»</button>
         <button type="button" className="btn ghost sm" onClick={enviarAlCombate} disabled={!listo} title="Carga este grupo y encuentro en la pestaña Combate">Enviar al Combate en vivo</button>
+        <button type="button" className="btn ghost sm" onClick={compararEstr} disabled={!listo || !!ocupado}>Comparar estrategias de los PJ</button>
         <button type="button" className="btn ghost sm" onClick={verCombate} disabled={!listo}>Ver un combate paso a paso</button>
         {res && <button type="button" className="btn ghost sm" onClick={fijarComparacion}>Fijar para comparar</button>}
         {res && <button type="button" className="btn ghost sm" onClick={copiar}>Copiar resumen</button>}
         {res && <button type="button" className="btn ghost sm" onClick={descargar}>Descargar JSON</button>}
         {res && <button type="button" className="btn ghost sm" onClick={descargarInforme} title="Página HTML lista para imprimir o guardar como PDF">Descargar informe</button>}
       </div>
+
+      {ocupado && (
+        <div role="status" style={{ marginTop: 10 }}>
+          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+            <span>{ocupado.texto} {ocupado.progreso > 0 ? `${Math.round(ocupado.progreso * 100)}%` : ''}</span>
+            <button type="button" className="btn ghost sm" onClick={cancelar}>Cancelar</button>
+          </div>
+          <progress value={ocupado.progreso} max="1" style={{ width: '100%' }} />
+        </div>
+      )}
 
       {res && (
         <div style={{ marginTop: 16 }}>
@@ -408,6 +511,9 @@ export default function CombatSimulator({ onOpenCombat }) {
             <li>Duración: {res.rondasProm.toFixed(1)} rondas de media (90% de los combates dura {res.rondasP90} o menos)</li>
             {moral && <li>Los monstruos huyen en el {pct(res.huidaMonstruos)} de los combates</li>}
           </ul>
+          <h3>Línea de tiempo del combate típico</h3>
+          <label className="row" style={{ gap: 6, alignItems: 'center', marginBottom: 4 }}>Antorcha al empezar (min) <input style={{ ...inp, width: 70 }} type="number" min="0" max="60" value={antorchaIni} onChange={(e) => setAntorchaIni(Math.max(0, Math.min(60, num(e.target.value, 60))))} /></label>
+          <CombatChart serie={res.serie} antorchaMin={antorchaIni} />
           <div className="tablewrap">
             <table>
               <thead><tr><th>PJ</th><th>PG perdidos (media)</th><th>% de sus PG</th><th>Cae a 0</th><th>Muere</th><th>Daño hecho</th><th>Bajas</th><th>Curación</th></tr></thead>
@@ -438,6 +544,23 @@ export default function CombatSimulator({ onOpenCombat }) {
               <li>Munición: ~{plan.flechas} disparos · pociones: ~{plan.pociones.toFixed(1)} · conjuros perdidos: ~{plan.conjurosPerdidos.toFixed(1)}</li>
             </ul>
           </details>
+        </div>
+      )}
+
+      {resEstr && (
+        <div style={{ marginTop: 16 }}>
+          <h3>Comparación de estrategias de los PJ</h3>
+          <div className="tablewrap">
+            <table>
+              <thead><tr><th>Estrategia</th><th>Dificultad</th><th>Victoria</th><th>Alguna muerte</th><th>PG perdidos (grupo)</th><th>Rondas</th></tr></thead>
+              <tbody>
+                {resEstr.map((e) => (
+                  <tr key={e.clave}><td>{e.nombre}</td><td>{ETIQUETA_DIFICULTAD[e.resumen.dificultad]}</td><td>{pct(e.resumen.victoria)}</td><td>{pct(e.resumen.probMuerte)}</td><td>{e.resumen.pjs.reduce((a, p) => a + p.pgPerdidosProm, 0).toFixed(1)}</td><td>{e.resumen.rondasProm.toFixed(1)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint">Mismo encuentro, reglas y tácticas de monstruos; solo cambia cómo juega el grupo (criterio nuestro). «Guardar conjuros para el jefe» usa los de daño solo contra el enemigo de mayor NV o si el grupo ya perdió la mitad de sus PG.</p>
         </div>
       )}
 
