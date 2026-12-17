@@ -32,6 +32,7 @@ import {
 } from './combatSim'
 
 const KEY_ENC = 'sombraoscura_encuentros_v1'
+const KEY_AUTOREP = 'sombraoscura_sim_autorep_v1'
 const KEY_ESC = 'sombraoscura_sim_escenarios_v1'
 const KEY_COMBATE = 'sombraoscura_combate_v1'
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -156,6 +157,9 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [nombreEsc, setNombreEsc] = useState('')
   const [comparar, setComparar] = useState(null)
   const [linea, setLinea] = useState(null)
+  const [lineaId, setLineaId] = useState(0)
+  const [animFin, setAnimFin] = useState(false)
+  const [reproducirAuto, setReproducirAuto] = useState(() => { try { return localStorage.getItem(KEY_AUTOREP) !== '0' } catch { return true } })
   const [cronica, setCronica] = useState(null)
   const [tabIzq, setTabIzq] = useState('grupo')
   const [tabDer, setTabDer] = useState('resultado')
@@ -355,7 +359,18 @@ export default function CombatSimulator({ onOpenCombat }) {
     setLinea(null)
     setAviso(g.length < esc.grupo.length ? 'Algún monstruo del escenario ya no está en el Bestiario activo (¿suplemento apagado?) y se omitió.' : '')
   }
-  const verCombate = () => setLinea({ ...simularConRegistro([...pjs, ...expandir(grupo)], opts, opts.semilla), mapaUsado: { mapa: usarMapa ? mapa : null, fichas: fichasMapa } })
+  const verCombate = () => {
+    setLinea({ ...simularConRegistro([...pjs, ...expandir(grupo)], opts, opts.semilla), mapaUsado: { mapa: usarMapa ? mapa : null, fichas: fichasMapa } })
+    setLineaId((n) => n + 1)
+    setAnimFin(false)
+  }
+  const cambiarAutoRep = (v) => { setReproducirAuto(v); try { localStorage.setItem(KEY_AUTOREP, v ? '1' : '0') } catch { /* sin almacenamiento */ } }
+  // «Simular»: calcula los números y, si está activado, lleva al mapa y reproduce una muestra animada (se puede pausar, saltar o volver a los números).
+  const simularYVer = () => {
+    if (reproducirAuto) { setTabDer('paso'); verCombate() } else setTabDer('resultado')
+    correr()
+    verDerecha()
+  }
   const cerrarCronica = () => {
     setCronica((c) => { if (c?.url) URL.revokeObjectURL(c.url); return null })
   }
@@ -501,8 +516,9 @@ export default function CombatSimulator({ onOpenCombat }) {
           </div>
         </div>
         <div className="row sim-acciones" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button type="button" className="btn" onClick={irA('resultado', correr)} disabled={!listo || !!ocupado}>Simular combate ⚔</button>
+          <button type="button" className="btn" onClick={simularYVer} disabled={!listo || !!ocupado}>Simular combate ⚔</button>
           <button type="button" className="btn ghost" onClick={irA('paso', verCombate)} disabled={!listo}>Ver un combate paso a paso</button>
+          <label className="row" style={{ gap: 6, alignItems: 'center' }} title="Al tocar «Simular combate» (o «Simular» en una sesión) se abre el mapa y se reproduce una muestra animada, además de calcular los números"><input type="checkbox" checked={reproducirAuto} onChange={(e) => cambiarAutoRep(e.target.checked)} /> Reproducir en el mapa al simular</label>
           <button type="button" className="btn ghost" onClick={irA('resultado', equilibrarJusto)} disabled={!listo || !!ocupado} title="Quita o suma monstruos hasta que el encuentro sea «Justo»">Equilibrar a «Justo»</button>
           <details className="sim-mas">
             <summary className="btn ghost sm">Más acciones ▾</summary>
@@ -831,7 +847,13 @@ export default function CombatSimulator({ onOpenCombat }) {
         <div style={{ marginTop: 16 }}>
           <h3>Un combate paso a paso — {linea.ganador === 'pj' ? 'ganan los PJ' : linea.ganador === 'monstruo' ? 'ganan los monstruos' : 'sin resolver'} en {linea.rondas} ronda(s)</h3>
           <p className="hint">Es una sola muestra al azar (con semilla, siempre la misma). Cambiá los datos y volvé a tocar el botón para ver otra.</p>
-          {linea.mapaUsado && <MapaAnimado key={linea.registro.length + linea.ganador} mapa={linea.mapaUsado.mapa} fichas={linea.mapaUsado.fichas} registro={linea.registro} retratos={retratos} onCronica={hacerCronica} />}
+          {(res || animFin) && (
+            <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '4px 0 8px' }}>
+              {animFin && <span className="hint" style={{ margin: 0 }}>Terminó la muestra.</span>}
+              {res ? <button type="button" className={animFin ? 'btn sm' : 'btn ghost sm'} onClick={() => setTabDer('resultado')}>📊 Ver los números ({ETIQUETA_DIFICULTAD[res.dificultad]} · {pct(res.victoria)})</button> : <span className="hint" style={{ margin: 0 }}>Calculando los números…</span>}
+            </div>
+          )}
+          {linea.mapaUsado && <MapaAnimado key={`${lineaId}`} mapa={linea.mapaUsado.mapa} fichas={linea.mapaUsado.fichas} registro={linea.registro} retratos={retratos} onCronica={hacerCronica} autoPlay={lineaId > 0} onFin={() => setAnimFin(true)} />}
           {cronica && (
             <div style={{ margin: '8px 0' }}>
               <img src={cronica.url} alt="Crónica de batalla" style={{ maxWidth: '100%', width: 520, border: '1px solid var(--line)', borderRadius: 8 }} />
@@ -854,7 +876,7 @@ export default function CombatSimulator({ onOpenCombat }) {
 
           </div>
           <div role="tabpanel" id="sim-panel-sesion" aria-labelledby="sim-tab-sesion" className="sim-panel" hidden={tabDer !== 'sesion'}>
-      <SimSesion paraCadena={paraCadena} escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} mapaActual={usarMapa ? { ...mapa, pos: posiciones } : null} retratos={retratos} />
+      <SimSesion reproducirAuto={reproducirAuto} paraCadena={paraCadena} escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} mapaActual={usarMapa ? { ...mapa, pos: posiciones } : null} retratos={retratos} />
 
           </div>
           <div role="tabpanel" id="sim-panel-ayuda" aria-labelledby="sim-tab-ayuda" className="sim-panel" hidden={tabDer !== 'ayuda'}>
