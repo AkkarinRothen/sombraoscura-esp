@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ENTORNOS } from './combatGen'
 import { ColumnasSesion } from './SimGraficos'
 import SesionMuestra from './SimTablero'
 import { aMapaMotor } from './combatMapData'
 import { leerEscenas, textoEscenas } from './listaMonstruos'
+import AreaMonstruos from './SimAutocompletar'
+import EditorGrupo from './SimEditorGrupo'
 import { copiarTexto } from './copiar'
 
 const KEY_CAMP = 'sombraoscura_sim_campana_v1'
@@ -30,7 +32,7 @@ function leerCampana() {
 
 // Sesión de varios encuentros seguidos: se arma a mano, con el encuentro actual o sorteada por entorno,
 // y se compara con y sin descansos para ver cuántos encuentros aguanta el grupo y dónde conviene parar.
-export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario, mapaActual = null, retratos = {} }) {
+export default function SimSesion({ paraCadena = null, escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario, mapaActual = null, retratos = {} }) {
   const [campana, setCampana] = useState(leerCampana)
   const [res, setRes] = useState(null)
   const [cmp, setCmp] = useState(null)
@@ -123,6 +125,23 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
     const r = await copiarTexto(t, refEsc.current)
     setAvisoEsc(r === 'ok' ? 'Cadena copiada al portapapeles.' : 'El navegador no dejó copiar solo: el texto quedó seleccionado en el cuadro, apretá Ctrl+C (o ⌘+C).')
   }
+  // Edita los monstruos de una escena. Si venía de un escenario guardado se copia a la cadena (con su mapa) para no tocar el original.
+  const editarGrupo = (i, nuevo) => {
+    const c = campana[i]
+    const r = resolver(c)
+    const auto = !c.nombre || /^\d+× /.test(c.nombre)
+    const ids = nuevo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad }))
+    const base = c.id ? { ...c, id: undefined, mapa: c.mapa || (r?.mapaUi ? sinFondo(r.mapaUi) : null), nombre: r?.nombre } : c
+    guardar(campana.map((x, k) => (k === i ? { ...base, grupo: ids, nombre: auto && !c.id ? nuevo.map((g) => `${g.cantidad}× ${g.monstruo.nombre}`).join(', ') : base.nombre } : x)))
+  }
+  // Escenas que llegan pegadas desde la pestaña Encuentro (texto con encabezados): se agregan al final de la cadena.
+  const ultimaCadena = useRef(null)
+  useEffect(() => {
+    if (!paraCadena || ultimaCadena.current === paraCadena.n) return
+    ultimaCadena.current = paraCadena.n
+    guardar([...campana, ...paraCadena.escenas.map((e) => ({ grupo: e.grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), nombre: e.nombre, descanso: false, minutos: 10 }))])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paraCadena])
   const agregarActual = () => {
     if (!grupo.length) return
     guardar([...campana, { grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), descanso: false, minutos: 10, mapa: sinFondo(mapaActual) }])
@@ -179,7 +198,7 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
           <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{'3 Goblin\n1 Ogro\n\n1 Minotauro'}</pre>
           <p style={{ margin: '6px 0 0' }}>«Escena 2:» o «1)» al principio sirven solo de nombre o numeración visual: el orden real es el del texto. Quedan guardadas con la sesión y podés guardarlas como módulo.</p>
         </div>
-        <textarea ref={refEsc} aria-label="Escenas en texto" rows={6} style={{ ...inp, width: '100%' }} placeholder={'Entrada: 3 Goblin\nCripta: 4 Esqueleto, 1 Espectro\nGuarida: 1 Minotauro'} value={textoEsc} onChange={(e) => setTextoEsc(e.target.value)} />
+        <AreaMonstruos areaRef={refEsc} bestiario={bestiario} aria-label="Escenas en texto" rows={6} style={{ ...inp, width: '100%' }} placeholder={'Entrada: 3 Goblin\nCripta: 4 Esqueleto, 1 Espectro\nGuarida: 1 Minotauro'} value={textoEsc} onChange={(e) => setTextoEsc(e.target.value)} />
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
           <button type="button" className="btn ghost sm" onClick={() => pegarEscenas(true)} disabled={!textoEsc.trim()}>Armar la cadena con este texto</button>
           <button type="button" className="btn ghost sm" onClick={() => pegarEscenas(false)} disabled={!textoEsc.trim()}>Agregar a la cadena</button>
@@ -196,6 +215,10 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
         {campana.map((c, i) => (
           <div key={`${c.id || c.nombre}${i}`} className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <b>{i + 1}. {nombreDe(c)}</b>
+            <details style={{ flexBasis: '100%' }}>
+              <summary>Monstruos ({(resolver(c)?.grupo || []).reduce((n, x) => n + x.cantidad, 0)}): editar, cambiar o quitar</summary>
+              <EditorGrupo grupo={resolver(c)?.grupo || []} bestiario={bestiario} onChange={(g) => editarGrupo(i, g)} vacio="Esta escena no tiene monstruos." />
+            </details>
             <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={!!c.descanso} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, descanso: e.target.checked } : x)))} /> descansar después (1 ración, 8 h)</label>
             <label>min de exploración <input style={{ ...inp, width: 64 }} type="number" min="0" value={c.minutos} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, minutos: e.target.value } : x)))} /></label>
             {(() => {

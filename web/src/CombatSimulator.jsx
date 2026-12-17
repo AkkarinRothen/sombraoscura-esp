@@ -14,7 +14,9 @@ import { retratosDeFichas, retratosDeTiras } from './retratos'
 import { datosCronica, generarCronica, textoCronica } from './cronica'
 import SimPjCreador from './SimPjCreador'
 import SimPeligros from './SimPeligros'
-import { leerLista, textoLista } from './listaMonstruos'
+import { leerEscenas, leerLista, textoLista } from './listaMonstruos'
+import AreaMonstruos from './SimAutocompletar'
+import EditorGrupo from './SimEditorGrupo'
 import { copiarTexto } from './copiar'
 import { ENTORNOS } from './combatGen'
 import { aMapaMotor, mapaVacio, resolverPosiciones } from './combatMapData'
@@ -126,6 +128,7 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [busca, setBusca] = useState('')
   const [textoLis, setTextoLis] = useState('')
   const [avisoLis, setAvisoLis] = useState('')
+  const [paraCadena, setParaCadena] = useState(null)
   const refLis = useRef(null)
   const [encuentros] = useState(leerEncuentros)
   const [n, setN] = useState(500)
@@ -210,6 +213,21 @@ export default function CombatSimulator({ onOpenCombat }) {
     setAj(null)
   }
   const pegarLista = (reemplazar) => {
+    // Si el texto trae encabezados de escena («#Escena 1», «Escena 2»…) son encuentros encadenados: van a la cadena de la pestaña Sesión
+    const esc = leerEscenas(textoLis, bestiario)
+    if (esc.modo === 'encabezados' && esc.escenas.length > 1) {
+      setGrupo(esc.escenas[0].grupo)
+      setRes(null)
+      setAj(null)
+      setParaCadena({ n: Date.now(), escenas: esc.escenas })
+      const aviso = [`Detecté ${esc.escenas.length} escenas encadenadas: las agregué a la cadena (pestaña «Sesión», a la derecha) y acá cargué la primera («${esc.escenas[0].nombre}»).`]
+      if (esc.aproximados.length) aviso.push(`Interpreté: ${esc.aproximados.join('; ')}.`)
+      if (esc.ambiguos.length) aviso.push(`Ambiguos, escribí el nombre completo: ${esc.ambiguos.join('; ')}.`)
+      if (esc.noReconocidos.length) aviso.push(`No reconocí: ${esc.noReconocidos.join(', ')}.`)
+      setAvisoLis(aviso.join(' '))
+      if (!esc.noReconocidos.length && !esc.ambiguos.length) setTextoLis('')
+      return
+    }
     const r = leerLista(textoLis, bestiario)
     if (r.grupo.length) {
       setGrupo((g) => {
@@ -565,14 +583,8 @@ export default function CombatSimulator({ onOpenCombat }) {
         </div>
       )}
       {!grupo.length && <p className="hint">Buscá monstruos arriba o cargá un encuentro guardado desde la pestaña Combate.</p>}
-      <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
-        {grupo.map((x) => (
-          <div key={x.monstruo.id} className="row" style={{ gap: 8, alignItems: 'center' }}>
-            <button type="button" className="btn ghost sm" onClick={() => cambiar(x.monstruo.id, -1)} aria-label={`Menos ${x.monstruo.nombre}`}>−</button>
-            <b>{x.cantidad}×</b> {x.monstruo.nombre}
-            <button type="button" className="btn ghost sm" onClick={() => cambiar(x.monstruo.id, 1)} aria-label={`Más ${x.monstruo.nombre}`}>+</button>
-          </div>
-        ))}
+      <div style={{ marginTop: 6 }}>
+        <EditorGrupo grupo={grupo} bestiario={bestiario} onChange={(g) => { setGrupo(g); setRes(null); setAj(null) }} vacio="" />
       </div>
 
       <details style={{ marginTop: 6 }}>
@@ -585,7 +597,7 @@ export default function CombatSimulator({ onOpenCombat }) {
           </ul>
           El nombre puede ir sin tildes, en minúscula o en plural («goblins»). Si es parecido lo interpreto y te lo aviso; si no existe en el Bestiario o puede ser varios, te lo marco para que lo corrijas. Si repetís un monstruo se suman las cantidades.
         </div>
-        <textarea ref={refLis} aria-label="Lista de monstruos" rows={4} style={{ ...inp, width: '100%' }} placeholder={'3 Goblin\n1 Chamán Goblin\n2 Esqueleto'} value={textoLis} onChange={(e) => setTextoLis(e.target.value)} />
+        <AreaMonstruos areaRef={refLis} bestiario={bestiario} aria-label="Lista de monstruos" rows={4} style={{ ...inp, width: '100%' }} placeholder={'3 Goblin\n1 Chamán Goblin\n2 Esqueleto'} value={textoLis} onChange={(e) => setTextoLis(e.target.value)} />
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
           <button type="button" className="btn ghost sm" onClick={() => pegarLista(true)} disabled={!textoLis.trim()}>Armar grupo con esta lista</button>
           <button type="button" className="btn ghost sm" onClick={() => pegarLista(false)} disabled={!textoLis.trim()}>Agregar al grupo</button>
@@ -835,7 +847,7 @@ export default function CombatSimulator({ onOpenCombat }) {
 
           </div>
           <div role="tabpanel" id="sim-panel-sesion" aria-labelledby="sim-tab-sesion" className="sim-panel" hidden={tabDer !== 'sesion'}>
-      <SimSesion escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} mapaActual={usarMapa ? { ...mapa, pos: posiciones } : null} retratos={retratos} />
+      <SimSesion paraCadena={paraCadena} escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} mapaActual={usarMapa ? { ...mapa, pos: posiciones } : null} retratos={retratos} />
 
           </div>
           <div role="tabpanel" id="sim-panel-ayuda" aria-labelledby="sim-tab-ayuda" className="sim-panel" hidden={tabDer !== 'ayuda'}>
