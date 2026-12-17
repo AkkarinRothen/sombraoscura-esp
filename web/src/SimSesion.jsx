@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ENTORNOS } from './combatGen'
 import { ColumnasSesion } from './SimGraficos'
 import SesionMuestra from './SimTablero'
 import { aMapaMotor } from './combatMapData'
 import { leerEscenas, textoEscenas } from './listaMonstruos'
+import { copiarTexto } from './copiar'
 
 const KEY_CAMP = 'sombraoscura_sim_campana_v1'
 const KEY_MODULOS = 'sombraoscura_sim_modulos_v1'
@@ -43,6 +44,7 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
   const [nombreMod, setNombreMod] = useState('')
   const [textoEsc, setTextoEsc] = useState('')
   const [avisoEsc, setAvisoEsc] = useState('')
+  const refEsc = useRef(null)
 
   const guardar = (lista) => {
     setCampana(lista)
@@ -117,7 +119,9 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
     const escenas = campana.map((c) => resolver(c)).filter(Boolean).map((r) => ({ nombre: r.nombre, grupo: r.grupo }))
     const t = textoEscenas(escenas)
     setTextoEsc(t)
-    try { await navigator.clipboard.writeText(t); setAvisoEsc('Cadena copiada al portapapeles.') } catch { setAvisoEsc('No pude usar el portapapeles: la cadena quedó en el cuadro para copiarla a mano.') }
+    await new Promise((r) => setTimeout(r, 0))
+    const r = await copiarTexto(t, refEsc.current)
+    setAvisoEsc(r === 'ok' ? 'Cadena copiada al portapapeles.' : 'El navegador no dejó copiar solo: el texto quedó seleccionado en el cuadro, apretá Ctrl+C (o ⌘+C).')
   }
   const agregarActual = () => {
     if (!grupo.length) return
@@ -166,7 +170,7 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
       <details style={{ marginTop: 6 }}>
         <summary>Definir las escenas con texto (pegar o copiar)</summary>
         <p className="hint">Pegá todos los encuentros de la cadena de una vez. Una escena por línea, con nombre opcional: «Entrada: 3 Goblin, 1 Chamán Goblin». O con encabezados («# Cripta» y debajo los monstruos), o bloques separados por una línea en blanco. Quedan guardadas con la sesión y podés guardarlas como módulo.</p>
-        <textarea aria-label="Escenas en texto" rows={6} style={{ ...inp, width: '100%' }} placeholder={'Entrada: 3 Goblin\nCripta: 4 Esqueleto, 1 Espectro\nGuarida: 1 Minotauro'} value={textoEsc} onChange={(e) => setTextoEsc(e.target.value)} />
+        <textarea ref={refEsc} aria-label="Escenas en texto" rows={6} style={{ ...inp, width: '100%' }} placeholder={'Entrada: 3 Goblin\nCripta: 4 Esqueleto, 1 Espectro\nGuarida: 1 Minotauro'} value={textoEsc} onChange={(e) => setTextoEsc(e.target.value)} />
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
           <button type="button" className="btn ghost sm" onClick={() => pegarEscenas(true)} disabled={!textoEsc.trim()}>Armar la cadena con este texto</button>
           <button type="button" className="btn ghost sm" onClick={() => pegarEscenas(false)} disabled={!textoEsc.trim()}>Agregar a la cadena</button>

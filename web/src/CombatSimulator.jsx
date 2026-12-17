@@ -15,6 +15,7 @@ import { datosCronica, generarCronica, textoCronica } from './cronica'
 import SimPjCreador from './SimPjCreador'
 import SimPeligros from './SimPeligros'
 import { leerLista, textoLista } from './listaMonstruos'
+import { copiarTexto } from './copiar'
 import { ENTORNOS } from './combatGen'
 import { aMapaMotor, mapaVacio, resolverPosiciones } from './combatMapData'
 import {
@@ -125,6 +126,7 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [busca, setBusca] = useState('')
   const [textoLis, setTextoLis] = useState('')
   const [avisoLis, setAvisoLis] = useState('')
+  const refLis = useRef(null)
   const [encuentros] = useState(leerEncuentros)
   const [n, setN] = useState(500)
   const [moral, setMoral] = useState(true)
@@ -231,7 +233,9 @@ export default function CombatSimulator({ onOpenCombat }) {
   const copiarLista = async () => {
     const t = textoLista(grupo)
     setTextoLis(t)
-    try { await navigator.clipboard.writeText(t); setAvisoLis('Lista copiada al portapapeles.') } catch { setAvisoLis('No pude usar el portapapeles: la lista quedó en el cuadro para copiarla a mano.') }
+    await new Promise((r) => setTimeout(r, 0)) // deja que el cuadro muestre el texto antes de seleccionarlo
+    const r = await copiarTexto(t, refLis.current)
+    setAvisoLis(r === 'ok' ? 'Lista copiada al portapapeles.' : 'El navegador no dejó copiar solo: el texto quedó seleccionado en el cuadro, apretá Ctrl+C (o ⌘+C).')
   }
   const cambiar = (id, delta) => {
     setGrupo((g) => g.map((x) => (x.monstruo.id === id ? { ...x, cantidad: x.cantidad + delta } : x)).filter((x) => x.cantidad > 0))
@@ -574,7 +578,7 @@ export default function CombatSimulator({ onOpenCombat }) {
       <details style={{ marginTop: 6 }}>
         <summary>Pegar o copiar la lista de monstruos</summary>
         <p className="hint">Una por línea o separadas por coma: «3 Goblin, 1 Ogro», «Goblin x3», «Ogro». Acepta mayúsculas, tildes, plurales y nombres parecidos, y te avisa los que no reconoce.</p>
-        <textarea aria-label="Lista de monstruos" rows={4} style={{ ...inp, width: '100%' }} placeholder={'3 Goblin\n1 Chamán Goblin\n2 Esqueleto'} value={textoLis} onChange={(e) => setTextoLis(e.target.value)} />
+        <textarea ref={refLis} aria-label="Lista de monstruos" rows={4} style={{ ...inp, width: '100%' }} placeholder={'3 Goblin\n1 Chamán Goblin\n2 Esqueleto'} value={textoLis} onChange={(e) => setTextoLis(e.target.value)} />
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
           <button type="button" className="btn ghost sm" onClick={() => pegarLista(true)} disabled={!textoLis.trim()}>Armar grupo con esta lista</button>
           <button type="button" className="btn ghost sm" onClick={() => pegarLista(false)} disabled={!textoLis.trim()}>Agregar al grupo</button>
