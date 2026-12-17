@@ -2,6 +2,7 @@
 // pociones y raciones que se tachan, y el estado del grupo tras cada encuentro y descanso.
 import { useEffect, useState } from 'react'
 import { MINUTOS_ANTORCHA } from './combatSim'
+import { MapaAnimado } from './CombatMap'
 
 const pct = (x) => `${Math.round(x * 100)}%`
 const ratioGrupo = (paso) => {
@@ -31,15 +32,27 @@ const Casilla = ({ tachada, titulo }) => (
   <span title={titulo} style={{ display: 'inline-flex', width: 16, height: 16, border: '1.5px solid var(--text)', borderRadius: 3, alignItems: 'center', justifyContent: 'center', fontSize: 12, lineHeight: 1, margin: '0 2px', color: tachada ? '#ff8a80' : 'transparent', opacity: tachada ? 0.9 : 0.6 }}>✕</span>
 )
 
-export default function SesionMuestra({ pasos, nombres }) {
+export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {} }) {
   const [k, setK] = useState(0)
   const [juega, setJuega] = useState(false)
+  const [enMapa, setEnMapa] = useState(false) // reproducir la campaña entera: cada combate animado y luego el siguiente
   const ultimo = pasos.length - 1
   useEffect(() => {
-    if (!juega) return undefined
+    if (!juega || enMapa) return undefined
     const t = setInterval(() => setK((v) => (v >= ultimo ? v : v + 1)), 1300)
     return () => clearInterval(t)
-  }, [juega, ultimo])
+  }, [juega, enMapa, ultimo])
+  // En el modo «campaña en el mapa» los pasos sin combate (salida, descanso) avanzan solos; los combates avanzan al terminar su animación.
+  useEffect(() => {
+    if (!enMapa) return undefined
+    const p = pasos[Math.min(k, ultimo)]
+    if (p.tipo === 'combate' && p.registro) return undefined
+    if (k >= ultimo) { const f = setTimeout(() => setEnMapa(false), 0); return () => clearTimeout(f) }
+    const t = setTimeout(() => setK((v) => v + 1), 1600)
+    return () => clearTimeout(t)
+  }, [enMapa, k, ultimo, pasos])
+  const siguiente = () => { if (k >= ultimo) setEnMapa(false); else setK((v) => v + 1) }
+  const empezarEnMapa = () => { setJuega(false); setK(pasos.findIndex((p) => p.tipo === 'combate' && p.registro) || 0); setEnMapa(true) }
   const corriendo = juega && k < ultimo
   const paso = pasos[Math.min(k, ultimo)]
   const colorNodo = (p) => (p.tipo === 'descanso' ? '#d9b44a' : p.tipo === 'inicio' ? '#6b8fd9' : p.ganador === 'pj' ? '#4caf7a' : '#d9534f')
@@ -71,6 +84,7 @@ export default function SesionMuestra({ pasos, nombres }) {
         <button type="button" className="btn ghost sm" onClick={() => { setJuega(false); setK(Math.max(0, k - 1)) }} aria-label="Paso anterior">◀</button>
         <button type="button" className="btn sm" onClick={() => { if (k >= ultimo) setK(0); setJuega(!juega) }}>{corriendo ? '⏸ Pausa' : '▶ Reproducir'}</button>
         <button type="button" className="btn ghost sm" onClick={() => { setJuega(false); setK(Math.min(ultimo, k + 1)) }} aria-label="Paso siguiente">▶</button>
+        {pasos.some((p) => p.tipo === 'combate' && p.registro) && <button type="button" className="btn ghost sm" onClick={() => (enMapa ? setEnMapa(false) : empezarEnMapa())}>{enMapa ? '⏹ Parar la campaña' : '🗺 Reproducir la campaña en el mapa'}</button>}
         <span style={{ fontSize: 14 }}><b>{paso.nombre}</b>{paso.tipo === 'combate' ? ` — ${paso.ganador === 'pj' ? 'el grupo gana' : 'el grupo cae'} en ${paso.rondas} ronda(s)` : ''} · {paso.horas.toFixed(1)} h de juego</span>
       </div>
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'flex-start', border: '1px solid var(--line)', borderRadius: 10, padding: 10, background: 'rgba(255,255,255,.03)' }}>
@@ -105,6 +119,13 @@ export default function SesionMuestra({ pasos, nombres }) {
           })}
         </div>
       </div>
+      {paso.tipo === 'combate' && paso.registro && (
+        <div style={{ marginTop: 12 }}>
+          <h4 style={{ margin: '4px 0' }}>{paso.e + 1}. {nombres[paso.e] || 'Encuentro'} {paso.conMapa ? '— en su mapa' : '— sin mapa (rango melee)'}</h4>
+          <p className="hint" style={{ margin: '2px 0 6px' }}>Entran con {pct(ratioGrupo(pasos[Math.max(0, k - 1)]))} de PG{k > 0 && pasos[k - 1].tipo === 'descanso' ? ' (tras descansar)' : ''}. Abajo, el estado tras el combate.</p>
+          <MapaAnimado key={`${k}-${enMapa}`} mapa={mapas[paso.e] || null} fichas={paso.fichas} registro={paso.registro} retratos={retratos} autoPlay={enMapa} onFin={enMapa ? siguiente : undefined} />
+        </div>
+      )}
       <p className="hint">Es una sola tirada al azar (con semilla): las casillas tachadas son conjuros perdidos hasta descansar y las pociones bebidas. Las pociones y la munición no se recuperan al descansar.</p>
     </div>
   )

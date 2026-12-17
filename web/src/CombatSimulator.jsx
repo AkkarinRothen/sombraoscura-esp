@@ -768,7 +768,7 @@ export default function CombatSimulator({ onOpenCombat }) {
 
           </div>
           <div role="tabpanel" id="sim-panel-sesion" aria-labelledby="sim-tab-sesion" className="sim-panel" hidden={tabDer !== 'sesion'}>
-      <SimSesion escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} />
+      <SimSesion escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} mapaActual={usarMapa ? { ...mapa, pos: posiciones } : null} retratos={retratos} />
 
           </div>
           <div role="tabpanel" id="sim-panel-ayuda" aria-labelledby="sim-tab-ayuda" className="sim-panel" hidden={tabDer !== 'ayuda'}>

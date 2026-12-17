@@ -487,6 +487,21 @@ describe('datos para los gráficos', () => {
     expect(ev.some((e) => e.evento === 'ataque')).toBe(true)
     expect(ev.some((e) => e.evento === 'dano' && e.dano > 0)).toBe(true)
   })
+  it('la sesión de muestra con mapa guarda el registro y las fichas de cada combate', () => {
+    const fichas = (grupo) => [...g().map((p) => ({ nombre: p.nombre, bando: 'pj' })), ...Array.from({ length: 2 }, (_, i) => ({ nombre: `Goblin ${i + 1}`, bando: 'monstruo' }))]
+    const mapa = aMapaMotor(mapaDePlantilla('pilares'), fichas())
+    const sesion = Array.from({ length: 2 }, () => ({ grupo: [{ monstruo: { ...goblin, pg: 9, ca: 12 }, cantidad: 2 }], minutos: 10, mapa }))
+    const r = simularSesionMuestra(g(), sesion, { semilla: 4, descanso: 'siempre' })
+    const combates = r.pasos.filter((p) => p.tipo === 'combate')
+    expect(combates).toHaveLength(2)
+    combates.forEach((c) => {
+      expect(c.conMapa).toBe(true)
+      expect(c.registro.length).toBeGreaterThan(2)
+      expect(c.registro.some((e) => e.estado?.length)).toBe(true)
+      expect(c.fichas.filter((f) => f.bando === 'pj').length).toBeGreaterThan(0)
+    })
+    expect(r.pasos[0].registro).toBeUndefined()
+  })
   it('la sesión de muestra deja una foto tras cada encuentro y descanso', () => {
     const sesion = Array.from({ length: 4 }, () => ({ grupo: [{ monstruo: { ...goblin, pg: 9, ca: 12 }, cantidad: 3 }], minutos: 20 }))
     const r = simularSesionMuestra(g(), sesion, { semilla: 2, descanso: 'siempre' })

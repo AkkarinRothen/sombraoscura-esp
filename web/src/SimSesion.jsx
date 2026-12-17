@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ENTORNOS } from './combatGen'
 import { ColumnasSesion } from './SimGraficos'
 import SesionMuestra from './SimTablero'
+import { aMapaMotor } from './combatMapData'
 
 const KEY_CAMP = 'sombraoscura_sim_campana_v1'
 const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '6px 8px', font: 'inherit', minWidth: 0 }
@@ -18,7 +19,7 @@ function leerCampana() {
 
 // Sesión de varios encuentros seguidos: se arma a mano, con el encuentro actual o sorteada por entorno,
 // y se compara con y sin descansos para ver cuántos encuentros aguanta el grupo y dónde conviene parar.
-export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario }) {
+export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario, mapaActual = null, retratos = {} }) {
   const [campana, setCampana] = useState(leerCampana)
   const [res, setRes] = useState(null)
   const [cmp, setCmp] = useState(null)
@@ -41,14 +42,28 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
     ;[l[i], l[j]] = [l[j], l[i]]
     guardar(l)
   }
+  // Cada encuentro de la sesión puede traer su propio mapa (c.mapa, o el del escenario guardado). Los PJ entran en las posiciones
+  // marcadas en ese mapa (o a la izquierda por defecto). Criterio nuestro: no se conserva la posición final del encuentro anterior.
+  const fichasDe = (g) => [
+    ...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj' })),
+    ...g.flatMap((x) => Array.from({ length: x.cantidad }, (_, i) => ({ nombre: x.cantidad > 1 ? `${x.monstruo.nombre} ${i + 1}` : x.monstruo.nombre, bando: 'monstruo' }))),
+  ]
   const resolver = (c) => {
+    let r = null
     if (c.id) {
       const esc = escenarios.find((x) => x.id === c.id)
-      return esc ? { ...resolverEscenario(esc), nombre: esc.nombre } : null
+      if (!esc) return null
+      r = { grupo: resolverEscenario(esc).grupo, nombre: esc.nombre, mapaUi: esc.usarMapa && esc.mapa?.terreno ? esc.mapa : null }
+    } else {
+      const g = (c.grupo || []).map((x) => ({ monstruo: bestiario.find((m) => m.id === x.id), cantidad: x.cantidad })).filter((x) => x.monstruo)
+      if (!g.length) return null
+      r = { grupo: g, nombre: c.nombre, mapaUi: null }
     }
-    const g = (c.grupo || []).map((x) => ({ monstruo: bestiario.find((m) => m.id === x.id), cantidad: x.cantidad })).filter((x) => x.monstruo)
-    return g.length ? { grupo: g, mapa: null, nombre: c.nombre } : null
+    if (c.mapa?.terreno) r.mapaUi = c.mapa // el mapa asignado a mano gana sobre el del escenario
+    if (c.sinMapa) r.mapaUi = null
+    return { grupo: r.grupo, nombre: r.nombre, mapaUi: r.mapaUi, mapa: r.mapaUi ? aMapaMotor(r.mapaUi, fichasDe(r.grupo)) : null }
   }
+  const sinFondo = (m) => (m ? { cols: m.cols, rows: m.rows, terreno: m.terreno, pos: m.pos || {} } : null) // la imagen de fondo no se guarda en la campaña (pesa)
   const nombreDe = (c) => resolver(c)?.nombre || '(encuentro no disponible)'
   const armar = () => campana.map((c) => {
     const r = resolver(c)
@@ -57,7 +72,7 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
 
   const agregarActual = () => {
     if (!grupo.length) return
-    guardar([...campana, { grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), descanso: false, minutos: 10 }])
+    guardar([...campana, { grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), nombre: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), descanso: false, minutos: 10, mapa: sinFondo(mapaActual) }])
   }
   const generarSesion = () => tarea('Armando la sesión…', 'generarSesion', { pjs, entorno, bestiario, opts, semilla: opts.semilla, cantidad: Math.max(1, Math.min(12, num(cuantos, 5))) }, (lista) => {
     if (!lista.length) return
@@ -66,19 +81,19 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
   const correr = () => {
     const encuentros = armar()
     if (!encuentros.length || !pjs.length) return
-    tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...opts, mapa: null, n: Math.min(opts.n, 1000) } }, (r) => setRes({ ...r, nombres: encuentros.map((e) => e.nombre) }))
+    tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...opts, n: Math.min(opts.n, 1000) } }, (r) => setRes({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
   const comparar = () => {
     const encuentros = armar()
     if (encuentros.length < 2 || !pjs.length) return
-    tarea('Comparando con y sin descanso…', 'compararSesion', { pjs, encuentros, opts: { ...opts, mapa: null, n: Math.min(opts.n, 400) } }, (r) => setCmp({ ...r, nombres: encuentros.map((e) => e.nombre) }))
+    tarea('Comparando con y sin descanso…', 'compararSesion', { pjs, encuentros, opts: { ...opts, n: Math.min(opts.n, 400) } }, (r) => setCmp({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
 
   const verMuestra = () => {
     const encuentros = armar()
     if (!encuentros.length || !pjs.length) return
     const semilla = opts.semilla ?? Math.floor(Math.random() * 1e9)
-    tarea('Simulando una sesión…', 'simularSesionMuestra', { pjs, encuentros, opts: { ...opts, mapa: null, semilla, descanso: polMuestra } }, (r) => setMuestra({ ...r, nombres: encuentros.map((e) => e.nombre) }))
+    tarea('Simulando una sesión…', 'simularSesionMuestra', { pjs, encuentros, opts: { ...opts, semilla, descanso: polMuestra } }, (r) => setMuestra({ ...r, nombres: encuentros.map((e) => e.nombre), mapas: encuentros.map((e) => e.mapaUi) }))
   }
 
   const pol = cmp?.politicas || []
@@ -87,7 +102,7 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
   return (
     <>
       <h3>Sesión (varios encuentros seguidos)</h3>
-      <p className="hint">Encadená encuentros: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa. Usa los PJ de arriba y, por ahora, sin mapa. Podés sumar escenarios guardados, el encuentro actual o sortear la sesión completa de un entorno.</p>
+      <p className="hint">Encadená encuentros: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa. Usa los PJ de arriba. Cada encuentro puede tener su propio mapa por zonas (el de un escenario guardado, o el mapa actual asignado con «🗺»): se simula y se anima sobre ese mapa. Podés sumar escenarios guardados, el encuentro actual o sortear la sesión completa de un entorno.</p>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {escenarios.length > 0 && (
           <select aria-label="Agregar escenario" style={inp} value="" onChange={(e) => { if (e.target.value) guardar([...campana, { id: e.target.value, descanso: false, minutos: 10 }]) }}>
@@ -97,6 +112,7 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
         )}
         <button type="button" className="btn ghost sm" onClick={agregarActual} disabled={!grupo.length}>Agregar el encuentro actual</button>
         {campana.length > 0 && <button type="button" className="btn ghost sm" onClick={() => guardar([])}>Vaciar</button>}
+        {campana.length > 0 && mapaActual && <button type="button" className="btn ghost sm" onClick={() => guardar(campana.map((x) => ({ ...x, mapa: sinFondo(mapaActual), sinMapa: false })))} title="Criterio nuestro: los PJ y monstruos entran por los lados del mapa actual en cada encuentro">🗺 Usar el mapa actual en todos</button>}
       </div>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
         <select aria-label="Entorno de la sesión" style={inp} value={entorno} onChange={(e) => setEntorno(e.target.value)}>{ENTORNOS.map((e) => <option key={e} value={e}>{e}</option>)}</select>
@@ -109,6 +125,16 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
             <b>{i + 1}. {nombreDe(c)}</b>
             <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={!!c.descanso} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, descanso: e.target.checked } : x)))} /> descansar después (1 ración, 8 h)</label>
             <label>min de exploración <input style={{ ...inp, width: 64 }} type="number" min="0" value={c.minutos} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, minutos: e.target.value } : x)))} /></label>
+            {(() => {
+              const r = resolver(c)
+              return (
+                <>
+                  <span className="hint" style={{ margin: 0 }} title={r?.mapaUi ? `${r.mapaUi.cols}×${r.mapaUi.rows} zonas` : 'Sin mapa: todos pelean a rango melee'}>{r?.mapaUi ? '🗺 con mapa' : 'sin mapa'}</span>
+                  {mapaActual && <button type="button" className="btn ghost sm" onClick={() => guardar(campana.map((x, k) => (k === i ? { ...x, mapa: sinFondo(mapaActual), sinMapa: false } : x)))} title="Asigna a este encuentro el mapa que tenés en la pestaña Mapa (sin la imagen de fondo)">🗺 Usar el mapa actual</button>}
+                  {r?.mapaUi && <button type="button" className="btn ghost sm" onClick={() => guardar(campana.map((x, k) => (k === i ? { ...x, mapa: null, sinMapa: true } : x)))}>Quitar mapa</button>}
+                </>
+              )
+            })()}
             <button type="button" className="btn ghost sm" onClick={() => mover(i, -1)} aria-label="Subir">↑</button>
             <button type="button" className="btn ghost sm" onClick={() => mover(i, 1)} aria-label="Bajar">↓</button>
             <button type="button" className="btn ghost sm" onClick={() => guardar(campana.filter((_, k) => k !== i))} aria-label="Quitar de la campaña">✕</button>
@@ -130,7 +156,7 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
           </span>
         </div>
       )}
-      {muestra && <SesionMuestra pasos={muestra.pasos} nombres={muestra.nombres} />}
+      {muestra && <SesionMuestra pasos={muestra.pasos} nombres={muestra.nombres} mapas={muestra.mapas} retratos={retratos} />}
 
       {cmp && (
         <div style={{ marginTop: 10 }}>
