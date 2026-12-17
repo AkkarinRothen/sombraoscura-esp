@@ -439,12 +439,14 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   cs.forEach((c) => {
     if (c.bando !== 'monstruo') return
     c.faccion = fac.asignacion?.[c.id] || 'Monstruos'
+    c.aliadoPj = Array.isArray(fac.aliadasPj) && fac.aliadasPj.includes(c.faccion) // criterio nuestro: facción aliada de los PJ, pelea a su lado
     // Refuerzos (criterio nuestro): el tipo de monstruo entra en la ronda N (1 = desde el inicio).
     const llega = Math.floor(Number(o.refuerzos?.[c.id]) || 1)
     c.llega = Math.max(1, Math.min(20, llega))
     c.ausente = c.llega > 1
   })
-  const hostil = (a, b) => a !== b && a.faccion !== b.faccion && enemistades.some(([x, y]) => (x === a.faccion && y === b.faccion) || (y === a.faccion && x === b.faccion))
+  const hostil = (a, b) => a !== b && (!!a.aliadoPj !== !!b.aliadoPj || (a.faccion !== b.faccion && enemistades.some(([x, y]) => (x === a.faccion && y === b.faccion) || (y === a.faccion && x === b.faccion))))
+  const malos = cs.filter((c) => c.bando === 'monstruo' && !c.aliadoPj) // los monstruos contra los que pelea el grupo (sin los aliados de los PJ)
   const mapa = o.mapa && o.mapa.cols > 0 && o.mapa.rows > 0 ? o.mapa : null
   const COLS = mapa ? mapa.cols : 1
   const ROWS = mapa ? mapa.rows : 1
@@ -712,14 +714,14 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   ].sort((a, b) => b.v - a.v || b.pri - a.pri).map((x) => x.c)
 
   reg(`Iniciativa: ${orden.map((c) => c.nombre).join(' → ')}${o.sorpresa !== 'ninguna' ? ` (sorpresa: ${o.sorpresa === 'pj' ? 'los PJ' : 'los monstruos'})` : ''}`, { evento: 'iniciativa', orden: orden.map((c) => c.nombre) })
-  const totalMon = mons.length
+  const totalMon = malos.length
   let mitadMon = false
   let mitadSolo = false
   let monstruosHuyeron = false
   let monstruosRindieron = false
   const chequeoMoral = () => {
     if (!o.moral) return
-    const activos = mons.filter(vivo)
+    const activos = malos.filter(vivo)
     if (!activos.length || activos.some((m) => m.sinMoral || m.tactica?.valiente || (m.furiaUsada && m.furia))) return
     const r = d(rng, 20) + (activos[0].modS || 0)
     // Reglas: fallar SAB CD 15 = huyen. «Rendirse» es una variante nuestra (criterio nuestro): el resultado en el combate es el mismo, pero se cuentan aparte.
@@ -728,26 +730,26 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     if (r < CD_MORAL) { activos.forEach((m) => { m.huyo = true; if (rinde) m.rindio = true }); monstruosHuyeron = true; if (rinde) monstruosRindieron = true }
   }
   const revisarMoral = () => {
-    const umbral = Math.min(0.5, ...mons.map((m) => m.tactica?.moralFraccion ?? 0.5))
+    const umbral = Math.min(0.5, ...malos.map((m) => m.tactica?.moralFraccion ?? 0.5))
     if (totalMon === 1) {
-      const m = mons[0]
+      const m = malos[0]
       if (!mitadSolo && vivo(m) && m.pg <= m.pgMax * (1 - umbral)) { mitadSolo = true; chequeoMoral() }
       return
     }
-    if (!mitadMon && mons.filter((m) => !vivo(m) && !m.ausente).length >= totalMon * umbral) { mitadMon = true; chequeoMoral() }
+    if (!mitadMon && malos.filter((m) => !vivo(m) && !m.ausente).length >= totalMon * umbral) { mitadMon = true; chequeoMoral() }
   }
   let retirada = false
-  const finalizado = () => retirada || !pjs.some(enPie) || !mons.some((m) => vivo(m) || m.ausente)
+  const finalizado = () => retirada || !pjs.some(enPie) || !malos.some((m) => vivo(m) || m.ausente)
   const pgPjIni = pjs.reduce((a, p) => a + p.pg, 0) || 1
-  const pgMonIni = mons.reduce((a, m) => a + m.pg, 0) || 1
+  const pgMonIni = malos.reduce((a, m) => a + m.pg, 0) || 1
   const serie = []
-  const foto = () => serie.push({ pj: pjs.reduce((a, p) => a + (p.muerto ? 0 : p.pg), 0) / pgPjIni, mon: mons.reduce((a, m) => a + (vivo(m) ? m.pg : 0), 0) / pgMonIni })
+  const foto = () => serie.push({ pj: pjs.reduce((a, p) => a + (p.muerto ? 0 : p.pg), 0) / pgPjIni, mon: malos.reduce((a, m) => a + (vivo(m) ? m.pg : 0), 0) / pgMonIni })
   foto()
 
   // Conjuros de monstruos: usan 1 conjuro por «conjuro +N» del Bestiario (criterio nuestro: prefieren matar > curar > daño de área/individual > paralizar;
   // los lanzadores gastan el turno en el conjuro y, si fallan la tirada, pierden ese conjuro el resto del combate).
   // Blancos de poderes y conjuros de un monstruo: los PJ y los monstruos de facciones enemigas (sin enemistades, solo los PJ).
-  const blancosDe = (c) => [...pjs.filter(enPie), ...mons.filter((m) => vivo(m) && !m.muerto && hostil(c, m))]
+  const blancosDe = (c) => [...(c.aliadoPj ? [] : pjs.filter(enPie)), ...mons.filter((m) => vivo(m) && !m.muerto && hostil(c, m))]
   const nivelDe = (x) => x.nivel ?? x.nv ?? 0
   const lanzarMonstruo = (c) => {
     let hizo = false
@@ -810,7 +812,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
       c.pg = Math.min(c.pgMax, c.pg + cura)
       reg(`${c.nombre} regenera ${cura} PG (${c.pg}/${c.pgMax})`)
     }
-    const objetivos = pjs.filter(enPie)
+    const objetivos = c.aliadoPj ? [] : pjs.filter(enPie)
     const blancos = [...objetivos, ...mons.filter((m) => vivo(m) && hostil(c, m))] // PJ y monstruos de facciones enemigas
     if (c.aliento && !c.alientoUsado) {
       const area = blancos.filter((p) => dentroAlcance(c.pos, p, 2))
@@ -874,7 +876,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   }
 
   const turnoPj = (c, ventaja) => {
-    const enemigos = mons.filter(vivo)
+    const enemigos = malos.filter(vivo)
     // Concentración: repite la prueba al empezar el turno (Reglas) y aplica el daño por ronda de «Flecha ácida».
     if (c.concentra) {
       if (!vivo(c.concentra.objetivo)) terminarConcentracion(c, 'el objetivo ya no está')
@@ -1035,7 +1037,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
 
   // Retirada del grupo (criterio nuestro): si los PG del grupo bajan del umbral y quedan monstruos, abandonan el combate cargando a los caídos.
   const revisarRetirada = () => {
-    if (!umbralRetirada || retirada || finalizado() || !mons.some(vivo)) return
+    if (!umbralRetirada || retirada || finalizado() || !malos.some(vivo)) return
     const act = pjs.filter((p) => !p.muerto)
     const max = act.reduce((a, p) => a + p.pgMax, 0) || 1
     const ratio = act.reduce((a, p) => a + p.pg, 0) / max
@@ -1101,7 +1103,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
 
   const pjEnPie = pjs.some(enPie)
   let ganador = 'tablas'
-  if (!mons.some(vivo) && pjEnPie) ganador = 'pj'
+  if (!malos.some(vivo) && pjEnPie) ganador = 'pj'
   else if (!pjEnPie) ganador = 'monstruo'
   else if (retirada) ganador = 'retirada'
   // Si perdieron los PJ, los moribundos sin estabilizar mueren; si ganaron, los moribundos con contador vigente se salvan.

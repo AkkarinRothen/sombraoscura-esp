@@ -9,6 +9,7 @@ export default function SimFacciones({ grupo, facciones, refuerzos, onFacciones,
   const idLista = useId()
   const asign = facciones.asignacion || {}
   const enem = facciones.enemistades || []
+  const aliadas = facciones.aliadasPj || []
   const facDe = (id) => asign[id] || POR_DEFECTO
   const nombres = [...new Set([POR_DEFECTO, ...grupo.map((x) => facDe(x.monstruo.id)), ...enem.flat()])]
   const fijarFac = (id, v) => {
@@ -33,8 +34,8 @@ export default function SimFacciones({ grupo, facciones, refuerzos, onFacciones,
   }
   return (
     <details style={{ marginTop: 8 }}>
-      <summary>Facciones, enemistades y refuerzos{enem.length || Object.keys(refuerzos).length ? ` (${enem.length} enemistad${enem.length === 1 ? '' : 'es'}, ${Object.keys(refuerzos).length} refuerzo${Object.keys(refuerzos).length === 1 ? '' : 's'})` : ''}</summary>
-      <p className="hint">Criterio nuestro (el Bestiario no define aliados): por defecto todos los monstruos son una misma facción y atacan solo a los PJ. Poné a cada tipo en una facción y marcá qué facciones se odian: se atacarán entre sí y también a los PJ (ej.: unas hadas que odian a los goblins y a los humanos). Sus conjuros, aliento y chillido siguen apuntando solo a los PJ. Los refuerzos entran en la ronda que elijas (1 = desde el inicio); hasta entonces no actúan ni pueden ser atacados.</p>
+      <summary>Facciones, enemistades y refuerzos{enem.length || aliadas.length || Object.keys(refuerzos).length ? ` (${aliadas.length ? `${aliadas.length} aliada${aliadas.length === 1 ? '' : 's'} de los PJ, ` : ''}${enem.length} enemistad${enem.length === 1 ? '' : 'es'}, ${Object.keys(refuerzos).length} refuerzo${Object.keys(refuerzos).length === 1 ? '' : 's'})` : ''}</summary>
+      <p className="hint">Criterio nuestro (el Bestiario no define aliados): por defecto todos los monstruos son una misma facción y atacan solo a los PJ. Poné a cada tipo en una facción y marcá qué facciones se odian: se atacarán entre sí y también a los PJ (ej.: unas hadas que odian a los goblins y a los humanos). Sus conjuros de daño, aliento y chillido también alcanzan a los monstruos de la facción enemiga. Los refuerzos entran en la ronda que elijas (1 = desde el inicio); hasta entonces no actúan ni pueden ser atacados.</p>
       {!grupo.length && <p className="hint">Agregá monstruos al encuentro para configurarlos.</p>}
       <datalist id={idLista}>{nombres.map((n) => <option key={n} value={n} />)}</datalist>
       <div style={{ display: 'grid', gap: 6 }}>
@@ -47,6 +48,15 @@ export default function SimFacciones({ grupo, facciones, refuerzos, onFacciones,
         ))}
       </div>
       {grupo.length > 1 && <div className="row" style={{ gap: 8, marginTop: 6 }}><button type="button" className="btn ghost sm" onClick={escalonar} title="El primer tipo entra al inicio, el segundo en la ronda 3, el tercero en la 5…">Escalonar: un tipo nuevo cada 2 rondas</button>{Object.keys(refuerzos).length > 0 && <button type="button" className="btn ghost sm" onClick={() => onRefuerzos({})}>Todos desde el inicio</button>}</div>}
+      <h4 style={{ margin: '10px 0 4px' }}>Los jugadores como una facción</h4>
+      <p className="hint" style={{ margin: '0 0 4px' }}>Criterio nuestro: los PJ son la facción «Jugadores». Marcá las facciones de monstruos que pelean de su lado: no los atacan, los ayudan, y los monstruos que no son aliados los atacan a ellos también. El combate termina cuando caen todos los monstruos que no son aliados.</p>
+      <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+        {nombres.map((n) => (
+          <label key={n} className="row" style={{ gap: 4 }}>
+            <input type="checkbox" checked={aliadas.includes(n)} onChange={(e) => onFacciones({ ...facciones, aliadasPj: e.target.checked ? [...aliadas, n] : aliadas.filter((x) => x !== n) })} /> {n}: aliada de los PJ
+          </label>
+        ))}
+      </div>
       <h4 style={{ margin: '10px 0 4px' }}>Enemistades entre facciones</h4>
       {enem.map(([a, b], i) => (
         <div key={`${a}-${b}-${i}`} className="row" style={{ gap: 6, alignItems: 'center', marginBottom: 4 }}>
