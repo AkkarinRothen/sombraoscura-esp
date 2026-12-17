@@ -130,7 +130,7 @@ export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {
   const paso = pasos[Math.min(k, ultimo)]
   const idxCuadro = cuadro.k === k ? cuadro.idx : 0
   const pjsVivos = paso.tipo === 'combate' && paso.registro ? pjsEnCuadro(paso, pasos[Math.max(0, k - 1)], idxCuadro) : paso.pjs
-  const colorNodo = (p) => (p.tipo === 'descanso' ? '#d9b44a' : p.tipo === 'inicio' ? '#6b8fd9' : p.ganador === 'pj' ? '#4caf7a' : '#d9534f')
+  const colorNodo = (p) => (p.tipo === 'descanso' ? '#d9b44a' : p.tipo === 'recupera' ? '#7bc4c4' : p.tipo === 'inicio' ? '#6b8fd9' : p.ganador === 'pj' ? '#4caf7a' : '#d9534f')
   return (
     <div style={{ margin: '10px 0' }}>
       <h4 style={{ margin: '8px 0' }}>Una sesión de muestra, paso a paso</h4>
@@ -147,7 +147,7 @@ export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {
               title={p.nombre}
               style={{ flex: '0 0 auto', width: 96, textAlign: 'center', background: sel ? 'rgba(201,162,74,.18)' : 'transparent', border: `1px solid ${sel ? 'var(--accent)' : 'var(--line)'}`, borderRadius: 8, padding: '6px 4px', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
             >
-              <div style={{ width: 26, height: 26, borderRadius: '50%', background: colorNodo(p), margin: '0 auto 4px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>{p.tipo === 'descanso' ? '🔥' : p.tipo === 'inicio' ? '⚑' : p.ganador === 'pj' ? '⚔' : '☠'}</div>
+              <div style={{ width: 26, height: 26, borderRadius: '50%', background: colorNodo(p), margin: '0 auto 4px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>{p.tipo === 'descanso' ? '🔥' : p.tipo === 'recupera' ? '✨' : p.tipo === 'inicio' ? '⚑' : p.ganador === 'pj' ? '⚔' : '☠'}</div>
               <div style={{ fontSize: 11, lineHeight: 1.15, height: 26, overflow: 'hidden' }}>{p.tipo === 'combate' ? `${p.e + 1}. ${nombres[p.e] || ''}` : p.nombre}</div>
               <div style={{ height: 5, background: 'rgba(255,255,255,.12)', borderRadius: 3, margin: '4px 6px 0', overflow: 'hidden' }}><div style={{ width: pct(r), height: '100%', background: r > 0.5 ? '#4caf7a' : r > 0.25 ? '#d9b44a' : '#d9534f' }} /></div>
               <div style={{ fontSize: 10, color: 'var(--muted)' }}>{pct(r)} PG</div>
@@ -172,7 +172,7 @@ export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {
                 <MapaAnimado key={`${k}-${enMapa}`} mapa={mapas[paso.e] || null} fichas={paso.fichas} registro={paso.registro} retratos={retratos} autoPlay={enMapa} onFin={enMapa ? siguiente : undefined} onCuadro={(i) => setCuadro({ k, idx: i })} />
               </>
             ) : (
-              <div className="sim-vacio"><p><b>{paso.nombre}</b></p><p className="hint">{paso.tipo === 'descanso' ? 'El grupo descansa: recupera PG y conjuros, y gasta raciones y antorchas.' : 'Estado del grupo al salir.'} Elegí un combate en la línea de tiempo para verlo en el mapa.</p></div>
+              <div className="sim-vacio"><p><b>{paso.nombre}</b></p><p className="hint">{paso.tipo === 'descanso' ? 'El grupo descansa: recupera PG y conjuros, y gasta raciones y antorchas.' : paso.tipo === 'recupera' ? `${paso.nombre} entre escenas (criterio nuestro: no gasta tiempo, raciones ni antorchas).` : 'Estado del grupo al salir.'} Elegí un combate en la línea de tiempo para verlo en el mapa.</p></div>
             )}
           </div>
           <PanelDesgaste pasos={pasos} k={k} paso={paso} pjs={pjsVivos} />
