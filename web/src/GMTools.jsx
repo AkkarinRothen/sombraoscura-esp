@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gmData from './gmData.json'
 import { nombres } from './data'
 import { cs1CrepusculoEncuentros, cs1CrepusculoRumores, cs1CrepusculoZonas } from './cs1Data'
@@ -10,7 +10,8 @@ import HomebrewStudio from './HomebrewStudio'
 import CombatTracker from './CombatTracker'
 import TrackerStrips from './TrackerStrips'
 import CombatSimulator from './CombatSimulator'
-import { esAdmin } from './adminSession'
+import { esAdmin, esAdminCuenta } from './adminSession'
+import { useAuth } from './auth'
 import { IconD20, IconMessage, IconScroll, IconSword, IconWrench } from './Icons'
 
 const d = (n) => 1 + Math.floor(Math.random() * n)
@@ -95,7 +96,14 @@ function genTaberna(nivel) {
 export default function GMTools() {
   const { supps } = useSupplements()
   const [tab, setTab] = useState('encuentros')
-  const admin = esAdmin()
+  const { user } = useAuth()
+  const [adminCuenta, setAdminCuenta] = useState(false)
+  useEffect(() => {
+    let vivo = true
+    esAdminCuenta(user).then((ok) => { if (vivo) setAdminCuenta(ok) })
+    return () => { vivo = false }
+  }, [user])
+  const admin = esAdmin() || adminCuenta
   const [env, setEnv] = useState('Túneles')
   const [encRoll, setEncRoll] = useState(null)
   const [crepTerr, setCrepTerr] = useState('Bosque')

@@ -87,22 +87,56 @@ export function textoLista(grupo) {
 }
 
 // Varias escenas de una vez (encuentros encadenados). Formatos aceptados:
-//  - con encabezados: «# Cripta» (o «[Cripta]») y debajo los monstruos;
+//  - con encabezados: «# Cripta», «#Escena 1», «## Escena 2:», «[Cripta]» o simplemente «Escena 1» / «Encuentro 2» / «Sala 3»
+//    en su propia línea, y debajo los monstruos. Los monstruos también pueden ir en la misma línea del encabezado
+//    («#Escena 1: 3 Goblin, 1 Ogro» o «#Escena 1 - 3 Goblin») y varios encabezados pueden ir en una sola línea;
 //  - bloques separados por una línea en blanco;
 //  - una escena por línea, con nombre opcional: «Cripta: 3 Esqueleto, 1 Liche» (también «1) …»).
+// Devuelve además `modo`: 'encabezados' | 'bloques' | 'lineas'.
+const PALABRA_ESCENA = '(?:escenas?|encuentros?|salas?|habitaci[oó]n(?:es)?|scenes?|rooms?)'
+const RE_ENC_ESCENA = new RegExp(`^\\s*(${PALABRA_ESCENA}\\s*\\d+)\\s*(?:[:.\\-–—)]\\s*|\\s+)?(.*)$`, 'i')
+const RE_SEP = /^(.*?)\s*(?:[:\-–—])\s*(.+)$/
+
+// ¿La línea abre una escena? Devuelve { nombre, resto } o null.
+function leerEncabezado(linea) {
+  const l = String(linea).trim()
+  if (!l) return null
+  let t = null
+  if (/^#+/.test(l)) t = l.replace(/^#+\s*/, '')
+  else if (/^\[.+\]/.test(l)) {
+    const m = l.match(/^\[([^\]]+)\]\s*[:\-–—]?\s*(.*)$/)
+    return { nombre: m[1].trim(), resto: m[2].trim() }
+  } else {
+    const m = l.match(RE_ENC_ESCENA)
+    if (!m) return null
+    // «Escena 1: 3 Goblin» o «Escena 1 3 Goblin» o «Escena 1»; pero no «Escena 2 Goblin x3» mal leído: el número ya se consumió
+    return { nombre: m[1].replace(/\s+/g, ' ').trim(), resto: m[2].trim() }
+  }
+  t = t.replace(/[:\s]+$/, '')
+  const m = t.match(RE_ENC_ESCENA)
+  if (m) return { nombre: m[1].replace(/\s+/g, ' ').trim(), resto: m[2].trim() }
+  const sep = t.match(RE_SEP)
+  if (sep && /\d|x|×/i.test(sep[2])) return { nombre: sep[1].trim(), resto: sep[2].trim() }
+  return { nombre: t.trim(), resto: '' }
+}
+
 export function leerEscenas(texto, bestiario) {
-  const lineas = String(texto || '').replace(/\r/g, '').split('\n')
-  const esEnc = (l) => /^\s*(#+\s*.+|\[.+\])\s*$/.test(l)
+  const crudo = String(texto || '').replace(/\r/g, '')
+  // varios «#Escena» en una sola línea: se parten en líneas aparte
+  const normal = crudo.replace(/[ \t]*(#+)(?=[^#\s])/g, '\n$1').replace(/[ \t]*(#+)[ \t]+(?=\S)/g, (m0, h, off, todo) => (off === 0 || todo[off - 1] === '\n' ? m0 : `\n${h} `))
+  const lineas = normal.split('\n')
   const crudas = []
-  if (lineas.some(esEnc)) {
+  let modo = 'lineas'
+  if (lineas.some((l) => leerEncabezado(l))) {
+    modo = 'encabezados'
     let act = null
     for (const l of lineas) {
-      if (esEnc(l)) { act = { nombre: l.trim().replace(/^#+\s*/, '').replace(/^\[|\]$/g, '').trim(), txt: [] }; crudas.push(act) } else if (l.trim()) { if (!act) { act = { nombre: '', txt: [] }; crudas.push(act) } act.txt.push(l) }
+      const h = leerEncabezado(l)
+      if (h) { act = { nombre: h.nombre, txt: h.resto ? [h.resto] : [], encabezado: true }; crudas.push(act) } else if (l.trim()) { if (!act) { act = { nombre: '', txt: [] }; crudas.push(act) } act.txt.push(l) }
     }
   } else {
-    const bloques = String(texto || '').replace(/\r/g, '').split(/\n\s*\n/).map((b) => b.split('\n').filter((x) => x.trim())).filter((b) => b.length)
-    if (bloques.length > 1) bloques.forEach((b) => crudas.push({ nombre: '', txt: b }))
-    else lineas.filter((l) => l.trim()).forEach((l) => crudas.push({ nombre: '', txt: [l] }))
+    const bloques = normal.split(/\n\s*\n/).map((b) => b.split('\n').filter((x) => x.trim())).filter((b) => b.length)
+    if (bloques.length > 1) { modo = 'bloques'; bloques.forEach((b) => crudas.push({ nombre: '', txt: b })) } else lineas.filter((l) => l.trim()).forEach((l) => crudas.push({ nombre: '', txt: [l] }))
   }
   const escenas = []
   const noReconocidos = []
@@ -119,8 +153,54 @@ export function leerEscenas(texto, bestiario) {
     r.ambiguos.forEach((x) => ambiguos.push(`${x} (escena ${i + 1})`))
     r.aproximados.forEach((x) => aproximados.push(x))
     if (r.grupo.length) escenas.push({ nombre: nombre || r.grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', '), grupo: r.grupo })
+    else if (c.encabezado) noReconocidos.push(`${nombre || `escena ${i + 1}`}: sin monstruos reconocidos`)
   })
-  return { escenas, noReconocidos, ambiguos, aproximados }
+  return { escenas, noReconocidos, ambiguos, aproximados, modo }
+}
+
+// --- Autocompletado: la palabra que se está escribiendo en el cuadro de texto ---
+// Devuelve { ini, fin, prefijo, consulta } o null. El tramo va desde el último separador (salto de línea, coma o punto y coma)
+// antes del cursor hasta el siguiente; se ignora la cantidad inicial («3 Gob…») y lo que haya antes de «Nombre:».
+export function tokenActual(texto, cursor) {
+  const t = String(texto || '')
+  const c = Math.max(0, Math.min(cursor ?? t.length, t.length))
+  let ini = Math.max(t.lastIndexOf('\n', c - 1), t.lastIndexOf(',', c - 1), t.lastIndexOf(';', c - 1)) + 1
+  let fin = t.slice(c).search(/[\n,;]/)
+  fin = fin < 0 ? t.length : c + fin
+  const seg = t.slice(ini, fin)
+  if (/^\s*(#|\[)/.test(seg)) return null
+  let off = 0
+  const dp = seg.lastIndexOf(':')
+  if (dp >= 0 && dp < c - ini) off = dp + 1
+  const resto = seg.slice(off)
+  const m = resto.match(/^(\s*(?:\d{1,3}\s*[x×*]?\s*)?)(.*?)(\s*(?:[x×*]\s*\d{1,3}|\(\s*\d{1,3}\s*\))?\s*)$/)
+  if (!m) return null
+  const consulta = m[2].trim()
+  if (consulta.length < 2) return null
+  return { ini: ini + off + m[1].length, fin: ini + off + m[1].length + m[2].length, consulta }
+}
+
+export function sugerencias(consulta, bestiario, max = 6, incluirExacto = false) {
+  const q = norm(consulta)
+  if (q.length < 2) return []
+  const puntuados = []
+  for (const m of bestiario) {
+    const n = norm(m.nombre)
+    if (n === q && !incluirExacto) return []
+    let pts = -1
+    if (n === q) pts = 0
+    else if (n.startsWith(q)) pts = 0
+    else if (n.split(' ').some((w) => w.startsWith(q))) pts = 1
+    else if (n.includes(q)) pts = 2
+    else if (q.length >= 4 && distancia(q, n.slice(0, q.length)) <= 1) pts = 3
+    if (pts >= 0) puntuados.push({ m, pts, n })
+  }
+  return puntuados.sort((a, b) => a.pts - b.pts || a.n.length - b.n.length || a.n.localeCompare(b.n)).slice(0, max).map((x) => x.m)
+}
+
+export function aplicarSugerencia(texto, tok, nombre) {
+  const t = String(texto)
+  return { texto: t.slice(0, tok.ini) + nombre + t.slice(tok.fin), cursor: tok.ini + nombre.length }
 }
 
 export function textoEscenas(escenas) {
