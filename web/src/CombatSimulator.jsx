@@ -12,6 +12,8 @@ import SimSesion from './SimSesion'
 import Pestanas from './SimLayout'
 import { BarrasResultado, HistogramaRondas, MapaCalor, TarjetaDificultad } from './SimGraficos'
 import { retratosDeFichas, retratosDeTiras } from './retratos'
+import SimComparar from './SimComparar'
+import { imagenCuadro } from './exportarAnimacion'
 import { datosCronica, generarCronica, textoCronica } from './cronica'
 import SimPjCreador from './SimPjCreador'
 import SimPeligros from './SimPeligros'
@@ -219,7 +221,7 @@ export default function CombatSimulator({ onOpenCombat }) {
   }, [fichas, excluidos, manuales, delCreador, spells, usarObjetos, objetosMagicos])
 
   const fichasMapa = useMemo(() => [
-    ...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj' })),
+    ...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj', clase: p.clase })),
     ...grupo.flatMap((x) => Array.from({ length: x.cantidad }, (_, i) => ({ nombre: x.cantidad > 1 ? `${x.monstruo.nombre} ${i + 1}` : x.monstruo.nombre, bando: 'monstruo' }))),
   ], [pjs, grupo])
   const posiciones = useMemo(() => resolverPosiciones(mapa, fichasMapa), [mapa, fichasMapa])
@@ -381,6 +383,34 @@ export default function CombatSimulator({ onOpenCombat }) {
     setLinea({ ...simularConRegistro([...pjs, ...expandir(grupo)], opts, opts.semilla), mapaUsado: { mapa: usarMapa ? mapa : null, fichas: fichasMapa } })
     setLineaId((n) => n + 1)
     setAnimFin(false)
+  }
+  // Segunda corrida para comparar: otra tirada (otra semilla) o el mismo grupo contra otro encuentro guardado.
+  const generarComparada = ({ otraSemilla, escenarioId }) => {
+    const base = opts.semilla ?? 1
+    if (escenarioId) {
+      const esc = escenarios.find((x) => x.id === escenarioId)
+      const r = resolverEscenario(esc)
+      const fichas = [...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj', clase: p.clase })), ...r.grupo.flatMap((x) => Array.from({ length: x.cantidad }, (_, i) => ({ nombre: x.cantidad > 1 ? `${x.monstruo.nombre} ${i + 1}` : x.monstruo.nombre, bando: 'monstruo' })))]
+      const sim = simularConRegistro([...pjs, ...expandir(r.grupo)], { ...opts, mapa: r.mapa }, base)
+      return { ...sim, mapaUsado: { mapa: esc.usarMapa && esc.mapa?.terreno ? esc.mapa : null, fichas } }
+    }
+    return { ...simularConRegistro([...pjs, ...expandir(grupo)], opts, otraSemilla ? base + 101 : base), mapaUsado: { mapa: usarMapa ? mapa : null, fichas: fichasMapa } }
+  }
+  const imprimirInforme = async () => {
+    if (!res) return
+    let imagen = ''
+    try {
+      if (linea?.mapaUsado) {
+        const m = linea.mapaUsado
+        const vista = m.mapa || { cols: Math.max(3, Math.min(10, m.fichas.length)), rows: 2, terreno: [Array(10).fill('l'), Array(10).fill('l')] }
+        imagen = await imagenCuadro({ vista, conMapa: !!m.mapa, fichas: m.fichas, registro: linea.registro, retratos }, linea.registro.length - 1)
+      }
+    } catch { /* el informe sale sin imagen */ }
+    const html = informeHtml({ res, grupo: pjs.map((p) => `${p.nombre}${p.clase ? ` (${p.clase})` : ''}`), encuentro: grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`), reglas: { moral, estabilizar, sorpresa, lineaVision }, mapa: usarMapa ? mapa : null, imagen, imprimir: true })
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
+    const w = window.open(url, '_blank')
+    if (!w) setAviso('El navegador bloqueó la ventana del informe: permití las ventanas emergentes o usá «Descargar informe».')
+    setTimeout(() => URL.revokeObjectURL(url), 60000)
   }
   const cambiarAutoRep = (v) => { setReproducirAuto(v); try { localStorage.setItem(KEY_AUTOREP, v ? '1' : '0') } catch { /* sin almacenamiento */ } }
   // «Simular»: calcula los números y, si está activado, lleva al mapa y reproduce una muestra animada (se puede pausar, saltar o volver a los números).
@@ -548,6 +578,7 @@ export default function CombatSimulator({ onOpenCombat }) {
               {res && <button type="button" className="btn ghost sm" onClick={copiar}>Copiar resumen</button>}
               {res && <button type="button" className="btn ghost sm" onClick={descargar}>Descargar JSON</button>}
               {res && <button type="button" className="btn ghost sm" onClick={descargarInforme} title="Página HTML lista para imprimir o guardar como PDF">Descargar informe</button>}
+              {res && <button type="button" className="btn ghost sm" onClick={imprimirInforme} title="Abre el informe con el diálogo de impresión: elegí «Guardar como PDF»">Imprimir / guardar PDF</button>}
             </div>
           </details>
         </div>
@@ -888,7 +919,8 @@ export default function CombatSimulator({ onOpenCombat }) {
               {res ? <button type="button" className={animFin ? 'btn sm' : 'btn ghost sm'} onClick={() => setTabDer('resultado')}>📊 Ver los números ({ETIQUETA_DIFICULTAD[res.dificultad]} · {pct(res.victoria)})</button> : <span className="hint" style={{ margin: 0 }}>Calculando los números…</span>}
             </div>
           )}
-          {linea.mapaUsado && <MapaAnimado key={`${lineaId}`} mapa={linea.mapaUsado.mapa} fichas={linea.mapaUsado.fichas} registro={linea.registro} retratos={retratos} onCronica={hacerCronica} autoPlay={lineaId > 0} onFin={() => setAnimFin(true)} />}
+          {linea.mapaUsado && <MapaAnimado key={`${lineaId}`} mapa={linea.mapaUsado.mapa} fichas={linea.mapaUsado.fichas} registro={linea.registro} retratos={retratos} onCronica={hacerCronica} autoPlay={lineaId > 0} onFin={() => setAnimFin(true)} onImprimir={res ? imprimirInforme : undefined} titulo="combate" />}
+          {linea.mapaUsado && <SimComparar key={lineaId} lineaA={linea} escenarios={escenarios} generar={generarComparada} retratos={retratos} />}
           {cronica && (
             <div style={{ margin: '8px 0' }}>
               <img src={cronica.url} alt="Crónica de batalla" style={{ maxWidth: '100%', width: 520, border: '1px solid var(--line)', borderRadius: 8 }} />

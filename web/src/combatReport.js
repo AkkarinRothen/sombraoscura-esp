@@ -4,7 +4,7 @@ const pct = (x) => `${Math.round(x * 100)}%`
 const ETIQUETA = { facil: 'Fácil', justo: 'Justo', duro: 'Duro', mortal: 'Mortal' }
 const SORPRESA = { ninguna: 'ninguna', pj: 'los PJ sorprenden', monstruos: 'los monstruos sorprenden' }
 
-export function informeHtml({ res, grupo, encuentro, reglas, mapa = null, fecha = new Date() }) {
+export function informeHtml({ res, grupo, encuentro, reglas, mapa = null, fecha = new Date(), imagen = '', imprimir = false }) {
   const filas = res.pjs.map((p) => `<tr><td>${esc(p.nombre)}</td><td>${p.pgPerdidosProm.toFixed(1)} / ${p.pgInicial}</td><td>${pct(p.pctPerdido)}</td><td>${pct(p.probCaida)}</td><td>${pct(p.probMuerte)}</td></tr>`).join('')
   const lista = (a) => a.map((x) => `<li>${esc(x)}</li>`).join('')
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe de combate</title>
@@ -21,6 +21,7 @@ export function informeHtml({ res, grupo, encuentro, reglas, mapa = null, fecha 
 <li>Pociones ${res.recursos.pociones.toFixed(2)} · disparos ${res.recursos.flechas.toFixed(1)} · estabilizaciones ${res.recursos.estabilizaciones.toFixed(2)}</li></ul>
 <h2>Reglas usadas</h2><ul><li>Moral: ${reglas.moral ? 'sí' : 'no'} · estabilizar: ${reglas.estabilizar ? 'sí' : 'no'} · sorpresa: ${SORPRESA[reglas.sorpresa] || reglas.sorpresa}</li>
 <li>Mapa por zonas: ${mapa ? `sí (${mapa.cols}×${mapa.rows}, línea de visión ${reglas.lineaVision === false ? 'no' : 'sí'})` : 'no (todos a rango melee)'}</li></ul>
+${imagen && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(imagen) ? `<h2>Una muestra del combate (último cuadro)</h2><p><img src="${imagen}" alt="Último cuadro de la animación del combate" style="max-width:100%;border:1px solid #999"></p>` : ''}
 ${res.notas.length ? `<h2>Sin simular en este encuentro</h2><ul>${lista(res.notas)}</ul>` : ''}
-<p class="small">Estimación Monte Carlo con las reglas de la pestaña Reglas. Los umbrales de dificultad, el mapa por zonas y la línea de visión son criterio del simulador, no reglas del juego.</p></body></html>`
+<p class="small">Estimación Monte Carlo con las reglas de la pestaña Reglas. Los umbrales de dificultad, el mapa por zonas y la línea de visión son criterio del simulador, no reglas del juego.</p>${imprimir ? '<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)})</script>' : ''}</body></html>`
 }

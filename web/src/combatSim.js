@@ -1547,7 +1547,7 @@ export function simularSesionMuestra(pjs, encuentros, opts = {}) {
     vivos = finales.filter((p) => !p.muerto)
     const gana = r.ganador === 'pj'
     // registro y fichas permiten animar el combate de este paso sobre el mapa del encuentro (si lo tiene).
-    pasos.push({ tipo: 'combate', e, nombre: enc.nombre || `Encuentro ${e + 1}`, ganador: r.ganador, rondas: r.rondas, conMapa: !!enc.mapa, fichas: combatientes.map((c) => ({ nombre: c.nombre, bando: c.bando })), registro, ...foto() })
+    pasos.push({ tipo: 'combate', e, nombre: enc.nombre || `Encuentro ${e + 1}`, ganador: r.ganador, rondas: r.rondas, conMapa: !!enc.mapa, fichas: combatientes.map((c) => ({ nombre: c.nombre, bando: c.bando, clase: c.clase })), registro, ...foto() })
     if (!gana) { completa = false; break }
     if (enc.tesoro?.tiradas > 0) {
       const nvMax = Math.max(0, ...enc.grupo.map((x) => x.monstruo?.nv || 0))
