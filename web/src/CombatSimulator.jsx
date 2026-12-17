@@ -75,10 +75,10 @@ const TEMA = `
 .sim-aviso { border-left: 3px solid var(--accent); padding: 6px 10px; margin-top: 8px; background: #00000044 }
 .sim-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start }
 .sim-col { min-width: 0 }
-@media (min-width: 1100px) {
+@media (min-width: 980px) {
   .sim-cab { position: sticky; top: 64px }
   .sim-pantalla .sim-cab { top: 0 }
-  .sim-grid { grid-template-columns: minmax(380px, 5fr) minmax(0, 7fr) }
+  .sim-grid { grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr) }
   .sim-grid.ancho { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr) }
   .sim-col { max-height: calc(100vh - 190px); overflow-y: auto; padding-right: 6px }
   .sim-pantalla .sim-col { max-height: calc(100vh - 150px) }
@@ -89,6 +89,7 @@ const TEMA = `
 .sim-tabs button.on { color: var(--accent); border-bottom-color: var(--accent) }
 .sim-ins { display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #111; font-size: 11px; text-align: center }
 .sim-panel[hidden] { display: none }
+#sim-der { scroll-margin-top: 70px }
 .sim-panel > h3:first-child { display: none }
 .sim-vacio { border: 1px dashed var(--line); border-radius: 8px; padding: 28px 16px; text-align: center; opacity: .75 }
 @media (pointer: coarse) { .sim-tabs button { padding: 12px 16px } }
@@ -411,7 +412,9 @@ export default function CombatSimulator({ onOpenCombat }) {
   const plan = res ? planRecursos({ pjs: pjs.length, combates: num(jornada.combates, 1), minutosExploracion: num(jornada.minutos, 0), dias: num(jornada.dias, 1), resumen: res }) : null
 
   const totalMon = grupo.reduce((a, x) => a + x.cantidad, 0)
-  const irA = (t, f) => () => { setTabDer(t); f() }
+  const verDerecha = () => setTimeout(() => { if (window.matchMedia('(max-width: 979px)').matches) document.getElementById('sim-der')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 60)
+  const irA = (t, f) => () => { setTabDer(t); f(); verDerecha() }
+  const cambiarIzq = (t) => { setTabIzq(t); if (t === 'mapa' && linea) setTabDer('paso') }
   const insEnc = totalMon ? `${totalMon}` : ''
 
   return (
@@ -464,7 +467,7 @@ export default function CombatSimulator({ onOpenCombat }) {
 
       <div className={`sim-grid${tabIzq === 'mapa' ? ' ancho' : ''}`}>
         <section className="sim-col" aria-label="Preparación">
-          <Pestanas valor={tabIzq} alCambiar={setTabIzq} etiqueta="Preparar el combate" items={[['grupo', 'Grupo', pjs.length ? String(pjs.length) : ''], ['encuentro', 'Encuentro', insEnc], ['mapa', 'Mapa', usarMapa ? '✓' : ''], ['reglas', 'Reglas', '']]} />
+          <Pestanas valor={tabIzq} alCambiar={cambiarIzq} etiqueta="Preparar el combate" items={[['grupo', 'Grupo', pjs.length ? String(pjs.length) : ''], ['encuentro', 'Encuentro', insEnc], ['mapa', 'Mapa', usarMapa ? '✓' : ''], ['reglas', 'Reglas', '']]} />
           <div role="tabpanel" id="sim-panel-grupo" aria-labelledby="sim-tab-grupo" className="sim-panel" hidden={tabIzq !== 'grupo'}>
       <h3>Grupo</h3>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -588,6 +591,11 @@ export default function CombatSimulator({ onOpenCombat }) {
       <h3>Mapa</h3>
       <label className="row" style={{ gap: 6, alignItems: 'center' }}><input type="checkbox" checked={usarMapa} onChange={(e) => { setUsarMapa(e.target.checked); setRes(null); setAj(null); setLinea(null) }} /> Usar mapa por zonas (distancias, movimiento, cobertura)</label>
       {!usarMapa && <p className="hint">Sin mapa todos pelean a rango melee desde la primera ronda.</p>}
+      {usarMapa && <div className="row" style={{ gap: 8, flexWrap: 'wrap', margin: '8px 0' }}>
+        <button type="button" className="btn" onClick={irA('paso', verCombate)} disabled={!listo}>▶ Ver el combate en el mapa</button>
+        <button type="button" className="btn ghost" onClick={irA('resultado', correr)} disabled={!listo || !!ocupado}>Simular con este mapa</button>
+        <span className="hint" style={{ alignSelf: 'center' }}>{listo ? 'Se muestra a la derecha.' : 'Agregá PJ y monstruos para simular.'}</span>
+      </div>}
       {usarMapa && <label className="row" style={{ gap: 6, alignItems: 'center' }}><input type="checkbox" checked={lineaVision} onChange={(e) => { setLineaVision(e.target.checked); setRes(null); setAj(null) }} /> Línea de visión: los muros bloquean ataques y conjuros a distancia</label>}
       {usarMapa && <MapaEditor mapa={mapa} setMapa={(m) => { setMapa(m); setRes(null); setAj(null); setLinea(null) }} fichas={fichasMapa} posiciones={posiciones} retratos={retratos} />}
 
@@ -606,7 +614,7 @@ export default function CombatSimulator({ onOpenCombat }) {
       </div>
           </div>
         </section>
-        <section className="sim-col" aria-label="Resultados">
+        <section className="sim-col" id="sim-der" aria-label="Resultados">
           <Pestanas valor={tabDer} alCambiar={setTabDer} etiqueta="Resultados" items={[['resultado', 'Resultado', res ? ETIQUETA_DIFICULTAD[res.dificultad] : ''], ['paso', 'Paso a paso', linea ? '●' : ''], ['sesion', 'Sesión', ''], ['ayuda', 'Qué se simula', '']]} />
           <div role="tabpanel" id="sim-panel-resultado" aria-labelledby="sim-tab-resultado" className="sim-panel" hidden={tabDer !== 'resultado'}>
             {!res && !resEstr && !eq && !comparar && !aj && <div className="sim-vacio"><p><b>Todavía no hay resultados.</b></p><p className="hint">Armá el grupo y el encuentro a la izquierda y tocá «Simular combate».</p></div>}
