@@ -21,6 +21,7 @@ import { parseAttackEntry, rollDiceExpr } from './dice'
 import { isSpellTrait } from './trackerStrips'
 import { parseMonsterStats } from './monsterCards'
 import { ESTRATEGIAS_PJ, TACTICAS, tacticaAutomatica } from './combatTactics'
+import { resolverEventos } from './combatEventos'
 import { MIN_POR_RONDA, MIN_SESION, percentil, tirarTesoro } from './combatAventura'
 import { OBJETO_ATRIBUTO, OBJETO_CA, OBJETO_DANO, OBJETO_ESPECIAL, coincideArma, leerBonificacion, objetosDeEquipo, sumarAlDado } from './combatObjetos'
 
@@ -382,6 +383,7 @@ export function combatienteDePj(ficha, spells = [], objetos = null) {
     modI: mods.I,
     modF: mods.F,
     modS: mods.S,
+    modCa: mods.Ca,
     frenesi,
     objetosAplicados: hechos.map((it) => it.nombre),
     ataques,
@@ -1429,6 +1431,7 @@ export function simularCampana(pjs, encuentros, opts = {}) {
   const llega = encuentros.map(() => 0)
   const descansa = encuentros.map(() => 0)
   const entra = encuentros.map(() => 0) // suma de la fracción de PG del grupo al llegar a cada encuentro
+  const porE = encuentros.map(() => ({ rondas: 0, pgPerdidos: 0, bajas: 0, pociones: 0, disparos: 0, conjuros: 0, evPg: 0, evBajas: 0, evConjuros: 0, evPociones: 0, evMinutos: 0, evTiradas: 0, evFallos: 0 }))
   const cae = Array(E + 1).fill(0) // cae[e] = sesiones que terminan en derrota en el encuentro e; cae[E] = completas
   const muertes = Object.fromEntries(pjs.map((p) => [p.nombre, 0]))
   const pgFinal = Object.fromEntries(pjs.map((p) => [p.nombre, 0]))
@@ -1463,6 +1466,13 @@ export function simularCampana(pjs, encuentros, opts = {}) {
       rec.pociones += r.recursos.pociones
       rec.flechas += r.recursos.flechas
       rec.conjurosPerdidos += r.recursos.conjurosPerdidos
+      const pe = porE[e]
+      pe.rondas += r.rondas
+      pe.pgPerdidos += (vivos.reduce((a, p) => a + p.pg, 0) - r.pjsFinal.reduce((a, p) => a + Math.max(0, p.pg), 0)) / pgTotal
+      pe.bajas += r.pjsFinal.filter((p) => p.muerto).length
+      pe.pociones += r.recursos.pociones
+      pe.disparos += r.recursos.flechas
+      pe.conjuros += r.recursos.conjurosPerdidos
       vivos = r.pjsFinal.filter((p) => !p.muerto)
       if (r.ganador !== 'pj') { ok = false; cayoEn = e; break }
       gan[e] += 1
@@ -1475,6 +1485,23 @@ export function simularCampana(pjs, encuentros, opts = {}) {
           oro += tr.oro
           if (tr.magico) rec.magicos += 1
         }
+      }
+      if (enc.eventos?.length) { // eventos y trampas tras la escena (criterio nuestro): cuestan PG, conjuros, pociones, tiempo y raciones
+        const ev = resolverEventos(enc.eventos, vivos, rng)
+        pe.evPg += ev.pgPerdidos / pgTotal
+        pe.evBajas += ev.muertos.length
+        pe.evConjuros += ev.conjuros
+        pe.evPociones += ev.pociones
+        pe.evMinutos += ev.minutos
+        pe.evTiradas += ev.tiradas
+        pe.evFallos += ev.fallos
+        minutos += ev.minutos
+        real += ev.minutos
+        rec.raciones += ev.raciones
+        rec.pociones += ev.pociones
+        rec.conjurosPerdidos += ev.conjuros
+        vivos = ev.vivos
+        if (!vivos.length) { ok = false; cayoEn = e; break }
       }
       if (e < E - 1 && descansaTras(descanso, e, enc, vivos, reglas.descansoAuto)) {
         descansos += 1
@@ -1511,7 +1538,15 @@ export function simularCampana(pjs, encuentros, opts = {}) {
     minutosProm: minutosTot / total, // combate + exploración, sin contar las horas de descanso
     horasProm: horasTot / total, // incluye las 8 h de cada descanso
     caida: cae.map((c) => c / total),
-    porEncuentro: encuentros.map((_, e) => ({ llega: llega[e] / total, gana: gan[e] / total, descansa: descansa[e] / total, pgAlLlegar: llega[e] ? entra[e] / llega[e] : 0 })),
+    porEncuentro: encuentros.map((_, e) => {
+      const q = porE[e]
+      const L = llega[e] || 1 // los promedios por escena se calculan sobre las corridas que llegaron a ella
+      return {
+        llega: llega[e] / total, gana: gan[e] / total, descansa: descansa[e] / total, pgAlLlegar: llega[e] ? entra[e] / llega[e] : 0,
+        rondas: q.rondas / L, pgPerdidos: q.pgPerdidos / L, bajas: q.bajas / L, pociones: q.pociones / L, disparos: q.disparos / L, conjurosPerdidos: q.conjuros / L,
+        evento: encuentros[e].eventos?.length ? { pgPerdidos: q.evPg / L, bajas: q.evBajas / L, conjuros: q.evConjuros / L, pociones: q.evPociones / L, minutos: q.evMinutos / L, fallos: q.evTiradas ? q.evFallos / q.evTiradas : 0 } : null,
+      }
+    }),
     pjs: pjs.map((p) => ({ nombre: p.nombre, pgMax: p.pgMax, probMuerte: muertes[p.nombre] / total, pgFinalProm: pgFinal[p.nombre] / total })),
     recursos: Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, v / total])),
     oro: { prom: rec.oro / total, p10: percentil(oroPorSim, 0.1), p90: percentil(oroPorSim, 0.9) },
@@ -1603,6 +1638,15 @@ export function simularSesionMuestra(pjs, encuentros, opts = {}) {
       pasos[pasos.length - 1].oro = oro
       pasos[pasos.length - 1].magicos = magicos
       pasos[pasos.length - 1].hallado = hallado
+    }
+    if (enc.eventos?.length) {
+      const ev = resolverEventos(enc.eventos, vivos, rng)
+      ev.muertos.forEach((n) => muertos.add(n))
+      minutos += ev.minutos
+      raciones += ev.raciones
+      vivos = ev.vivos
+      pasos.push({ tipo: 'evento', e, nombre: ev.detalle.map((x) => x.nombre).join(', ') || 'Evento', resumen: `${ev.fallos} de ${ev.tiradas} tiradas falladas · −${Math.round(ev.pgPerdidos)} PG${ev.conjuros ? ` · ${ev.conjuros} conjuro(s) perdido(s)` : ''}${ev.pociones ? ` · ${ev.pociones} poción(es)` : ''}${ev.muertos.length ? ` · mueren: ${ev.muertos.join(', ')}` : ''}`, ...foto() })
+      if (!vivos.length) { completa = false; break }
     }
     if (e < encuentros.length - 1 && descansaTras(descanso, e, enc, vivos, reglas.descansoAuto)) {
       descansos += 1

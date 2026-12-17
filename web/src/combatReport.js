@@ -25,3 +25,31 @@ ${imagen && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(imagen) ? `<h2>Una m
 ${res.notas.length ? `<h2>Sin simular en este encuentro</h2><ul>${lista(res.notas)}</ul>` : ''}
 <p class="small">Estimación Monte Carlo con las reglas de la pestaña Reglas. Los umbrales de dificultad, el mapa por zonas y la línea de visión son criterio del simulador, no reglas del juego.</p>${imprimir ? '<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)})</script>' : ''}</body></html>`
 }
+
+const num1 = (x) => (Math.round(x * 10) / 10).toString()
+
+/** Resumen de una sesión de varios encuentros (resultado de simularCampana + nombres) como página HTML imprimible. */
+export function informeSesionHtml({ res, grupo = [], reglas = {}, fecha = new Date(), imprimir = false }) {
+  const E = res.porEncuentro.length
+  const filas = res.porEncuentro.map((e, i) => {
+    const ev = e.evento
+    return `<tr><td>${i + 1}. ${esc(res.nombres?.[i] || `Escena ${i + 1}`)}</td><td>${pct(e.llega)}</td><td>${pct(e.gana)}</td><td>${pct(e.pgAlLlegar)}</td><td>${pct(e.pgPerdidos)}</td><td>${num1(e.bajas)}</td><td>${num1(e.rondas)}</td><td>${pct(res.caida[i] || 0)}</td><td>${e.pociones.toFixed(2)} / ${e.disparos.toFixed(1)} / ${e.conjurosPerdidos.toFixed(2)}</td><td>${ev ? `−${pct(ev.pgPerdidos)} PG, ${num1(ev.bajas)} bajas, fallan ${pct(ev.fallos)}` : '—'}</td></tr>`
+  }).join('')
+  const pjs = res.pjs.map((p) => `<tr><td>${esc(p.nombre)}</td><td>${pct(1 - p.probMuerte)}</td><td>${num1(p.pgFinalProm)} / ${p.pgMax}</td></tr>`).join('')
+  const peor = res.caida.slice(0, E).reduce((m, v, i) => (v > m.v ? { v, i } : m), { v: 0, i: -1 })
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Resumen de la sesión</title>
+<style>body{font:13px/1.45 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#111}h1{margin-bottom:0}h2{margin-top:22px;border-bottom:1px solid #999}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f1f1f1}.small{color:#555;font-size:12px}@media print{body{margin:0}table{page-break-inside:auto}tr{page-break-inside:avoid}}</style></head><body>
+<h1>Resumen de la sesión</h1><p class="small">${esc(fecha.toLocaleString('es'))} · ${res.n} corridas de la aventura · Sombraoscura ESP</p>
+<p><b>Grupo:</b> ${esc(grupo.join(', ') || res.pjs.map((p) => p.nombre).join(', '))}</p>
+<h2>Resultado</h2>
+<ul><li>El grupo supera toda la aventura (${E} escena${E === 1 ? '' : 's'}): <b>${pct(res.completas)}</b> · sin ninguna baja: <b>${pct(res.sinBajas)}</b></li>
+<li>Escenas superadas antes de caer: ${num1(res.superadosProm)} de ${E}${peor.i >= 0 ? ` · donde más cae el grupo: <b>${peor.i + 1}. ${esc(res.nombres?.[peor.i] || '')}</b> (${pct(peor.v)} de las corridas)` : ''}</li>
+<li>${num1(res.rondasProm)} rondas de combate · ${num1(res.horasProm)} h de juego · ${num1(res.sesiones.prom)} sesiones de mesa de ${res.sesiones.minSesion} min</li></ul>
+<h2>Por escena</h2>
+<table><thead><tr><th>Escena</th><th>Llegan</th><th>La superan</th><th>PG al llegar</th><th>Desgaste (PG del grupo)</th><th>Bajas</th><th>Rondas</th><th>Caen aquí</th><th>Pociones / disparos / conjuros perdidos</th><th>Evento tras la escena</th></tr></thead><tbody>${filas}</tbody></table>
+<p class="small">Los promedios por escena se calculan sobre las corridas que llegaron a ella. Desgaste = PG que pierde el grupo en el combate, sobre el total de PG máximos.</p>
+<h2>Personajes</h2><table><thead><tr><th>PJ</th><th>Sobrevive la aventura</th><th>PG al final (si sobrevive)</th></tr></thead><tbody>${pjs}</tbody></table>
+<h2>Recursos (media por corrida)</h2><ul><li>${num1(res.recursos.antorchas)} antorchas · ${num1(res.recursos.raciones)} raciones · ${res.recursos.pociones.toFixed(2)} pociones · ${num1(res.recursos.flechas)} disparos · ${res.recursos.conjurosPerdidos.toFixed(2)} conjuros perdidos</li>
+${res.oro?.prom > 0 ? `<li>Tesoro hallado: ${Math.round(res.oro.prom)} mo de media</li>` : ''}</ul>
+<p class="small">Estimación Monte Carlo con las reglas de la pestaña Reglas${reglas.entre ? ` · entre escenas: ${esc(reglas.entre)}` : ''}. Los eventos y trampas, las facciones y el mapa son criterio del simulador, no reglas del juego.</p>${imprimir ? '<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)})</script>' : ''}</body></html>`
+}
