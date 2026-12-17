@@ -1095,13 +1095,16 @@ export function simularSesionMuestra(pjs, encuentros, opts = {}) {
   let completa = true
   for (let e = 0; e < encuentros.length; e++) {
     const enc = encuentros[e]
-    const r = simularCombate([...vivos, ...expandirGrupo(enc.grupo, reglas.tacticas)], { ...reglas, mapa: enc.mapa || null }, rng)
+    const combatientes = [...vivos, ...expandirGrupo(enc.grupo, reglas.tacticas)]
+    const registro = []
+    const r = simularCombate(combatientes, { ...reglas, mapa: enc.mapa || null, registro }, rng)
     minutos += (r.rondas * SEGUNDOS_POR_RONDA) / 60 + (enc.minutos || 0)
     const finales = r.pjsFinal
     finales.forEach((p) => { if (p.muerto) muertos.add(p.nombre) })
     vivos = finales.filter((p) => !p.muerto)
     const gana = r.ganador === 'pj'
-    pasos.push({ tipo: 'combate', e, nombre: enc.nombre || `Encuentro ${e + 1}`, ganador: r.ganador, rondas: r.rondas, ...foto() })
+    // registro y fichas permiten animar el combate de este paso sobre el mapa del encuentro (si lo tiene).
+    pasos.push({ tipo: 'combate', e, nombre: enc.nombre || `Encuentro ${e + 1}`, ganador: r.ganador, rondas: r.rondas, conMapa: !!enc.mapa, fichas: combatientes.map((c) => ({ nombre: c.nombre, bando: c.bando })), registro, ...foto() })
     if (!gana) { completa = false; break }
     if (e < encuentros.length - 1 && descansaTras(descanso, e, enc, vivos)) {
       descansos += 1

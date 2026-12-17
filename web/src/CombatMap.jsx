@@ -358,9 +358,9 @@ function EfectosConjuro({ fx, posDe, k }) {
   )
 }
 
-export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica }) {
+export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, autoPlay = false, onFin }) {
   const [i, setI] = useState(0)
-  const [juega, setJuega] = useState(false)
+  const [juega, setJuega] = useState(autoPlay)
   const [vel, setVel] = useState(900)
   const [camOn, setCamOn] = useState(false)
   const [luzOn, setLuzOn] = useState(false)
@@ -377,6 +377,13 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica }
     const t = setTimeout(() => setI((v) => Math.min(ultimo, v + 1)), duracionPaso(registro[actual], vel))
     return () => clearTimeout(t)
   }, [corriendo, actual, ultimo, vel, registro])
+  const refFin = useRef(onFin)
+  useEffect(() => { refFin.current = onFin })
+  useEffect(() => {
+    if (!juega || actual < ultimo || !refFin.current) return undefined
+    const t = setTimeout(() => refFin.current?.(), 1500)
+    return () => clearTimeout(t)
+  }, [juega, actual, ultimo])
   useEffect(() => {
     const f = () => setPantalla(document.fullscreenElement === raiz.current)
     document.addEventListener('fullscreenchange', f)
