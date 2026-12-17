@@ -13,6 +13,9 @@ import Pestanas from './SimLayout'
 import { BarrasResultado, HistogramaRondas, MapaCalor, TarjetaDificultad } from './SimGraficos'
 import { retratosDeFichas, retratosDeTiras } from './retratos'
 import SimComparar from './SimComparar'
+import SimPresetPj from './SimPresetPj'
+import SimObjetosPj from './SimObjetosPj'
+import { KEY_EXCLUIDOS, KEY_OBJETOS_PJ, aplicarObjetosExtra, guardarJson, leerJson } from './simPresets'
 import { imagenCuadro } from './exportarAnimacion'
 import { datosCronica, generarCronica, textoCronica } from './cronica'
 import SimPjCreador from './SimPjCreador'
@@ -129,7 +132,10 @@ const DIF_COLOR = { facil: '#4caf7a', justo: '#d9b44a', duro: '#e08a3c', mortal:
 export default function CombatSimulator({ onOpenCombat }) {
   const { supps } = useSupplements()
   const [fichas, setFichas] = useState(() => leerFichasMesa())
-  const [excluidos, setExcluidos] = useState({})
+  const [excluidos, setExcluidos] = useState(() => leerJson(KEY_EXCLUIDOS, {}))
+  const fijarExcluidos = (e) => { setExcluidos(e); guardarJson(KEY_EXCLUIDOS, e); setRes(null) }
+  const [objetosPj, setObjetosPj] = useState(() => leerJson(KEY_OBJETOS_PJ, {}))
+  const fijarObjetos = (nombre, extra) => { const n = { ...objetosPj, [nombre]: extra }; setObjetosPj(n); guardarJson(KEY_OBJETOS_PJ, n); setRes(null); setAj(null) }
   const [manuales, setManuales] = useState([])
   const [delCreador, setDelCreador] = useState([])
   const raiz = useRef(null)
@@ -211,14 +217,20 @@ export default function CombatSimulator({ onOpenCombat }) {
 
   const pjs = useMemo(() => {
     const cat = usarObjetos ? objetosMagicos : null
-    const deMesa = fichas.filter((f) => !excluidos[f.nombre]).map((f) => combatienteDePj(f, spells, cat))
-    const creados = delCreador.map((f) => combatienteDePj(f, spells, cat))
-    const man = manuales.map((m) => combatienteDePj({
+    const conExtra = (f, catalogo) => {
+      const { ficha, pociones } = aplicarObjetosExtra(f, objetosPj[f.nombre])
+      const c = combatienteDePj(ficha, spells, catalogo)
+      c.pociones.push(...pociones)
+      return c
+    }
+    const deMesa = fichas.filter((f) => !excluidos[f.nombre]).map((f) => conExtra(f, cat))
+    const creados = delCreador.map((f) => conExtra(f, cat))
+    const man = manuales.map((m) => conExtra({
       nombre: m.nombre, pv: m.pg, pvMax: m.pg, ca: m.ca, nivel: 1, mods: {},
       ataques: `Ataque +${m.atq} (${m.dado})`,
-    }, spells))
+    }, null))
     return [...deMesa, ...creados, ...man]
-  }, [fichas, excluidos, manuales, delCreador, spells, usarObjetos, objetosMagicos])
+  }, [fichas, excluidos, manuales, delCreador, spells, usarObjetos, objetosMagicos, objetosPj])
 
   const fichasMapa = useMemo(() => [
     ...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj', clase: p.clase })),
@@ -611,6 +623,7 @@ export default function CombatSimulator({ onOpenCombat }) {
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
         <button type="button" className="btn ghost sm" onClick={refrescarMesa}>Leer personajes de la mesa</button>
       </div>
+      <SimPresetPj nombresMesa={fichas.map((f) => f.nombre)} excluidos={excluidos} setExcluidos={fijarExcluidos} setAviso={setAviso} />
       <SimPjCreador nombresMesa={fichas.map((f) => f.nombre)} alCambiar={alCambiarCreados} setAviso={setAviso} />
       {!fichas.length && !manuales.length && <p className="hint">Sin personajes todavía: leelos de la mesa, elegí uno del Creador o agregá uno a mano.</p>}
       <div style={{ display: 'grid', gap: 4 }}>
@@ -620,13 +633,14 @@ export default function CombatSimulator({ onOpenCombat }) {
             <div key={p.id} className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <b>{p.nombre}</b>
               <span className="hint" style={{ margin: 0 }}>{p.clase || 'PJ'} · PG {p.pg}/{p.pgMax} · CA {p.ca} · {p.ataques[0].nombre} {p.ataques[0].mod >= 0 ? '+' : ''}{p.ataques[0].mod} ({p.ataques[0].dado}){p.conjuros.length ? ` · ${p.conjuros.length} conjuro(s) simulado(s)` : ''}</span>
+              <SimObjetosPj nombre={p.nombre} extra={objetosPj[p.nombre]} setExtra={fijarObjetos} objetosMagicos={objetosMagicos} />
               {!delaMesa && <button type="button" className="btn ghost sm" onClick={() => { setManuales((m) => m.filter((x) => x.nombre !== p.nombre)); setRes(null) }}>Quitar</button>}
             </div>
           )
         })}
         {fichas.map((f) => (
           <label key={f.nombre} className="row" style={{ gap: 6, alignItems: 'center', fontSize: 13 }}>
-            <input type="checkbox" checked={!excluidos[f.nombre]} onChange={(e) => { setExcluidos({ ...excluidos, [f.nombre]: !e.target.checked }); setRes(null) }} />
+            <input type="checkbox" checked={!excluidos[f.nombre]} onChange={(e) => fijarExcluidos({ ...excluidos, [f.nombre]: !e.target.checked })} />
             Incluir a {f.nombre}
           </label>
         ))}

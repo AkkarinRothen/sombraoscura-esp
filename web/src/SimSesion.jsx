@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ENTORNOS } from './combatGen'
 import { ColumnasSesion } from './SimGraficos'
 import SesionMuestra from './SimTablero'
-import { aMapaMotor } from './combatMapData'
+import { aMapaMotor, mapaDePlantilla, resolverPosiciones } from './combatMapData'
+import { MapaEditor } from './CombatMap'
 import { leerEscenas, textoEscenas } from './listaMonstruos'
 import AreaMonstruos from './SimAutocompletar'
 import { MODOS_ENTRE_ESCENAS } from './combatSim'
@@ -51,6 +52,7 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
   const [entre, setEntre] = useState(() => { try { const v = localStorage.getItem(KEY_ENTRE); return MODOS_ENTRE_ESCENAS.some(([k]) => k === v) ? v : 'seguir' } catch { return 'seguir' } })
   const cambiarEntre = (v) => { setEntre(v); setRes(null); setCmp(null); setMuestra(null); try { localStorage.setItem(KEY_ENTRE, v) } catch { /* sin almacenamiento */ } }
   const [textoEsc, setTextoEsc] = useState('')
+  const [editMapa, setEditMapa] = useState(null)
   const [avisoEsc, setAvisoEsc] = useState('')
   const refEsc = useRef(null)
 
@@ -248,7 +250,19 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
                 <>
                   <span className="hint" style={{ margin: 0 }} title={r?.mapaUi ? `${r.mapaUi.cols}×${r.mapaUi.rows} zonas` : 'Sin mapa: todos pelean a rango melee'}>{r?.mapaUi ? '🗺 con mapa' : 'sin mapa'}</span>
                   {mapaActual && <button type="button" className="btn ghost sm" onClick={() => guardar(campana.map((x, k) => (k === i ? { ...x, mapa: sinFondo(mapaActual), sinMapa: false } : x)))} title="Asigna a este encuentro el mapa que tenés en la pestaña Mapa (sin la imagen de fondo)">🗺 Usar el mapa actual</button>}
+                  <button type="button" className="btn ghost sm" aria-expanded={editMapa === i} onClick={() => setEditMapa(editMapa === i ? null : i)} title="Cambiá el tamaño y el terreno del mapa de esta escena y ubicá a los PJ y a los monstruos">✎ Editar mapa y posiciones</button>
                   {r?.mapaUi && <button type="button" className="btn ghost sm" onClick={() => guardar(campana.map((x, k) => (k === i ? { ...x, mapa: null, sinMapa: true } : x)))}>Quitar mapa</button>}
+                  {editMapa === i && r && (() => {
+                    const mapaEd = r.mapaUi ? { ...r.mapaUi, pos: r.mapaUi.pos || {} } : mapaDePlantilla('abierto')
+                    const fichas = fichasDe(r.grupo)
+                    return (
+                      <div style={{ flexBasis: '100%', border: '1px solid var(--line)', borderRadius: 8, padding: 8 }}>
+                        <p className="hint" style={{ margin: '0 0 6px' }}>Mapa de la escena «{r.nombre}»: elegí el tamaño y el terreno, y arrastrá las fichas (o tocá una ficha y luego una zona) para ubicar a cada PJ y monstruo. Es el mismo editor de la pestaña Mapa; se guarda en esta escena (sin la imagen de fondo).</p>
+                        <MapaEditor mapa={mapaEd} setMapa={(m) => guardar(campana.map((x, k) => (k === i ? { ...x, mapa: sinFondo(m), sinMapa: false } : x)))} fichas={fichas} posiciones={resolverPosiciones(mapaEd, fichas)} retratos={retratos} />
+                        <button type="button" className="btn ghost sm" onClick={() => setEditMapa(null)}>Cerrar el editor</button>
+                      </div>
+                    )
+                  })()}
                 </>
               )
             })()}

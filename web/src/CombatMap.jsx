@@ -509,7 +509,7 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   const ancho = cols * CELDA
   // El tablero se ajusta al ancho disponible: se achica si no entra y se agranda un poco cuando es muy chico (el registro va al lado si hay lugar, si no debajo).
   const disponible = anchoFila ? (mesa || anchoFila >= ancho + 232 ? anchoFila - (mesa ? 0 : 232) : anchoFila) : ancho
-  const ajuste = anchoFila ? Math.max(0.4, Math.min(ancho < 300 ? 1.5 : 1, disponible / ancho)) : 1
+  const ajuste = anchoFila ? Math.max(0.4, Math.min(ancho <= 640 ? 1.5 : 1, disponible / ancho)) : 1
   const escala = ajuste * zoom
   const rastrosAhora = rastroOn && mapa ? rastros(registro, actual).map((r) => ({ ...r, de: [r.desde[0] * CELDA + CELDA / 2, r.desde[1] * CELDA + CELDA / 2], a: [r.hasta[0] * CELDA + CELDA / 2, r.hasta[1] * CELDA + CELDA / 2], bando: bandoDe(r.nombre) })) : []
   const marcas = marcasPasos(registro)
