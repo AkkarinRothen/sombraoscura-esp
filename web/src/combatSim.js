@@ -390,7 +390,7 @@ export function combatienteDePj(ficha, spells = [], objetos = null) {
 
 // ---------------------------------------------------------------- simulación de un combate
 
-const vivo = (c) => c.pg > 0 && !c.huyo && !c.muerto
+const vivo = (c) => c.pg > 0 && !c.huyo && !c.muerto && !c.ausente // ausente = refuerzo que todavía no llegó
 const enPie = (c) => vivo(c) && !c.moribundo
 const puedeActuar = (c) => enPie(c) && !c.paralizado && !c.dormido
 
@@ -431,6 +431,19 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     paralizadoPor: null, paralizadoSalva: null, rindio: false, cargaUsada: false, chillidoUsado: false,
   }))
   const peligros = Array.isArray(o.peligros) ? o.peligros : []
+  // Facciones (criterio nuestro: el Bestiario no las define). Por defecto todos los monstruos son una sola facción aliada y enemiga de los PJ.
+  // Con enemistades [[A, B]] los monstruos de A y de B se atacan entre sí además de atacar a los PJ.
+  const fac = o.facciones || {}
+  const enemistades = Array.isArray(fac.enemistades) ? fac.enemistades.filter((p) => Array.isArray(p) && p[0] && p[1] && p[0] !== p[1]) : []
+  cs.forEach((c) => {
+    if (c.bando !== 'monstruo') return
+    c.faccion = fac.asignacion?.[c.id] || 'Monstruos'
+    // Refuerzos (criterio nuestro): el tipo de monstruo entra en la ronda N (1 = desde el inicio).
+    const llega = Math.floor(Number(o.refuerzos?.[c.id]) || 1)
+    c.llega = Math.max(1, Math.min(20, llega))
+    c.ausente = c.llega > 1
+  })
+  const hostil = (a, b) => a !== b && a.faccion !== b.faccion && enemistades.some(([x, y]) => (x === a.faccion && y === b.faccion) || (y === a.faccion && x === b.faccion))
   const mapa = o.mapa && o.mapa.cols > 0 && o.mapa.rows > 0 ? o.mapa : null
   const COLS = mapa ? mapa.cols : 1
   const ROWS = mapa ? mapa.rows : 1
@@ -454,7 +467,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   let ronda = 0
   const reg = (texto, extra) => {
     if (!o.registro) return
-    const estado = cs.map((c) => ({ nombre: c.nombre, bando: c.bando, x: c.pos.x, y: c.pos.y, pg: c.pg, pgMax: c.pgMax, caido: !!c.moribundo, muerto: !!c.muerto, huyo: !!c.huyo, dormido: !!c.dormido }))
+    const estado = cs.map((c) => ({ nombre: c.nombre, bando: c.bando, x: c.pos.x, y: c.pos.y, pg: c.pg, pgMax: c.pgMax, caido: !!c.moribundo, muerto: !!c.muerto, huyo: !!c.huyo, dormido: !!c.dormido, ausente: !!c.ausente }))
     o.registro.push({ ronda, texto, actor: actorActual, ...extra, estado })
   }
 
@@ -712,9 +725,9 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
       if (!mitadSolo && vivo(m) && m.pg <= m.pgMax * (1 - umbral)) { mitadSolo = true; chequeoMoral() }
       return
     }
-    if (!mitadMon && mons.filter((m) => !vivo(m)).length >= totalMon * umbral) { mitadMon = true; chequeoMoral() }
+    if (!mitadMon && mons.filter((m) => !vivo(m) && !m.ausente).length >= totalMon * umbral) { mitadMon = true; chequeoMoral() }
   }
-  const finalizado = () => !pjs.some(enPie) || !mons.some(vivo)
+  const finalizado = () => !pjs.some(enPie) || !mons.some((m) => vivo(m) || m.ausente)
   const pgPjIni = pjs.reduce((a, p) => a + p.pg, 0) || 1
   const pgMonIni = mons.reduce((a, m) => a + m.pg, 0) || 1
   const serie = []
@@ -785,6 +798,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
       reg(`${c.nombre} regenera ${cura} PG (${c.pg}/${c.pgMax})`)
     }
     const objetivos = pjs.filter(enPie)
+    const blancos = [...objetivos, ...mons.filter((m) => vivo(m) && hostil(c, m))] // PJ y monstruos de facciones enemigas
     if (c.aliento && !c.alientoUsado) {
       const area = objetivos.filter((p) => dentroAlcance(c.pos, p, 2))
       if (area.length >= 2) {
@@ -825,20 +839,20 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
         return
       }
     }
-    if (!objetivos.length || !c.ataques.length) return
+    if (!blancos.length || !c.ataques.length) return
     const alcZ = c.ataques.some((a) => !a.rango) ? 0 : 99
     const alc1 = alcanceDesde(c, c.vel)
-    const candidatos = objetivos.filter((p) => hayCelda(alc1, p, alcZ))
-    if (!candidatos.length) { avanzar(c, masCercano(objetivos, c), alcanceDesde(c, 2 * c.vel)); return }
+    const candidatos = blancos.filter((p) => hayCelda(alc1, p, alcZ))
+    if (!candidatos.length) { avanzar(c, masCercano(blancos, c), alcanceDesde(c, 2 * c.vel)); return }
     const modoObj = c.tactica?.objetivo || o.objetivoMonstruos
-    if (c.tactica?.espera && mapa && mons.filter(vivo).length > totalMon / 2 && !objetivos.some((p) => dentroAlcance(c.pos, p, alcZ))) {
+    if (c.tactica?.espera && mapa && mons.filter(vivo).length > totalMon / 2 && !blancos.some((p) => dentroAlcance(c.pos, p, alcZ))) {
       reg(`${c.nombre} espera atrás mientras su grupo combate`)
       return
     }
     acercarA(c, elegir(candidatos, modoObj, c), alcZ, alc1)
     for (const a of c.ataques) {
       for (let i = 0; i < a.n; i++) {
-        const posibles = pjs.filter(enPie).filter((p) => dentroAlcance(c.pos, p, a.rango ? 99 : 0))
+        const posibles = blancos.filter(vivo).filter((p) => !p.moribundo).filter((p) => dentroAlcance(c.pos, p, a.rango ? 99 : 0))
         const obj = elegir(posibles, modoObj, c)
         if (!obj) break
         atacar(c, a, obj, ventaja)
@@ -1043,6 +1057,11 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     })
     if (!pjs.some(enPie)) break
     reg(`— Ronda ${ronda} —`)
+    const llegan = mons.filter((m) => m.ausente && m.llega <= ronda)
+    if (llegan.length) {
+      llegan.forEach((m) => { m.ausente = false })
+      reg(`Llegan refuerzos: ${[...new Set(llegan.map((m) => m.base || m.nombre))].join(', ')}`, { evento: 'refuerzos' })
+    }
     peligros.filter((h) => (h.tipo === 'caida' || h.tipo === 'trampa') && (h.ronda || 1) === ronda).forEach(aplicarPeligro)
     for (const c of orden) turno(c, false, false)
     foto()
