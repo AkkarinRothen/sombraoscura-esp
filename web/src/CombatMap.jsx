@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { TERRENOS, posicionPorDefecto } from './combatSim'
 import { MAPA_TAMANOS, PLANTILLAS, cuadriculaParaImagen, efectoDe, guardarMapas, leerMapas, mapaDePlantilla, mapaVacio, nuevoRegistroMapa, pintarZona, redimensionarMapa } from './combatMapData'
-import { camara, centroLuz, duracionPaso, efectoConjuro, estadoVisible, narrarMesa, ordenIniciativa, radioLuz } from './combatEscena'
+import { ZOOM_MAX, ZOOM_MIN, acotarZoom, camara, centroLuz, duracionPaso, efectoConjuro, estadoVisible, marcasPasos, narrarMesa, ordenIniciativa, radioLuz, rastros } from './combatEscena'
 import { colorDe } from './retratos'
 
 const CELDA = 56
@@ -60,6 +60,17 @@ const ESTILOS = `
 .sim-fx-rayo { animation: simrayo .8s linear forwards }
 .sim-area { position: absolute; pointer-events: none; z-index: 2; border-radius: 50%; border: 2px dashed; opacity: .9 }
 .sim-mesa-punto { position: absolute; right: -2px; top: -2px; width: 9px; height: 9px; border-radius: 50%; border: 1px solid #000 }
+@keyframes simrastro { 0% { opacity: .95 } 100% { opacity: .15 } }
+@keyframes simrol { 0%, 100% { box-shadow: 0 0 0 2px var(--rol), 0 0 10px 2px var(--rol) } 50% { box-shadow: 0 0 0 4px var(--rol), 0 0 16px 4px var(--rol) } }
+.sim-rol { animation: simrol 1s ease-in-out infinite }
+.sim-rastro { animation: simrastro 1.6s ease-out forwards }
+.sim-rol-etq { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); font-size: 10px; font-weight: 800; padding: 0 4px; border-radius: 4px; color: #111; white-space: nowrap; pointer-events: none; z-index: 6 }
+.sim-mapa-foco:focus-visible { outline: 2px solid #ffd54f; outline-offset: 2px }
+.sim-marcas { position: relative; height: 18px; margin: -4px 0 6px }
+.sim-marca { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; line-height: 14px; min-width: 14px; padding: 0 2px; border: 0; border-radius: 3px; background: transparent; color: var(--text); cursor: pointer }
+.sim-marca:hover, .sim-marca[aria-current="true"] { background: rgba(201,162,74,.35) }
+.sim-banner { position: absolute; left: 6px; top: 6px; z-index: 2; padding: 2px 8px; border-radius: 12px; background: rgba(10,10,20,.78); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; border: 1px solid rgba(255,255,255,.25) }
+@media (prefers-reduced-motion: reduce) { .sim-rol, .sim-rastro { animation: none } }
 @media (prefers-reduced-motion: reduce) { .sim-fx { animation: none !important; opacity: .6 } }
 @media (prefers-reduced-motion: reduce) { .sim-flota { animation: none; opacity: 1; transform: translate(-50%, -26px) } .sim-golpe, .sim-caido { animation: none } }
 `
@@ -67,7 +78,7 @@ const ESTILOS = `
 const COLOR_EFECTO = { dano: '#ff6b5e', critico: '#ffb347', falla: '#c8c8c8', cura: '#5fd38d', caida: '#ff8a65', muerte: '#e0e0e0', impacto: '#ffd54f' }
 
 // Ficha del mapa: retrato (o iniciales), anillo del bando, barra de PG y efectos de combate.
-function Ficha({ f, x, y, i = 0, n = 1, seleccionada, onClick, draggable, onDragStart, estado, retrato, efecto, mesa = false }) {
+function Ficha({ f, x, y, i = 0, n = 1, seleccionada, onClick, draggable, onDragStart, estado, retrato, efecto, mesa = false, rol }) {
   const pjBando = f.bando === 'pj'
   const lado = n > 1 ? 26 : 40
   const left = n > 1 ? x * CELDA + 2 + (i % 2) * 27 : x * CELDA + (CELDA - lado) / 2
@@ -89,8 +100,9 @@ function Ficha({ f, x, y, i = 0, n = 1, seleccionada, onClick, draggable, onDrag
       style={{ position: 'absolute', left, top, width: lado, cursor: onClick ? 'grab' : 'default', transition: 'left .6s ease-in-out, top .6s ease-in-out, opacity .4s', opacity: apagada ? 0.3 : estado && (estado.caido || estado.dormido) ? 0.75 : 1, zIndex: seleccionada ? 3 : 1 }}
     >
       <div
-        className={estado?.caido && !muerto ? 'sim-caido' : undefined}
+        className={[estado?.caido && !muerto ? 'sim-caido' : '', rol ? 'sim-rol' : ''].filter(Boolean).join(' ') || undefined}
         style={{
+          '--rol': rol === 'atacante' ? '#ffd54f' : '#ff5252',
           width: lado, height: lado, borderRadius: '50%', boxSizing: 'border-box', overflow: 'hidden', position: 'relative',
           background: retrato ? `url(${retrato}) center/cover no-repeat` : colorDe(f.nombre, f.bando),
           border: seleccionada ? '3px solid #ffd54f' : `2.5px solid ${anillo}`, filter: muerto ? 'grayscale(1)' : undefined,
@@ -100,6 +112,7 @@ function Ficha({ f, x, y, i = 0, n = 1, seleccionada, onClick, draggable, onDrag
         {!retrato && !muerto && !estado?.huyo && !estado?.ausente && !estado?.dormido && corto(f.nombre)}
         {(muerto || estado?.huyo || estado?.ausente || estado?.dormido) && <span style={{ background: 'rgba(0,0,0,.55)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: n > 1 ? 13 : 18 }}>{muerto ? '✝' : estado.huyo ? '↯' : estado.ausente ? '⏳' : 'z'}</span>}
       </div>
+      {rol && n <= 1 && <span className="sim-rol-etq" style={{ background: rol === 'atacante' ? '#ffd54f' : '#ff8a80' }}>{rol === 'atacante' ? '⚔ ataca' : '🎯 objetivo'}</span>}
       {vis && <span className="sim-mesa-punto" title={vis} style={{ background: vis === 'sano' ? '#4caf7a' : vis === 'herido' ? '#d9b44a' : '#d9534f' }} />}
       {ratio != null && !secreto && (
         <div style={{ height: 5, marginTop: 2, background: 'rgba(0,0,0,.6)', borderRadius: 3, overflow: 'hidden', border: '1px solid rgba(255,255,255,.25)' }}>
@@ -358,7 +371,7 @@ function EfectosConjuro({ fx, posDe, k }) {
   )
 }
 
-export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, autoPlay = false, onFin, onCuadro }) {
+export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, autoPlay = false, onFin, onCuadro, etiqueta }) {
   const [i, setI] = useState(0)
   const [juega, setJuega] = useState(autoPlay)
   const [vel, setVel] = useState(900)
@@ -367,6 +380,8 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   const [antorcha, setAntorcha] = useState(60)
   const [mesa, setMesa] = useState(false)
   const [pantalla, setPantalla] = useState(false)
+  const [zoom, setZoom] = useState(1)
+  const [rastroOn, setRastroOn] = useState(true)
   const refLog = useRef(null)
   const raiz = useRef(null)
   const refFila = useRef(null)
@@ -440,7 +455,23 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   const ancho = cols * CELDA
   // El tablero se ajusta al ancho disponible: se achica si no entra y se agranda un poco cuando es muy chico (el registro va al lado si hay lugar, si no debajo).
   const disponible = anchoFila ? (mesa || anchoFila >= ancho + 232 ? anchoFila - (mesa ? 0 : 232) : anchoFila) : ancho
-  const escala = anchoFila ? Math.max(0.4, Math.min(ancho < 300 ? 1.5 : 1, disponible / ancho)) : 1
+  const ajuste = anchoFila ? Math.max(0.4, Math.min(ancho < 300 ? 1.5 : 1, disponible / ancho)) : 1
+  const escala = ajuste * zoom
+  const rastrosAhora = rastroOn && mapa ? rastros(registro, actual).map((r) => ({ ...r, de: [r.desde[0] * CELDA + CELDA / 2, r.desde[1] * CELDA + CELDA / 2], a: [r.hasta[0] * CELDA + CELDA / 2, r.hasta[1] * CELDA + CELDA / 2], bando: bandoDe(r.nombre) })) : []
+  const marcas = marcasPasos(registro)
+  const rolDe = (n) => (cuadro.de === n && cuadro.a && cuadro.a !== n ? 'atacante' : cuadro.a === n && cuadro.de && cuadro.de !== n ? 'objetivo' : undefined)
+  const teclas = (e) => {
+    if (e.target.closest('input, select, textarea, button')) return
+    const k = e.key
+    if (k === ' ') { e.preventDefault(); if (fin) setI(0); setJuega(!corriendo) }
+    else if (k === 'ArrowRight') { e.preventDefault(); setJuega(false); setI(Math.min(ultimo, actual + 1)) }
+    else if (k === 'ArrowLeft') { e.preventDefault(); setJuega(false); setI(Math.max(0, actual - 1)) }
+    else if (k === 'Home') { e.preventDefault(); setJuega(false); setI(0) }
+    else if (k === 'End') { e.preventDefault(); setI(ultimo) }
+    else if (k === '+' || k === '=') setZoom((z) => acotarZoom(z + 0.2))
+    else if (k === '-') setZoom((z) => acotarZoom(z - 0.2))
+    else if (k === '0') setZoom(1)
+  }
   // Cámara y luz
   const foco = posDe[cuadro.actor] || posDe[cuadro.de] || posDe[cuadro.a]
   const cam = camOn && foco ? camara({ x: foco.x + 0.5, y: foco.y + 0.5 }, ancho, alto, CELDA, 1.7) : { scale: 1, tx: 0, ty: 0 }
@@ -451,7 +482,7 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   const lenta = duracionPaso(cuadro, vel) > vel * 2
   const pasoTexto = mesa ? narrarMesa(cuadro) : cuadro.texto
   return (
-    <div ref={raiz} style={pantalla ? { background: 'var(--bg)', padding: 24, overflow: 'auto', minHeight: '100vh', zoom: 1.5 } : undefined}>
+    <div ref={raiz} className="sim-mapa-foco" tabIndex={0} onKeyDown={teclas} aria-label="Mapa animado. Espacio reproduce o pausa, flechas avanzan o retroceden, más y menos acercan." style={pantalla ? { background: 'var(--bg)', padding: 24, overflow: 'auto', minHeight: '100vh', zoom: 1.5 } : undefined}>
       {orden.length > 0 && (
         <div role="list" aria-label="Orden de iniciativa" style={{ display: 'flex', gap: 6, alignItems: 'center', margin: '0 0 8px', overflowX: 'auto' }}>
           <span className="hint" style={{ margin: 0 }}>Turnos</span>
@@ -463,19 +494,29 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
         </div>
       )}
       <div ref={refFila} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div style={{ flex: '0 1 auto', maxWidth: '100%', width: ancho * escala + 2, height: alto * escala + 2, overflow: 'hidden', borderRadius: 6, position: 'relative' }}>
+        <div style={{ flex: '0 1 auto', maxWidth: '100%', width: ancho * escala + 2, height: alto * escala + 2, borderRadius: 6, position: 'relative', overflow: zoom > 1 ? 'auto' : 'hidden' }}>
          <div style={{ width: ancho, height: alto, transformOrigin: '0 0', transform: escala === 1 ? undefined : `scale(${escala})` }}>
           <div style={{ transformOrigin: '0 0', transform: `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.scale})`, transition: 'transform .7s ease-in-out', filter: lenta ? 'saturate(1.3) contrast(1.05)' : undefined }}>
             <Rejilla mapa={vista} ancho={ancho} alto={alto}>
               <svg width={ancho} height={alto} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }}>
-                {a && b && !fx && <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={ef?.tipo === 'falla' ? '#bbb' : '#ffd54f'} strokeWidth="2.5" strokeDasharray="5 3" />}
+                <defs>
+                  <marker id="sim-flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke" /></marker>
+                </defs>
+                {rastrosAhora.map((r) => (
+                  <g key={`${actual}-${r.nombre}`} className="sim-rastro">
+                    <line x1={r.de[0]} y1={r.de[1]} x2={r.a[0]} y2={r.a[1]} stroke={r.bando === 'pj' ? '#7fb0ff' : '#ff9a96'} strokeWidth="3" strokeDasharray="2 6" strokeLinecap="round" markerEnd="url(#sim-flecha)" />
+                    <circle cx={r.de[0]} cy={r.de[1]} r="13" fill="none" stroke={r.bando === 'pj' ? '#7fb0ff' : '#ff9a96'} strokeWidth="2" strokeDasharray="3 3" />
+                  </g>
+                ))}
+                {a && b && !fx && <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={ef?.tipo === 'falla' ? '#bbb' : ef?.tipo === 'cura' ? '#8be0a8' : ef?.tipo === 'critico' ? '#ff5252' : '#ffd54f'} strokeWidth="2.5" strokeDasharray="5 3" markerEnd="url(#sim-flecha)" />}
               </svg>
-              {lista.map((f) => <Ficha key={f.nombre} f={f} x={f.x} y={f.y} i={f.i} n={f.n} mesa={mesa} estado={porNombre[f.nombre]} retrato={retratos[f.nombre]} efecto={ef && ef.key && cuadro.a === f.nombre && ef.texto ? ef : null} />)}
+              {lista.map((f) => <Ficha key={f.nombre} f={f} x={f.x} y={f.y} i={f.i} n={f.n} mesa={mesa} estado={porNombre[f.nombre]} retrato={retratos[f.nombre]} efecto={ef && ef.key && cuadro.a === f.nombre && ef.texto ? ef : null} rol={rolDe(f.nombre)} />)}
               <EfectosConjuro fx={fx} posDe={posDe} k={actual} />
               {cl && <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none', background: `radial-gradient(circle at ${cl.x * CELDA}px ${cl.y * CELDA}px, rgba(0,0,0,0) ${rpx * 0.5}px, rgba(2,2,14,.84) ${rpx}px)`, transition: 'background .6s' }} />}
             </Rejilla>
           </div>
          </div>
+         <div className="sim-banner" aria-hidden="true">{etiqueta ? `${etiqueta} · ` : ''}Ronda {cuadro.ronda}</div>
         </div>
         {!mesa && (
           <ol ref={refLog} aria-label="Registro de tiradas" style={{ flex: '1 1 260px', minWidth: 220, margin: 0, padding: '4px 8px 4px 22px', maxHeight: Math.max(alto, 220), overflow: 'auto', fontSize: 13, border: '1px solid var(--line)', borderRadius: 6, position: 'relative' }}>
@@ -503,7 +544,20 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
         <label className="hint" style={{ margin: 0 }}>velocidad <select value={vel} onChange={(e) => setVel(Number(e.target.value))} style={{ background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6 }}><option value={1600}>lenta</option><option value={900}>normal</option><option value={450}>rápida</option></select></label>
         <span className="hint" style={{ margin: 0 }}>{actual + 1}/{registro.length}</span>
       </div>
+      {marcas.length > 0 && ultimo > 0 && (
+        <div className="sim-marcas" role="group" aria-label="Momentos clave del combate">
+          {marcas.map((m) => (
+            <button key={m.k} type="button" className="sim-marca" aria-current={m.k === actual ? 'true' : undefined} title={m.titulo} aria-label={m.titulo} style={{ left: `${(m.k / ultimo) * 100}%`, fontWeight: m.tipo === 'ronda' ? 700 : 400, color: m.tipo === 'muerte' || m.tipo === 'caida' ? '#ff8a80' : m.tipo === 'cura' ? '#8be0a8' : undefined }} onClick={() => { setJuega(false); setI(m.k) }}>{m.simbolo}</button>
+          ))}
+        </div>
+      )}
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center', margin: '4px 0' }}>
+        <span className="row" style={{ gap: 4 }} role="group" aria-label="Zoom del mapa">
+          <button type="button" className="btn ghost sm" onClick={() => setZoom((z) => acotarZoom(z - 0.2))} disabled={zoom <= ZOOM_MIN} aria-label="Alejar">−</button>
+          <button type="button" className="btn ghost sm" onClick={() => setZoom(1)} title="Ajustar al ancho disponible" aria-label="Ajustar zoom">{Math.round(zoom * 100)}%</button>
+          <button type="button" className="btn ghost sm" onClick={() => setZoom((z) => acotarZoom(z + 0.2))} disabled={zoom >= ZOOM_MAX} aria-label="Acercar">＋</button>
+        </span>
+        {mapa && <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={rastroOn} onChange={(e) => setRastroOn(e.target.checked)} /> Rastros de movimiento</label>}
         <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={camOn} onChange={(e) => setCamOn(e.target.checked)} /> Cámara que sigue al que actúa</label>
         {mapa && <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={luzOn} onChange={(e) => setLuzOn(e.target.checked)} /> Luz de antorcha</label>}
         {luzOn && mapa && <label className="hint" style={{ margin: 0 }}>Antorcha: {restan.toFixed(0)} min <input type="range" min="0" max="60" value={antorcha} onChange={(e) => setAntorcha(Number(e.target.value))} aria-label="Minutos de antorcha" style={{ width: 110, verticalAlign: 'middle' }} /></label>}
@@ -512,7 +566,15 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
         {onCronica && !mesa && <button type="button" className="btn ghost sm" onClick={onCronica}>Crónica de batalla (imagen)</button>}
       </div>
       {luzOn && mapa && <p className="hint" style={{ margin: '2px 0' }}>La luz es ilustrativa: el radio se achica con los minutos que quedan en la antorcha (la antorcha del juego ilumina «cerca»). No cambia el resultado de la simulación.</p>}
-      <p style={{ margin: '4px 0', minHeight: 22 }}><b>Ronda {cuadro.ronda}:</b> {pasoTexto}{lenta ? ' ⏱' : ''}</p>
+      <p style={{ margin: '4px 0', minHeight: 22 }} role="status">
+        {cuadro.de && cuadro.a && cuadro.de !== cuadro.a && !mesa && (
+          <span style={{ marginRight: 8, padding: '1px 8px', borderRadius: 10, background: 'rgba(255,213,79,.18)', border: '1px solid rgba(255,213,79,.5)', whiteSpace: 'nowrap' }}>
+            <b>{cuadro.de}</b> {cuadro.evento === 'cura' ? '✚' : '⚔'} <b>{cuadro.a}</b>{cuadro.dano ? <b style={{ color: cuadro.evento === 'cura' ? '#8be0a8' : '#ff8a80' }}> · {cuadro.evento === 'cura' ? '+' : '−'}{cuadro.dano}</b> : null}
+          </span>
+        )}
+        <b>Ronda {cuadro.ronda}:</b> {pasoTexto}{lenta ? ' ⏱' : ''}
+      </p>
+      <p className="hint" style={{ margin: '0 0 4px' }}>Atajos (con el mapa enfocado): Espacio reproduce/pausa · ←/→ paso a paso · Inicio/Fin · +/− zoom · 0 ajusta.</p>
     </div>
   )
 }
