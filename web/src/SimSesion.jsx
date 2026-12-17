@@ -32,13 +32,14 @@ function leerCampana() {
 
 // Sesión de varios encuentros seguidos: se arma a mano, con el encuentro actual o sorteada por entorno,
 // y se compara con y sin descansos para ver cuántos encuentros aguanta el grupo y dónde conviene parar.
-export default function SimSesion({ paraCadena = null, escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario, mapaActual = null, retratos = {} }) {
+export default function SimSesion({ reproducirAuto = false, paraCadena = null, escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario, mapaActual = null, retratos = {} }) {
   const [campana, setCampana] = useState(leerCampana)
   const [res, setRes] = useState(null)
   const [cmp, setCmp] = useState(null)
   const [entorno, setEntorno] = useState('Bosque')
   const [cuantos, setCuantos] = useState('5')
   const [muestra, setMuestra] = useState(null)
+  const refMuestra = useRef(null)
   const [polMuestra, setPolMuestra] = useState('auto')
   const [minRonda, setMinRonda] = useState('3')
   const [minSesion, setMinSesion] = useState('180')
@@ -150,22 +151,28 @@ export default function SimSesion({ paraCadena = null, escenarios, bestiario, gr
     if (!lista.length) return
     guardar(lista.map((e) => ({ grupo: e.grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), nombre: e.nombre, descanso: false, minutos: 10 })))
   })
-  const correr = () => {
+  // Con «Reproducir en el mapa al simular» activado, antes de calcular los números se arma una sesión de muestra y se anima la campaña entera.
+  const correr = async () => {
     const encuentros = armar()
     if (!encuentros.length || !pjs.length) return
+    if (reproducirAuto) await verMuestra('plan', true)
     tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...sesionOpts(), n: Math.min(opts.n, 1000) } }, (r) => setRes({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
-  const comparar = () => {
+  const comparar = async () => {
     const encuentros = armar()
     if (encuentros.length < 2 || !pjs.length) return
+    if (reproducirAuto) await verMuestra('auto', true)
     tarea('Comparando con y sin descanso…', 'compararSesion', { pjs, encuentros, opts: { ...sesionOpts(), n: Math.min(opts.n, 400) } }, (r) => setCmp({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
 
-  const verMuestra = () => {
+  const verMuestra = (politica = polMuestra, auto = false) => {
     const encuentros = armar()
-    if (!encuentros.length || !pjs.length) return
+    if (!encuentros.length || !pjs.length) return Promise.resolve()
     const semilla = opts.semilla ?? Math.floor(Math.random() * 1e9)
-    tarea('Simulando una sesión…', 'simularSesionMuestra', { pjs, encuentros, opts: { ...sesionOpts(), semilla, descanso: polMuestra } }, (r) => setMuestra({ ...r, nombres: encuentros.map((e) => e.nombre), mapas: encuentros.map((e) => e.mapaUi) }))
+    return tarea('Simulando una sesión…', 'simularSesionMuestra', { pjs, encuentros, opts: { ...sesionOpts(), semilla, descanso: politica } }, (r) => {
+      setMuestra({ ...r, nombres: encuentros.map((e) => e.nombre), mapas: encuentros.map((e) => e.mapaUi), auto, id: Date.now() })
+      setTimeout(() => refMuestra.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+    })
   }
 
   const pol = cmp?.politicas || []
@@ -276,11 +283,11 @@ export default function SimSesion({ paraCadena = null, escenarios, bestiario, gr
               <option value="siempre">Descansar tras cada encuentro</option>
               <option value="plan">Mis descansos marcados</option>
             </select>
-            <button type="button" className="btn ghost" onClick={verMuestra} disabled={!pjs.length || !!ocupado}>Ver una sesión de muestra</button>
+            <button type="button" className="btn ghost" onClick={() => verMuestra()} disabled={!pjs.length || !!ocupado}>Ver una sesión de muestra</button>
           </span>
         </div>
       )}
-      {muestra && <SesionMuestra pasos={muestra.pasos} nombres={muestra.nombres} mapas={muestra.mapas} retratos={retratos} />}
+      {muestra && <div ref={refMuestra}><SesionMuestra key={muestra.id} autoInicio={!!muestra.auto} pasos={muestra.pasos} nombres={muestra.nombres} mapas={muestra.mapas} retratos={retratos} /></div>}
 
       {cmp && (
         <div style={{ marginTop: 10 }}>

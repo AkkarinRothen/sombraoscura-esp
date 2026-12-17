@@ -32,10 +32,11 @@ const Casilla = ({ tachada, titulo }) => (
   <span title={titulo} style={{ display: 'inline-flex', width: 16, height: 16, border: '1.5px solid var(--text)', borderRadius: 3, alignItems: 'center', justifyContent: 'center', fontSize: 12, lineHeight: 1, margin: '0 2px', color: tachada ? '#ff8a80' : 'transparent', opacity: tachada ? 0.9 : 0.6 }}>✕</span>
 )
 
-export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {} }) {
-  const [k, setK] = useState(0)
+export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {}, autoInicio = false }) {
+  const primerCombate = pasos.findIndex((p) => p.tipo === 'combate' && p.registro)
+  const [k, setK] = useState(autoInicio && primerCombate >= 0 ? primerCombate : 0)
   const [juega, setJuega] = useState(false)
-  const [enMapa, setEnMapa] = useState(false) // reproducir la campaña entera: cada combate animado y luego el siguiente
+  const [enMapa, setEnMapa] = useState(autoInicio && primerCombate >= 0) // reproducir la campaña entera: cada combate animado y luego el siguiente
   const ultimo = pasos.length - 1
   useEffect(() => {
     if (!juega || enMapa) return undefined

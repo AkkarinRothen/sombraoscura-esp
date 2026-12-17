@@ -480,6 +480,7 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
         <button type="button" className="btn ghost sm" onClick={() => { setJuega(false); setI(Math.max(0, actual - 1)) }} aria-label="Paso atrás">◀</button>
         <button type="button" className="btn sm" onClick={() => { if (fin) setI(0); setJuega(!corriendo) }}>{corriendo ? '⏸ Pausa' : '▶ Reproducir'}</button>
         <button type="button" className="btn ghost sm" onClick={() => { setJuega(false); setI(Math.min(ultimo, actual + 1)) }} aria-label="Paso adelante">▶</button>
+        <button type="button" className="btn ghost sm" onClick={() => setI(ultimo)} aria-label="Saltar al final de este combate" title="Salta al final de este combate (en la campaña sigue con el siguiente)">⏭ Al final</button>
         <input type="range" min="0" max={ultimo} value={actual} onChange={(e) => { setJuega(false); setI(Number(e.target.value)) }} aria-label="Paso del combate" style={{ flex: '1 1 160px' }} />
         <label className="hint" style={{ margin: 0 }}>velocidad <select value={vel} onChange={(e) => setVel(Number(e.target.value))} style={{ background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6 }}><option value={1600}>lenta</option><option value={900}>normal</option><option value={450}>rápida</option></select></label>
         <span className="hint" style={{ margin: 0 }}>{actual + 1}/{registro.length}</span>
