@@ -74,7 +74,7 @@ function Ficha({ f, x, y, i = 0, n = 1, seleccionada, onClick, draggable, onDrag
   const top = n > 1 ? y * CELDA + 2 + (Math.floor(i / 2) % 2) * 29 : y * CELDA + (CELDA - lado - 6) / 2
   const anillo = pjBando ? '#4a7fd9' : '#c0504d'
   const muerto = estado?.muerto
-  const apagada = estado && (muerto || estado.huyo)
+  const apagada = estado && (muerto || estado.huyo || estado.ausente)
   const ratio = estado && estado.pgMax > 0 ? Math.max(0, Math.min(1, estado.pg / estado.pgMax)) : null
   const secreto = mesa && !pjBando // en la vista de mesa los monstruos no muestran números ni barra
   const vis = secreto && estado ? estadoVisible(estado.pg, estado.pgMax) : null
@@ -97,8 +97,8 @@ function Ficha({ f, x, y, i = 0, n = 1, seleccionada, onClick, draggable, onDrag
           color: '#fff', fontSize: n > 1 ? 10 : 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}
       >
-        {!retrato && !muerto && !estado?.huyo && !estado?.dormido && corto(f.nombre)}
-        {(muerto || estado?.huyo || estado?.dormido) && <span style={{ background: 'rgba(0,0,0,.55)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: n > 1 ? 13 : 18 }}>{muerto ? '✝' : estado.huyo ? '↯' : 'z'}</span>}
+        {!retrato && !muerto && !estado?.huyo && !estado?.ausente && !estado?.dormido && corto(f.nombre)}
+        {(muerto || estado?.huyo || estado?.ausente || estado?.dormido) && <span style={{ background: 'rgba(0,0,0,.55)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: n > 1 ? 13 : 18 }}>{muerto ? '✝' : estado.huyo ? '↯' : estado.ausente ? '⏳' : 'z'}</span>}
       </div>
       {vis && <span className="sim-mesa-punto" title={vis} style={{ background: vis === 'sano' ? '#4caf7a' : vis === 'herido' ? '#d9b44a' : '#d9534f' }} />}
       {ratio != null && !secreto && (
