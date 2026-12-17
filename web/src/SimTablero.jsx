@@ -147,7 +147,7 @@ export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {
               title={p.nombre}
               style={{ flex: '0 0 auto', width: 96, textAlign: 'center', background: sel ? 'rgba(201,162,74,.18)' : 'transparent', border: `1px solid ${sel ? 'var(--accent)' : 'var(--line)'}`, borderRadius: 8, padding: '6px 4px', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
             >
-              <div style={{ width: 26, height: 26, borderRadius: '50%', background: colorNodo(p), margin: '0 auto 4px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>{p.tipo === 'descanso' ? '🔥' : p.tipo === 'recupera' ? '✨' : p.tipo === 'inicio' ? '⚑' : p.ganador === 'pj' ? '⚔' : '☠'}</div>
+              <div style={{ width: 26, height: 26, borderRadius: '50%', background: colorNodo(p), margin: '0 auto 4px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>{p.tipo === 'descanso' ? '🔥' : p.tipo === 'recupera' ? '✨' : p.tipo === 'inicio' ? '⚑' : p.ganador === 'pj' ? '⚔' : p.ganador === 'retirada' ? '↩' : '☠'}</div>
               <div style={{ fontSize: 11, lineHeight: 1.15, height: 26, overflow: 'hidden' }}>{p.tipo === 'combate' ? `${p.e + 1}. ${nombres[p.e] || ''}` : p.nombre}</div>
               <div style={{ height: 5, background: 'rgba(255,255,255,.12)', borderRadius: 3, margin: '4px 6px 0', overflow: 'hidden' }}><div style={{ width: pct(r), height: '100%', background: r > 0.5 ? '#4caf7a' : r > 0.25 ? '#d9b44a' : '#d9534f' }} /></div>
               <div style={{ fontSize: 10, color: 'var(--muted)' }}>{pct(r)} PG</div>
@@ -160,7 +160,7 @@ export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {
         <button type="button" className="btn sm" onClick={() => { if (k >= ultimo) setK(0); setJuega(!juega) }}>{corriendo ? '⏸ Pausa' : '▶ Reproducir'}</button>
         <button type="button" className="btn ghost sm" onClick={() => { setJuega(false); setK(Math.min(ultimo, k + 1)) }} aria-label="Paso siguiente">▶</button>
         {pasos.some((p) => p.tipo === 'combate' && p.registro) && <button type="button" className="btn ghost sm" onClick={() => (enMapa ? setEnMapa(false) : empezarEnMapa())}>{enMapa ? '⏹ Parar la campaña' : '🗺 Reproducir la campaña en el mapa'}</button>}
-        <span style={{ fontSize: 14 }}><b>{paso.nombre}</b>{paso.tipo === 'combate' ? ` — ${paso.ganador === 'pj' ? 'el grupo gana' : 'el grupo cae'} en ${paso.rondas} ronda(s)` : ''} · {paso.horas.toFixed(1)} h de juego{paso.oro > 0 ? ` · tesoro: ${Math.round(paso.oro)} mo${paso.hallado ? ` (+${Math.round(paso.hallado)})` : ''}${paso.magicos ? `, ${paso.magicos} mágico(s)` : ''}` : ''}</span>
+        <span style={{ fontSize: 14 }}><b>{paso.nombre}</b>{paso.tipo === 'combate' ? ` — ${paso.ganador === 'pj' ? 'el grupo gana' : paso.ganador === 'retirada' ? 'el grupo se retira' : 'el grupo cae'} en ${paso.rondas} ronda(s)` : ''} · {paso.horas.toFixed(1)} h de juego{paso.oro > 0 ? ` · tesoro: ${Math.round(paso.oro)} mo${paso.hallado ? ` (+${Math.round(paso.hallado)})` : ''}${paso.magicos ? `, ${paso.magicos} mágico(s)` : ''}` : ''}</span>
       </div>
       <div className="sim-escena-wrap">
         <div className="sim-escena">
