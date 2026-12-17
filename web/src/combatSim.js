@@ -416,7 +416,24 @@ export function posicionPorDefecto(bando, idx, cols, rows) {
   return { x: bando === 'pj' ? Math.min(cols - 1, col) : Math.max(0, cols - 1 - col), y: idx % rows }
 }
 export const TERRENOS = { l: 'Libre', c: 'Cobertura', m: 'Muro', e: 'Paso estrecho' }
-const alcanceZonas = (txt) => (/melee/i.test(txt) ? 0 : /cerca/i.test(txt) ? 1 : 99)
+// Cada ficha ocupa su propia casilla (criterio nuestro): melee = casilla contigua, Cerca = hasta 2 casillas, Lejos = todo lo visible.
+const MELEE = 1
+const alcanceZonas = (txt) => (/melee/i.test(txt) ? MELEE : /cerca/i.test(txt) ? 2 : 99)
+
+/** Casilla libre más próxima a `desde` (no muro, no en `ocupadas`, que es un Set de "x,y"); `desde` mismo si está libre. */
+export function celdaLibreCerca(terreno, cols, rows, desde, ocupadas) {
+  const clave = (x, y) => `${x},${y}`
+  const bien = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && terreno?.[y]?.[x] !== 'm' && !ocupadas.has(clave(x, y))
+  const x0 = Math.max(0, Math.min(cols - 1, desde.x))
+  const y0 = Math.max(0, Math.min(rows - 1, desde.y))
+  if (bien(x0, y0)) return { x: x0, y: y0 }
+  for (let r = 1; r <= Math.max(cols, rows); r++) {
+    const cands = []
+    for (let y = y0 - r; y <= y0 + r; y++) for (let x = x0 - r; x <= x0 + r; x++) if (Math.max(Math.abs(x - x0), Math.abs(y - y0)) === r && bien(x, y)) cands.push({ x, y })
+    if (cands.length) return cands.sort((a, b) => a.y - b.y || a.x - b.x)[0]
+  }
+  return { x: x0, y: y0 } // el mapa está lleno: no queda otra que compartir
+}
 
 const DEFAULTS = { moral: true, objetivoMonstruos: 'azar', objetivoPj: 'debil', sorpresa: 'ninguna', estabilizar: true, mapa: null, estrategiaPj: null }
 
@@ -455,9 +472,11 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   const COLS = mapa ? mapa.cols : 1
   const ROWS = mapa ? mapa.rows : 1
   const lado = { pj: 0, monstruo: 0 }
+  const usadas = new Set() // casillas ya tomadas al colocar: una ficha por casilla
   cs.forEach((c) => {
     const p = mapa?.posiciones?.[c.nombre]
     c.pos = mapa ? (p ? { x: p.x, y: p.y } : posicionPorDefecto(c.bando, lado[c.bando], COLS, ROWS)) : { x: 0, y: 0 }
+    if (mapa) { c.pos = celdaLibreCerca(mapa.terreno, COLS, ROWS, c.pos, usadas); usadas.add(`${c.pos.x},${c.pos.y}`) }
     lado[c.bando] += 1
     c.vel = Math.min(COLS + ROWS, Math.max(1, c.vel || 1))
   })
@@ -479,7 +498,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
   }
 
   // Movimiento por zonas. Aproximaciones nuestras (las Reglas solo dicen: Melee 1,5 m, Cerca ≈ 9 m = un movimiento, Lejos = lo visible;
-  // turno = 1 acción + 1 movimiento, o 2 movimientos sin acción): zona = «cerca»; misma zona = melee; a distancia dispara a cualquier zona (sin línea de visión).
+  // turno = 1 acción + 1 movimiento, o 2 movimientos sin acción): casilla = una ficha; melee = casilla contigua; Cerca = hasta 2 casillas; a distancia dispara a cualquier zona (sin línea de visión).
   const terr = (x, y) => mapa?.terreno?.[y]?.[x] || 'l' // l libre, c cobertura, m muro, e paso estrecho
   const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y))
   const ocupa = (c) => vivo(c) && !c.moribundo
@@ -502,14 +521,14 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
           if (t === 'e' && cs.some((x) => x !== c && ocupa(x) && x.pos.x === nx && x.pos.y === ny)) continue
           vistos.add(key)
           sig.push({ x: nx, y: ny })
-          out.push({ x: nx, y: ny, pasos: p })
+          if (!cs.some((x) => x !== c && ocupa(x) && x.pos.x === nx && x.pos.y === ny)) out.push({ x: nx, y: ny, pasos: p }) // se pasa por las casillas ocupadas, pero no se termina el movimiento en ellas
         }
       }
       frontera = sig
     }
     return out
   }
-  // En un paso estrecho se pelea cuerpo a cuerpo con la zona contigua (el que está en la puerta y los que lo flanquean).
+  // Una ficha por casilla: en un paso estrecho solo cabe una, y el cuerpo a cuerpo es contra las casillas contiguas.
   // Línea de visión (criterio nuestro): un muro entre dos zonas bloquea los ataques y conjuros a distancia; el cuerpo a cuerpo no la necesita.
   const visible = (a, b) => {
     if (!mapa || o.lineaVision === false) return true
@@ -522,9 +541,8 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     return true
   }
   const dentroAlcance = (pos, obj, alcZ) => {
-    if (alcZ > 0 && !visible(pos, obj.pos)) return false
-    const extra = alcZ === 0 && (terr(pos.x, pos.y) === 'e' || terr(obj.pos.x, obj.pos.y) === 'e') ? 1 : 0
-    return cheb(pos, obj.pos) <= alcZ + extra
+    if (alcZ > MELEE && !visible(pos, obj.pos)) return false
+    return cheb(pos, obj.pos) <= alcZ
   }
   const hayCelda = (celdas, obj, alcZ) => celdas.some((k) => dentroAlcance(k, obj, alcZ))
   const mover = (c, k) => {
@@ -782,7 +800,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
         const cand = alcanzables(conj)
         const principal = elegir(cand, modoObj, c)
         acercarA(c, principal, alcanceZonas(conj.alcance), alc1)
-        const objs = conj.area ? (mapa ? objetivos.filter((p) => cheb(p.pos, principal.pos) === 0) : [...objetivos].sort((a, b) => a.pg - b.pg).slice(0, AREA_MAX)) : [principal]
+        const objs = conj.area ? (mapa ? objetivos.filter((p) => cheb(p.pos, principal.pos) <= 1) : [...objetivos].sort((a, b) => a.pg - b.pg).slice(0, AREA_MAX)) : [principal]
         objs.forEach((p) => { reg(`${c.nombre} → ${p.nombre}`, { de: c.nombre, a: p.nombre, evento: 'conjuroObjetivo', conjuro: conj.nombre, ctipo: 'dano', area: !!conj.area }); if (p.bando !== 'pj' && p.inmune?.includes(conj.elem)) { reg(`${p.nombre} es inmune al daño de ${conj.elem}: sin efecto`); return } danar(p, rollDiceExpr(conj.dado, mult, rng)?.total || 0, c) })
       } else if (conj.tipo === 'mata-salva') {
         const p = alcanzables(conj).filter((x) => nivelDe(x) <= conj.hastaNv).sort((a, b) => b.pg - a.pg)[0]
@@ -849,17 +867,17 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     if (c.carga && mapa && objetivos.length && c.ataques.some((a) => !a.rango)) {
       // Carga (Bestiario): mueve hasta doble cerca en línea recta y hace 1 ataque con el daño multiplicado. Solo con mapa y si no empezó en melee.
       const alc2 = alcanceDesde(c, 2 * c.vel)
-      const cargables = objetivos.filter((p) => !dentroAlcance(c.pos, p, 0) && hayCelda(alc2, p, 0))
+      const cargables = objetivos.filter((p) => !dentroAlcance(c.pos, p, MELEE) && hayCelda(alc2, p, MELEE))
       if (cargables.length) {
         const obj = elegir(cargables, c.tactica?.objetivo || o.objetivoMonstruos, c)
         reg(`${c.nombre} carga contra ${obj.nombre} (daño ×${c.carga.mult})`)
-        acercarA(c, obj, 0, alc2)
+        acercarA(c, obj, MELEE, alc2)
         atacar(c, c.ataques.find((a) => !a.rango), obj, ventaja, c.carga.mult)
         return
       }
     }
     if (!blancos.length || !c.ataques.length) return
-    const alcZ = c.ataques.some((a) => !a.rango) ? 0 : 99
+    const alcZ = c.ataques.some((a) => !a.rango) ? MELEE : 99
     const alc1 = alcanceDesde(c, c.vel)
     const candidatos = blancos.filter((p) => hayCelda(alc1, p, alcZ))
     if (!candidatos.length) { avanzar(c, masCercano(blancos, c), alcanceDesde(c, 2 * c.vel)); return }
@@ -871,7 +889,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     acercarA(c, elegir(candidatos, modoObj, c), alcZ, alc1)
     for (const a of c.ataques) {
       for (let i = 0; i < a.n; i++) {
-        const posibles = blancos.filter(vivo).filter((p) => !p.moribundo).filter((p) => dentroAlcance(c.pos, p, a.rango ? 99 : 0))
+        const posibles = blancos.filter(vivo).filter((p) => !p.moribundo).filter((p) => dentroAlcance(c.pos, p, a.rango ? 99 : MELEE))
         const obj = elegir(posibles, modoObj, c)
         if (!obj) break
         atacar(c, a, obj, ventaja)
@@ -907,7 +925,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     const heridos = pjs.filter((p) => !p.muerto && p.pg < p.pgMax)
     const alc1 = alcanceDesde(c, c.vel)
     // Beber una poción no consume la acción: primero a un aliado moribundo (a rango melee), si no a sí mismo si está muy herido.
-    const caido = pjs.find((p) => p.moribundo && !p.muerto && dentroAlcance(c.pos, p, 0))
+    const caido = pjs.find((p) => p.moribundo && !p.muerto && dentroAlcance(c.pos, p, MELEE))
     if (caido && c.pociones.length) {
       reg(`${c.nombre} da una poción a ${caido.nombre}`)
       curar(caido, rollDiceExpr(c.pociones.shift().dado || dadoPocion(caido.nivel), 1, rng)?.total || 0, c)
@@ -921,8 +939,8 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     const disponibles = frenetico ? [] : c.conjuros.filter((s) => !s.perdido && !s.usadoUnaVez)
     const umbralCura = { pronto: 0.75, normal: 0.5, tarde: 0 }[estr.curar] ?? 0.5
     const graves = heridos.filter((p) => p.pg <= p.pgMax * umbralCura)
-    const gravesCerca = graves.filter((p) => dentroAlcance(c.pos, p, 1))
-    const gravesAlcance = graves.filter((p) => hayCelda(alc1, p, 0))
+    const gravesCerca = graves.filter((p) => dentroAlcance(c.pos, p, 2))
+    const gravesAlcance = graves.filter((p) => hayCelda(alc1, p, MELEE))
     // A quién curar primero (criterio nuestro): el más herido, o los lanzadores antes que el resto.
     const elegirCura = (lista) => {
       const base = estr.curaA === 'lanzadores' && lista.some((p) => p.conjuros?.length) ? lista.filter((p) => p.conjuros?.length) : lista
@@ -930,7 +948,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     }
     let conj = disponibles.find((s) => s.tipo === 'cura-masa' && gravesCerca.length >= 2)
       || disponibles.find((s) => (s.tipo === 'cura' || s.tipo === 'cura-total') && gravesAlcance.length)
-    const dormibles = enemigos.filter((m) => m.nv <= 2 && !m.dormido && dentroAlcance(c.pos, m, 1))
+    const dormibles = enemigos.filter((m) => m.nv <= 2 && !m.dormido && dentroAlcance(c.pos, m, 2))
     if (!conj && !c.buffActivo) conj = disponibles.find((s) => (s.tipo === 'buff-ca' || s.tipo === 'imagenes') && enemigos.length && ronda <= 1)
     if (!conj) conj = disponibles.find((s) => s.tipo === 'dormir' && dormibles.length >= 2)
     if (!conj && !c.buffArmaUsado && enemigos.length && ronda <= 1) conj = disponibles.find((s) => s.tipo === 'buff-arma')
@@ -949,9 +967,9 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
       conj = danos.find((s) => s.area && alcanzables(s).length >= 2) || danos.find((s) => !s.area) || danos[0] || null
     }
     // Estabilizar a un aliado moribundo (acción) si no hay curación a mano y se puede llegar a él.
-    const sin = pjs.find((p) => p.moribundo && !p.estable && !p.muerto && hayCelda(alc1, p, 0))
+    const sin = pjs.find((p) => p.moribundo && !p.estable && !p.muerto && hayCelda(alc1, p, MELEE))
     if (o.estabilizar && sin && !(conj && (conj.tipo === 'cura' || conj.tipo === 'cura-total' || conj.tipo === 'cura-masa'))) {
-      acercarA(c, sin, 0, alc1)
+      acercarA(c, sin, MELEE, alc1)
       res.estabilizaciones += 1
       const t = d(rng, 20) + (c.modI || 0)
       reg(`${c.nombre} intenta estabilizar a ${sin.nombre}: ${t} vs CD 15 → ${t >= 15 ? 'lo logra' : 'falla'}`, { de: c.nombre, a: sin.nombre })
@@ -979,7 +997,7 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
         const principal = elegir(estr.conjuros === 'jefe' && !conj.area ? cand.filter((m) => m.nv >= maxNv) : cand, estr.objetivo, c) || elegir(cand, estr.objetivo, c)
         acercarA(c, principal, alcanceZonas(conj.alcance), alc1)
         const objs = conj.area
-          ? (mapa ? enemigos.filter((m) => cheb(m.pos, principal.pos) === 0) : [...enemigos].sort((a, b) => a.pg - b.pg).slice(0, AREA_MAX))
+          ? (mapa ? enemigos.filter((m) => cheb(m.pos, principal.pos) <= 1) : [...enemigos].sort((a, b) => a.pg - b.pg).slice(0, AREA_MAX))
           : [principal]
         objs.forEach((m) => { reg(`${c.nombre} → ${m.nombre}`, { de: c.nombre, a: m.nombre, evento: 'conjuroObjetivo', conjuro: conj.nombre, ctipo: 'dano', area: !!conj.area }); if (conj.elem && m.inmune?.includes(conj.elem)) { reg(`${m.nombre} es inmune al daño de ${conj.elem}: sin efecto`); return } if (m.soloElem && m.soloElem !== conj.elem) { reg(`${m.nombre} solo recibe daño de ${m.soloElem}: sin efecto`); return } if (conj.mataHasta != null && m.nv <= conj.mataHasta) danar(m, m.pg, c); else danar(m, tira(conj.dado), c) })
       } else if (conj.tipo === 'mata') {
@@ -989,13 +1007,13 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
         dormibles.slice(0, c.nivel).forEach((m) => { m.dormido = true; reg(`${m.nombre} se duerme`, { evento: 'conjuroObjetivo', conjuro: conj.nombre, ctipo: 'dormir', de: c.nombre, a: m.nombre }) })
       } else if (conj.tipo === 'cura') {
         const obj = elegirCura(gravesAlcance)
-        acercarA(c, obj, 0, alc1)
+        acercarA(c, obj, MELEE, alc1)
         curar(obj, tira(`${1 + Math.floor(c.nivel / 2)}d6`), c)
       } else if (conj.tipo === 'cura-masa') {
-        heridos.filter((p) => dentroAlcance(c.pos, p, 1)).forEach((p) => curar(p, tira(conj.dado), c))
+        heridos.filter((p) => dentroAlcance(c.pos, p, 2)).forEach((p) => curar(p, tira(conj.dado), c))
       } else if (conj.tipo === 'cura-total') {
         const obj = elegirCura(gravesAlcance)
-        acercarA(c, obj, 0, alc1)
+        acercarA(c, obj, MELEE, alc1)
         curar(obj, obj.pgMax, c)
         conj.usadoUnaVez = true
       } else if (conj.tipo === 'buff-ca') {
@@ -1024,9 +1042,20 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
       conjuroActual = null
       return
     }
+    // Un lanzador con conjuros de daño sin gastar no se mete a pelear cuerpo a cuerpo (criterio nuestro): se acerca hasta quedar a alcance de conjuro, a 2 casillas del enemigo, y lanza el próximo turno.
+    if (mapa && enemigos.length && estr.conjuros !== 'jefe' && disponibles.some((s) => s.tipo === 'dano' || s.tipo === 'concentra-dano')) {
+      const objM = masCercano(enemigos, c)
+      if (cheb(c.pos, objM.pos) > 2) {
+        const dist = distDesde(objM.pos)
+        const celdasM = alcanceDesde(c, c.vel).filter((k) => cheb(k, objM.pos) >= 2)
+        const mejor = [...celdasM].sort((a, b) => dist[a.y][a.x] - dist[b.y][b.x] || a.pasos - b.pasos)[0]
+        if (mejor && dist[mejor.y][mejor.x] < dist[c.pos.y][c.pos.x]) mover(c, mejor)
+        return
+      }
+    }
     const atq = mejorAtaque(c)
     if (!atq || !enemigos.length) return
-    const alcZ = atq.rango ? 99 : 0
+    const alcZ = atq.rango ? 99 : MELEE
     const candidatos = enemigos.filter((m) => hayCelda(alc1, m, alcZ))
     if (!candidatos.length) { avanzar(c, masCercano(enemigos, c), alcanceDesde(c, 2 * c.vel)); return }
     const obj = elegir(candidatos, estr.objetivo, c)
@@ -1097,7 +1126,13 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     reg(`— Ronda ${ronda} —`)
     const llegan = mons.filter((m) => m.ausente && m.llega <= ronda)
     if (llegan.length) {
-      llegan.forEach((m) => { m.ausente = false })
+      llegan.forEach((m) => {
+        m.ausente = false
+        if (mapa) { // el refuerzo entra en una casilla libre: la más próxima a la que tenía asignada
+          const tomadas = new Set(cs.filter((x) => x !== m && x.pg > 0 && !x.huyo && !x.muerto && !x.ausente && !x.moribundo).map((x) => `${x.pos.x},${x.pos.y}`))
+          m.pos = celdaLibreCerca(mapa.terreno, COLS, ROWS, m.pos, tomadas)
+        }
+      })
       reg(`Llegan refuerzos: ${[...new Set(llegan.map((m) => m.base || m.nombre))].join(', ')}`, { evento: 'refuerzos' })
     }
     peligros.filter((h) => (h.tipo === 'caida' || h.tipo === 'trampa') && (h.ronda || 1) === ronda).forEach(aplicarPeligro)
