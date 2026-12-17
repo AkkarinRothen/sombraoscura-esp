@@ -53,3 +53,40 @@ describe('escenas encadenadas', () => {
     expect(r.escenas.map((x) => [x.nombre, x.grupo[0].cantidad])).toEqual([['Cueva', 3], ['Guarida', 1]])
   })
 })
+
+import { tokenActual, sugerencias, aplicarSugerencia } from './listaMonstruos'
+describe('encabezados de escena tolerantes', () => {
+  const nombres = (t) => leerEscenas(t, B).escenas.map((e) => [e.nombre, e.grupo.map((g) => g.cantidad + g.monstruo.nombre).join('+')])
+  it('#Escena 1 sin espacio, con espacio, con ## y dos puntos', () => {
+    const esp = [['Escena 1', '3Goblin'], ['Escena 2', '1Ogro']]
+    for (const t of ['#Escena 1\n3 Goblin\n#Escena 2\n1 Ogro', '# Escena 1\n3 Goblin\n# Escena 2\n1 Ogro', '## Escena 1:\n3 Goblin\n## Escena 2:\n1 Ogro', 'Escena 1\n3 Goblin\nEscena 2\n1 Ogro', 'Escena 1: 3 Goblin\nEscena 2: 1 Ogro', '#Escena 1 3 Goblin\n#Escena 2 1 Ogro']) expect(nombres(t)).toEqual(esp)
+  })
+  it('monstruos en la misma línea del encabezado y varios encabezados en una línea', () => {
+    expect(nombres('#Escena 1: 3 Goblin, 1 Ogro\n#Escena 2: 2 Esqueleto')).toEqual([['Escena 1', '3Goblin+1Ogro'], ['Escena 2', '2Esqueleto']])
+    expect(nombres('#Escena 1 - 3 Goblin #Escena 2 - 1 Ogro')).toEqual([['Escena 1', '3Goblin'], ['Escena 2', '1Ogro']])
+  })
+  it('informa el modo y avisa encabezados sin monstruos', () => {
+    expect(leerEscenas('#A\n3 Goblin\n#B\n1 Ogro', B).modo).toBe('encabezados')
+    expect(leerEscenas('3 Goblin\n1 Ogro', B).modo).toBe('lineas')
+    expect(leerEscenas('#A\n3 Goblin\n#B\nDragón', B).noReconocidos.length).toBeGreaterThan(0)
+  })
+})
+describe('autocompletado', () => {
+  it('toma la palabra bajo el cursor ignorando la cantidad', () => {
+    const t = '3 Goblin\n2 esq'
+    expect(tokenActual(t, t.length)).toMatchObject({ consulta: 'esq' })
+    const tk = tokenActual('1 Ogro, 4 gob', 13)
+    expect(tk.consulta).toBe('gob')
+  })
+  it('sin sugerencias para encabezados, una letra o nombre exacto', () => {
+    expect(tokenActual('#Esc', 4)).toBeNull()
+    expect(tokenActual('3 g', 3)).toBeNull()
+    expect(sugerencias('goblin', B)).toEqual([])
+  })
+  it('ordena por coincidencia y reemplaza solo el nombre, conservando la cantidad', () => {
+    expect(sugerencias('gob', B).map((m) => m.nombre)).toEqual(['Goblin', 'Chamán Goblin'])
+    const t = '3 gob, 1 Ogro'
+    const tk = tokenActual(t, 5)
+    expect(aplicarSugerencia(t, tk, 'Goblin').texto).toBe('3 Goblin, 1 Ogro')
+  })
+})
