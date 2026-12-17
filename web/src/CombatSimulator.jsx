@@ -6,7 +6,8 @@ import { MapaAnimado, MapaEditor } from './CombatMap'
 import { informeHtml } from './combatReport'
 import { ejecutar, cancelarTodo } from './combatRunner'
 import CombatChart from './CombatChart'
-import { EstrategiaPj, TacticasMonstruos } from './SimTacticas'
+import { DescansoAuto, ESTRATEGIA_INICIAL, EstrategiaPj, TacticasMonstruos } from './SimTacticas'
+import { PasosAsistente, ResumenSimulacion } from './SimAsistente'
 import SimSesion from './SimSesion'
 import Pestanas from './SimLayout'
 import { BarrasResultado, HistogramaRondas, MapaCalor, TarjetaDificultad } from './SimGraficos'
@@ -35,6 +36,7 @@ import {
 
 const KEY_ENC = 'sombraoscura_encuentros_v1'
 const KEY_AUTOREP = 'sombraoscura_sim_autorep_v1'
+const KEY_MODO = 'sombraoscura_sim_modo_v1'
 const KEY_ESC = 'sombraoscura_sim_escenarios_v1'
 const KEY_COMBATE = 'sombraoscura_combate_v1'
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -79,6 +81,10 @@ const TEMA = `
 .sim-chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #00000055 }
 .sim-ampliar { display: none }
 .sim-barra-der { display: flex; justify-content: flex-end; margin-bottom: 4px }
+.sim-paso { width: 100%; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 8px; color: var(--muted, #aaa); padding: 8px 6px; cursor: pointer; font: inherit; font-size: 13px }
+.sim-paso.activo { color: var(--accent); border-color: var(--accent); background: rgba(201,162,74,.14); font-weight: 700 }
+.sim-pasos { margin: 0 0 10px }
+.sim-avanzadas { margin: 8px 0 }
 .sim-intro { margin: 0 0 8px }
 .sim-intro > summary { font-size: 13px; opacity: .85 }
 .sim-toggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #00000044; cursor: pointer; font-size: 14px }
@@ -181,7 +187,10 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [amplio, setAmplio] = useState(false)
   const [usarTacticas, setUsarTacticas] = useState(true)
   const [tacticasMon, setTacticasMon] = useState({})
-  const [estrategia, setEstrategia] = useState({ curar: 'normal', conjuros: 'siempre' })
+  const [estrategia, setEstrategia] = useState(ESTRATEGIA_INICIAL)
+  const [descansoAuto, setDescansoAuto] = useState({ pg: 60, conjuros: 50 })
+  const [modo, setModo] = useState(() => { try { return localStorage.getItem(KEY_MODO) === 'todo' ? 'todo' : 'asistente' } catch { return 'asistente' } })
+  const cambiarModo = (m) => { setModo(m); try { localStorage.setItem(KEY_MODO, m) } catch { /* sin almacenamiento */ } if (m === 'asistente' && tabIzq === 'mapa') setTabIzq('encuentro') }
   const [resEstr, setResEstr] = useState(null)
   const [ocupado, setOcupado] = useState(null)
   const [entorno, setEntorno] = useState('Bosque')
@@ -222,7 +231,7 @@ export default function CombatSimulator({ onOpenCombat }) {
   }, [fichasMapa, fichas, delCreador])
   const tacticas = usarTacticas ? tacticasMon : null
   const expandir = (g) => expandirGrupo(g, tacticas)
-  const opts = { mapa: usarMapa ? aMapaMotor(mapa, fichasMapa) : null, lineaVision, n: Math.max(50, Math.min(20000, num(n, 500))), moral, moralModo, peligros, facciones, refuerzos, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, estrategiaPj: { objetivo: objPj, ...estrategia }, tacticas, semilla: semilla === '' ? null : num(semilla, 0) }
+  const opts = { mapa: usarMapa ? aMapaMotor(mapa, fichasMapa) : null, lineaVision, n: Math.max(50, Math.min(20000, num(n, 500))), moral, moralModo, peligros, facciones, refuerzos, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, estrategiaPj: { objetivo: objPj, ...estrategia }, descansoAuto: { pg: Math.max(0.05, Math.min(1, num(descansoAuto.pg, 60) / 100)), conjuros: Math.max(0.05, Math.min(1, num(descansoAuto.conjuros, 50) / 100)) }, tacticas, semilla: semilla === '' ? null : num(semilla, 0) }
   const listo = pjs.length > 0 && grupo.length > 0
 
   const sumar = (monstruo, cantidad = 1) => {
@@ -586,11 +595,17 @@ export default function CombatSimulator({ onOpenCombat }) {
         {aviso && <p className="hint sim-aviso" role="status">{aviso} <button type="button" className="btn ghost sm" onClick={() => setAviso('')} aria-label="Cerrar aviso">✕</button></p>}
       </header>
       <details className="sim-intro"><summary>¿Qué hace el simulador?</summary><p className="hint">Tira cientos de combates entre tu grupo y un encuentro con las reglas de Shadowdark y te dice cuánto de peligroso es. Es una estimación: usa dados reales, pero no hay mapa, habilidades de clase ni efectos especiales (mirá «Qué se simula y qué no» al final).</p></details>
+      <p className="hint" style={{ margin: '0 0 8px' }}>
+        {modo === 'asistente' ? 'Preparás la simulación paso a paso y ves un resumen antes de correrla. ' : 'Vista con todas las pestañas a la vez. '}
+        <button type="button" className="btn ghost sm" onClick={() => cambiarModo(modo === 'asistente' ? 'todo' : 'asistente')}>{modo === 'asistente' ? 'Ver todo junto' : 'Usar el asistente por pasos'}</button>
+      </p>
 
 
       <div className={`sim-grid${tabIzq === 'mapa' ? ' ancho' : ''}${tabIzq !== 'mapa' && (tabDer === 'paso' || tabDer === 'sesion') ? ' foco' : ''}${amplio ? ' solo-der' : ''}`}>
         <section className="sim-col" aria-label="Preparación">
-          <Pestanas valor={tabIzq} alCambiar={cambiarIzq} etiqueta="Preparar el combate" items={[['grupo', 'Grupo', pjs.length ? String(pjs.length) : ''], ['encuentro', 'Encuentro', insEnc], ['mapa', 'Mapa', usarMapa ? '✓' : ''], ['reglas', 'Reglas', '']]} />
+          {modo === 'todo' ? (
+            <Pestanas valor={tabIzq} alCambiar={cambiarIzq} etiqueta="Preparar el combate" items={[['grupo', 'Grupo', pjs.length ? String(pjs.length) : ''], ['encuentro', 'Encuentro', insEnc], ['mapa', 'Mapa', usarMapa ? '✓' : ''], ['reglas', 'Reglas', '']]} />
+          ) : <PasosAsistente paso={tabIzq} setPaso={cambiarIzq} hechos={{ grupo: pjs.length > 0, encuentro: totalMon > 0 }} />}
           <div role="tabpanel" id="sim-panel-grupo" aria-labelledby="sim-tab-grupo" className="sim-panel" hidden={tabIzq !== 'grupo'}>
       <h3>Grupo</h3>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -693,6 +708,7 @@ export default function CombatSimulator({ onOpenCombat }) {
         </div>
       )}
 
+      {modo === 'asistente' && <p style={{ margin: '12px 0' }}><button type="button" className="btn ghost" onClick={() => cambiarIzq('mapa')}>🗺 Mapa del encuentro (opcional){usarMapa ? ' ✓' : ''}</button> <span className="hint">Sin mapa todos pelean a rango melee.</span></p>}
       <h3>Banco de encuentros</h3>
       <form onSubmit={guardarEscenario} className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
         <input style={{ ...inp, width: 200 }} placeholder="Nombre del encuentro" value={nombreEsc} onChange={(e) => setNombreEsc(e.target.value)} />
@@ -727,6 +743,7 @@ export default function CombatSimulator({ onOpenCombat }) {
           </div>
           <div role="tabpanel" id="sim-panel-mapa" aria-labelledby="sim-tab-mapa" className="sim-panel" hidden={tabIzq !== 'mapa'}>
       <h3>Mapa</h3>
+      {modo === 'asistente' && <button type="button" className="btn ghost sm" onClick={() => cambiarIzq('encuentro')}>← Volver a las escenas</button>}
       <label className="row" style={{ gap: 6, alignItems: 'center' }}><input type="checkbox" checked={usarMapa} onChange={(e) => { setUsarMapa(e.target.checked); setRes(null); setAj(null); setLinea(null) }} /> Usar mapa por zonas (distancias, movimiento, cobertura)</label>
       {!usarMapa && <p className="hint">Sin mapa todos pelean a rango melee desde la primera ronda.</p>}
       {usarMapa && <div className="row" style={{ gap: 8, flexWrap: 'wrap', margin: '8px 0' }}>
@@ -738,20 +755,28 @@ export default function CombatSimulator({ onOpenCombat }) {
       {usarMapa && <MapaEditor mapa={mapa} setMapa={(m) => { setMapa(m); setRes(null); setAj(null); setLinea(null) }} fichas={fichasMapa} posiciones={posiciones} retratos={retratos} />}
 
           </div>
+          <div role="tabpanel" id="sim-panel-resumen" aria-label="Resumen" className="sim-panel" hidden={tabIzq !== 'resumen'}>
+            <ResumenSimulacion datos={{ pjs, grupo, usarMapa, opts, descansoAuto: { pg: opts.descansoAuto.pg, conjuros: opts.descansoAuto.conjuros } }} irA={cambiarIzq} simular={simularYVer} deshabilitado={!!ocupado} />
+          </div>
           <div role="tabpanel" id="sim-panel-reglas" aria-labelledby="sim-tab-reglas" className="sim-panel" hidden={tabIzq !== 'reglas'}>
       <h3>Reglas de la simulación</h3>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-        <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="20000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
         <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={moral} onChange={(e) => setMoral(e.target.checked)} /> Moral de monstruos</label>
         {moral && <label>Si falla la moral <select style={inp} value={moralModo} onChange={(e) => { setMoralModo(e.target.value); setRes(null) }}><option value="huir">huyen (Reglas)</option><option value="rendirse">se rinden (variante nuestra)</option></select></label>}
-        <label className="row" style={{ gap: 6 }} title="Lee el Equipo de la ficha: armas y armaduras mágicas, amuletos, anillos…"><input type="checkbox" checked={usarObjetos} onChange={(e) => { setUsarObjetos(e.target.checked); setRes(null) }} /> Objetos mágicos del equipo</label>
-        <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={estabilizar} onChange={(e) => setEstabilizar(e.target.checked)} /> Aliados estabilizan moribundos</label>
-        <label>Sorpresa <select style={inp} value={sorpresa} onChange={(e) => setSorpresa(e.target.value)}><option value="ninguna">ninguna</option><option value="pj">los PJ sorprenden</option><option value="monstruos">los monstruos sorprenden</option></select></label>
-        <label>Semilla <input style={{ ...inp, width: 90 }} type="number" placeholder="azar" title="Con la misma semilla el resultado se repite" value={semilla} onChange={(e) => setSemilla(e.target.value)} /></label>
         <label>Monstruos atacan <select style={inp} value={objMon} onChange={(e) => setObjMon(e.target.value)}><option value="cercano">al PJ más cercano</option><option value="azar">a cualquiera (azar)</option><option value="debil">al PJ más herido</option></select></label>
         <label>PJ atacan <select style={inp} value={objPj} onChange={(e) => setObjPj(e.target.value)}><option value="debil">al monstruo más herido</option><option value="amenaza">al más peligroso (mayor NV)</option><option value="cercano">al más cercano</option><option value="azar">a cualquiera (azar)</option></select></label>
         <EstrategiaPj estrategia={estrategia} setEstrategia={(e) => { setEstrategia(e); setRes(null) }} />
       </div>
+      <details className="sim-avanzadas" open={modo === 'todo'}>
+        <summary>Opciones avanzadas</summary>
+        <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
+        <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="20000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
+        <label className="row" style={{ gap: 6 }} title="Lee el Equipo de la ficha: armas y armaduras mágicas, amuletos, anillos…"><input type="checkbox" checked={usarObjetos} onChange={(e) => { setUsarObjetos(e.target.checked); setRes(null) }} /> Objetos mágicos del equipo</label>
+        <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={estabilizar} onChange={(e) => setEstabilizar(e.target.checked)} /> Aliados estabilizan moribundos</label>
+        <label>Sorpresa <select style={inp} value={sorpresa} onChange={(e) => setSorpresa(e.target.value)}><option value="ninguna">ninguna</option><option value="pj">los PJ sorprenden</option><option value="monstruos">los monstruos sorprenden</option></select></label>
+        <label>Semilla <input style={{ ...inp, width: 90 }} type="number" placeholder="azar" title="Con la misma semilla el resultado se repite" value={semilla} onChange={(e) => setSemilla(e.target.value)} /></label>
+        </div>
+      </details>
       <h3>Peligros del encuentro</h3>
       <SimPeligros peligros={peligros} setPeligros={(p) => { setPeligros(p); setRes(null); setAj(null) }} />
           </div>
@@ -767,7 +792,7 @@ export default function CombatSimulator({ onOpenCombat }) {
           <TarjetaDificultad res={res} />
           <BarrasResultado res={res} moral={moral} moralModo={moralModo} />
           <ul>
-            <li>Victoria del grupo: <b>{pct(res.victoria)}</b> · derrota total: {pct(res.derrota)}{res.tablas > 0 ? ` · sin resolver: ${pct(res.tablas)}` : ''}</li>
+            <li>Victoria del grupo: <b>{pct(res.victoria)}</b> · derrota total: {pct(res.derrota)}{res.retirada > 0 ? ` · se retiran: ${pct(res.retirada)}` : ''}{res.tablas > 0 ? ` · sin resolver: ${pct(res.tablas)}` : ''}</li>
             <li>Al menos un PJ cae a 0 PG: <b>{pct(res.probCaida)}</b> · al menos una muerte: <b>{pct(res.probMuerte)}</b></li>
             <li>Duración: {res.rondasProm.toFixed(1)} rondas de media (90% de los combates dura {res.rondasP90} o menos)</li>
             {moral && <li>Los monstruos {moralModo === 'rendirse' ? 'se rinden' : 'huyen'} en el {pct(moralModo === 'rendirse' ? res.rendicionMonstruos : res.huidaMonstruos)} de los combates</li>}
@@ -918,7 +943,7 @@ export default function CombatSimulator({ onOpenCombat }) {
 
           </div>
           <div role="tabpanel" id="sim-panel-sesion" aria-labelledby="sim-tab-sesion" className="sim-panel" hidden={tabDer !== 'sesion'}>
-      <SimSesion reproducirAuto={reproducirAuto} paraCadena={paraCadena} escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} mapaActual={usarMapa ? { ...mapa, pos: posiciones } : null} retratos={retratos} />
+      <SimSesion reproducirAuto={reproducirAuto} paraCadena={paraCadena} escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} mapaActual={usarMapa ? { ...mapa, pos: posiciones } : null} retratos={retratos} descansoAuto={descansoAuto} setDescansoAuto={setDescansoAuto} />
 
           </div>
           <div role="tabpanel" id="sim-panel-ayuda" aria-labelledby="sim-tab-ayuda" className="sim-panel" hidden={tabDer !== 'ayuda'}>
@@ -930,6 +955,8 @@ export default function CombatSimulator({ onOpenCombat }) {
           <li><b>Monstruos (se simulan):</b> Regeneración, Aliento (una vez por combate con al menos 2 PJ cerca), «No puede ser sorprendido», Furia, «Inmune a las pruebas de moral», «Solo recibe daño mágico», inmunidades elementales (anulan los conjuros de ese elemento) y «solo recibe daño por fuego» (las armas no le hacen nada), Veneno y Toxina (daño, caer a 0 PG, parálisis; sueño o inconsciencia = fuera del combate, criterio nuestro) aplicados a cada impacto porque el Bestiario no dice a qué ataque pertenecen, Agarre y Apresar (salvación de FUE al impactar; quien está agarrado gasta su turno en liberarse y, si el texto lo dice, los ataques del agresor le impactan automáticamente), Carga (solo con mapa: se mueve hasta doble cerca y ataca con el daño multiplicado), Chillido (una vez, desventaja 1d4 rondas), y los conjuros de monstruos con números explícitos: daño, curación, parálisis por rondas, «0 PG si falla CON» y armas en llamas. Los lanzadores gastan su turno en el conjuro (criterio nuestro) y pierden el conjuro si fallan la tirada.</li>
           <li><b>Equipo y peligros:</b> los objetos mágicos del Equipo de la ficha (armas y armaduras +N, accesorios con bonificación a CA o daño, objetos que fijan una característica en 18, anillos de Bola de Fuego y de Ramlaat) se suman como criterio nuestro (la ficha numérica no los incluye; si ya los sumaste, desactivá «Objetos mágicos del equipo»); no se comprueban restricciones de alineamiento ni clase. Peligros: caída 1d6 por cada 3 m (Reglas); oscuridad = desventaja en tareas de vista, aplicada a los ataques de los PJ (criterio nuestro); trampas y venenos con la CD y el efecto que fijes (los venenos de CS2 traen su tabla). Nadar sin aire no se simula: las Reglas no dan la CD.</li>
           <li><b>Facciones y refuerzos (criterio nuestro):</b> por defecto todos los monstruos son aliados y atacan solo a los PJ. Si marcás dos facciones como enemigas, sus monstruos se atacan entre sí (cuerpo a cuerpo y a distancia, con las mismas reglas de ataque) además de atacar a los PJ; sus conjuros, aliento y chillido siguen apuntando solo a los PJ, y la moral cuenta a todos los monstruos como un solo grupo. Un tipo de monstruo puede entrar en la ronda N: hasta entonces no actúa, no se lo puede atacar y no cuenta para la moral. La configuración es por tipo de monstruo y vale para todas las escenas de la sesión.</li>
+          <li><b>Tácticas del grupo (criterio nuestro):</b> en Reglas elegís cuándo se retira el grupo (con 50, 33 o 25 % de los PG; el combate termina sin vencedor y los caídos se llevan a cuestas con 1 PG), a quién cura primero (el más herido o los lanzadores) y quién actúa primero (los lanzadores o los de cuerpo a cuerpo toman las iniciativas más altas del grupo; no cambia el orden respecto de los monstruos). En la pestaña Sesión, con «Descansar cuando haga falta», fijás con cuántos PG o conjuros gastados descansan.</li>
+          <li><b>Poderes contra otros bandos (criterio nuestro):</b> si definís enemistades entre facciones, los conjuros de daño, el aliento y el chillido de un monstruo también alcanzan a los monstruos de la facción enemiga (no a sus propios aliados); sin enemistades solo van contra los PJ, como antes.</li>
           <li><b>Desgaste del grupo (criterio nuestro):</b> en la animación de una sesión, el panel muestra un medidor propio de 0 a 100 % (PG perdidos 60 %, conjuros gastados 25 %, pociones usadas 15 %; Shadowdark no define un «estrés») y los recursos de cada PJ en vivo: PG, conjuros, pociones, flechas y virotes, más antorcha, raciones y tiempo de juego. Los descansos bajan el medidor.</li>
           <li><b>Entre escenas (criterio nuestro):</b> en la pestaña Sesión elegís si el grupo sigue en las mismas condiciones en que terminó la escena anterior, recupera toda la vida, o recupera toda la vida y todos los recursos (conjuros, pociones, munición y habilidades «una vez por descanso»); cada escena puede tener su propio modo. No gasta tiempo, raciones ni antorchas: el descanso de las Reglas (8 h y 1 ración) se marca aparte. Los muertos no vuelven.</li>
           <li><b>Aproximado:</b> sin mapa no hay distancias: los monstruos eligen blanco al azar o al más herido y quien estabiliza lo hace sin importar la distancia (cuesta su acción). Si falla la moral (SAB CD 15 al caer la mitad del grupo, Reglas) huyen todos; «se rinden» es una variante nuestra que cuenta aparte pero no cambia el combate. Los conjuros de área golpean hasta 3 enemigos. Dormir deja fuera de combate a criaturas de nivel 2 o menos hasta que reciban daño. Armadura de Mago, Piel Pétrea, Escudo de Fe y las armas bendecidas se lanzan en la primera ronda. Los conjuros de concentración repiten la prueba al empezar el turno y al recibir daño (Reglas); si el objetivo es de NV 9 o más intenta liberarse cada turno. Si el combate lo ganan los PJ, los moribundos con contador vigente se salvan. No hay reacciones ni ataques de oportunidad: Shadowdark no los tiene.</li>
