@@ -1,5 +1,19 @@
 // Ayudas puras para la escena animada del simulador: efectos de conjuros, luz de antorcha, cámara, ritmo e iniciativa.
 
+/** Escena sin mapa (criterio nuestro): monstruos arriba y PJ abajo, en tantas filas como hagan falta (máx. 8 por fila) para que no se amontonen. */
+export function vistaSinMapa(nPj, nMon) {
+  const cols = Math.max(3, Math.min(8, Math.max(nPj, nMon)))
+  const filasM = Math.max(1, Math.ceil(nMon / cols))
+  const filasP = Math.max(1, Math.ceil(nPj / cols))
+  const rows = filasM + filasP
+  return { cols, rows, filasM, filasP, terreno: Array.from({ length: rows }, () => Array(cols).fill('l')) }
+}
+/** Posición de la ficha número `n` de su bando en la vista sin mapa. */
+export function posSinMapa(vista, bando, n) {
+  const fila = Math.floor(n / vista.cols)
+  return { x: n % vista.cols, y: bando === 'pj' ? (vista.filasM ?? 1) + fila : fila }
+}
+
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 // Estilo visual de un conjuro según su nombre y tipo (solo es presentación, no cambia el resultado).

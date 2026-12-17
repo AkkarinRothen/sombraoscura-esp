@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { TERRENOS, posicionPorDefecto } from './combatSim'
 import { MAPA_TAMANOS, PLANTILLAS, cuadriculaParaImagen, efectoDe, guardarMapas, leerMapas, mapaDePlantilla, mapaVacio, nuevoRegistroMapa, pintarZona, redimensionarMapa } from './combatMapData'
-import { ZOOM_MAX, ZOOM_MIN, acotarZoom, camara, centroLuz, duracionPaso, efectoConjuro, estadoVisible, marcasPasos, narrarMesa, ordenIniciativa, radioLuz, rastros } from './combatEscena'
+import { vistaSinMapa, posSinMapa, ZOOM_MAX, ZOOM_MIN, acotarZoom, camara, centroLuz, duracionPaso, efectoConjuro, estadoVisible, marcasPasos, narrarMesa, ordenIniciativa, radioLuz, rastros } from './combatEscena'
 import { colorDe } from './retratos'
 import { iconoDe } from './iconos'
 import { descargarBlob, exportarGif, exportarWebm } from './exportarAnimacion'
@@ -482,7 +482,7 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   }
   // Sin mapa: dos filas (monstruos arriba, PJ abajo) en lugar de zonas.
   const cuantos = { pj: fichas.filter((f) => f.bando === 'pj').length, monstruo: fichas.filter((f) => f.bando !== 'pj').length }
-  const vista = mapa || { cols: Math.max(3, Math.min(10, Math.max(cuantos.pj, cuantos.monstruo))), rows: 2, terreno: [Array(10).fill('l'), Array(10).fill('l')] }
+  const vista = mapa || vistaSinMapa(cuantos.pj, cuantos.monstruo)
   const vistaExp = vista
   const cols = vista.cols
   const cuadro = registro[actual]
@@ -494,7 +494,7 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
     if (mapa) return { ...f, x: e.x, y: e.y }
     const k = f.bando === 'pj' ? 'pj' : 'monstruo'
     const n = idx[k]++
-    return { ...f, x: n % cols, y: (k === 'pj' ? 1 : 0) }
+    return { ...f, ...posSinMapa(vista, k, n) }
   })
   const lista = conDesvio(base)
   const posDe = Object.fromEntries(lista.map((f) => [f.nombre, f]))

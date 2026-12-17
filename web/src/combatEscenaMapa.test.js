@@ -33,3 +33,17 @@ describe('acotarZoom', () => {
     expect(acotarZoom(1.234)).toBe(1.23)
   })
 })
+
+import { vistaSinMapa, posSinMapa } from './combatEscena'
+describe('escena sin mapa', () => {
+  it('reparte las fichas en filas sin superponerlas', () => {
+    const v = vistaSinMapa(5, 12)
+    expect(v.cols).toBe(8)
+    expect(v.filasM).toBe(2)
+    expect(v.rows).toBe(v.filasM + v.filasP)
+    const vistos = new Set()
+    for (let n = 0; n < 12; n++) { const p = posSinMapa(v, 'monstruo', n); vistos.add(`${p.x},${p.y}`); expect(p.y).toBeLessThan(v.filasM) }
+    for (let n = 0; n < 5; n++) { const p = posSinMapa(v, 'pj', n); vistos.add(`${p.x},${p.y}`); expect(p.y).toBeGreaterThanOrEqual(v.filasM) }
+    expect(vistos.size).toBe(17)
+  })
+})
