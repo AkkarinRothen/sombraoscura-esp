@@ -11,6 +11,9 @@ import EditorGrupo from './SimEditorGrupo'
 import { copiarTexto } from './copiar'
 import { DescansoAuto } from './SimTacticas'
 import SimFacciones from './SimFacciones'
+import SimEventos from './SimEventos'
+import { eventoValido } from './combatEventos'
+import { informeSesionHtml } from './combatReport'
 
 const KEY_CAMP = 'sombraoscura_sim_campana_v1'
 const KEY_MODULOS = 'sombraoscura_sim_modulos_v1'
@@ -56,6 +59,7 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
   const cambiarEntre = (v) => { setEntre(v); setRes(null); setCmp(null); setMuestra(null); try { localStorage.setItem(KEY_ENTRE, v) } catch { /* sin almacenamiento */ } }
   const [textoEsc, setTextoEsc] = useState('')
   const [editMapa, setEditMapa] = useState(null)
+  const [corridas, setCorridas] = useState('100')
   const [mapaBase, setMapaBase] = useState(() => { try { const v = localStorage.getItem(KEY_MAPABASE); return MAPAS_BASE.some(([k]) => k === v) ? v : 'actual' } catch { return 'actual' } })
   const cambiarMapaBase = (v) => { setMapaBase(v); setRes(null); setCmp(null); setMuestra(null); try { localStorage.setItem(KEY_MAPABASE, v) } catch { /* sin almacenamiento */ } }
   const [avisoEsc, setAvisoEsc] = useState('')
@@ -122,7 +126,7 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
   const sesionOpts = () => ({ ...opts, minPorRonda: Math.max(1, num(minRonda, 3)), minSesion: Math.max(30, num(minSesion, 180)), entreEscenas: entre })
   const armar = () => campana.map((c) => {
     const r = resolver(c)
-    return r ? { ...r, descansoDespues: !!c.descanso, entre: c.entre || 'global', minutos: num(c.minutos, 0), tesoro: tesoroDe(c.tesoro) } : null
+    return r ? { ...r, descansoDespues: !!c.descanso, entre: c.entre || 'global', minutos: num(c.minutos, 0), tesoro: tesoroDe(c.tesoro), eventos: (c.eventos || []).filter(eventoValido) } : null
   }).filter(Boolean)
 
   const pegarEscenas = (reemplazar) => {
@@ -178,7 +182,7 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
     const encuentros = armar()
     if (!encuentros.length || !pjs.length) return
     if (reproducirAuto) await verMuestra('plan', true)
-    tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...sesionOpts(), n: Math.min(opts.n, 1000) } }, (r) => setRes({ ...r, nombres: encuentros.map((e) => e.nombre) }))
+    tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...sesionOpts(), n: Math.max(10, Math.min(2000, num(corridas, 100))) } }, (r) => setRes({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
   const comparar = async () => {
     const encuentros = armar()
@@ -213,6 +217,10 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
 .sim-card-mapa { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
 .sim-insignia { font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line) }
 .sim-insignia.aviso { border-color: #d9b44a; color: #d9b44a }
+.sim-fichas-res { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) }
+.sim-fichas-res > div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px }
+.sim-fichas-res b { font-size: 1.15rem }
+.sim-fichas-res span { font-size: 12px; opacity: .8 }
 .sim-acciones-ses { position: sticky; bottom: 0; background: #15111a; padding: 8px 0; z-index: 3; border-top: 1px solid var(--line) }
 `}</style>
       <h3>Sesión o aventura (varios encuentros seguidos)</h3>
@@ -269,6 +277,7 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
               <summary>Monstruos ({(resolver(c)?.grupo || []).reduce((n, x) => n + x.cantidad, 0)}): editar, cambiar o quitar</summary>
               <EditorGrupo grupo={resolver(c)?.grupo || []} bestiario={bestiario} onChange={(g) => editarGrupo(i, g)} vacio="Esta escena no tiene monstruos." />
             </details>
+            <SimEventos eventos={c.eventos || []} etiqueta={` de la escena ${i + 1}`} onChange={(ev) => guardar(campana.map((x, k) => (k === i ? { ...x, eventos: ev } : x)))} />
             <div className="sim-card-opc">
             <label>entre escenas <select aria-label={`Entre escenas tras el encuentro ${i + 1}`} style={inp} value={c.entre || 'global'} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, entre: e.target.value } : x)))}><option value="global">como la sesión</option>{MODOS_ENTRE_ESCENAS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
             <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={!!c.descanso} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, descanso: e.target.checked } : x)))} /> descansar después (1 ración, 8 h)</label>
@@ -360,8 +369,11 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
         <>
         <h4 className="sim-sec">3. Simular</h4>
         <div className="row sim-acciones-ses" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="btn" onClick={comparar} disabled={!pjs.length || campana.length < 2 || !!ocupado}>Comparar con y sin descanso</button>
-          <button type="button" className="btn ghost" onClick={correr} disabled={!pjs.length || !!ocupado}>Simular con mis descansos marcados</button>
+          <button type="button" className="btn ghost" onClick={comparar} disabled={!pjs.length || campana.length < 2 || !!ocupado}>Comparar con y sin descanso</button>
+          <span className="row" style={{ gap: 6, alignItems: 'center' }}>
+            <button type="button" className="btn" onClick={correr} disabled={!pjs.length || !!ocupado} title="Corre la aventura entera con los descansos y eventos que marcaste y cuenta cuántas veces sobrevive el grupo y en qué escena cae">Correr la aventura</button>
+            <input aria-label="Cantidad de corridas" type="number" min="10" max="2000" step="50" style={{ ...inp, width: 72 }} value={corridas} onChange={(e) => { setCorridas(e.target.value); setRes(null) }} /> veces
+          </span>
           <span className="row" style={{ gap: 6, alignItems: 'center' }}>
             <select aria-label="Descansos de la sesión de muestra" style={inp} value={polMuestra} onChange={(e) => setPolMuestra(e.target.value)}>
               <option value="auto">Descansar cuando haga falta</option>
@@ -439,25 +451,74 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
         </div>
       )}
 
-      {res && (
-        <div style={{ marginTop: 10 }}>
-          <ul>
-            <li>El grupo supera toda la sesión: <b>{pct(res.completas)}</b> · sin ninguna baja: <b>{pct(res.sinBajas)}</b> · encuentros superados: <b>{res.superadosProm.toFixed(1)}</b> de {res.nombres.length}</li>
-            {res.porEncuentro.map((e, i) => <li key={i}>{i + 1}. {res.nombres[i]}: llegan {pct(e.llega)}, lo superan {pct(e.gana)}{e.descansa > 0 ? `, descansan después ${pct(e.descansa)}` : ''}</li>)}
-            <li>Tiempo de juego: {hhmm(res.horasProm)} · {res.rondasProm.toFixed(0)} rondas de combate</li>
-            <li>Rinde unas <b>{res.sesiones.prom.toFixed(1)} sesiones</b> de {res.sesiones.minSesion} min (entre {res.sesiones.p10.toFixed(1)} y {res.sesiones.p90.toFixed(1)}): {Math.round(res.sesiones.minutosReales)} min de mesa, con {res.sesiones.minPorRonda} min por ronda de combate más la exploración</li>
-            {res.oro.prom > 0 && <li>Tesoro hallado: <b>{mo(res.oro.prom)}</b> de media (entre {mo(res.oro.p10)} y {mo(res.oro.p90)}), {res.recursos.magicos.toFixed(1)} objetos mágicos</li>}
-            <li>Recursos (media): {res.recursos.antorchas.toFixed(1)} antorchas (incluye 3 por fogata de descanso), {res.recursos.raciones.toFixed(1)} raciones, {res.recursos.pociones.toFixed(2)} pociones, {res.recursos.flechas.toFixed(1)} disparos, {res.recursos.conjurosPerdidos.toFixed(2)} conjuros perdidos</li>
-          </ul>
-          <div className="tablewrap">
-            <table>
-              <thead><tr><th>PJ</th><th>Muere en la sesión</th><th>PG al final (si sobrevive)</th></tr></thead>
-              <tbody>{res.pjs.map((p) => <tr key={p.nombre}><td>{p.nombre}</td><td>{pct(p.probMuerte)}</td><td>{p.pgFinalProm.toFixed(1)} / {p.pgMax}</td></tr>)}</tbody>
-            </table>
+      {res && (() => {
+        const E = res.porEncuentro.length
+        const caida = res.caida.slice(0, E)
+        const peor = caida.reduce((m, v, k) => (v > m.v ? { v, k } : m), { v: 0, k: -1 })
+        const maxCaida = Math.max(0.0001, ...caida)
+        const hayEv = res.porEncuentro.some((e) => e.evento)
+        const abrirResumen = () => {
+          const html = informeSesionHtml({ res, grupo: pjs.map((p) => `${p.nombre}${p.clase ? ` (${p.clase})` : ''}`), reglas: { entre: (MODOS_ENTRE_ESCENAS.find(([k]) => k === entre) || [])[1] }, imprimir: true })
+          const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
+          const w = window.open(url, '_blank')
+          if (!w) setAvisoEsc('El navegador bloqueó la ventana del resumen: permití las ventanas emergentes.')
+          setTimeout(() => URL.revokeObjectURL(url), 60000)
+        }
+        return (
+          <div style={{ marginTop: 10 }} className="sim-resultado">
+            <h4 className="sim-sec">Resultado de {res.n} corridas de la aventura</h4>
+            <div className="sim-fichas-res">
+              <div><b>{pct(res.completas)}</b><span>el grupo supera toda la aventura</span></div>
+              <div><b>{pct(res.sinBajas)}</b><span>la termina sin ninguna baja</span></div>
+              <div><b>{peor.k >= 0 && peor.v > 0 ? `${peor.k + 1}. ${res.nombres[peor.k]}` : '—'}</b><span>{peor.k >= 0 && peor.v > 0 ? `escena donde más cae (${pct(peor.v)})` : 'el grupo no cae en ninguna escena'}</span></div>
+              <div><b>{res.superadosProm.toFixed(1)} / {E}</b><span>escenas superadas de media</span></div>
+            </div>
+            <h5 style={{ margin: '10px 0 4px' }}>¿En qué escena suelen caer?</h5>
+            {caida.map((v, i) => (
+              <div key={i} className="row" style={{ gap: 8, alignItems: 'center', margin: '2px 0' }}>
+                <span style={{ width: 190, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i + 1}. {res.nombres[i]}</span>
+                <span style={{ flex: 1, background: 'var(--line)', borderRadius: 4, height: 12, overflow: 'hidden' }}><span style={{ display: 'block', width: `${(v / maxCaida) * 100}%`, minWidth: v > 0 ? 3 : 0, height: '100%', background: '#d9534f' }} /></span>
+                <span style={{ width: 48, textAlign: 'right', fontSize: 13 }}>{pct(v)}</span>
+              </div>
+            ))}
+            <div className="row" style={{ gap: 8, alignItems: 'center', margin: '2px 0' }}><span style={{ width: 190, fontSize: 13 }}>Terminan la aventura</span><span style={{ flex: 1, background: 'var(--line)', borderRadius: 4, height: 12, overflow: 'hidden' }}><span style={{ display: 'block', width: `${res.caida[E] * 100}%`, height: '100%', background: '#4caf7a' }} /></span><span style={{ width: 48, textAlign: 'right', fontSize: 13 }}>{pct(res.caida[E])}</span></div>
+            <div className="row" style={{ gap: 8, alignItems: 'center', margin: '12px 0 4px', flexWrap: 'wrap' }}>
+              <h5 style={{ margin: 0 }}>Resumen por escena</h5>
+              <button type="button" className="btn ghost sm" onClick={abrirResumen} title="Abre el resumen con el diálogo de impresión: elegí «Guardar como PDF»">Exportar en PDF</button>
+            </div>
+            <div className="tablewrap">
+              <table>
+                <thead><tr><th>Escena</th><th>Llegan</th><th>La superan</th><th>PG al llegar</th><th>Desgaste</th><th>Bajas</th><th>Rondas</th><th>Pociones / disparos / conjuros perdidos</th>{hayEv && <th>Evento tras la escena</th>}</tr></thead>
+                <tbody>
+                  {res.porEncuentro.map((e, i) => (
+                    <tr key={i}>
+                      <td>{i + 1}. {res.nombres[i]}{e.descansa > 0 ? ` · descansan ${pct(e.descansa)}` : ''}</td>
+                      <td>{pct(e.llega)}</td><td>{pct(e.gana)}</td><td>{pct(e.pgAlLlegar)}</td>
+                      <td>−{pct(e.pgPerdidos)}</td><td>{e.bajas.toFixed(2)}</td><td>{e.rondas.toFixed(1)}</td>
+                      <td>{e.pociones.toFixed(2)} / {e.disparos.toFixed(1)} / {e.conjurosPerdidos.toFixed(2)}</td>
+                      {hayEv && <td>{e.evento ? `−${pct(e.evento.pgPerdidos)} PG · ${e.evento.bajas.toFixed(2)} bajas · fallan ${pct(e.evento.fallos)} · ${e.evento.conjuros.toFixed(2)} conjuros` : '—'}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="hint" style={{ margin: '4px 0' }}>Desgaste = PG que pierde el grupo en el combate, sobre el total de PG máximos. Los promedios de cada escena cuentan solo las corridas que llegaron a ella.</p>
+            <ul>
+              <li>Tiempo de juego: {hhmm(res.horasProm)} · {res.rondasProm.toFixed(0)} rondas de combate</li>
+              <li>Rinde unas <b>{res.sesiones.prom.toFixed(1)} sesiones</b> de {res.sesiones.minSesion} min (entre {res.sesiones.p10.toFixed(1)} y {res.sesiones.p90.toFixed(1)}): {Math.round(res.sesiones.minutosReales)} min de mesa, con {res.sesiones.minPorRonda} min por ronda de combate más la exploración</li>
+              {res.oro.prom > 0 && <li>Tesoro hallado: <b>{mo(res.oro.prom)}</b> de media (entre {mo(res.oro.p10)} y {mo(res.oro.p90)}), {res.recursos.magicos.toFixed(1)} objetos mágicos</li>}
+              <li>Recursos (media por corrida): {res.recursos.antorchas.toFixed(1)} antorchas (incluye 3 por fogata de descanso), {res.recursos.raciones.toFixed(1)} raciones, {res.recursos.pociones.toFixed(2)} pociones, {res.recursos.flechas.toFixed(1)} disparos, {res.recursos.conjurosPerdidos.toFixed(2)} conjuros perdidos</li>
+            </ul>
+            <div className="tablewrap">
+              <table>
+                <thead><tr><th>PJ</th><th>Sobrevive la aventura</th><th>Muere</th><th>PG al final (si sobrevive)</th></tr></thead>
+                <tbody>{res.pjs.map((p) => <tr key={p.nombre}><td>{p.nombre}</td><td>{pct(1 - p.probMuerte)}</td><td>{pct(p.probMuerte)}</td><td>{p.pgFinalProm.toFixed(1)} / {p.pgMax}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <p className="hint">Aproximaciones: quien sobrevive moribundo queda con 1 PG; el descanso no se interrumpe; pociones y munición no se recuperan; los PJ muertos no vuelven. Los eventos y trampas son criterio nuestro.</p>
           </div>
-          <p className="hint">Aproximaciones: quien sobrevive moribundo queda con 1 PG; el descanso no se interrumpe; pociones y munición no se recuperan; los PJ muertos no vuelven.</p>
-        </div>
-      )}
+        )
+      })()}
     </>
   )
 }

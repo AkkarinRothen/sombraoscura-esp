@@ -21,6 +21,7 @@ import { datosCronica, generarCronica, textoCronica } from './cronica'
 import SimPjCreador from './SimPjCreador'
 import SimPeligros from './SimPeligros'
 import SimFacciones from './SimFacciones'
+import { vistaSinMapa } from './combatEscena'
 import { leerEscenas, leerLista, textoLista } from './listaMonstruos'
 import AreaMonstruos from './SimAutocompletar'
 import EditorGrupo from './SimEditorGrupo'
@@ -414,7 +415,7 @@ export default function CombatSimulator({ onOpenCombat }) {
     try {
       if (linea?.mapaUsado) {
         const m = linea.mapaUsado
-        const vista = m.mapa || { cols: Math.max(3, Math.min(10, m.fichas.length)), rows: 2, terreno: [Array(10).fill('l'), Array(10).fill('l')] }
+        const vista = m.mapa || vistaSinMapa(m.fichas.filter((f) => f.bando === 'pj').length, m.fichas.filter((f) => f.bando !== 'pj').length)
         imagen = await imagenCuadro({ vista, conMapa: !!m.mapa, fichas: m.fichas, registro: linea.registro, retratos }, linea.registro.length - 1)
       }
     } catch { /* el informe sale sin imagen */ }
