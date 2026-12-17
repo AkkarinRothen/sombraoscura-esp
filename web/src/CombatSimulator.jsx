@@ -577,7 +577,14 @@ export default function CombatSimulator({ onOpenCombat }) {
 
       <details style={{ marginTop: 6 }}>
         <summary>Pegar o copiar la lista de monstruos</summary>
-        <p className="hint">Una por línea o separadas por coma: «3 Goblin, 1 Ogro», «Goblin x3», «Ogro». Acepta mayúsculas, tildes, plurales y nombres parecidos, y te avisa los que no reconoce.</p>
+        <div className="hint" style={{ lineHeight: 1.6 }}>
+          <b>Formato:</b> <code>cantidad Monstruo</code>, uno por línea o separados por coma o punto y coma. Si no ponés cantidad es 1 (máximo 30).
+          <ul style={{ margin: '4px 0 4px 18px' }}>
+            <li><code>3 Goblin</code> · <code>3x Goblin</code> · <code>Goblin x3</code> · <code>Goblin (3)</code> · <code>Goblin</code> (= 1)</li>
+            <li><code>3 Goblin, 1 Chamán Goblin, 2 Esqueleto</code></li>
+          </ul>
+          El nombre puede ir sin tildes, en minúscula o en plural («goblins»). Si es parecido lo interpreto y te lo aviso; si no existe en el Bestiario o puede ser varios, te lo marco para que lo corrijas. Si repetís un monstruo se suman las cantidades.
+        </div>
         <textarea ref={refLis} aria-label="Lista de monstruos" rows={4} style={{ ...inp, width: '100%' }} placeholder={'3 Goblin\n1 Chamán Goblin\n2 Esqueleto'} value={textoLis} onChange={(e) => setTextoLis(e.target.value)} />
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
           <button type="button" className="btn ghost sm" onClick={() => pegarLista(true)} disabled={!textoLis.trim()}>Armar grupo con esta lista</button>

@@ -169,7 +169,16 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
       </div>
       <details style={{ marginTop: 6 }}>
         <summary>Definir las escenas con texto (pegar o copiar)</summary>
-        <p className="hint">Pegá todos los encuentros de la cadena de una vez. Una escena por línea, con nombre opcional: «Entrada: 3 Goblin, 1 Chamán Goblin». O con encabezados («# Cripta» y debajo los monstruos), o bloques separados por una línea en blanco. Quedan guardadas con la sesión y podés guardarlas como módulo.</p>
+        <div className="hint" style={{ lineHeight: 1.6 }}>
+          <b>Formato:</b> cada escena es un encuentro de la cadena; cada monstruo se escribe <code>cantidad Monstruo</code> (como en la lista del encuentro: <code>3 Goblin</code>, <code>Goblin x3</code>, <code>Goblin</code> = 1). <b>El número de escena es el orden en que las escribís</b>: la primera es la 1, la segunda la 2, etc. (los avisos dicen «escena N» con ese número). El nombre de la escena es opcional; si no lo ponés se nombra con sus monstruos.
+          <p style={{ margin: '6px 0 2px' }}><b>1. Una escena por línea</b> (nombre opcional antes de los dos puntos):</p>
+          <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{'Entrada: 3 Goblin, 1 Chamán Goblin\nEscena 2: 4 Esqueleto, 1 Espectro\n1 Minotauro'}</pre>
+          <p style={{ margin: '6px 0 2px' }}><b>2. Con encabezado</b> (<code>#</code> o <code>[Nombre]</code>) y un monstruo por línea:</p>
+          <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{'# Cripta\n4 Esqueleto\n1 Espectro\n\n# Guarida\n1 Minotauro'}</pre>
+          <p style={{ margin: '6px 0 2px' }}><b>3. Bloques</b> separados por una línea en blanco (sin nombre):</p>
+          <pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{'3 Goblin\n1 Ogro\n\n1 Minotauro'}</pre>
+          <p style={{ margin: '6px 0 0' }}>«Escena 2:» o «1)» al principio sirven solo de nombre o numeración visual: el orden real es el del texto. Quedan guardadas con la sesión y podés guardarlas como módulo.</p>
+        </div>
         <textarea ref={refEsc} aria-label="Escenas en texto" rows={6} style={{ ...inp, width: '100%' }} placeholder={'Entrada: 3 Goblin\nCripta: 4 Esqueleto, 1 Espectro\nGuarida: 1 Minotauro'} value={textoEsc} onChange={(e) => setTextoEsc(e.target.value)} />
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
           <button type="button" className="btn ghost sm" onClick={() => pegarEscenas(true)} disabled={!textoEsc.trim()}>Armar la cadena con este texto</button>
