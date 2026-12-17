@@ -91,3 +91,41 @@ export function estadoVisible(pg, pgMax) {
   if (r > 0.33) return 'herido'
   return 'malherido'
 }
+
+// ── Ayudas de la vista animada en mapa ─────────────────────────────────────
+
+/** Quién se movió entre el cuadro anterior y el actual: [{ nombre, desde:[x,y], hasta:[x,y] }]. */
+export function rastros(registro, i) {
+  if (!registro || i <= 0 || !registro[i] || !registro[i - 1]) return []
+  const antes = Object.fromEntries((registro[i - 1].estado || []).map((e) => [e.nombre, e]))
+  const out = []
+  for (const e of registro[i].estado || []) {
+    const p = antes[e.nombre]
+    if (!p || p.x == null || e.x == null || e.ausente || p.ausente) continue
+    if (p.x !== e.x || p.y !== e.y) out.push({ nombre: e.nombre, desde: [p.x, p.y], hasta: [e.x, e.y] })
+  }
+  return out
+}
+
+const MARCA_EVENTO = { muerte: '☠', caida: '⚠', cura: '✚', refuerzos: '⚑' }
+
+/** Marcas para la barra de pasos: inicio de cada ronda y hechos clave (muertes, caídas, curas, refuerzos). */
+export function marcasPasos(registro) {
+  const out = []
+  let ronda = null
+  registro.forEach((e, k) => {
+    if (e.texto && e.texto.startsWith('—') && e.ronda !== ronda) {
+      ronda = e.ronda
+      out.push({ k, tipo: 'ronda', simbolo: String(e.ronda ?? ''), titulo: `Ronda ${e.ronda ?? ''}` })
+    } else if (MARCA_EVENTO[e.evento]) {
+      out.push({ k, tipo: e.evento, simbolo: MARCA_EVENTO[e.evento], titulo: e.texto })
+    }
+  })
+  return out
+}
+
+export const ZOOM_MIN = 0.6
+export const ZOOM_MAX = 1.8
+export function acotarZoom(z) {
+  return Math.round(Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z)) * 100) / 100
+}
