@@ -24,14 +24,15 @@ export function excluidosDePreset(preset, nombresMesa) {
 /** Nombres del preset que ya no están en la mesa (para avisar). */
 export const faltantesDePreset = (preset, nombresMesa) => (preset.pjs || []).filter((n) => !nombresMesa.includes(n))
 
-/** Objetos extra de un PJ: { pociones: [{ dado, cantidad }], equipo: 'texto' }. Devuelve la ficha con el equipo ampliado y las pociones a agregar. */
+/** Objetos extra de un PJ: { pociones: [{ dado?, cantidad }], equipo: 'texto' } (dado vacío = por nivel). Devuelve la ficha con el equipo ampliado y las pociones a agregar. */
 export function aplicarObjetosExtra(ficha, extra) {
   if (!extra) return { ficha, pociones: [] }
   const texto = String(extra.equipo || '').trim()
   const equipo = texto ? [ficha.equipo, texto].filter(Boolean).join(', ') : ficha.equipo
+  // Sin dado (o con uno ilegible) la poción cura según el nivel de quien la bebe.
   const pociones = (extra.pociones || []).flatMap((p) => {
     const dado = String(p.dado || '').match(/\d*d\d+/i)?.[0]
-    return dado ? Array.from({ length: Math.max(0, Math.min(10, Math.floor(Number(p.cantidad) || 0))) }, () => ({ dado })) : []
+    return Array.from({ length: Math.max(0, Math.min(10, Math.floor(Number(p.cantidad) || 0))) }, () => (dado ? { dado } : {}))
   })
   return { ficha: { ...ficha, equipo }, pociones }
 }

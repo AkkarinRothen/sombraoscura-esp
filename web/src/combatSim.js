@@ -287,6 +287,11 @@ function leerConjuros(texto, claseKey, nivel, mods, spells, noSimulado) {
   return out
 }
 
+// Poción de curación de la mesa: quien la bebe recupera PG según su nivel (NV 0–3: 1d6 · 4–6: 2d8 · 7–9: 3d10 · 10+: 4d12).
+export function dadoPocion(nivel) {
+  const n = Number(nivel) || 0
+  return n >= 10 ? '4d12' : n >= 7 ? '3d10' : n >= 4 ? '2d8' : '1d6'
+}
 function contarEquipo(equipo, re) {
   return String(equipo || '').split(/\s*[,;·\n]\s*/).filter((s) => re.test(s))
 }
@@ -356,8 +361,7 @@ export function combatienteDePj(ficha, spells = [], objetos = null) {
   const pociones = []
   contarEquipo(equipo, /poci[oó]n de (sanaci[oó]n|curaci[oó]n)/i).forEach((it) => {
     const dado = it.match(/(\d*d\d+)/i)?.[1]
-    if (dado) pociones.push({ dado })
-    else noSimulado.push(`«${it.trim()}» (cantidad de curación desconocida)`)
+    pociones.push(dado ? { dado } : {}) // sin dado en la ficha: cura según el nivel de quien la bebe (tabla de la mesa)
   })
   const flechas = equipo.match(/flechas?[^\d,;·\n]{0,8}(\d+)/i)?.[1]
   const virotes = equipo.match(/virotes?[^\d,;·\n]{0,8}(\d+)/i)?.[1]
@@ -906,11 +910,11 @@ export function simularCombate(combatientes, opts = {}, rng = Math.random) {
     const caido = pjs.find((p) => p.moribundo && !p.muerto && dentroAlcance(c.pos, p, 0))
     if (caido && c.pociones.length) {
       reg(`${c.nombre} da una poción a ${caido.nombre}`)
-      curar(caido, rollDiceExpr(c.pociones.shift().dado, 1, rng)?.total || 0, c)
+      curar(caido, rollDiceExpr(c.pociones.shift().dado || dadoPocion(caido.nivel), 1, rng)?.total || 0, c)
       res.pociones += 1
     } else if (c.pg <= c.pgMax / 3 && c.pociones.length) {
       reg(`${c.nombre} bebe una poción`)
-      curar(c, rollDiceExpr(c.pociones.shift().dado, 1, rng)?.total || 0, c)
+      curar(c, rollDiceExpr(c.pociones.shift().dado || dadoPocion(c.nivel), 1, rng)?.total || 0, c)
       res.pociones += 1
     }
     // Conjuros (solo los que tienen un blanco al alcance, moviéndose una vez si hace falta)

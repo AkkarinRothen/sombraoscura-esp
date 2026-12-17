@@ -57,3 +57,23 @@ describe('descanso automático con umbrales propios', () => {
     expect(descansaTras('auto', 0, {}, vivos, { pg: 0.8, conjuros: 0.5 })).toBe(true)
   })
 })
+
+describe('poción de curación por nivel (mesa)', () => {
+  it('la tabla de la mesa por nivel', async () => {
+    const { dadoPocion } = await import('./combatSim')
+    expect([0, 3, 4, 6, 7, 9, 10, 12].map(dadoPocion)).toEqual(['1d6', '1d6', '2d8', '2d8', '3d10', '3d10', '4d12', '4d12'])
+  })
+  it('una poción sin dado en la ficha se simula y cura por nivel', () => {
+    const f = pj({ nombre: 'Cora', nivel: '5', pv: 40, pvMax: 40, equipo: 'Poción de curación' })
+    const c = combatienteDePj(f)
+    expect(c.pociones).toEqual([{}])
+    expect(c.noSimulado.join()).not.toMatch(/desconocida/)
+    const alto = combatienteDePj(pj({ nombre: 'Cora', nivel: '5', pv: 100, pvMax: 100, equipo: 'Poción de curación' }))
+    let bebidas = 0
+    for (let s = 1; s <= 20; s++) {
+      const { registro } = simularConRegistro([{ ...alto, pg: 20 }, ...[1, 2, 3].map((i) => combatienteDeMonstruo(bicho('ogro', 'Ogro', 60), `Ogro ${i}`))], {}, s)
+      bebidas += registro.filter((e) => /bebe una poción/.test(e.texto)).length
+    }
+    expect(bebidas).toBeGreaterThan(0)
+  })
+})
