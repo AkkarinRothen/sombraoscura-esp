@@ -3,6 +3,8 @@ import { TERRENOS, posicionPorDefecto } from './combatSim'
 import { MAPA_TAMANOS, PLANTILLAS, cuadriculaParaImagen, efectoDe, guardarMapas, leerMapas, mapaDePlantilla, mapaVacio, nuevoRegistroMapa, pintarZona, redimensionarMapa } from './combatMapData'
 import { ZOOM_MAX, ZOOM_MIN, acotarZoom, camara, centroLuz, duracionPaso, efectoConjuro, estadoVisible, marcasPasos, narrarMesa, ordenIniciativa, radioLuz, rastros } from './combatEscena'
 import { colorDe } from './retratos'
+import { iconoDe } from './iconos'
+import { descargarBlob, exportarGif, exportarWebm } from './exportarAnimacion'
 
 const CELDA = 56
 // Texturas del terreno con CSS (sin imágenes): suelo, vegetación (cobertura), piedra (muro) y tablones (paso estrecho).
@@ -60,6 +62,11 @@ const ESTILOS = `
 .sim-fx-rayo { animation: simrayo .8s linear forwards }
 .sim-area { position: absolute; pointer-events: none; z-index: 2; border-radius: 50%; border: 2px dashed; opacity: .9 }
 .sim-mesa-punto { position: absolute; right: -2px; top: -2px; width: 9px; height: 9px; border-radius: 50%; border: 1px solid #000 }
+@keyframes simlapida { 0% { transform: scale(2.2); opacity: 0 } 60% { transform: scale(.9); opacity: 1 } 100% { transform: scale(1) } }
+.sim-lapida { animation: simlapida .6s ease-out }
+.sim-estela { position: absolute; left: 0; top: 0; height: 100%; background: #fff3c4; transition: width 1.1s ease-in .35s }
+/* Fuera del recuadro que recorta y hace scroll, para que el mini-mapa no se mueva con el zoom */
+.sim-mini-caja { position: absolute; right: 8px; bottom: 8px; z-index: 8; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; overflow: hidden; line-height: 0 }
 @keyframes simrastro { 0% { opacity: .95 } 100% { opacity: .15 } }
 @keyframes simrol { 0%, 100% { box-shadow: 0 0 0 2px var(--rol), 0 0 10px 2px var(--rol) } 50% { box-shadow: 0 0 0 4px var(--rol), 0 0 16px 4px var(--rol) } }
 .sim-rol { animation: simrol 1s ease-in-out infinite }
@@ -70,7 +77,7 @@ const ESTILOS = `
 .sim-marca { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; line-height: 14px; min-width: 14px; padding: 0 2px; border: 0; border-radius: 3px; background: transparent; color: var(--text); cursor: pointer }
 .sim-marca:hover, .sim-marca[aria-current="true"] { background: rgba(201,162,74,.35) }
 .sim-banner { position: absolute; left: 6px; top: 6px; z-index: 2; padding: 2px 8px; border-radius: 12px; background: rgba(10,10,20,.78); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; border: 1px solid rgba(255,255,255,.25) }
-@media (prefers-reduced-motion: reduce) { .sim-rol, .sim-rastro { animation: none } }
+@media (prefers-reduced-motion: reduce) { .sim-rol, .sim-rastro, .sim-lapida { animation: none } .sim-estela { transition: none } }
 @media (prefers-reduced-motion: reduce) { .sim-fx { animation: none !important; opacity: .6 } }
 @media (prefers-reduced-motion: reduce) { .sim-flota { animation: none; opacity: 1; transform: translate(-50%, -26px) } .sim-golpe, .sim-caido { animation: none } }
 `
@@ -109,14 +116,15 @@ function Ficha({ f, x, y, i = 0, n = 1, seleccionada, onClick, draggable, onDrag
           color: '#fff', fontSize: n > 1 ? 10 : 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}
       >
-        {!retrato && !muerto && !estado?.huyo && !estado?.ausente && !estado?.dormido && corto(f.nombre)}
-        {(muerto || estado?.huyo || estado?.ausente || estado?.dormido) && <span style={{ background: 'rgba(0,0,0,.55)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: n > 1 ? 13 : 18 }}>{muerto ? '✝' : estado.huyo ? '↯' : estado.ausente ? '⏳' : 'z'}</span>}
+        {!retrato && !muerto && !estado?.huyo && !estado?.ausente && !estado?.dormido && (iconoDe(f.nombre, f.bando, f.clase) ? <span aria-hidden="true" style={{ fontSize: n > 1 ? 15 : 21, lineHeight: 1 }}>{iconoDe(f.nombre, f.bando, f.clase)}</span> : corto(f.nombre))}
+        {(muerto || estado?.huyo || estado?.ausente || estado?.dormido) && <span className={muerto ? 'sim-lapida' : undefined} style={{ background: 'rgba(0,0,0,.55)', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: n > 1 ? 13 : 18 }}>{muerto ? '✝' : estado.huyo ? '↯' : estado.ausente ? '⏳' : 'z'}</span>}
       </div>
       {rol && n <= 1 && <span className="sim-rol-etq" style={{ background: rol === 'atacante' ? '#ffd54f' : '#ff8a80' }}>{rol === 'atacante' ? '⚔ ataca' : '🎯 objetivo'}</span>}
       {vis && <span className="sim-mesa-punto" title={vis} style={{ background: vis === 'sano' ? '#4caf7a' : vis === 'herido' ? '#d9b44a' : '#d9534f' }} />}
       {ratio != null && !secreto && (
-        <div style={{ height: 5, marginTop: 2, background: 'rgba(0,0,0,.6)', borderRadius: 3, overflow: 'hidden', border: '1px solid rgba(255,255,255,.25)' }}>
-          <div style={{ width: `${ratio * 100}%`, height: '100%', background: colorBarra, transition: 'width .5s' }} />
+        <div style={{ height: 5, marginTop: 2, background: 'rgba(0,0,0,.6)', borderRadius: 3, overflow: 'hidden', border: '1px solid rgba(255,255,255,.25)', position: 'relative' }}>
+          <div className="sim-estela" style={{ width: `${ratio * 100}%` }} />
+          <div style={{ width: `${ratio * 100}%`, height: '100%', background: colorBarra, transition: 'width .35s ease-out, background .35s', position: 'relative' }} />
         </div>
       )}
       {efecto?.texto && <span key={efecto.key} className="sim-flota" style={{ color: COLOR_EFECTO[efecto.tipo] || '#fff', fontSize: efecto.tipo === 'critico' ? 17 : 14 }}>{efecto.texto}</span>}
@@ -371,7 +379,31 @@ function EfectosConjuro({ fx, posDe, k }) {
   )
 }
 
-export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, autoPlay = false, onFin, onCuadro, etiqueta }) {
+// Mini-mapa: vista general con las fichas y el recuadro de lo que se ve ahora (cámara o zoom). Tocarlo lleva la vista a ese punto.
+function MiniMapa({ vista, lista, estado, vis, onIr }) {
+  const W = 128
+  const k = W / vista.cols
+  const H = vista.rows * k
+  const col = { l: 'rgba(255,255,255,.06)', c: 'rgba(60,150,100,.55)', m: '#4a4952', e: 'rgba(160,110,60,.7)' }
+  const ir = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    onIr?.(((e.clientX - r.left) / r.width) * vista.cols, ((e.clientY - r.top) / r.height) * vista.rows)
+  }
+  return (
+    <svg className="sim-mini" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Mini-mapa" onClick={ir} style={{ cursor: 'pointer' }}>
+      <rect width={W} height={H} fill="rgba(8,8,16,.82)" />
+      {vista.terreno.map((fila, y) => fila.map((t, x) => (t !== 'l' ? <rect key={`${x},${y}`} x={x * k} y={y * k} width={k} height={k} fill={col[t]} /> : null)))}
+      {lista.map((f) => {
+        const e = estado[f.nombre]
+        const apagada = e && (e.muerto || e.huyo || e.ausente)
+        return <circle key={f.nombre} cx={(f.x + 0.5) * k} cy={(f.y + 0.5) * k} r={Math.max(2.2, k * 0.3)} fill={f.bando === 'pj' ? '#4a7fd9' : '#d9534f'} opacity={apagada ? 0.25 : 1} />
+      })}
+      {vis && <rect x={vis.x * k} y={vis.y * k} width={vis.w * k} height={vis.h * k} fill="none" stroke="#ffd54f" strokeWidth="1.5" />}
+    </svg>
+  )
+}
+
+export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, autoPlay = false, onFin, onCuadro, etiqueta, onImprimir, titulo }) {
   const [i, setI] = useState(0)
   const [juega, setJuega] = useState(autoPlay)
   const [vel, setVel] = useState(900)
@@ -382,6 +414,11 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   const [pantalla, setPantalla] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [rastroOn, setRastroOn] = useState(true)
+  const [miniOn, setMiniOn] = useState(true)
+  const [exp, setExp] = useState(null)
+  const cancelExp = useRef(false)
+  const refTab = useRef(null)
+  const [scr, setScr] = useState({ l: 0, t: 0, w: 0, h: 0 })
   const refLog = useRef(null)
   const raiz = useRef(null)
   const refFila = useRef(null)
@@ -402,6 +439,10 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
     const t = setTimeout(() => setI((v) => Math.min(ultimo, v + 1)), duracionPaso(registro[actual], vel))
     return () => clearTimeout(t)
   }, [corriendo, actual, ultimo, vel, registro])
+  useEffect(() => {
+    const el = refTab.current
+    if (el) setScr({ l: el.scrollLeft, t: el.scrollTop, w: el.clientWidth, h: el.clientHeight })
+  }, [zoom, anchoFila])
   const refCuadro = useRef(onCuadro)
   useEffect(() => { refCuadro.current = onCuadro })
   useEffect(() => { refCuadro.current?.(actual) }, [actual])
@@ -421,6 +462,18 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
     const el = refLog.current?.querySelector('[data-actual="1"]')
     if (el && refLog.current) refLog.current.scrollTop = Math.max(0, el.offsetTop - refLog.current.clientHeight / 2)
   }, [actual])
+  const exportar = async (tipo) => {
+    cancelExp.current = false
+    setExp({ texto: tipo === 'gif' ? 'Generando el GIF…' : 'Grabando el video (se graba en tiempo real)…', p: 0 })
+    try {
+      const datos = { vista: vistaExp, conMapa: !!mapa, fichas, registro, retratos, etiqueta: etiqueta || '' }
+      const op = { progreso: (p) => setExp((e) => (e ? { ...e, p } : e)), cancelado: () => cancelExp.current }
+      const blob = tipo === 'gif' ? await exportarGif(datos, op) : await exportarWebm(datos, op)
+      if (blob) descargarBlob(blob, `${(titulo || 'combate').replace(/[^\w-]+/g, '-')}.${tipo === 'gif' ? 'gif' : 'webm'}`)
+      else if (!cancelExp.current) setExp({ texto: 'Este navegador no puede grabar video: usá el GIF.', p: 1, fin: true })
+    } catch { setExp({ texto: 'No se pudo generar el archivo.', p: 1, fin: true }) }
+    setExp((e) => (e?.fin ? e : null))
+  }
   const proyectar = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
@@ -430,6 +483,7 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   // Sin mapa: dos filas (monstruos arriba, PJ abajo) en lugar de zonas.
   const cuantos = { pj: fichas.filter((f) => f.bando === 'pj').length, monstruo: fichas.filter((f) => f.bando !== 'pj').length }
   const vista = mapa || { cols: Math.max(3, Math.min(10, Math.max(cuantos.pj, cuantos.monstruo))), rows: 2, terreno: [Array(10).fill('l'), Array(10).fill('l')] }
+  const vistaExp = vista
   const cols = vista.cols
   const cuadro = registro[actual]
   const fin = actual >= ultimo
@@ -459,6 +513,7 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   const escala = ajuste * zoom
   const rastrosAhora = rastroOn && mapa ? rastros(registro, actual).map((r) => ({ ...r, de: [r.desde[0] * CELDA + CELDA / 2, r.desde[1] * CELDA + CELDA / 2], a: [r.hasta[0] * CELDA + CELDA / 2, r.hasta[1] * CELDA + CELDA / 2], bando: bandoDe(r.nombre) })) : []
   const marcas = marcasPasos(registro)
+  const mapaGrande = !!mapa && cols * vista.rows >= 60
   const rolDe = (n) => (cuadro.de === n && cuadro.a && cuadro.a !== n ? 'atacante' : cuadro.a === n && cuadro.de && cuadro.de !== n ? 'objetivo' : undefined)
   const teclas = (e) => {
     if (e.target.closest('input, select, textarea, button')) return
@@ -475,6 +530,13 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   // Cámara y luz
   const foco = posDe[cuadro.actor] || posDe[cuadro.de] || posDe[cuadro.a]
   const cam = camOn && foco ? camara({ x: foco.x + 0.5, y: foco.y + 0.5 }, ancho, alto, CELDA, 1.7) : { scale: 1, tx: 0, ty: 0 }
+  const visible = camOn && foco ? { x: -cam.tx / cam.scale / CELDA, y: -cam.ty / cam.scale / CELDA, w: cols / cam.scale, h: vista.rows / cam.scale }
+    : zoom > 1 && scr.w ? { x: scr.l / escala / CELDA, y: scr.t / escala / CELDA, w: scr.w / escala / CELDA, h: scr.h / escala / CELDA } : null
+  const irMini = (cx, cy) => {
+    const el = refTab.current
+    if (!el || camOn) return
+    el.scrollTo({ left: cx * CELDA * escala - el.clientWidth / 2, top: cy * CELDA * escala - el.clientHeight / 2, behavior: 'smooth' })
+  }
   const restan = Math.max(0, antorcha - ((cuadro.ronda || 1) - 1) * 0.1)
   const cl = luzOn && mapa ? centroLuz(cuadro.estado) : null
   const rpx = radioLuz(restan) * CELDA
@@ -494,7 +556,8 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
         </div>
       )}
       <div ref={refFila} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div style={{ flex: '0 1 auto', maxWidth: '100%', width: ancho * escala + 2, height: alto * escala + 2, borderRadius: 6, position: 'relative', overflow: zoom > 1 ? 'auto' : 'hidden' }}>
+        <div style={{ flex: '0 1 auto', maxWidth: '100%', width: ancho * escala + 2, position: 'relative' }}>
+         <div style={{ width: '100%', height: alto * escala + 2, borderRadius: 6, overflow: zoom > 1 ? 'auto' : 'hidden' }} ref={refTab} onScroll={(e) => setScr({ l: e.currentTarget.scrollLeft, t: e.currentTarget.scrollTop, w: e.currentTarget.clientWidth, h: e.currentTarget.clientHeight })}>
          <div style={{ width: ancho, height: alto, transformOrigin: '0 0', transform: escala === 1 ? undefined : `scale(${escala})` }}>
           <div style={{ transformOrigin: '0 0', transform: `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.scale})`, transition: 'transform .7s ease-in-out', filter: lenta ? 'saturate(1.3) contrast(1.05)' : undefined }}>
             <Rejilla mapa={vista} ancho={ancho} alto={alto}>
@@ -516,6 +579,8 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
             </Rejilla>
           </div>
          </div>
+         </div>
+         {miniOn && mapa && (mapaGrande || zoom > 1 || camOn) && <div className="sim-mini-caja"><MiniMapa vista={vista} lista={lista} estado={porNombre} vis={visible} onIr={irMini} /></div>}
          <div className="sim-banner" aria-hidden="true">{etiqueta ? `${etiqueta} · ` : ''}Ronda {cuadro.ronda}</div>
         </div>
         {!mesa && (
@@ -557,14 +622,28 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
           <button type="button" className="btn ghost sm" onClick={() => setZoom(1)} title="Ajustar al ancho disponible" aria-label="Ajustar zoom">{Math.round(zoom * 100)}%</button>
           <button type="button" className="btn ghost sm" onClick={() => setZoom((z) => acotarZoom(z + 0.2))} disabled={zoom >= ZOOM_MAX} aria-label="Acercar">＋</button>
         </span>
+        {mapa && <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={miniOn} onChange={(e) => setMiniOn(e.target.checked)} /> Mini-mapa</label>}
         {mapa && <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={rastroOn} onChange={(e) => setRastroOn(e.target.checked)} /> Rastros de movimiento</label>}
         <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={camOn} onChange={(e) => setCamOn(e.target.checked)} /> Cámara que sigue al que actúa</label>
         {mapa && <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={luzOn} onChange={(e) => setLuzOn(e.target.checked)} /> Luz de antorcha</label>}
         {luzOn && mapa && <label className="hint" style={{ margin: 0 }}>Antorcha: {restan.toFixed(0)} min <input type="range" min="0" max="60" value={antorcha} onChange={(e) => setAntorcha(Number(e.target.value))} aria-label="Minutos de antorcha" style={{ width: 110, verticalAlign: 'middle' }} /></label>}
         <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={mesa} onChange={(e) => setMesa(e.target.checked)} /> Vista de mesa (sin datos del MJ)</label>
         <button type="button" className="btn ghost sm" onClick={proyectar}>{pantalla ? 'Salir de pantalla completa' : '📽 Proyectar a la mesa'}</button>
+        <span className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }} role="group" aria-label="Exportar la animación">
+          <span className="hint" style={{ margin: 0 }}>Exportar:</span>
+          <button type="button" className="btn ghost sm" onClick={() => exportar('gif')} disabled={!!exp && !exp.fin} title="GIF animado del combate (hasta 120 cuadros)">GIF</button>
+          <button type="button" className="btn ghost sm" onClick={() => exportar('webm')} disabled={!!exp && !exp.fin} title="Video WebM, grabado en tiempo real">Video</button>
+          {onImprimir && <button type="button" className="btn ghost sm" onClick={onImprimir} title="Abre el informe con un cuadro del combate y el diálogo de impresión: elegí «Guardar como PDF»">Informe PDF</button>}
+        </span>
         {onCronica && !mesa && <button type="button" className="btn ghost sm" onClick={onCronica}>Crónica de batalla (imagen)</button>}
       </div>
+      {exp && (
+        <div role="status" style={{ margin: '4px 0' }}>
+          <span>{exp.texto} {!exp.fin && exp.p > 0 ? `${Math.round(exp.p * 100)} %` : ''}</span>{' '}
+          {exp.fin ? <button type="button" className="btn ghost sm" onClick={() => setExp(null)}>Cerrar</button> : <button type="button" className="btn ghost sm" onClick={() => { cancelExp.current = true }}>Cancelar</button>}
+          {!exp.fin && <progress value={exp.p} max="1" style={{ width: '100%' }} />}
+        </div>
+      )}
       {luzOn && mapa && <p className="hint" style={{ margin: '2px 0' }}>La luz es ilustrativa: el radio se achica con los minutos que quedan en la antorcha (la antorcha del juego ilumina «cerca»). No cambia el resultado de la simulación.</p>}
       <p style={{ margin: '4px 0', minHeight: 22 }} role="status">
         {cuadro.de && cuadro.a && cuadro.de !== cuadro.a && !mesa && (
