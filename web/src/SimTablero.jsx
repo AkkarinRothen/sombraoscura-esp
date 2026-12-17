@@ -169,7 +169,7 @@ export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {
               <>
                 <h4 style={{ margin: '4px 0' }}>{paso.e + 1}. {nombres[paso.e] || 'Encuentro'} {paso.conMapa ? '— en su mapa' : '— sin mapa (rango melee)'}</h4>
                 <p className="hint" style={{ margin: '2px 0 6px' }}>Entran con {pct(ratioGrupo(pasos[Math.max(0, k - 1)]))} de PG{k > 0 && pasos[k - 1].tipo === 'descanso' ? ' (tras descansar)' : ''}. El panel del grupo se actualiza a medida que avanza la animación.</p>
-                <MapaAnimado key={`${k}-${enMapa}`} mapa={mapas[paso.e] || null} fichas={paso.fichas} registro={paso.registro} retratos={retratos} autoPlay={enMapa} onFin={enMapa ? siguiente : undefined} onCuadro={(i) => setCuadro({ k, idx: i })} />
+                <MapaAnimado key={`${k}-${enMapa}`} mapa={mapas[paso.e] || null} fichas={paso.fichas} registro={paso.registro} retratos={retratos} autoPlay={enMapa} onFin={enMapa ? siguiente : undefined} onCuadro={(i) => setCuadro({ k, idx: i })} etiqueta={`Escena ${paso.e + 1}/${nombres.length || paso.e + 1}${nombres[paso.e] ? `: ${nombres[paso.e]}` : ''}`} />
               </>
             ) : (
               <div className="sim-vacio"><p><b>{paso.nombre}</b></p><p className="hint">{paso.tipo === 'descanso' ? 'El grupo descansa: recupera PG y conjuros, y gasta raciones y antorchas.' : paso.tipo === 'recupera' ? `${paso.nombre} entre escenas (criterio nuestro: no gasta tiempo, raciones ni antorchas).` : 'Estado del grupo al salir.'} Elegí un combate en la línea de tiempo para verlo en el mapa.</p></div>
