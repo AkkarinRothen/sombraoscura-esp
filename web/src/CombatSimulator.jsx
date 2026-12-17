@@ -75,6 +75,12 @@ const TEMA = `
 .sim-cab { z-index: 4; background: #15111a; backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); margin: -8px -8px 12px; padding: 8px 8px 10px }
 .sim-cab .sim-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .sim-chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; background: #00000055 }
+.sim-ampliar { display: none }
+.sim-barra-der { display: flex; justify-content: flex-end; margin-bottom: 4px }
+.sim-intro { margin: 0 0 8px }
+.sim-intro > summary { font-size: 13px; opacity: .85 }
+.sim-toggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #00000044; cursor: pointer; font-size: 14px }
+.sim-toggle:has(input:checked) { border-color: var(--accent); color: var(--accent) }
 .sim-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px }
 .sim-mas { position: relative }
 .sim-mas > summary { list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px }
@@ -88,6 +94,10 @@ const TEMA = `
   .sim-pantalla .sim-cab { top: 0 }
   .sim-grid { grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr) }
   .sim-grid.ancho { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr) }
+  .sim-grid.foco { grid-template-columns: minmax(300px, 4fr) minmax(0, 8fr) }
+  .sim-grid.solo-der { grid-template-columns: minmax(0, 1fr) }
+  .sim-grid.solo-der > .sim-col:first-child { display: none }
+  .sim-ampliar { display: inline-block }
   .sim-col { max-height: calc(100vh - 190px); overflow-y: auto; padding-right: 6px }
   .sim-pantalla .sim-col { max-height: calc(100vh - 150px) }
 }
@@ -97,6 +107,9 @@ const TEMA = `
 .sim-tabs button.on { color: var(--accent); border-bottom-color: var(--accent) }
 .sim-ins { display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #111; font-size: 11px; text-align: center }
 .sim-panel[hidden] { display: none }
+.sim-escena-wrap { container-type: inline-size }
+.sim-escena { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start }
+@container (min-width: 720px) { .sim-escena { grid-template-columns: minmax(0, 1.6fr) minmax(270px, 1fr) } .sim-escena-panel { position: sticky; top: 8px } }
 #sim-der { scroll-margin-top: 70px }
 .sim-panel > h3:first-child { display: none }
 .sim-vacio { border: 1px dashed var(--line); border-radius: 8px; padding: 28px 16px; text-align: center; opacity: .75 }
@@ -163,6 +176,7 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [cronica, setCronica] = useState(null)
   const [tabIzq, setTabIzq] = useState('grupo')
   const [tabDer, setTabDer] = useState('resultado')
+  const [amplio, setAmplio] = useState(false)
   const [usarTacticas, setUsarTacticas] = useState(true)
   const [tacticasMon, setTacticasMon] = useState({})
   const [estrategia, setEstrategia] = useState({ curar: 'normal', conjuros: 'siempre' })
@@ -261,11 +275,6 @@ export default function CombatSimulator({ onOpenCombat }) {
     await new Promise((r) => setTimeout(r, 0)) // deja que el cuadro muestre el texto antes de seleccionarlo
     const r = await copiarTexto(t, refLis.current)
     setAvisoLis(r === 'ok' ? 'Lista copiada al portapapeles.' : 'El navegador no dejó copiar solo: el texto quedó seleccionado en el cuadro, apretá Ctrl+C (o ⌘+C).')
-  }
-  const cambiar = (id, delta) => {
-    setGrupo((g) => g.map((x) => (x.monstruo.id === id ? { ...x, cantidad: x.cantidad + delta } : x)).filter((x) => x.cantidad > 0))
-    setRes(null)
-    setAj(null)
   }
   const cargarEncuentro = (enc) => {
     const cuentas = new Map()
@@ -518,7 +527,7 @@ export default function CombatSimulator({ onOpenCombat }) {
         <div className="row sim-acciones" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <button type="button" className="btn" onClick={simularYVer} disabled={!listo || !!ocupado}>Simular combate ⚔</button>
           <button type="button" className="btn ghost" onClick={irA('paso', verCombate)} disabled={!listo}>Ver un combate paso a paso</button>
-          <label className="row" style={{ gap: 6, alignItems: 'center' }} title="Al tocar «Simular combate» (o «Simular» en una sesión) se abre el mapa y se reproduce una muestra animada, además de calcular los números"><input type="checkbox" checked={reproducirAuto} onChange={(e) => cambiarAutoRep(e.target.checked)} /> Reproducir en el mapa al simular</label>
+          <label className="sim-toggle" title="Al tocar «Simular combate» (o «Simular» en una sesión) se abre el mapa y se reproduce una muestra animada, además de calcular los números"><input type="checkbox" checked={reproducirAuto} onChange={(e) => cambiarAutoRep(e.target.checked)} /><span>Animar en el mapa al simular</span></label>
           <button type="button" className="btn ghost" onClick={irA('resultado', equilibrarJusto)} disabled={!listo || !!ocupado} title="Quita o suma monstruos hasta que el encuentro sea «Justo»">Equilibrar a «Justo»</button>
           <details className="sim-mas">
             <summary className="btn ghost sm">Más acciones ▾</summary>
@@ -545,10 +554,10 @@ export default function CombatSimulator({ onOpenCombat }) {
 
         {aviso && <p className="hint sim-aviso" role="status">{aviso} <button type="button" className="btn ghost sm" onClick={() => setAviso('')} aria-label="Cerrar aviso">✕</button></p>}
       </header>
-      <p className="hint">Tira cientos de combates entre tu grupo y un encuentro con las reglas de Shadowdark y te dice cuánto de peligroso es. Es una estimación: usa dados reales, pero no hay mapa, habilidades de clase ni efectos especiales (mirá «Qué se simula y qué no» al final).</p>
+      <details className="sim-intro"><summary>¿Qué hace el simulador?</summary><p className="hint">Tira cientos de combates entre tu grupo y un encuentro con las reglas de Shadowdark y te dice cuánto de peligroso es. Es una estimación: usa dados reales, pero no hay mapa, habilidades de clase ni efectos especiales (mirá «Qué se simula y qué no» al final).</p></details>
 
 
-      <div className={`sim-grid${tabIzq === 'mapa' ? ' ancho' : ''}`}>
+      <div className={`sim-grid${tabIzq === 'mapa' ? ' ancho' : ''}${tabIzq !== 'mapa' && (tabDer === 'paso' || tabDer === 'sesion') ? ' foco' : ''}${amplio ? ' solo-der' : ''}`}>
         <section className="sim-col" aria-label="Preparación">
           <Pestanas valor={tabIzq} alCambiar={cambiarIzq} etiqueta="Preparar el combate" items={[['grupo', 'Grupo', pjs.length ? String(pjs.length) : ''], ['encuentro', 'Encuentro', insEnc], ['mapa', 'Mapa', usarMapa ? '✓' : ''], ['reglas', 'Reglas', '']]} />
           <div role="tabpanel" id="sim-panel-grupo" aria-labelledby="sim-tab-grupo" className="sim-panel" hidden={tabIzq !== 'grupo'}>
@@ -717,6 +726,7 @@ export default function CombatSimulator({ onOpenCombat }) {
           </div>
         </section>
         <section className="sim-col" id="sim-der" aria-label="Resultados">
+          <div className="sim-barra-der"><button type="button" className="btn ghost sm sim-ampliar" onClick={() => setAmplio((a) => !a)} aria-pressed={amplio} title="Oculta la configuración de la izquierda para darle todo el ancho a la animación y los resultados">{amplio ? '⇤ Mostrar la configuración' : '⇥ Ampliar esta vista'}</button></div>
           <Pestanas valor={tabDer} alCambiar={setTabDer} etiqueta="Resultados" items={[['resultado', 'Resultado', res ? ETIQUETA_DIFICULTAD[res.dificultad] : ''], ['paso', 'Paso a paso', linea ? '●' : ''], ['sesion', 'Sesión', ''], ['ayuda', 'Qué se simula', '']]} />
           <div role="tabpanel" id="sim-panel-resultado" aria-labelledby="sim-tab-resultado" className="sim-panel" hidden={tabDer !== 'resultado'}>
             {!res && !resEstr && !eq && !comparar && !aj && <div className="sim-vacio"><p><b>Todavía no hay resultados.</b></p><p className="hint">Armá el grupo y el encuentro a la izquierda y tocá «Simular combate».</p></div>}
@@ -888,6 +898,7 @@ export default function CombatSimulator({ onOpenCombat }) {
           <li><b>Monstruos (se simulan):</b> Regeneración, Aliento (una vez por combate con al menos 2 PJ cerca), «No puede ser sorprendido», Furia, «Inmune a las pruebas de moral», «Solo recibe daño mágico», inmunidades elementales (anulan los conjuros de ese elemento) y «solo recibe daño por fuego» (las armas no le hacen nada), Veneno y Toxina (daño, caer a 0 PG, parálisis; sueño o inconsciencia = fuera del combate, criterio nuestro) aplicados a cada impacto porque el Bestiario no dice a qué ataque pertenecen, Agarre y Apresar (salvación de FUE al impactar; quien está agarrado gasta su turno en liberarse y, si el texto lo dice, los ataques del agresor le impactan automáticamente), Carga (solo con mapa: se mueve hasta doble cerca y ataca con el daño multiplicado), Chillido (una vez, desventaja 1d4 rondas), y los conjuros de monstruos con números explícitos: daño, curación, parálisis por rondas, «0 PG si falla CON» y armas en llamas. Los lanzadores gastan su turno en el conjuro (criterio nuestro) y pierden el conjuro si fallan la tirada.</li>
           <li><b>Equipo y peligros:</b> los objetos mágicos del Equipo de la ficha (armas y armaduras +N, accesorios con bonificación a CA o daño, objetos que fijan una característica en 18, anillos de Bola de Fuego y de Ramlaat) se suman como criterio nuestro (la ficha numérica no los incluye; si ya los sumaste, desactivá «Objetos mágicos del equipo»); no se comprueban restricciones de alineamiento ni clase. Peligros: caída 1d6 por cada 3 m (Reglas); oscuridad = desventaja en tareas de vista, aplicada a los ataques de los PJ (criterio nuestro); trampas y venenos con la CD y el efecto que fijes (los venenos de CS2 traen su tabla). Nadar sin aire no se simula: las Reglas no dan la CD.</li>
           <li><b>Facciones y refuerzos (criterio nuestro):</b> por defecto todos los monstruos son aliados y atacan solo a los PJ. Si marcás dos facciones como enemigas, sus monstruos se atacan entre sí (cuerpo a cuerpo y a distancia, con las mismas reglas de ataque) además de atacar a los PJ; sus conjuros, aliento y chillido siguen apuntando solo a los PJ, y la moral cuenta a todos los monstruos como un solo grupo. Un tipo de monstruo puede entrar en la ronda N: hasta entonces no actúa, no se lo puede atacar y no cuenta para la moral. La configuración es por tipo de monstruo y vale para todas las escenas de la sesión.</li>
+          <li><b>Desgaste del grupo (criterio nuestro):</b> en la animación de una sesión, el panel muestra un medidor propio de 0 a 100 % (PG perdidos 60 %, conjuros gastados 25 %, pociones usadas 15 %; Shadowdark no define un «estrés») y los recursos de cada PJ en vivo: PG, conjuros, pociones, flechas y virotes, más antorcha, raciones y tiempo de juego. Los descansos bajan el medidor.</li>
           <li><b>Aproximado:</b> sin mapa no hay distancias: los monstruos eligen blanco al azar o al más herido y quien estabiliza lo hace sin importar la distancia (cuesta su acción). Si falla la moral (SAB CD 15 al caer la mitad del grupo, Reglas) huyen todos; «se rinden» es una variante nuestra que cuenta aparte pero no cambia el combate. Los conjuros de área golpean hasta 3 enemigos. Dormir deja fuera de combate a criaturas de nivel 2 o menos hasta que reciban daño. Armadura de Mago, Piel Pétrea, Escudo de Fe y las armas bendecidas se lanzan en la primera ronda. Los conjuros de concentración repiten la prueba al empezar el turno y al recibir daño (Reglas); si el objetivo es de NV 9 o más intenta liberarse cada turno. Si el combate lo ganan los PJ, los moribundos con contador vigente se salvan. No hay reacciones ni ataques de oportunidad: Shadowdark no los tiene.</li>
           <li><b>No simulado:</b> habilidades de clase y linaje (salvo Ataque furtivo; la maestría de armas ya viene sumada en la ficha), los conjuros de PJ que no están en la lista simulada (ver «Cobertura» abajo), pifias de conjuro, el movimiento al azar de Confusión, el 1d6 contra no muertos de Arma Purificadora, la facultad especial de la mayoría de los objetos mágicos, el drenaje de CON o FUE, las enfermedades y maldiciones, el cambio de forma y todo rasgo de monstruo listado en «Cobertura».</li>
           <li><b>Campaña y equilibrio:</b> el descanso sigue la pestaña Reglas (1 ración, 8 horas, recupera PG y conjuros; la fogata usa 3 antorchas). Quien sobrevive moribundo queda con 1 PG, el descanso nunca se interrumpe y pociones y munición no se recuperan. «Equilibrar» prueba quitar o sumar un monstruo, paso a paso, y elige el cambio que deja la victoria más cerca del 90%.</li>
