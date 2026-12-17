@@ -12,7 +12,6 @@ const hada = bicho('hada', 'Hada')
 const goblin = bicho('goblin', 'Goblin')
 
 describe('facciones enemigas entre monstruos (criterio nuestro)', () => {
-  const ataquesEntreMonstruos = (r) => r.registro.filter((e) => e.evento === 'dano' && /^(Hada|Goblin)/.test(e.a) && /^(Hada|Goblin)/.test(e.actor || '')).length
   const correr = (opts, semilla = 3) => simularConRegistro([combatienteDePj(pj()), ...mons([hada, 2], [goblin, 2])], opts, semilla)
   it('sin enemistades los monstruos nunca se atacan entre sí', () => {
     let n = 0

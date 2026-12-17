@@ -39,7 +39,7 @@ export default function EditorGrupo({ grupo, bestiario, onChange, vacio = 'Todav
   const cambiar = (i, m) => {
     const otro = grupo.findIndex((x, k) => k !== i && x.monstruo.id === m.id)
     const cantidad = grupo[i].cantidad
-    if (otro >= 0) fijar(grupo.filter((_, k) => k !== i).map((x, k) => (x.monstruo.id === m.id ? { ...x, cantidad: Math.min(MAX, x.cantidad + cantidad) } : x)))
+    if (otro >= 0) fijar(grupo.filter((_, k) => k !== i).map((x) => (x.monstruo.id === m.id ? { ...x, cantidad: Math.min(MAX, x.cantidad + cantidad) } : x)))
     else fijar(grupo.map((x, k) => (k === i ? { ...x, monstruo: m } : x)))
     setCambiando(null)
   }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { MINUTOS_ANTORCHA } from './combatSim'
 import { MapaAnimado } from './CombatMap'
+import { estresGrupo, pjsEnCuadro } from './combatDesgaste'
 
 const pct = (x) => `${Math.round(x * 100)}%`
 const ratioGrupo = (paso) => {
@@ -32,11 +33,82 @@ const Casilla = ({ tachada, titulo }) => (
   <span title={titulo} style={{ display: 'inline-flex', width: 16, height: 16, border: '1.5px solid var(--text)', borderRadius: 3, alignItems: 'center', justifyContent: 'center', fontSize: 12, lineHeight: 1, margin: '0 2px', color: tachada ? '#ff8a80' : 'transparent', opacity: tachada ? 0.9 : 0.6 }}>✕</span>
 )
 
+
+// Panel del grupo: desgaste («estrés»), recursos y estado de cada PJ en el momento que se está viendo; más la evolución del desgaste en toda la aventura.
+function PanelDesgaste({ pasos, k, paso, pjs }) {
+  const e = estresGrupo(pjs)
+  const serie = pasos.map((p, i) => (i === k ? e.valor : estresGrupo(p.pjs).valor))
+  const W = 260
+  const H = 56
+  const x = (i) => (pasos.length > 1 ? 6 + (i * (W - 12)) / (pasos.length - 1) : W / 2)
+  const y = (v) => H - 6 - v * (H - 12)
+  const pico = Math.max(...serie)
+  return (
+    <aside className="sim-escena-panel" aria-label="Desgaste y recursos del grupo" style={{ border: '1px solid var(--line)', borderRadius: 10, padding: 10, background: 'rgba(255,255,255,.03)', display: 'grid', gap: 10 }}>
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+          <b>Desgaste del grupo</b>
+          <span style={{ color: e.nivel.color, fontWeight: 700 }}>{Math.round(e.valor * 100)}% · {e.nivel.etiqueta}</span>
+        </div>
+        <div role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(e.valor * 100)} aria-label="Desgaste del grupo" style={{ height: 10, background: 'rgba(255,255,255,.1)', borderRadius: 5, overflow: 'hidden', margin: '4px 0' }}>
+          <div style={{ width: pct(e.valor), height: '100%', background: e.nivel.color, transition: 'width .4s' }} />
+        </div>
+        <div className="hint" style={{ margin: 0, fontSize: 12 }}>
+          PG perdidos {pct(e.pgPerdido)}{e.conjuros.total > 0 ? ` · conjuros ${e.conjuros.gastados}/${e.conjuros.total}` : ''}{e.pociones.total > 0 ? ` · pociones ${e.pociones.usadas}/${e.pociones.total}` : ''}
+        </div>
+      </div>
+      <div style={{ display: 'grid', gap: 6 }}>
+        {pjs.map((p) => {
+          const r = p.pgMax ? Math.max(0, p.pg) / p.pgMax : 0
+          const usadas = (p.pocionesIni || 0) - p.pociones
+          const m = p.municion || {}
+          const mi = p.municionIni || {}
+          return (
+            <div key={p.nombre} style={{ fontSize: 13, opacity: p.muerto ? 0.45 : 1 }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <b style={{ flex: '0 0 84px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={p.nombre}>{p.muerto ? '☠ ' : p.caido ? '⚠ ' : ''}{p.nombre}</b>
+                <div style={{ flex: 1, height: 9, background: 'rgba(255,255,255,.1)', borderRadius: 5, overflow: 'hidden' }}><div style={{ width: pct(r), height: '100%', background: r > 0.5 ? '#4caf7a' : r > 0.25 ? '#d9b44a' : '#d9534f', transition: 'width .4s' }} /></div>
+                <span style={{ minWidth: 46, textAlign: 'right' }}>{p.muerto ? 'muerto' : `${Math.max(0, p.pg)}/${p.pgMax}`}</span>
+              </div>
+              {(p.conjuros.length > 0 || (p.pocionesIni || 0) > 0 || mi.arco != null || mi.ballesta != null) && (
+                <div style={{ marginTop: 2, paddingLeft: 92, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
+                  {p.conjuros.map((c, i) => <Casilla key={i} tachada={c.gastado} titulo={`${c.nombre}${c.gastado ? ' (perdido hasta descansar)' : ''}`} />)}
+                  {(p.pocionesIni || 0) > 0 && <span style={{ marginLeft: 6 }}>{Array.from({ length: p.pocionesIni }, (_, i) => <span key={i} title="Poción de curación" style={{ opacity: i < usadas ? 0.25 : 1, textDecoration: i < usadas ? 'line-through' : 'none' }}>🧪</span>)}</span>}
+                  {mi.arco != null && <span style={{ marginLeft: 6 }} title="Flechas">🏹 {m.arco ?? mi.arco}/{mi.arco}</span>}
+                  {mi.ballesta != null && <span style={{ marginLeft: 6 }} title="Virotes">🎯 {m.ballesta ?? mi.ballesta}/{mi.ballesta}</span>}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      <Antorcha restante={paso.antorchaRestante} gastadas={paso.antorchasGastadas} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13 }}>
+        <span><b>Raciones comidas:</b> {paso.raciones > 0 ? paso.raciones : 'ninguna'}</span>
+        <span><b>Tiempo:</b> {paso.horas.toFixed(1)} h</span>
+        {paso.oro > 0 && <span><b>Tesoro:</b> {Math.round(paso.oro).toLocaleString('es')} mo{paso.magicos > 0 ? ` + ${paso.magicos} mágico${paso.magicos === 1 ? '' : 's'}` : ''}</span>}
+      </div>
+      {pasos.length > 2 && (
+        <div>
+          <b style={{ fontSize: 13 }}>Desgaste a lo largo de la aventura</b>
+          <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Desgaste por paso; pico ${Math.round(pico * 100)}%`} style={{ display: 'block', marginTop: 2 }}>
+            <line x1="0" x2={W} y1={y(0.75)} y2={y(0.75)} stroke="#d9534f" strokeOpacity=".3" strokeDasharray="3 3" />
+            <polyline points={serie.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth="2" />
+            {serie.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === k ? 5 : 3} fill={estresGrupo(pasos[i].pjs).nivel.color} stroke={i === k ? '#fff' : 'none'} strokeWidth="1.5"><title>{`${pasos[i].nombre}: ${Math.round(v * 100)}%`}</title></circle>)}
+          </svg>
+          <div className="hint" style={{ margin: 0, fontSize: 12 }}>Pico {Math.round(pico * 100)}%. Los descansos lo bajan. Medidor propio (criterio nuestro): PG perdidos 60 %, conjuros 25 %, pociones 15 %.</div>
+        </div>
+      )}
+    </aside>
+  )
+}
+
 export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {}, autoInicio = false }) {
   const primerCombate = pasos.findIndex((p) => p.tipo === 'combate' && p.registro)
   const [k, setK] = useState(autoInicio && primerCombate >= 0 ? primerCombate : 0)
   const [juega, setJuega] = useState(false)
-  const [enMapa, setEnMapa] = useState(autoInicio && primerCombate >= 0) // reproducir la campaña entera: cada combate animado y luego el siguiente
+  const [enMapa, setEnMapa] = useState(autoInicio && primerCombate >= 0)
+  const [cuadro, setCuadro] = useState({ k: -1, idx: 0 }) // reproducir la campaña entera: cada combate animado y luego el siguiente
   const ultimo = pasos.length - 1
   useEffect(() => {
     if (!juega || enMapa) return undefined
@@ -56,6 +128,8 @@ export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {
   const empezarEnMapa = () => { setJuega(false); setK(pasos.findIndex((p) => p.tipo === 'combate' && p.registro) || 0); setEnMapa(true) }
   const corriendo = juega && k < ultimo
   const paso = pasos[Math.min(k, ultimo)]
+  const idxCuadro = cuadro.k === k ? cuadro.idx : 0
+  const pjsVivos = paso.tipo === 'combate' && paso.registro ? pjsEnCuadro(paso, pasos[Math.max(0, k - 1)], idxCuadro) : paso.pjs
   const colorNodo = (p) => (p.tipo === 'descanso' ? '#d9b44a' : p.tipo === 'inicio' ? '#6b8fd9' : p.ganador === 'pj' ? '#4caf7a' : '#d9534f')
   return (
     <div style={{ margin: '10px 0' }}>
@@ -88,45 +162,22 @@ export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {
         {pasos.some((p) => p.tipo === 'combate' && p.registro) && <button type="button" className="btn ghost sm" onClick={() => (enMapa ? setEnMapa(false) : empezarEnMapa())}>{enMapa ? '⏹ Parar la campaña' : '🗺 Reproducir la campaña en el mapa'}</button>}
         <span style={{ fontSize: 14 }}><b>{paso.nombre}</b>{paso.tipo === 'combate' ? ` — ${paso.ganador === 'pj' ? 'el grupo gana' : 'el grupo cae'} en ${paso.rondas} ronda(s)` : ''} · {paso.horas.toFixed(1)} h de juego{paso.oro > 0 ? ` · tesoro: ${Math.round(paso.oro)} mo${paso.hallado ? ` (+${Math.round(paso.hallado)})` : ''}${paso.magicos ? `, ${paso.magicos} mágico(s)` : ''}` : ''}</span>
       </div>
-      <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'flex-start', border: '1px solid var(--line)', borderRadius: 10, padding: 10, background: 'rgba(255,255,255,.03)' }}>
-        <div style={{ flex: '0 0 auto' }}>
-          <Antorcha restante={paso.antorchaRestante} gastadas={paso.antorchasGastadas} />
-          <div style={{ marginTop: 10, fontSize: 13 }}>
-            <b>Raciones comidas</b>
-            <div style={{ marginTop: 4 }}>{paso.raciones > 0 ? Array.from({ length: Math.min(40, paso.raciones) }, (_, i) => <Casilla key={i} tachada titulo="Ración comida en un descanso" />) : <span className="hint">ninguna todavía</span>}</div>
+      <div className="sim-escena-wrap">
+        <div className="sim-escena">
+          <div className="sim-escena-mapa">
+            {paso.tipo === 'combate' && paso.registro ? (
+              <>
+                <h4 style={{ margin: '4px 0' }}>{paso.e + 1}. {nombres[paso.e] || 'Encuentro'} {paso.conMapa ? '— en su mapa' : '— sin mapa (rango melee)'}</h4>
+                <p className="hint" style={{ margin: '2px 0 6px' }}>Entran con {pct(ratioGrupo(pasos[Math.max(0, k - 1)]))} de PG{k > 0 && pasos[k - 1].tipo === 'descanso' ? ' (tras descansar)' : ''}. El panel del grupo se actualiza a medida que avanza la animación.</p>
+                <MapaAnimado key={`${k}-${enMapa}`} mapa={mapas[paso.e] || null} fichas={paso.fichas} registro={paso.registro} retratos={retratos} autoPlay={enMapa} onFin={enMapa ? siguiente : undefined} onCuadro={(i) => setCuadro({ k, idx: i })} />
+              </>
+            ) : (
+              <div className="sim-vacio"><p><b>{paso.nombre}</b></p><p className="hint">{paso.tipo === 'descanso' ? 'El grupo descansa: recupera PG y conjuros, y gasta raciones y antorchas.' : 'Estado del grupo al salir.'} Elegí un combate en la línea de tiempo para verlo en el mapa.</p></div>
+            )}
           </div>
-        </div>
-        <div style={{ flex: '1 1 320px', minWidth: 260, display: 'grid', gap: 6 }}>
-          {paso.pjs.map((p) => {
-            const r = p.pgMax ? Math.max(0, p.pg) / p.pgMax : 0
-            const usadas = p.pocionesIni - p.pociones
-            return (
-              <div key={p.nombre} style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 8, alignItems: 'center', fontSize: 13, opacity: p.muerto ? 0.45 : 1 }}>
-                <b style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.muerto ? '☠ ' : ''}{p.nombre}</b>
-                <div>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <div style={{ flex: 1, height: 9, background: 'rgba(255,255,255,.1)', borderRadius: 5, overflow: 'hidden' }}><div style={{ width: pct(r), height: '100%', background: r > 0.5 ? '#4caf7a' : r > 0.25 ? '#d9b44a' : '#d9534f', transition: 'width .5s' }} /></div>
-                    <span style={{ minWidth: 54, textAlign: 'right' }}>{p.muerto ? 'muerto' : `${p.pg}/${p.pgMax}`}</span>
-                  </div>
-                  {(p.conjuros.length > 0 || p.pocionesIni > 0) && (
-                    <div style={{ marginTop: 2 }}>
-                      {p.conjuros.map((c, i) => <Casilla key={i} tachada={c.gastado} titulo={`${c.nombre}${c.gastado ? ' (perdido hasta descansar)' : ''}`} />)}
-                      {p.pocionesIni > 0 && <span style={{ marginLeft: 8 }}>{Array.from({ length: p.pocionesIni }, (_, i) => <span key={i} title="Poción de curación" style={{ opacity: i < usadas ? 0.25 : 1, textDecoration: i < usadas ? 'line-through' : 'none' }}>🧪</span>)}</span>}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )
-          })}
+          <PanelDesgaste pasos={pasos} k={k} paso={paso} pjs={pjsVivos} />
         </div>
       </div>
-      {paso.tipo === 'combate' && paso.registro && (
-        <div style={{ marginTop: 12 }}>
-          <h4 style={{ margin: '4px 0' }}>{paso.e + 1}. {nombres[paso.e] || 'Encuentro'} {paso.conMapa ? '— en su mapa' : '— sin mapa (rango melee)'}</h4>
-          <p className="hint" style={{ margin: '2px 0 6px' }}>Entran con {pct(ratioGrupo(pasos[Math.max(0, k - 1)]))} de PG{k > 0 && pasos[k - 1].tipo === 'descanso' ? ' (tras descansar)' : ''}. Abajo, el estado tras el combate.</p>
-          <MapaAnimado key={`${k}-${enMapa}`} mapa={mapas[paso.e] || null} fichas={paso.fichas} registro={paso.registro} retratos={retratos} autoPlay={enMapa} onFin={enMapa ? siguiente : undefined} />
-        </div>
-      )}
       <p className="hint">Es una sola tirada al azar (con semilla): las casillas tachadas son conjuros perdidos hasta descansar y las pociones bebidas. Las pociones y la munición no se recuperan al descansar.</p>
     </div>
   )

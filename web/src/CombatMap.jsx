@@ -358,7 +358,7 @@ function EfectosConjuro({ fx, posDe, k }) {
   )
 }
 
-export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, autoPlay = false, onFin }) {
+export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, autoPlay = false, onFin, onCuadro }) {
   const [i, setI] = useState(0)
   const [juega, setJuega] = useState(autoPlay)
   const [vel, setVel] = useState(900)
@@ -369,6 +369,16 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   const [pantalla, setPantalla] = useState(false)
   const refLog = useRef(null)
   const raiz = useRef(null)
+  const refFila = useRef(null)
+  const [anchoFila, setAnchoFila] = useState(0)
+  useEffect(() => {
+    const el = refFila.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(() => setAnchoFila(el.clientWidth))
+    ro.observe(el)
+    setAnchoFila(el.clientWidth)
+    return () => ro.disconnect()
+  }, [])
   const ultimo = registro.length - 1
   const actual = Math.min(i, ultimo)
   const corriendo = juega && actual < ultimo
@@ -377,6 +387,9 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
     const t = setTimeout(() => setI((v) => Math.min(ultimo, v + 1)), duracionPaso(registro[actual], vel))
     return () => clearTimeout(t)
   }, [corriendo, actual, ultimo, vel, registro])
+  const refCuadro = useRef(onCuadro)
+  useEffect(() => { refCuadro.current = onCuadro })
+  useEffect(() => { refCuadro.current?.(actual) }, [actual])
   const refFin = useRef(onFin)
   useEffect(() => { refFin.current = onFin })
   useEffect(() => {
@@ -425,6 +438,9 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
   const fx = efectoConjuro(cuadro)
   const alto = vista.rows * CELDA
   const ancho = cols * CELDA
+  // El tablero se ajusta al ancho disponible: se achica si no entra y se agranda un poco cuando es muy chico (el registro va al lado si hay lugar, si no debajo).
+  const disponible = anchoFila ? (mesa || anchoFila >= ancho + 232 ? anchoFila - (mesa ? 0 : 232) : anchoFila) : ancho
+  const escala = anchoFila ? Math.max(0.4, Math.min(ancho < 300 ? 1.5 : 1, disponible / ancho)) : 1
   // Cámara y luz
   const foco = posDe[cuadro.actor] || posDe[cuadro.de] || posDe[cuadro.a]
   const cam = camOn && foco ? camara({ x: foco.x + 0.5, y: foco.y + 0.5 }, ancho, alto, CELDA, 1.7) : { scale: 1, tx: 0, ty: 0 }
@@ -446,8 +462,9 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
           ))}
         </div>
       )}
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div style={{ flex: '0 1 auto', maxWidth: '100%', width: ancho + 2, overflow: 'hidden', borderRadius: 6, position: 'relative' }}>
+      <div ref={refFila} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div style={{ flex: '0 1 auto', maxWidth: '100%', width: ancho * escala + 2, height: alto * escala + 2, overflow: 'hidden', borderRadius: 6, position: 'relative' }}>
+         <div style={{ width: ancho, height: alto, transformOrigin: '0 0', transform: escala === 1 ? undefined : `scale(${escala})` }}>
           <div style={{ transformOrigin: '0 0', transform: `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.scale})`, transition: 'transform .7s ease-in-out', filter: lenta ? 'saturate(1.3) contrast(1.05)' : undefined }}>
             <Rejilla mapa={vista} ancho={ancho} alto={alto}>
               <svg width={ancho} height={alto} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }}>
@@ -458,6 +475,7 @@ export function MapaAnimado({ mapa, fichas, registro, retratos = {}, onCronica, 
               {cl && <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none', background: `radial-gradient(circle at ${cl.x * CELDA}px ${cl.y * CELDA}px, rgba(0,0,0,0) ${rpx * 0.5}px, rgba(2,2,14,.84) ${rpx}px)`, transition: 'background .6s' }} />}
             </Rejilla>
           </div>
+         </div>
         </div>
         {!mesa && (
           <ol ref={refLog} aria-label="Registro de tiradas" style={{ flex: '1 1 260px', minWidth: 220, margin: 0, padding: '4px 8px 4px 22px', maxHeight: Math.max(alto, 220), overflow: 'auto', fontSize: 13, border: '1px solid var(--line)', borderRadius: 6, position: 'relative' }}>

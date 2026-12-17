@@ -1463,6 +1463,8 @@ export function simularSesionMuestra(pjs, encuentros, opts = {}) {
         conjuros: conj.map((c) => ({ nombre: c.nombre, gastado: !!(c.perdido || c.usadoUnaVez) })),
         pociones: v ? v.pociones.length : 0,
         pocionesIni: p.pociones.length,
+        municion: v ? { ...v.municion } : { ...p.municion },
+        municionIni: { ...p.municion },
       }
     }),
   })
