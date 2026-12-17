@@ -14,6 +14,7 @@ import { retratosDeFichas, retratosDeTiras } from './retratos'
 import { datosCronica, generarCronica, textoCronica } from './cronica'
 import SimPjCreador from './SimPjCreador'
 import SimPeligros from './SimPeligros'
+import { leerLista, textoLista } from './listaMonstruos'
 import { ENTORNOS } from './combatGen'
 import { aMapaMotor, mapaVacio, resolverPosiciones } from './combatMapData'
 import {
@@ -122,6 +123,8 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [manual, setManual] = useState({ nombre: '', pg: '8', ca: '12', atq: '2', dado: '1d8' })
   const [grupo, setGrupo] = useState([])
   const [busca, setBusca] = useState('')
+  const [textoLis, setTextoLis] = useState('')
+  const [avisoLis, setAvisoLis] = useState('')
   const [encuentros] = useState(leerEncuentros)
   const [n, setN] = useState(500)
   const [moral, setMoral] = useState(true)
@@ -203,6 +206,32 @@ export default function CombatSimulator({ onOpenCombat }) {
     setBusca('')
     setRes(null)
     setAj(null)
+  }
+  const pegarLista = (reemplazar) => {
+    const r = leerLista(textoLis, bestiario)
+    if (r.grupo.length) {
+      setGrupo((g) => {
+        const base = reemplazar ? [] : g
+        const mapa = new Map(base.map((x) => [x.monstruo.id, x]))
+        r.grupo.forEach((x) => mapa.set(x.monstruo.id, { monstruo: x.monstruo, cantidad: Math.min(30, (mapa.get(x.monstruo.id)?.cantidad || 0) + x.cantidad) }))
+        return [...mapa.values()]
+      })
+      setRes(null)
+      setAj(null)
+    }
+    const msg = []
+    if (r.grupo.length) msg.push(`${reemplazar ? 'Grupo armado' : 'Agregado'}: ${r.grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', ')}.`)
+    if (r.aproximados.length) msg.push(`Interpreté: ${r.aproximados.join('; ')}.`)
+    if (r.ambiguos.length) msg.push(`Ambiguos, escribí el nombre completo: ${r.ambiguos.join('; ')}.`)
+    if (r.noReconocidos.length) msg.push(`No reconocí: ${r.noReconocidos.join(', ')}.`)
+    if (!msg.length) msg.push('No encontré monstruos en el texto.')
+    setAvisoLis(msg.join(' '))
+    if (!r.noReconocidos.length && !r.ambiguos.length && r.grupo.length) setTextoLis('')
+  }
+  const copiarLista = async () => {
+    const t = textoLista(grupo)
+    setTextoLis(t)
+    try { await navigator.clipboard.writeText(t); setAvisoLis('Lista copiada al portapapeles.') } catch { setAvisoLis('No pude usar el portapapeles: la lista quedó en el cuadro para copiarla a mano.') }
   }
   const cambiar = (id, delta) => {
     setGrupo((g) => g.map((x) => (x.monstruo.id === id ? { ...x, cantidad: x.cantidad + delta } : x)).filter((x) => x.cantidad > 0))
@@ -541,6 +570,18 @@ export default function CombatSimulator({ onOpenCombat }) {
           </div>
         ))}
       </div>
+
+      <details style={{ marginTop: 6 }}>
+        <summary>Pegar o copiar la lista de monstruos</summary>
+        <p className="hint">Una por línea o separadas por coma: «3 Goblin, 1 Ogro», «Goblin x3», «Ogro». Acepta mayúsculas, tildes, plurales y nombres parecidos, y te avisa los que no reconoce.</p>
+        <textarea aria-label="Lista de monstruos" rows={4} style={{ ...inp, width: '100%' }} placeholder={'3 Goblin\n1 Chamán Goblin\n2 Esqueleto'} value={textoLis} onChange={(e) => setTextoLis(e.target.value)} />
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+          <button type="button" className="btn ghost sm" onClick={() => pegarLista(true)} disabled={!textoLis.trim()}>Armar grupo con esta lista</button>
+          <button type="button" className="btn ghost sm" onClick={() => pegarLista(false)} disabled={!textoLis.trim()}>Agregar al grupo</button>
+          <button type="button" className="btn ghost sm" onClick={copiarLista} disabled={!grupo.length}>Copiar el grupo actual</button>
+        </div>
+        {avisoLis && <p className="hint" role="status">{avisoLis}</p>}
+      </details>
 
       <TacticasMonstruos grupo={grupo} usar={usarTacticas} setUsar={(v) => { setUsarTacticas(v); setRes(null) }} tacticas={tacticasMon} setTacticas={(t) => { setTacticasMon(t); setRes(null) }} />
 
