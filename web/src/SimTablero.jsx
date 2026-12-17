@@ -85,7 +85,7 @@ export default function SesionMuestra({ pasos, nombres, mapas = [], retratos = {
         <button type="button" className="btn sm" onClick={() => { if (k >= ultimo) setK(0); setJuega(!juega) }}>{corriendo ? '⏸ Pausa' : '▶ Reproducir'}</button>
         <button type="button" className="btn ghost sm" onClick={() => { setJuega(false); setK(Math.min(ultimo, k + 1)) }} aria-label="Paso siguiente">▶</button>
         {pasos.some((p) => p.tipo === 'combate' && p.registro) && <button type="button" className="btn ghost sm" onClick={() => (enMapa ? setEnMapa(false) : empezarEnMapa())}>{enMapa ? '⏹ Parar la campaña' : '🗺 Reproducir la campaña en el mapa'}</button>}
-        <span style={{ fontSize: 14 }}><b>{paso.nombre}</b>{paso.tipo === 'combate' ? ` — ${paso.ganador === 'pj' ? 'el grupo gana' : 'el grupo cae'} en ${paso.rondas} ronda(s)` : ''} · {paso.horas.toFixed(1)} h de juego</span>
+        <span style={{ fontSize: 14 }}><b>{paso.nombre}</b>{paso.tipo === 'combate' ? ` — ${paso.ganador === 'pj' ? 'el grupo gana' : 'el grupo cae'} en ${paso.rondas} ronda(s)` : ''} · {paso.horas.toFixed(1)} h de juego{paso.oro > 0 ? ` · tesoro: ${Math.round(paso.oro)} mo${paso.hallado ? ` (+${Math.round(paso.hallado)})` : ''}${paso.magicos ? `, ${paso.magicos} mágico(s)` : ''}` : ''}</span>
       </div>
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'flex-start', border: '1px solid var(--line)', borderRadius: 10, padding: 10, background: 'rgba(255,255,255,.03)' }}>
         <div style={{ flex: '0 0 auto' }}>

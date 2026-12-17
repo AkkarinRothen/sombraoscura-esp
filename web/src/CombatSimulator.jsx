@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getMonsters, getSpells, useSupplements } from './supplements'
+import { getMagicItems, getMonsters, getSpells, useSupplements } from './supplements'
 import { leerFichasMesa } from './lobbyPlayers'
 import { loadHomebrew } from './homebrew'
 import { MapaAnimado, MapaEditor } from './CombatMap'
@@ -13,11 +13,15 @@ import { BarrasResultado, HistogramaRondas, MapaCalor, TarjetaDificultad } from 
 import { retratosDeFichas, retratosDeTiras } from './retratos'
 import { datosCronica, generarCronica, textoCronica } from './cronica'
 import SimPjCreador from './SimPjCreador'
+import SimPeligros from './SimPeligros'
+import { leerLista, textoLista } from './listaMonstruos'
+import { copiarTexto } from './copiar'
 import { ENTORNOS } from './combatGen'
 import { aMapaMotor, mapaVacio, resolverPosiciones } from './combatMapData'
 import {
   ETIQUETA_DIFICULTAD,
   SEGUNDOS_POR_RONDA,
+  coberturaBestiario,
   combatienteDePj,
   expandirGrupo,
   planRecursos,
@@ -120,9 +124,15 @@ export default function CombatSimulator({ onOpenCombat }) {
   const [manual, setManual] = useState({ nombre: '', pg: '8', ca: '12', atq: '2', dado: '1d8' })
   const [grupo, setGrupo] = useState([])
   const [busca, setBusca] = useState('')
+  const [textoLis, setTextoLis] = useState('')
+  const [avisoLis, setAvisoLis] = useState('')
+  const refLis = useRef(null)
   const [encuentros] = useState(leerEncuentros)
   const [n, setN] = useState(500)
   const [moral, setMoral] = useState(true)
+  const [moralModo, setMoralModo] = useState('huir') // huir = Reglas; rendirse = variante nuestra
+  const [usarObjetos, setUsarObjetos] = useState(true)
+  const [peligros, setPeligros] = useState([])
   const [sorpresa, setSorpresa] = useState('ninguna')
   const [estabilizar, setEstabilizar] = useState(true)
   const [semilla, setSemilla] = useState('')
@@ -157,20 +167,23 @@ export default function CombatSimulator({ onOpenCombat }) {
 
   const bestiario = useMemo(() => [...loadHomebrew().monsters, ...getMonsters(supps)], [supps])
   const spells = useMemo(() => getSpells(supps), [supps])
+  const objetosMagicos = useMemo(() => getMagicItems(supps), [supps])
+  const cobertura = useMemo(() => coberturaBestiario(bestiario, spells), [bestiario, spells])
   const resultados = useMemo(() => {
     const q = norm(busca).trim()
     return q ? bestiario.filter((m) => norm(m.nombre).includes(q)).slice(0, 8) : []
   }, [busca, bestiario])
 
   const pjs = useMemo(() => {
-    const deMesa = fichas.filter((f) => !excluidos[f.nombre]).map((f) => combatienteDePj(f, spells))
-    const creados = delCreador.map((f) => combatienteDePj(f, spells))
+    const cat = usarObjetos ? objetosMagicos : null
+    const deMesa = fichas.filter((f) => !excluidos[f.nombre]).map((f) => combatienteDePj(f, spells, cat))
+    const creados = delCreador.map((f) => combatienteDePj(f, spells, cat))
     const man = manuales.map((m) => combatienteDePj({
       nombre: m.nombre, pv: m.pg, pvMax: m.pg, ca: m.ca, nivel: 1, mods: {},
       ataques: `Ataque +${m.atq} (${m.dado})`,
     }, spells))
     return [...deMesa, ...creados, ...man]
-  }, [fichas, excluidos, manuales, delCreador, spells])
+  }, [fichas, excluidos, manuales, delCreador, spells, usarObjetos, objetosMagicos])
 
   const fichasMapa = useMemo(() => [
     ...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj' })),
@@ -183,7 +196,7 @@ export default function CombatSimulator({ onOpenCombat }) {
   }, [fichasMapa, fichas, delCreador])
   const tacticas = usarTacticas ? tacticasMon : null
   const expandir = (g) => expandirGrupo(g, tacticas)
-  const opts = { mapa: usarMapa ? aMapaMotor(mapa, fichasMapa) : null, lineaVision, n: Math.max(50, Math.min(20000, num(n, 500))), moral, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, estrategiaPj: { objetivo: objPj, ...estrategia }, tacticas, semilla: semilla === '' ? null : num(semilla, 0) }
+  const opts = { mapa: usarMapa ? aMapaMotor(mapa, fichasMapa) : null, lineaVision, n: Math.max(50, Math.min(20000, num(n, 500))), moral, moralModo, peligros, sorpresa, estabilizar, objetivoMonstruos: objMon, objetivoPj: objPj, estrategiaPj: { objetivo: objPj, ...estrategia }, tacticas, semilla: semilla === '' ? null : num(semilla, 0) }
   const listo = pjs.length > 0 && grupo.length > 0
 
   const sumar = (monstruo, cantidad = 1) => {
@@ -195,6 +208,34 @@ export default function CombatSimulator({ onOpenCombat }) {
     setBusca('')
     setRes(null)
     setAj(null)
+  }
+  const pegarLista = (reemplazar) => {
+    const r = leerLista(textoLis, bestiario)
+    if (r.grupo.length) {
+      setGrupo((g) => {
+        const base = reemplazar ? [] : g
+        const mapa = new Map(base.map((x) => [x.monstruo.id, x]))
+        r.grupo.forEach((x) => mapa.set(x.monstruo.id, { monstruo: x.monstruo, cantidad: Math.min(30, (mapa.get(x.monstruo.id)?.cantidad || 0) + x.cantidad) }))
+        return [...mapa.values()]
+      })
+      setRes(null)
+      setAj(null)
+    }
+    const msg = []
+    if (r.grupo.length) msg.push(`${reemplazar ? 'Grupo armado' : 'Agregado'}: ${r.grupo.map((x) => `${x.cantidad}× ${x.monstruo.nombre}`).join(', ')}.`)
+    if (r.aproximados.length) msg.push(`Interpreté: ${r.aproximados.join('; ')}.`)
+    if (r.ambiguos.length) msg.push(`Ambiguos, escribí el nombre completo: ${r.ambiguos.join('; ')}.`)
+    if (r.noReconocidos.length) msg.push(`No reconocí: ${r.noReconocidos.join(', ')}.`)
+    if (!msg.length) msg.push('No encontré monstruos en el texto.')
+    setAvisoLis(msg.join(' '))
+    if (!r.noReconocidos.length && !r.ambiguos.length && r.grupo.length) setTextoLis('')
+  }
+  const copiarLista = async () => {
+    const t = textoLista(grupo)
+    setTextoLis(t)
+    await new Promise((r) => setTimeout(r, 0)) // deja que el cuadro muestre el texto antes de seleccionarlo
+    const r = await copiarTexto(t, refLis.current)
+    setAvisoLis(r === 'ok' ? 'Lista copiada al portapapeles.' : 'El navegador no dejó copiar solo: el texto quedó seleccionado en el cuadro, apretá Ctrl+C (o ⌘+C).')
   }
   const cambiar = (id, delta) => {
     setGrupo((g) => g.map((x) => (x.monstruo.id === id ? { ...x, cantidad: x.cantidad + delta } : x)).filter((x) => x.cantidad > 0))
@@ -262,7 +303,7 @@ export default function CombatSimulator({ onOpenCombat }) {
     const nombre = nombreEsc.trim()
     if (!nombre || !grupo.length) return
     const nivelProm = pjs.length ? pjs.reduce((a, p) => a + p.nivel, 0) / pjs.length : 0
-    const esc = { id: `e${Date.now().toString(36)}`, nombre, etiquetas: etiquetasEsc.split(',').map((t) => t.trim()).filter(Boolean), dificultad: res?.dificultad ?? null, victoria: res?.victoria ?? null, firma: `${pjs.length} PJ, nivel medio ${nivelProm.toFixed(1)}`, usarTacticas, tacticas: tacticasMon, grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), manuales, reglas: { moral, sorpresa, estabilizar, objMon, objPj }, usarMapa, lineaVision, mapa: { ...mapa, pos: posiciones } }
+    const esc = { id: `e${Date.now().toString(36)}`, nombre, etiquetas: etiquetasEsc.split(',').map((t) => t.trim()).filter(Boolean), dificultad: res?.dificultad ?? null, victoria: res?.victoria ?? null, firma: `${pjs.length} PJ, nivel medio ${nivelProm.toFixed(1)}`, usarTacticas, tacticas: tacticasMon, grupo: grupo.map((x) => ({ id: x.monstruo.id, cantidad: x.cantidad })), manuales, reglas: { moral, moralModo, usarObjetos, sorpresa, estabilizar, objMon, objPj }, peligros, usarMapa, lineaVision, mapa: { ...mapa, pos: posiciones } }
     if (!guardarEscenarios([...escenarios.filter((x) => x.nombre !== nombre), esc])) return
     setNombreEsc('')
     setEtiquetasEsc('')
@@ -274,6 +315,9 @@ export default function CombatSimulator({ onOpenCombat }) {
     setManuales(esc.manuales || [])
     const r = esc.reglas || {}
     setMoral(r.moral ?? true)
+    setMoralModo(r.moralModo || 'huir')
+    setUsarObjetos(r.usarObjetos ?? true)
+    setPeligros(esc.peligros || [])
     setSorpresa(r.sorpresa || 'ninguna')
     setEstabilizar(r.estabilizar ?? true)
     setObjMon(r.objMon || 'cercano')
@@ -531,6 +575,25 @@ export default function CombatSimulator({ onOpenCombat }) {
         ))}
       </div>
 
+      <details style={{ marginTop: 6 }}>
+        <summary>Pegar o copiar la lista de monstruos</summary>
+        <div className="hint" style={{ lineHeight: 1.6 }}>
+          <b>Formato:</b> <code>cantidad Monstruo</code>, uno por línea o separados por coma o punto y coma. Si no ponés cantidad es 1 (máximo 30).
+          <ul style={{ margin: '4px 0 4px 18px' }}>
+            <li><code>3 Goblin</code> · <code>3x Goblin</code> · <code>Goblin x3</code> · <code>Goblin (3)</code> · <code>Goblin</code> (= 1)</li>
+            <li><code>3 Goblin, 1 Chamán Goblin, 2 Esqueleto</code></li>
+          </ul>
+          El nombre puede ir sin tildes, en minúscula o en plural («goblins»). Si es parecido lo interpreto y te lo aviso; si no existe en el Bestiario o puede ser varios, te lo marco para que lo corrijas. Si repetís un monstruo se suman las cantidades.
+        </div>
+        <textarea ref={refLis} aria-label="Lista de monstruos" rows={4} style={{ ...inp, width: '100%' }} placeholder={'3 Goblin\n1 Chamán Goblin\n2 Esqueleto'} value={textoLis} onChange={(e) => setTextoLis(e.target.value)} />
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+          <button type="button" className="btn ghost sm" onClick={() => pegarLista(true)} disabled={!textoLis.trim()}>Armar grupo con esta lista</button>
+          <button type="button" className="btn ghost sm" onClick={() => pegarLista(false)} disabled={!textoLis.trim()}>Agregar al grupo</button>
+          <button type="button" className="btn ghost sm" onClick={copiarLista} disabled={!grupo.length}>Copiar el grupo actual</button>
+        </div>
+        {avisoLis && <p className="hint" role="status">{avisoLis}</p>}
+      </details>
+
       <TacticasMonstruos grupo={grupo} usar={usarTacticas} setUsar={(v) => { setUsarTacticas(v); setRes(null) }} tacticas={tacticasMon} setTacticas={(t) => { setTacticasMon(t); setRes(null) }} />
 
       <h3>Encuentro aleatorio equilibrado</h3>
@@ -605,6 +668,8 @@ export default function CombatSimulator({ onOpenCombat }) {
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <label>Combates <input style={{ ...inp, width: 80 }} type="number" min="50" max="20000" step="50" value={n} onChange={(e) => setN(e.target.value)} /></label>
         <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={moral} onChange={(e) => setMoral(e.target.checked)} /> Moral de monstruos</label>
+        {moral && <label>Si falla la moral <select style={inp} value={moralModo} onChange={(e) => { setMoralModo(e.target.value); setRes(null) }}><option value="huir">huyen (Reglas)</option><option value="rendirse">se rinden (variante nuestra)</option></select></label>}
+        <label className="row" style={{ gap: 6 }} title="Lee el Equipo de la ficha: armas y armaduras mágicas, amuletos, anillos…"><input type="checkbox" checked={usarObjetos} onChange={(e) => { setUsarObjetos(e.target.checked); setRes(null) }} /> Objetos mágicos del equipo</label>
         <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={estabilizar} onChange={(e) => setEstabilizar(e.target.checked)} /> Aliados estabilizan moribundos</label>
         <label>Sorpresa <select style={inp} value={sorpresa} onChange={(e) => setSorpresa(e.target.value)}><option value="ninguna">ninguna</option><option value="pj">los PJ sorprenden</option><option value="monstruos">los monstruos sorprenden</option></select></label>
         <label>Semilla <input style={{ ...inp, width: 90 }} type="number" placeholder="azar" title="Con la misma semilla el resultado se repite" value={semilla} onChange={(e) => setSemilla(e.target.value)} /></label>
@@ -612,6 +677,8 @@ export default function CombatSimulator({ onOpenCombat }) {
         <label>PJ atacan <select style={inp} value={objPj} onChange={(e) => setObjPj(e.target.value)}><option value="debil">al monstruo más herido</option><option value="amenaza">al más peligroso (mayor NV)</option><option value="cercano">al más cercano</option><option value="azar">a cualquiera (azar)</option></select></label>
         <EstrategiaPj estrategia={estrategia} setEstrategia={(e) => { setEstrategia(e); setRes(null) }} />
       </div>
+      <h3>Peligros del encuentro</h3>
+      <SimPeligros peligros={peligros} setPeligros={(p) => { setPeligros(p); setRes(null); setAj(null) }} />
           </div>
         </section>
         <section className="sim-col" id="sim-der" aria-label="Resultados">
@@ -622,12 +689,12 @@ export default function CombatSimulator({ onOpenCombat }) {
         <div style={{ marginTop: 16 }}>
           <h3>Resultado</h3>
           <TarjetaDificultad res={res} />
-          <BarrasResultado res={res} moral={moral} />
+          <BarrasResultado res={res} moral={moral} moralModo={moralModo} />
           <ul>
             <li>Victoria del grupo: <b>{pct(res.victoria)}</b> · derrota total: {pct(res.derrota)}{res.tablas > 0 ? ` · sin resolver: ${pct(res.tablas)}` : ''}</li>
             <li>Al menos un PJ cae a 0 PG: <b>{pct(res.probCaida)}</b> · al menos una muerte: <b>{pct(res.probMuerte)}</b></li>
             <li>Duración: {res.rondasProm.toFixed(1)} rondas de media (90% de los combates dura {res.rondasP90} o menos)</li>
-            {moral && <li>Los monstruos huyen en el {pct(res.huidaMonstruos)} de los combates</li>}
+            {moral && <li>Los monstruos {moralModo === 'rendirse' ? 'se rinden' : 'huyen'} en el {pct(moralModo === 'rendirse' ? res.rendicionMonstruos : res.huidaMonstruos)} de los combates</li>}
           </ul>
           <h3>Línea de tiempo del combate típico</h3>
           <label className="row" style={{ gap: 6, alignItems: 'center', marginBottom: 4 }}>Antorcha al empezar (min) <input style={{ ...inp, width: 70 }} type="number" min="0" max="60" value={antorchaIni} onChange={(e) => setAntorchaIni(Math.max(0, Math.min(60, num(e.target.value, 60))))} /></label>
@@ -777,12 +844,21 @@ export default function CombatSimulator({ onOpenCombat }) {
         <ul>
           <li><b>Se aplica (según la pestaña Reglas):</b> ataque d20 + bono contra CA (20 natural impacta y dobla los dados, 1 natural falla), iniciativa DES (el MJ tira una vez con el mayor mod. de los monstruos; empate gana el PJ), sorpresa (turno previo con ventaja), PJ a 0 PG moribundos 1d4 + CON rondas con 20 natural para levantarse con 1 PG y estabilización con INT CD 15, moral SAB CD 15 al caer la mitad de los monstruos (o mitad de PG si es uno solo), conjuros con tirada d20 + atributo contra CD 10 + círculo (si fallan se pierden hasta descansar; 20 natural dobla el efecto numérico), beber una poción no gasta la acción, Ataque furtivo del Ladrón en el turno de sorpresa.</li>
           <li><b>Mapa por zonas (criterio nuestro, no regla del juego):</b> la pestaña Reglas fija Melee 1,5 m, Cerca ≈ 9 m (un movimiento), Lejos = todo lo visible, y el turno de 1 acción + 1 movimiento (o 2 movimientos sin acción). El simulador lo traduce así: cada zona vale «cerca»; misma zona = melee; las armas y conjuros de distancia alcanzan cualquier zona, sin línea de visión (los muros solo bloquean el paso); los conjuros Melee exigen la misma zona y los Cerca una zona contigua. «Doble cerca» del Bestiario mueve 2 zonas. Cobertura = desventaja al atacar a quien está en esa zona. Muro = no se puede cruzar. Paso estrecho = cabe una criatura y se pelea contra ella desde las zonas contiguas. Un conjuro de área golpea a todos los enemigos de la zona elegida (sin mapa, hasta 3). Con «línea de visión» activa, un muro entre dos zonas impide atacar o lanzar conjuros a distancia (cuerpo a cuerpo no la necesita). Nadie se retira ni aprovecha cobertura por su cuenta, y volar, trepar o nadar no se distinguen.</li>
-          <li><b>Monstruos:</b> se reconocen Regeneración (cura al empezar su turno; se asume que siempre regenera), Aliento (CD DES o daño de área hasta «doble cerca»; el Bestiario no dice cada cuánto, se usa una vez por combate con al menos 2 PJ en el área), «No puede ser sorprendido» (sin ventaja ni furtivo en la sorpresa contra él), «Inmune a fuentes no mágicas» y Veneno (daño, caer a 0 PG o parálisis tras fallar CON), Furia (una vez, +dado de daño 3 rondas e inmunidad a moral), «Inmune a las pruebas de moral» y «Solo recibe daño mágico» (las armas sin ✨ o «mágico» en el nombre no le hacen nada). El veneno se aplica a cada impacto del monstruo porque el Bestiario no dice a qué ataque pertenece.</li>
-          <li><b>Aproximado:</b> no hay mapa ni cobertura: los monstruos eligen blanco al azar o al más herido y quien estabiliza lo hace sin importar la distancia (cuesta su acción). Si falla la moral, huye todo el grupo. Los conjuros de área golpean hasta 3 enemigos. Un conjuro de Dormir deja fuera de combate a criaturas de nivel 2 o menos hasta que reciban daño. Armadura de Mago, Piel Pétrea y Escudo de Fe se lanzan en la primera ronda. Si el combate lo ganan los PJ, los moribundos con contador vigente se salvan. Los PJ eligen: poción, curar, conjuro, estabilizar o su mejor arma.</li>
-          <li><b>No simulado:</b> habilidades de clase y linaje (salvo Ataque furtivo; la maestría de armas ya viene sumada en la ficha), conjuros fuera de la lista simulada (Proyectil Mágico, Castigo, Golpe Flamígero, Bola de Fuego, Manos Ardientes, Relámpago, Desintegrar, Palabra de Muerte, Dormir, Curar Heridas, Curar en Masa, Sanar, Escudo de Fe, Armadura de Mago, Piel Pétrea, Imagen de Espejo), conjuros de concentración, pifias de conjuro, y los rasgos y poderes especiales de monstruos no listados arriba (se detallan por monstruo abajo). Lanzan conjuros magos, sacerdotes, videntes y brujas.</li>
+          <li><b>Monstruos (se simulan):</b> Regeneración, Aliento (una vez por combate con al menos 2 PJ cerca), «No puede ser sorprendido», Furia, «Inmune a las pruebas de moral», «Solo recibe daño mágico», inmunidades elementales (anulan los conjuros de ese elemento) y «solo recibe daño por fuego» (las armas no le hacen nada), Veneno y Toxina (daño, caer a 0 PG, parálisis; sueño o inconsciencia = fuera del combate, criterio nuestro) aplicados a cada impacto porque el Bestiario no dice a qué ataque pertenecen, Agarre y Apresar (salvación de FUE al impactar; quien está agarrado gasta su turno en liberarse y, si el texto lo dice, los ataques del agresor le impactan automáticamente), Carga (solo con mapa: se mueve hasta doble cerca y ataca con el daño multiplicado), Chillido (una vez, desventaja 1d4 rondas), y los conjuros de monstruos con números explícitos: daño, curación, parálisis por rondas, «0 PG si falla CON» y armas en llamas. Los lanzadores gastan su turno en el conjuro (criterio nuestro) y pierden el conjuro si fallan la tirada.</li>
+          <li><b>Equipo y peligros:</b> los objetos mágicos del Equipo de la ficha (armas y armaduras +N, accesorios con bonificación a CA o daño, objetos que fijan una característica en 18, anillos de Bola de Fuego y de Ramlaat) se suman como criterio nuestro (la ficha numérica no los incluye; si ya los sumaste, desactivá «Objetos mágicos del equipo»); no se comprueban restricciones de alineamiento ni clase. Peligros: caída 1d6 por cada 3 m (Reglas); oscuridad = desventaja en tareas de vista, aplicada a los ataques de los PJ (criterio nuestro); trampas y venenos con la CD y el efecto que fijes (los venenos de CS2 traen su tabla). Nadar sin aire no se simula: las Reglas no dan la CD.</li>
+          <li><b>Aproximado:</b> sin mapa no hay distancias: los monstruos eligen blanco al azar o al más herido y quien estabiliza lo hace sin importar la distancia (cuesta su acción). Si falla la moral (SAB CD 15 al caer la mitad del grupo, Reglas) huyen todos; «se rinden» es una variante nuestra que cuenta aparte pero no cambia el combate. Los conjuros de área golpean hasta 3 enemigos. Dormir deja fuera de combate a criaturas de nivel 2 o menos hasta que reciban daño. Armadura de Mago, Piel Pétrea, Escudo de Fe y las armas bendecidas se lanzan en la primera ronda. Los conjuros de concentración repiten la prueba al empezar el turno y al recibir daño (Reglas); si el objetivo es de NV 9 o más intenta liberarse cada turno. Si el combate lo ganan los PJ, los moribundos con contador vigente se salvan. No hay reacciones ni ataques de oportunidad: Shadowdark no los tiene.</li>
+          <li><b>No simulado:</b> habilidades de clase y linaje (salvo Ataque furtivo; la maestría de armas ya viene sumada en la ficha), los conjuros de PJ que no están en la lista simulada (ver «Cobertura» abajo), pifias de conjuro, el movimiento al azar de Confusión, el 1d6 contra no muertos de Arma Purificadora, la facultad especial de la mayoría de los objetos mágicos, el drenaje de CON o FUE, las enfermedades y maldiciones, el cambio de forma y todo rasgo de monstruo listado en «Cobertura».</li>
           <li><b>Campaña y equilibrio:</b> el descanso sigue la pestaña Reglas (1 ración, 8 horas, recupera PG y conjuros; la fogata usa 3 antorchas). Quien sobrevive moribundo queda con 1 PG, el descanso nunca se interrumpe y pociones y munición no se recuperan. «Equilibrar» prueba quitar o sumar un monstruo, paso a paso, y elige el cambio que deja la victoria más cerca del 90%.</li>
           <li>Los umbrales de dificultad (Fácil ≥95% de victoria y ≤5% de muerte, Justo ≥85% y ≤30%, Duro ≥55%, Mortal el resto) son criterio de este simulador, no una regla del juego.</li>
         </ul>
+        <details style={{ margin: '8px 0' }}>
+          <summary>Cobertura: qué poderes y conjuros están simulados</summary>
+          <p className="hint" style={{ margin: '6px 0' }}>{cobertura.completos} de {cobertura.total} monstruos del Bestiario activo se simulan por completo ({cobertura.sinEfecto} rasgos más no cambian el resultado de un combate: sigilo, telepatía, corrosión, maldiciones, enfermedades…). Lo que falta, de más a menos frecuente:</p>
+          <ul style={{ columns: '2 280px', fontSize: 13 }}>{cobertura.pendientes.slice(0, 40).map((g) => <li key={g.clave}>{g.clave} · {g.cantidad} ({g.ejemplos.join(', ')})</li>)}</ul>
+          {cobertura.pendientes.length > 40 && <p className="hint">… y {cobertura.pendientes.length - 40} rasgos más, con una o dos apariciones.</p>}
+          <p style={{ margin: '6px 0' }}><b>Conjuros de PJ simulados ({cobertura.conjuros.simulados.length}):</b> {cobertura.conjuros.simulados.join(', ')}.</p>
+          <p className="hint" style={{ margin: '6px 0' }}>Sin simular ({cobertura.conjuros.sinSimular.length}): {cobertura.conjuros.sinSimular.join(', ')}.</p>
+        </details>
         {res && res.notas.length > 0 && (
           <>
             <b>En este encuentro quedó sin simular:</b>
