@@ -375,7 +375,7 @@ describe('tácticas, estrategias, series y generador', () => {
     expect(base('valiente').huidaMonstruos).toBe(0)
   })
   it('el jefe espera atrás con mapa', () => {
-    const mapa = { cols: 8, rows: 1, terreno: [Array(8).fill('l')], posiciones: {} }
+    const mapa = { cols: 8, rows: 3, terreno: Array.from({ length: 3 }, () => Array(8).fill('l')), posiciones: { F: { x: 0, y: 1 }, 'Goblin 1': { x: 2, y: 0 }, 'Goblin 2': { x: 2, y: 1 }, 'Goblin 3': { x: 2, y: 2 } } }
     const cs = [combatienteDePj(pj({ nombre: 'F', pv: 60, pvMax: 60 })), ...expandirGrupo([{ monstruo: { ...goblin, pg: 30, ca: 12 }, cantidad: 3 }], { goblin: 'jefe' })]
     const r = simularConRegistro(cs, { mapa, moral: false }, 4)
     expect(r.registro.some((e) => /espera atrás/.test(e.texto))).toBe(true)

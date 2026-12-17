@@ -1,4 +1,4 @@
-import { posicionPorDefecto } from './combatSim'
+import { celdaLibreCerca, posicionPorDefecto } from './combatSim'
 
 export const MAPA_TAMANOS = { '6x3': [6, 3], '8x4': [8, 4], '10x5': [10, 5] }
 export function mapaVacio(cols = 8, rows = 4) {
@@ -9,11 +9,17 @@ export function mapaVacio(cols = 8, rows = 4) {
 export function resolverPosiciones(mapa, fichas) {
   const lado = { pj: 0, monstruo: 0 }
   const out = {}
+  const usadas = new Set()
+  // Una ficha por casilla: primero respetan su sitio las que tienen una posición guardada; el resto va a su sitio por defecto o a la casilla libre más cercana.
+  const guardadaDe = (f) => { const g = mapa.pos?.[f.nombre]; return g && g.x < mapa.cols && g.y < mapa.rows && mapa.terreno[g.y]?.[g.x] !== 'm' ? g : null }
+  fichas.forEach((f) => { const g = guardadaDe(f); if (g && !usadas.has(`${g.x},${g.y}`)) { out[f.nombre] = { x: g.x, y: g.y }; usadas.add(`${g.x},${g.y}`) } })
   fichas.forEach((f) => {
-    const guardada = mapa.pos[f.nombre]
-    const ok = guardada && guardada.x < mapa.cols && guardada.y < mapa.rows && mapa.terreno[guardada.y]?.[guardada.x] !== 'm'
-    out[f.nombre] = ok ? guardada : posicionPorDefecto(f.bando, lado[f.bando], mapa.cols, mapa.rows)
-    lado[f.bando] += 1
+    const n = lado[f.bando]++
+    if (out[f.nombre]) return
+    const base = guardadaDe(f) || posicionPorDefecto(f.bando, n, mapa.cols, mapa.rows)
+    const p = celdaLibreCerca(mapa.terreno, mapa.cols, mapa.rows, base, usadas)
+    out[f.nombre] = p
+    usadas.add(`${p.x},${p.y}`)
   })
   return out
 }
