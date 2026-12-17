@@ -8,6 +8,7 @@ import AreaMonstruos from './SimAutocompletar'
 import { MODOS_ENTRE_ESCENAS } from './combatSim'
 import EditorGrupo from './SimEditorGrupo'
 import { copiarTexto } from './copiar'
+import { DescansoAuto } from './SimTacticas'
 
 const KEY_CAMP = 'sombraoscura_sim_campana_v1'
 const KEY_MODULOS = 'sombraoscura_sim_modulos_v1'
@@ -34,7 +35,7 @@ function leerCampana() {
 
 // Sesión de varios encuentros seguidos: se arma a mano, con el encuentro actual o sorteada por entorno,
 // y se compara con y sin descansos para ver cuántos encuentros aguanta el grupo y dónde conviene parar.
-export default function SimSesion({ reproducirAuto = false, paraCadena = null, escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario, mapaActual = null, retratos = {} }) {
+export default function SimSesion({ reproducirAuto = false, paraCadena = null, escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario, mapaActual = null, retratos = {}, descansoAuto, setDescansoAuto }) {
   const [campana, setCampana] = useState(leerCampana)
   const [res, setRes] = useState(null)
   const [cmp, setCmp] = useState(null)
@@ -296,6 +297,7 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
               <option value="siempre">Descansar tras cada encuentro</option>
               <option value="plan">Mis descansos marcados</option>
             </select>
+            {polMuestra === 'auto' && descansoAuto && setDescansoAuto && <DescansoAuto valor={descansoAuto} setValor={setDescansoAuto} />}
             <button type="button" className="btn ghost" onClick={() => verMuestra()} disabled={!pjs.length || !!ocupado}>Ver una sesión de muestra</button>
           </span>
         </div>
