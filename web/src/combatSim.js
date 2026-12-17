@@ -1314,8 +1314,37 @@ export function descansaTras(politica, e, enc, vivos) {
 
 export const HORAS_DESCANSO = 8 // Reglas: un descanso son 8 horas y 1 ración por PJ
 
+// Qué pasa entre escenas encadenadas (criterio nuestro: las Reglas solo hablan del descanso de 8 h y 1 ración, que ya está aparte):
+//  'seguir' = el grupo sigue en las mismas condiciones en que terminó la escena anterior (PG, conjuros, pociones y munición arrastrados);
+//  'vida'   = recuperan todos los PG, pero no los recursos;
+//  'todo'   = recuperan todos los PG y todos los recursos (conjuros, pociones, munición, habilidades «una vez por descanso»).
+// Es una recuperación entre escenas que no gasta tiempo, raciones ni antorchas; los descansos de las Reglas se siguen marcando aparte.
+export const MODOS_ENTRE_ESCENAS = [
+  ['seguir', 'Siguen en las mismas condiciones'],
+  ['vida', 'Recuperan toda la vida'],
+  ['todo', 'Recuperan toda la vida y los recursos'],
+]
+export function modoEntre(enc, global) {
+  const m = enc?.entre && enc.entre !== 'global' ? enc.entre : global
+  return m === 'vida' || m === 'todo' ? m : 'seguir'
+}
+export function recuperarEntre(vivos, base, modo) {
+  if (modo === 'seguir') return vivos
+  return vivos.map((p) => {
+    const b = base.find((x) => x.nombre === p.nombre)
+    const r = { ...p, pg: p.pgMax }
+    if (modo === 'todo' && b) {
+      r.conjuros = b.conjuros.map((c) => ({ ...c, perdido: false, usadoUnaVez: false }))
+      r.pociones = b.pociones.map((x) => ({ ...x }))
+      r.municion = { ...b.municion }
+      r.frenesiUsado = false
+    }
+    return r
+  })
+}
+
 export function simularCampana(pjs, encuentros, opts = {}) {
-  const { n = 200, semilla = null, descanso = 'plan', ...reglas } = opts
+  const { n = 200, semilla = null, descanso = 'plan', entreEscenas = 'seguir', ...reglas } = opts
   const rng = semilla == null ? Math.random : mulberry32(semilla)
   const total = Math.max(1, n)
   const E = encuentros.length
@@ -1376,6 +1405,7 @@ export function simularCampana(pjs, encuentros, opts = {}) {
         rec.raciones += vivos.length
         vivos = vivos.map((p) => ({ ...p, pg: p.pgMax, frenesiUsado: false, conjuros: p.conjuros.map((c) => ({ ...c, perdido: false, usadoUnaVez: false })) }))
       }
+      if (e < E - 1) vivos = recuperarEntre(vivos, pjs, modoEntre(enc, entreEscenas))
     }
     rec.descansos += descansos
     rec.antorchas += Math.ceil(minutos / MINUTOS_ANTORCHA) + 3 * descansos // fogata: 3 antorchas por descanso (Reglas)
@@ -1435,7 +1465,7 @@ export function compararSesion(pjs, encuentros, opts = {}) {
 // Una sesión de muestra (una sola tirada, con semilla) mostrando el estado del grupo y los recursos tras cada encuentro y cada descanso.
 // Sirve para el tablero de recursos y la línea de tiempo. La antorcha dura 60 min y cada descanso gasta 3 antorchas de fogata (Reglas).
 export function simularSesionMuestra(pjs, encuentros, opts = {}) {
-  const { semilla = null, descanso = 'plan', ...reglas } = opts
+  const { semilla = null, descanso = 'plan', entreEscenas = 'seguir', ...reglas } = opts
   const rng = semilla == null ? Math.random : mulberry32(semilla)
   let vivos = pjs.map((p) => ({ ...p, conjuros: p.conjuros.map((c) => ({ ...c })), pociones: p.pociones.map((x) => ({ ...x })), municion: { ...p.municion } }))
   const muertos = new Set()
@@ -1502,6 +1532,11 @@ export function simularSesionMuestra(pjs, encuentros, opts = {}) {
       raciones += vivos.length
       vivos = vivos.map((p) => ({ ...p, pg: p.pgMax, frenesiUsado: false, conjuros: p.conjuros.map((c) => ({ ...c, perdido: false, usadoUnaVez: false })) }))
       pasos.push({ tipo: 'descanso', e, nombre: 'Descanso (8 h)', ...foto() })
+    }
+    const modo = modoEntre(enc, entreEscenas)
+    if (e < encuentros.length - 1 && modo !== 'seguir') {
+      vivos = recuperarEntre(vivos, pjs, modo)
+      pasos.push({ tipo: 'recupera', e, nombre: modo === 'todo' ? 'Recuperan vida y recursos' : 'Recuperan toda la vida', ...foto() })
     }
   }
   return { pasos, completa }

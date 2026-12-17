@@ -5,11 +5,13 @@ import SesionMuestra from './SimTablero'
 import { aMapaMotor } from './combatMapData'
 import { leerEscenas, textoEscenas } from './listaMonstruos'
 import AreaMonstruos from './SimAutocompletar'
+import { MODOS_ENTRE_ESCENAS } from './combatSim'
 import EditorGrupo from './SimEditorGrupo'
 import { copiarTexto } from './copiar'
 
 const KEY_CAMP = 'sombraoscura_sim_campana_v1'
 const KEY_MODULOS = 'sombraoscura_sim_modulos_v1'
+const KEY_ENTRE = 'sombraoscura_sim_entre_v1'
 const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '6px 8px', font: 'inherit', minWidth: 0 }
 const pct = (x) => `${Math.round(x * 100)}%`
 const num = (v, fb = 0) => {
@@ -45,6 +47,8 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
   const [minSesion, setMinSesion] = useState('180')
   const [modulos, setModulos] = useState(leerModulos)
   const [nombreMod, setNombreMod] = useState('')
+  const [entre, setEntre] = useState(() => { try { const v = localStorage.getItem(KEY_ENTRE); return MODOS_ENTRE_ESCENAS.some(([k]) => k === v) ? v : 'seguir' } catch { return 'seguir' } })
+  const cambiarEntre = (v) => { setEntre(v); setRes(null); setCmp(null); setMuestra(null); try { localStorage.setItem(KEY_ENTRE, v) } catch { /* sin almacenamiento */ } }
   const [textoEsc, setTextoEsc] = useState('')
   const [avisoEsc, setAvisoEsc] = useState('')
   const refEsc = useRef(null)
@@ -94,13 +98,13 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
     e.preventDefault()
     const nombre = nombreMod.trim()
     if (!nombre || !campana.length) return
-    guardarModulos([...modulos.filter((m) => m.nombre !== nombre), { id: `m${Date.now().toString(36)}`, nombre, lista: campana }])
+    guardarModulos([...modulos.filter((m) => m.nombre !== nombre), { id: `m${Date.now().toString(36)}`, nombre, lista: campana, entre }])
     setNombreMod('')
   }
-  const sesionOpts = () => ({ ...opts, minPorRonda: Math.max(1, num(minRonda, 3)), minSesion: Math.max(30, num(minSesion, 180)) })
+  const sesionOpts = () => ({ ...opts, minPorRonda: Math.max(1, num(minRonda, 3)), minSesion: Math.max(30, num(minSesion, 180)), entreEscenas: entre })
   const armar = () => campana.map((c) => {
     const r = resolver(c)
-    return r ? { ...r, descansoDespues: !!c.descanso, minutos: num(c.minutos, 0), tesoro: tesoroDe(c.tesoro) } : null
+    return r ? { ...r, descansoDespues: !!c.descanso, entre: c.entre || 'global', minutos: num(c.minutos, 0), tesoro: tesoroDe(c.tesoro) } : null
   }).filter(Boolean)
 
   const pegarEscenas = (reemplazar) => {
@@ -213,6 +217,14 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
         </div>
         {avisoEsc && <p className="hint" role="status">{avisoEsc}</p>}
       </details>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+        <label className="row" style={{ gap: 6, alignItems: 'center' }}><b>Entre escenas</b>
+          <select aria-label="Qué pasa entre escenas" style={inp} value={entre} onChange={(e) => cambiarEntre(e.target.value)}>
+            {MODOS_ENTRE_ESCENAS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+          </select>
+        </label>
+        <span className="hint" style={{ margin: 0 }}>Criterio nuestro: es una recuperación entre escenas que no gasta tiempo, raciones ni antorchas; los descansos de las Reglas (8 h, 1 ración) se marcan aparte en cada escena. Cada escena puede tener su propio modo.</span>
+      </div>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
         <select aria-label="Entorno de la sesión" style={inp} value={entorno} onChange={(e) => setEntorno(e.target.value)}>{ENTORNOS.map((e) => <option key={e} value={e}>{e}</option>)}</select>
         <label>encuentros <input style={{ ...inp, width: 56 }} type="number" min="1" max="12" value={cuantos} onChange={(e) => setCuantos(e.target.value)} /></label>
@@ -226,6 +238,7 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
               <summary>Monstruos ({(resolver(c)?.grupo || []).reduce((n, x) => n + x.cantidad, 0)}): editar, cambiar o quitar</summary>
               <EditorGrupo grupo={resolver(c)?.grupo || []} bestiario={bestiario} onChange={(g) => editarGrupo(i, g)} vacio="Esta escena no tiene monstruos." />
             </details>
+            <label>entre escenas <select aria-label={`Entre escenas tras el encuentro ${i + 1}`} style={inp} value={c.entre || 'global'} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, entre: e.target.value } : x)))}><option value="global">como la sesión</option>{MODOS_ENTRE_ESCENAS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
             <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={!!c.descanso} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, descanso: e.target.checked } : x)))} /> descansar después (1 ración, 8 h)</label>
             <label>min de exploración <input style={{ ...inp, width: 64 }} type="number" min="0" value={c.minutos} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, minutos: e.target.value } : x)))} /></label>
             {(() => {
@@ -262,7 +275,7 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
       )}
       {modulos.length > 0 && (
         <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
-          <select aria-label="Cargar módulo" style={inp} value="" onChange={(e) => { const m = modulos.find((x) => x.id === e.target.value); if (m) guardar(m.lista) }}>
+          <select aria-label="Cargar módulo" style={inp} value="" onChange={(e) => { const m = modulos.find((x) => x.id === e.target.value); if (m) { guardar(m.lista); if (m.entre) cambiarEntre(m.entre) } }}>
             <option value="">Cargar un módulo guardado…</option>
             {modulos.map((m) => <option key={m.id} value={m.id}>{m.nombre} ({m.lista.length} encuentros)</option>)}
           </select>
