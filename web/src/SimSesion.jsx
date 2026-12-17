@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ENTORNOS } from './combatGen'
 import { ColumnasSesion } from './SimGraficos'
 import SesionMuestra from './SimTablero'
-import { aMapaMotor, mapaDePlantilla, resolverPosiciones } from './combatMapData'
+import { PLANTILLAS, aMapaMotor, mapaDePlantilla, mapaVacio, resolverPosiciones } from './combatMapData'
 import { MapaEditor } from './CombatMap'
 import { leerEscenas, textoEscenas } from './listaMonstruos'
 import AreaMonstruos from './SimAutocompletar'
@@ -10,10 +10,13 @@ import { MODOS_ENTRE_ESCENAS } from './combatSim'
 import EditorGrupo from './SimEditorGrupo'
 import { copiarTexto } from './copiar'
 import { DescansoAuto } from './SimTacticas'
+import SimFacciones from './SimFacciones'
 
 const KEY_CAMP = 'sombraoscura_sim_campana_v1'
 const KEY_MODULOS = 'sombraoscura_sim_modulos_v1'
 const KEY_ENTRE = 'sombraoscura_sim_entre_v1'
+const KEY_MAPABASE = 'sombraoscura_sim_mapabase_v1'
+const MAPAS_BASE = [['actual', 'El de la pestaña Mapa (si no está activado: campo abierto 12×6)'], ...Object.entries(PLANTILLAS).map(([k, v]) => [k, `${v.nombre} (${v.filas[0].length}×${v.filas.length})`]), ['grande', 'Campo abierto grande (12×6)'], ['ninguno', 'Ninguno (2 filas, todos en melee)']]
 const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '6px 8px', font: 'inherit', minWidth: 0 }
 const pct = (x) => `${Math.round(x * 100)}%`
 const num = (v, fb = 0) => {
@@ -36,7 +39,7 @@ function leerCampana() {
 
 // Sesión de varios encuentros seguidos: se arma a mano, con el encuentro actual o sorteada por entorno,
 // y se compara con y sin descansos para ver cuántos encuentros aguanta el grupo y dónde conviene parar.
-export default function SimSesion({ reproducirAuto = false, paraCadena = null, escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario, mapaActual = null, retratos = {}, descansoAuto, setDescansoAuto }) {
+export default function SimSesion({ reproducirAuto = false, paraCadena = null, escenarios, bestiario, grupo, pjs, opts, tarea, ocupado, resolverEscenario, mapaActual = null, retratos = {}, descansoAuto, setDescansoAuto, facciones = { asignacion: {}, enemistades: [] }, refuerzos = {}, onFacciones, onRefuerzos }) {
   const [campana, setCampana] = useState(leerCampana)
   const [res, setRes] = useState(null)
   const [cmp, setCmp] = useState(null)
@@ -53,6 +56,8 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
   const cambiarEntre = (v) => { setEntre(v); setRes(null); setCmp(null); setMuestra(null); try { localStorage.setItem(KEY_ENTRE, v) } catch { /* sin almacenamiento */ } }
   const [textoEsc, setTextoEsc] = useState('')
   const [editMapa, setEditMapa] = useState(null)
+  const [mapaBase, setMapaBase] = useState(() => { try { const v = localStorage.getItem(KEY_MAPABASE); return MAPAS_BASE.some(([k]) => k === v) ? v : 'actual' } catch { return 'actual' } })
+  const cambiarMapaBase = (v) => { setMapaBase(v); setRes(null); setCmp(null); setMuestra(null); try { localStorage.setItem(KEY_MAPABASE, v) } catch { /* sin almacenamiento */ } }
   const [avisoEsc, setAvisoEsc] = useState('')
   const refEsc = useRef(null)
 
@@ -76,6 +81,12 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
     ...pjs.map((p) => ({ nombre: p.nombre, bando: 'pj' })),
     ...g.flatMap((x) => Array.from({ length: x.cantidad }, (_, i) => ({ nombre: x.cantidad > 1 ? `${x.monstruo.nombre} ${i + 1}` : x.monstruo.nombre, bando: 'monstruo' }))),
   ]
+  const mapaBaseDe = () => {
+    if (mapaBase === 'ninguno') return null
+    if (mapaBase === 'actual') return mapaActual ? sinFondo(mapaActual) : mapaVacio(12, 6)
+    if (mapaBase === 'grande') return mapaVacio(12, 6)
+    return PLANTILLAS[mapaBase] ? mapaDePlantilla(mapaBase) : null
+  }
   const resolver = (c) => {
     let r = null
     if (c.id) {
@@ -89,7 +100,11 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
     }
     if (c.mapa?.terreno) r.mapaUi = c.mapa // el mapa asignado a mano gana sobre el del escenario
     if (c.sinMapa) r.mapaUi = null
-    return { grupo: r.grupo, nombre: r.nombre, mapaUi: r.mapaUi, mapa: r.mapaUi ? aMapaMotor(r.mapaUi, fichasDe(r.grupo)) : null }
+    // Mapa de la sesión (criterio nuestro): las escenas sin mapa propio usan el elegido en «Mapa y reglas de la sesión», para que se animen y se posicionen como un encuentro suelto.
+    const propio = !!r.mapaUi
+    if (!r.mapaUi && !c.sinMapa) r.mapaUi = mapaBaseDe()
+    r.deLaSesion = !propio && !!r.mapaUi
+    return { grupo: r.grupo, nombre: r.nombre, mapaUi: r.mapaUi, deLaSesion: r.deLaSesion, mapa: r.mapaUi ? aMapaMotor(r.mapaUi, fichasDe(r.grupo)) : null }
   }
   const sinFondo = (m) => (m ? { cols: m.cols, rows: m.rows, terreno: m.terreno, pos: m.pos || {} } : null) // la imagen de fondo no se guarda en la campaña (pesa)
   const nombreDe = (c) => resolver(c)?.nombre || '(encuentro no disponible)'
@@ -187,8 +202,23 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
 
   return (
     <>
+      <style>{`
+.sim-sec { margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
+.sim-sec small { font-weight: 400; opacity: .75; font-size: 12px }
+.sim-escenas { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); margin-top: 8px }
+.sim-card-esc { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: rgba(255,255,255,.02); display: grid; gap: 6px; align-content: start; min-width: 0 }
+.sim-card-cab { display: flex; gap: 6px; align-items: center }
+.sim-card-cab b { flex: 1 1 auto; min-width: 0 }
+.sim-card-opc { display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: center; font-size: 13px }
+.sim-card-mapa { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
+.sim-insignia { font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line) }
+.sim-insignia.aviso { border-color: #d9b44a; color: #d9b44a }
+.sim-acciones-ses { position: sticky; bottom: 0; background: #15111a; padding: 8px 0; z-index: 3; border-top: 1px solid var(--line) }
+`}</style>
       <h3>Sesión o aventura (varios encuentros seguidos)</h3>
-      <p className="hint">Encadená encuentros: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa. Usa los PJ de arriba. Cada encuentro puede tener su propio mapa por zonas (el de un escenario guardado, o el mapa actual asignado con «🗺»): se simula y se anima sobre ese mapa. Podés sumar escenarios guardados, el encuentro actual o sortear la sesión completa de un entorno. Si le asignás tesoro a cada encuentro y guardás la lista como módulo, simulás una aventura completa: probabilidad de terminarla, tesoro y cuántas sesiones de mesa rinde.</p>
+      <p className="hint">Encadená encuentros: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa, con los PJ de la pestaña Grupo. Seguí los tres pasos: <b>1. Escenas</b>, <b>2. Mapa y reglas de la sesión</b> y <b>3. Simular</b>.</p>
+      <details><summary>Cómo funciona</summary><p className="hint">Encadená encuentros: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa. Usa los PJ de arriba. Cada encuentro puede tener su propio mapa por zonas (el de un escenario guardado, o el mapa actual asignado con «🗺»): se simula y se anima sobre ese mapa. Podés sumar escenarios guardados, el encuentro actual o sortear la sesión completa de un entorno. Si le asignás tesoro a cada encuentro y guardás la lista como módulo, simulás una aventura completa: probabilidad de terminarla, tesoro y cuántas sesiones de mesa rinde.</p></details>
+      <h4 className="sim-sec">1. Escenas <small>{campana.length ? `${campana.length} en la cadena` : 'todavía no hay ninguna'}</small></h4>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {escenarios.length > 0 && (
           <select aria-label="Agregar escenario" style={inp} value="" onChange={(e) => { if (e.target.value) guardar([...campana, { id: e.target.value, descanso: false, minutos: 10 }]) }}>
@@ -220,38 +250,40 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
         </div>
         {avisoEsc && <p className="hint" role="status">{avisoEsc}</p>}
       </details>
-      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-        <label className="row" style={{ gap: 6, alignItems: 'center' }}><b>Entre escenas</b>
-          <select aria-label="Qué pasa entre escenas" style={inp} value={entre} onChange={(e) => cambiarEntre(e.target.value)}>
-            {MODOS_ENTRE_ESCENAS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-          </select>
-        </label>
-        <span className="hint" style={{ margin: 0 }}>Criterio nuestro: es una recuperación entre escenas que no gasta tiempo, raciones ni antorchas; los descansos de las Reglas (8 h, 1 ración) se marcan aparte en cada escena. Cada escena puede tener su propio modo.</span>
-      </div>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
         <select aria-label="Entorno de la sesión" style={inp} value={entorno} onChange={(e) => setEntorno(e.target.value)}>{ENTORNOS.map((e) => <option key={e} value={e}>{e}</option>)}</select>
         <label>encuentros <input style={{ ...inp, width: 56 }} type="number" min="1" max="12" value={cuantos} onChange={(e) => setCuantos(e.target.value)} /></label>
         <button type="button" className="btn ghost sm" onClick={generarSesion} disabled={!pjs.length || !!ocupado}>Sortear sesión «Justa» (reemplaza la lista)</button>
       </div>
-      <div style={{ display: 'grid', gap: 4, marginTop: 6 }}>
+      {!campana.length && <p className="hint">Sumá escenarios guardados, el encuentro actual, escribí las escenas con texto o sorteá una sesión «Justa».</p>}
+      <div className="sim-escenas">
         {campana.map((c, i) => (
-          <div key={`${c.id || c.nombre}${i}`} className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <b>{i + 1}. {nombreDe(c)}</b>
+          <div key={`${c.id || c.nombre}${i}`} className="sim-card-esc">
+            <div className="sim-card-cab">
+              <b>{i + 1}. {nombreDe(c)}</b>
+              <button type="button" className="btn ghost sm" onClick={() => mover(i, -1)} aria-label="Subir" disabled={i === 0}>↑</button>
+              <button type="button" className="btn ghost sm" onClick={() => mover(i, 1)} aria-label="Bajar" disabled={i === campana.length - 1}>↓</button>
+              <button type="button" className="btn ghost sm" onClick={() => guardar(campana.filter((_, k) => k !== i))} aria-label="Quitar de la campaña">✕</button>
+            </div>
             <details style={{ flexBasis: '100%' }}>
               <summary>Monstruos ({(resolver(c)?.grupo || []).reduce((n, x) => n + x.cantidad, 0)}): editar, cambiar o quitar</summary>
               <EditorGrupo grupo={resolver(c)?.grupo || []} bestiario={bestiario} onChange={(g) => editarGrupo(i, g)} vacio="Esta escena no tiene monstruos." />
             </details>
+            <div className="sim-card-opc">
             <label>entre escenas <select aria-label={`Entre escenas tras el encuentro ${i + 1}`} style={inp} value={c.entre || 'global'} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, entre: e.target.value } : x)))}><option value="global">como la sesión</option>{MODOS_ENTRE_ESCENAS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
             <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={!!c.descanso} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, descanso: e.target.checked } : x)))} /> descansar después (1 ración, 8 h)</label>
             <label>min de exploración <input style={{ ...inp, width: 64 }} type="number" min="0" value={c.minutos} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, minutos: e.target.value } : x)))} /></label>
+            <label>tesoro <select style={inp} value={c.tesoro || 'ninguno'} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, tesoro: e.target.value } : x)))}>{TESOROS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+            </div>
             {(() => {
               const r = resolver(c)
               return (
-                <>
-                  <span className="hint" style={{ margin: 0 }} title={r?.mapaUi ? `${r.mapaUi.cols}×${r.mapaUi.rows} zonas` : 'Sin mapa: todos pelean a rango melee'}>{r?.mapaUi ? '🗺 con mapa' : 'sin mapa'}</span>
+                <div className="sim-card-mapa">
+                  <span className={`sim-insignia${r?.mapaUi ? '' : ' aviso'}`} title={r?.mapaUi ? `${r.mapaUi.cols}×${r.mapaUi.rows} zonas` : 'Sin mapa: todos pelean a rango melee y las fichas se amontonan en 2 filas'}>{r?.mapaUi ? `🗺 ${r.deLaSesion ? 'mapa de la sesión' : 'mapa propio'} ${r.mapaUi.cols}×${r.mapaUi.rows}` : '⚠ sin mapa (2 filas, melee)'}</span>
                   {mapaActual && <button type="button" className="btn ghost sm" onClick={() => guardar(campana.map((x, k) => (k === i ? { ...x, mapa: sinFondo(mapaActual), sinMapa: false } : x)))} title="Asigna a este encuentro el mapa que tenés en la pestaña Mapa (sin la imagen de fondo)">🗺 Usar el mapa actual</button>}
                   <button type="button" className="btn ghost sm" aria-expanded={editMapa === i} onClick={() => setEditMapa(editMapa === i ? null : i)} title="Cambiá el tamaño y el terreno del mapa de esta escena y ubicá a los PJ y a los monstruos">✎ Editar mapa y posiciones</button>
-                  {r?.mapaUi && <button type="button" className="btn ghost sm" onClick={() => guardar(campana.map((x, k) => (k === i ? { ...x, mapa: null, sinMapa: true } : x)))}>Quitar mapa</button>}
+                  {r?.mapaUi && <button type="button" className="btn ghost sm" onClick={() => guardar(campana.map((x, k) => (k === i ? { ...x, mapa: null, sinMapa: true } : x)))}>Sin mapa</button>}
+                  {!r?.mapaUi && c.sinMapa && <button type="button" className="btn ghost sm" onClick={() => guardar(campana.map((x, k) => (k === i ? { ...x, sinMapa: false } : x)))}>Usar el mapa de la sesión</button>}
                   {editMapa === i && r && (() => {
                     const mapaEd = r.mapaUi ? { ...r.mapaUi, pos: r.mapaUi.pos || {} } : mapaDePlantilla('abierto')
                     const fichas = fichasDe(r.grupo)
@@ -263,16 +295,40 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
                       </div>
                     )
                   })()}
-                </>
+                </div>
               )
             })()}
-            <label>tesoro <select style={inp} value={c.tesoro || 'ninguno'} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, tesoro: e.target.value } : x)))}>{TESOROS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-            <button type="button" className="btn ghost sm" onClick={() => mover(i, -1)} aria-label="Subir">↑</button>
-            <button type="button" className="btn ghost sm" onClick={() => mover(i, 1)} aria-label="Bajar">↓</button>
-            <button type="button" className="btn ghost sm" onClick={() => guardar(campana.filter((_, k) => k !== i))} aria-label="Quitar de la campaña">✕</button>
           </div>
         ))}
       </div>
+      <h4 className="sim-sec">2. Mapa y reglas de la sesión</h4>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <label className="row" style={{ gap: 6, alignItems: 'center' }}><b>Mapa de las escenas sin mapa propio</b>
+          <select aria-label="Mapa de la sesión" style={inp} value={mapaBase} onChange={(e) => cambiarMapaBase(e.target.value)}>
+            {MAPAS_BASE.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+          </select>
+        </label>
+        <span className="hint" style={{ margin: 0 }}>Criterio nuestro: así las escenas pegadas o sorteadas se animan y se posicionan como un encuentro suelto. Cada escena puede tener el suyo con «✎ Editar mapa y posiciones».{mapaBase === 'actual' && !mapaActual ? ' Ahora no hay mapa activado en la pestaña Mapa: esas escenas usan un campo abierto de 12×6.' : ''}</span>
+      </div>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+        <label className="row" style={{ gap: 6, alignItems: 'center' }}><b>Entre escenas</b>
+          <select aria-label="Qué pasa entre escenas" style={inp} value={entre} onChange={(e) => cambiarEntre(e.target.value)}>
+            {MODOS_ENTRE_ESCENAS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+          </select>
+        </label>
+        <span className="hint" style={{ margin: 0 }}>Criterio nuestro: es una recuperación entre escenas que no gasta tiempo, raciones ni antorchas; los descansos de las Reglas (8 h, 1 ración) se marcan aparte en cada escena. Cada escena puede tener su propio modo.</span>
+      </div>
+      {onFacciones && (() => {
+        // Una sola configuración de facciones y refuerzos para el encuentro suelto y para la sesión: se edita acá o en la pestaña Encuentro, es la misma.
+        const vistos = new Map()
+        campana.map((c) => resolver(c)).filter(Boolean).forEach((r) => r.grupo.forEach((x) => { const v = vistos.get(x.monstruo.id); vistos.set(x.monstruo.id, { monstruo: x.monstruo, cantidad: Math.max(v?.cantidad || 0, x.cantidad) }) }))
+        return (
+          <div style={{ marginTop: 8 }}>
+            <SimFacciones grupo={[...vistos.values()]} facciones={facciones} refuerzos={refuerzos} onFacciones={(f) => { onFacciones(f); setRes(null); setCmp(null) }} onRefuerzos={(r) => { onRefuerzos(r); setRes(null); setCmp(null) }} />
+            <p className="hint" style={{ margin: '4px 0 0' }}>Es la misma configuración que la de la pestaña Encuentro: vale para todas las escenas (los refuerzos entran en esa ronda de cada escena donde aparezca el monstruo). Se listan los monstruos de todas las escenas, con la mayor cantidad en que aparece cada uno.</p>
+          </div>
+        )
+      })()}
       {campana.length > 0 && (
         <details style={{ marginTop: 8 }} open>
           <summary>Aventura: tesoro, tiempo y módulos</summary>
@@ -301,7 +357,9 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
         </div>
       )}
       {campana.length > 0 && (
-        <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+        <>
+        <h4 className="sim-sec">3. Simular</h4>
+        <div className="row sim-acciones-ses" style={{ gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="btn" onClick={comparar} disabled={!pjs.length || campana.length < 2 || !!ocupado}>Comparar con y sin descanso</button>
           <button type="button" className="btn ghost" onClick={correr} disabled={!pjs.length || !!ocupado}>Simular con mis descansos marcados</button>
           <span className="row" style={{ gap: 6, alignItems: 'center' }}>
@@ -315,6 +373,7 @@ export default function SimSesion({ reproducirAuto = false, paraCadena = null, e
             <button type="button" className="btn ghost" onClick={() => verMuestra()} disabled={!pjs.length || !!ocupado}>Ver una sesión de muestra</button>
           </span>
         </div>
+        </>
       )}
       {muestra && <div ref={refMuestra}><SesionMuestra key={muestra.id} autoInicio={!!muestra.auto} pasos={muestra.pasos} nombres={muestra.nombres} mapas={muestra.mapas} retratos={retratos} /></div>}
 

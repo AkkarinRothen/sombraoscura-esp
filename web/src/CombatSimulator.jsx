@@ -696,6 +696,7 @@ export default function CombatSimulator({ onOpenCombat }) {
         {avisoLis && <p className="hint" role="status">{avisoLis}</p>}
       </details>
 
+      <p className="hint" style={{ margin: '8px 0 0' }}>Las facciones y refuerzos son una sola configuración: valen para este encuentro y para las escenas de la pestaña Sesión (allí se ven con los monstruos de todas las escenas).</p>
       <SimFacciones grupo={grupo} facciones={facciones} refuerzos={refuerzos} onFacciones={(f) => { setFacciones(f); setRes(null); setAj(null) }} onRefuerzos={(r) => { setRefuerzos(r); setRes(null); setAj(null) }} />
 
       <TacticasMonstruos grupo={grupo} usar={usarTacticas} setUsar={(v) => { setUsarTacticas(v); setRes(null) }} tacticas={tacticasMon} setTacticas={(t) => { setTacticasMon(t); setRes(null) }} />
@@ -957,7 +958,7 @@ export default function CombatSimulator({ onOpenCombat }) {
 
           </div>
           <div role="tabpanel" id="sim-panel-sesion" aria-labelledby="sim-tab-sesion" className="sim-panel" hidden={tabDer !== 'sesion'}>
-      <SimSesion reproducirAuto={reproducirAuto} paraCadena={paraCadena} escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} mapaActual={usarMapa ? { ...mapa, pos: posiciones } : null} retratos={retratos} descansoAuto={descansoAuto} setDescansoAuto={setDescansoAuto} />
+      <SimSesion reproducirAuto={reproducirAuto} paraCadena={paraCadena} escenarios={escenarios} bestiario={bestiario} grupo={grupo} pjs={pjs} opts={opts} tarea={tarea} ocupado={ocupado} resolverEscenario={resolverEscenario} mapaActual={usarMapa ? { ...mapa, pos: posiciones } : null} retratos={retratos} descansoAuto={descansoAuto} setDescansoAuto={setDescansoAuto} facciones={facciones} refuerzos={refuerzos} onFacciones={(f) => { setFacciones(f); setRes(null); setAj(null) }} onRefuerzos={(r) => { setRefuerzos(r); setRes(null); setAj(null) }} />
 
           </div>
           <div role="tabpanel" id="sim-panel-ayuda" aria-labelledby="sim-tab-ayuda" className="sim-panel" hidden={tabDer !== 'ayuda'}>

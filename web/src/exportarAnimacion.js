@@ -2,6 +2,7 @@
 // o como video WebM (MediaRecorder). El dibujo es una versión simplificada del mapa animado, pensada para compartir.
 import { colorDe, nombreBase } from './retratos'
 import { iconoDe } from './iconos'
+import { posSinMapa } from './combatEscena'
 
 const TERRENO = { l: '#1b1a22', c: '#25523a', m: '#3b3a41', e: '#6a4a2d' }
 
@@ -23,7 +24,7 @@ export function posicionesCuadro(vista, fichas, cuadro, conMapa) {
     if (conMapa) return { ...f, x: e.x, y: e.y, e }
     const k = f.bando === 'pj' ? 'pj' : 'monstruo'
     const n = idx[k]++
-    return { ...f, x: n % vista.cols, y: k === 'pj' ? 1 : 0, e }
+    return { ...f, ...posSinMapa(vista, k, n), e }
   })
   const celdas = {}
   lista.forEach((f) => { (celdas[`${f.x},${f.y}`] ||= []).push(f) })
