@@ -42,7 +42,7 @@ function Barra({ etiqueta, valor, color, texto }) {
   )
 }
 
-export function BarrasResultado({ res, moral }) {
+export function BarrasResultado({ res, moral, moralModo = 'huir' }) {
   return (
     <div role="group" aria-label="Probabilidades del combate">
       <div style={{ display: 'flex', height: 22, borderRadius: 6, overflow: 'hidden', margin: '4px 0 8px' }} role="img" aria-label={`Victoria ${pct(res.victoria)}, derrota ${pct(res.derrota)}, sin resolver ${pct(res.tablas)}`}>
@@ -54,7 +54,7 @@ export function BarrasResultado({ res, moral }) {
       <Barra etiqueta="Derrota total" valor={res.derrota} color="#d9534f" />
       <Barra etiqueta="Algún PJ cae a 0 PG" valor={res.probCaida} color="#e08a3c" />
       <Barra etiqueta="Alguna muerte" valor={res.probMuerte} color="#a63c3c" />
-      {moral && <Barra etiqueta="Los monstruos huyen" valor={res.huidaMonstruos} color="#6b8fd9" />}
+      {moral && <Barra etiqueta={moralModo === 'rendirse' ? 'Los monstruos se rinden' : 'Los monstruos huyen'} valor={moralModo === 'rendirse' ? (res.rendicionMonstruos || 0) : res.huidaMonstruos} color="#6b8fd9" />}
     </div>
   )
 }

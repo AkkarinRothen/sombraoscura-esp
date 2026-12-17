@@ -5,6 +5,7 @@ import SesionMuestra from './SimTablero'
 import { aMapaMotor } from './combatMapData'
 
 const KEY_CAMP = 'sombraoscura_sim_campana_v1'
+const KEY_MODULOS = 'sombraoscura_sim_modulos_v1'
 const inp = { background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 6, padding: '6px 8px', font: 'inherit', minWidth: 0 }
 const pct = (x) => `${Math.round(x * 100)}%`
 const num = (v, fb = 0) => {
@@ -12,6 +13,14 @@ const num = (v, fb = 0) => {
   return Number.isNaN(n) ? fb : n
 }
 const hhmm = (h) => (h >= 48 ? `${(h / 24).toFixed(1)} días` : `${h.toFixed(1)} h`)
+
+function leerModulos() {
+  try { const c = JSON.parse(localStorage.getItem(KEY_MODULOS) || '[]'); return Array.isArray(c) ? c : [] } catch { return [] }
+}
+// Tesoro de un encuentro: «errante» = 50% de llevar tesoro (lo dice la página de Tesoros); una guarida da N tiradas (N es criterio nuestro).
+const TESOROS = [['ninguno', 'sin tesoro'], ['errante', 'errantes: 50%, 1 tirada'], ['1', '1 tirada'], ['2', '2 tiradas'], ['3', '3 tiradas']]
+const tesoroDe = (t) => (t === 'errante' ? { tiradas: 1, prob: 0.5 } : ['1', '2', '3'].includes(t) ? { tiradas: parseInt(t, 10), prob: 1 } : null)
+const mo = (x) => `${Math.round(x).toLocaleString('es')} mo`
 
 function leerCampana() {
   try { const c = JSON.parse(localStorage.getItem(KEY_CAMP) || '[]'); return Array.isArray(c) ? c : [] } catch { return [] }
@@ -27,6 +36,10 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
   const [cuantos, setCuantos] = useState('5')
   const [muestra, setMuestra] = useState(null)
   const [polMuestra, setPolMuestra] = useState('auto')
+  const [minRonda, setMinRonda] = useState('3')
+  const [minSesion, setMinSesion] = useState('180')
+  const [modulos, setModulos] = useState(leerModulos)
+  const [nombreMod, setNombreMod] = useState('')
 
   const guardar = (lista) => {
     setCampana(lista)
@@ -65,9 +78,21 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
   }
   const sinFondo = (m) => (m ? { cols: m.cols, rows: m.rows, terreno: m.terreno, pos: m.pos || {} } : null) // la imagen de fondo no se guarda en la campaña (pesa)
   const nombreDe = (c) => resolver(c)?.nombre || '(encuentro no disponible)'
+  const guardarModulos = (lista) => {
+    setModulos(lista)
+    try { localStorage.setItem(KEY_MODULOS, JSON.stringify(lista)) } catch { /* sin almacenamiento */ }
+  }
+  const guardarModulo = (e) => {
+    e.preventDefault()
+    const nombre = nombreMod.trim()
+    if (!nombre || !campana.length) return
+    guardarModulos([...modulos.filter((m) => m.nombre !== nombre), { id: `m${Date.now().toString(36)}`, nombre, lista: campana }])
+    setNombreMod('')
+  }
+  const sesionOpts = () => ({ ...opts, minPorRonda: Math.max(1, num(minRonda, 3)), minSesion: Math.max(30, num(minSesion, 180)) })
   const armar = () => campana.map((c) => {
     const r = resolver(c)
-    return r ? { ...r, descansoDespues: !!c.descanso, minutos: num(c.minutos, 0) } : null
+    return r ? { ...r, descansoDespues: !!c.descanso, minutos: num(c.minutos, 0), tesoro: tesoroDe(c.tesoro) } : null
   }).filter(Boolean)
 
   const agregarActual = () => {
@@ -81,19 +106,19 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
   const correr = () => {
     const encuentros = armar()
     if (!encuentros.length || !pjs.length) return
-    tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...opts, n: Math.min(opts.n, 1000) } }, (r) => setRes({ ...r, nombres: encuentros.map((e) => e.nombre) }))
+    tarea('Simulando la campaña…', 'simularCampana', { pjs, encuentros, opts: { ...sesionOpts(), n: Math.min(opts.n, 1000) } }, (r) => setRes({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
   const comparar = () => {
     const encuentros = armar()
     if (encuentros.length < 2 || !pjs.length) return
-    tarea('Comparando con y sin descanso…', 'compararSesion', { pjs, encuentros, opts: { ...opts, n: Math.min(opts.n, 400) } }, (r) => setCmp({ ...r, nombres: encuentros.map((e) => e.nombre) }))
+    tarea('Comparando con y sin descanso…', 'compararSesion', { pjs, encuentros, opts: { ...sesionOpts(), n: Math.min(opts.n, 400) } }, (r) => setCmp({ ...r, nombres: encuentros.map((e) => e.nombre) }))
   }
 
   const verMuestra = () => {
     const encuentros = armar()
     if (!encuentros.length || !pjs.length) return
     const semilla = opts.semilla ?? Math.floor(Math.random() * 1e9)
-    tarea('Simulando una sesión…', 'simularSesionMuestra', { pjs, encuentros, opts: { ...opts, semilla, descanso: polMuestra } }, (r) => setMuestra({ ...r, nombres: encuentros.map((e) => e.nombre), mapas: encuentros.map((e) => e.mapaUi) }))
+    tarea('Simulando una sesión…', 'simularSesionMuestra', { pjs, encuentros, opts: { ...sesionOpts(), semilla, descanso: polMuestra } }, (r) => setMuestra({ ...r, nombres: encuentros.map((e) => e.nombre), mapas: encuentros.map((e) => e.mapaUi) }))
   }
 
   const pol = cmp?.politicas || []
@@ -101,8 +126,8 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
 
   return (
     <>
-      <h3>Sesión (varios encuentros seguidos)</h3>
-      <p className="hint">Encadená encuentros: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa. Usa los PJ de arriba. Cada encuentro puede tener su propio mapa por zonas (el de un escenario guardado, o el mapa actual asignado con «🗺»): se simula y se anima sobre ese mapa. Podés sumar escenarios guardados, el encuentro actual o sortear la sesión completa de un entorno.</p>
+      <h3>Sesión o aventura (varios encuentros seguidos)</h3>
+      <p className="hint">Encadená encuentros: el desgaste se arrastra (PG, conjuros perdidos, pociones, munición) hasta que el grupo descansa. Usa los PJ de arriba. Cada encuentro puede tener su propio mapa por zonas (el de un escenario guardado, o el mapa actual asignado con «🗺»): se simula y se anima sobre ese mapa. Podés sumar escenarios guardados, el encuentro actual o sortear la sesión completa de un entorno. Si le asignás tesoro a cada encuentro y guardás la lista como módulo, simulás una aventura completa: probabilidad de terminarla, tesoro y cuántas sesiones de mesa rinde.</p>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {escenarios.length > 0 && (
           <select aria-label="Agregar escenario" style={inp} value="" onChange={(e) => { if (e.target.value) guardar([...campana, { id: e.target.value, descanso: false, minutos: 10 }]) }}>
@@ -135,12 +160,40 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
                 </>
               )
             })()}
+            <label>tesoro <select style={inp} value={c.tesoro || 'ninguno'} onChange={(e) => guardar(campana.map((x, k) => (k === i ? { ...x, tesoro: e.target.value } : x)))}>{TESOROS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
             <button type="button" className="btn ghost sm" onClick={() => mover(i, -1)} aria-label="Subir">↑</button>
             <button type="button" className="btn ghost sm" onClick={() => mover(i, 1)} aria-label="Bajar">↓</button>
             <button type="button" className="btn ghost sm" onClick={() => guardar(campana.filter((_, k) => k !== i))} aria-label="Quitar de la campaña">✕</button>
           </div>
         ))}
       </div>
+      {campana.length > 0 && (
+        <details style={{ marginTop: 8 }} open>
+          <summary>Aventura: tesoro, tiempo y módulos</summary>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '6px 0' }}>
+            <label>tesoro en todos <select aria-label="Tesoro en todos los encuentros" style={inp} value="" onChange={(e) => { if (e.target.value) guardar(campana.map((x) => ({ ...x, tesoro: e.target.value === '-' ? 'ninguno' : e.target.value }))) }}><option value="">elegir…</option>{TESOROS.map(([k, t]) => <option key={k} value={k === 'ninguno' ? '-' : k}>{t}</option>)}</select></label>
+            <label title="Minutos reales de mesa por ronda de combate (criterio nuestro)">min de mesa por ronda <input style={{ ...inp, width: 56 }} type="number" min="1" value={minRonda} onChange={(e) => { setMinRonda(e.target.value); setRes(null); setCmp(null) }} /></label>
+            <label title="Duración de una sesión de juego (criterio nuestro)">sesión de <input style={{ ...inp, width: 64 }} type="number" min="30" step="30" value={minSesion} onChange={(e) => { setMinSesion(e.target.value); setRes(null); setCmp(null) }} /> min</label>
+          </div>
+          <form onSubmit={guardarModulo} className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <input style={{ ...inp, width: 180 }} placeholder="Nombre del módulo" value={nombreMod} onChange={(e) => setNombreMod(e.target.value)} />
+            <button type="submit" className="btn ghost sm">Guardar lista como módulo</button>
+          </form>
+          <p className="hint" style={{ margin: '4px 0 0' }}>Los peligros de la pestaña Reglas se aplican a cada encuentro de la lista. El tesoro sale de las tablas de Tesoros según el NV más alto del encuentro (la tabla 0-3, 4-6, 7-9 o 10+); los errantes llevan tesoro la mitad de las veces (lo dice esa página). Cuántas tiradas da una guarida, la conversión 1 mo = 10 mp = 100 mc, los minutos de mesa por ronda y la duración de la sesión son criterio nuestro.</p>
+        </details>
+      )}
+      {modulos.length > 0 && (
+        <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
+          <select aria-label="Cargar módulo" style={inp} value="" onChange={(e) => { const m = modulos.find((x) => x.id === e.target.value); if (m) guardar(m.lista) }}>
+            <option value="">Cargar un módulo guardado…</option>
+            {modulos.map((m) => <option key={m.id} value={m.id}>{m.nombre} ({m.lista.length} encuentros)</option>)}
+          </select>
+          <select aria-label="Borrar módulo" style={inp} value="" onChange={(e) => { if (e.target.value) guardarModulos(modulos.filter((x) => x.id !== e.target.value)) }}>
+            <option value="">Borrar un módulo…</option>
+            {modulos.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}
+          </select>
+        </div>
+      )}
       {campana.length > 0 && (
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
           <button type="button" className="btn" onClick={comparar} disabled={!pjs.length || campana.length < 2 || !!ocupado}>Comparar con y sin descanso</button>
@@ -175,6 +228,8 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
                 {fila('Raciones', (r) => r.recursos.raciones.toFixed(1))}
                 {fila('Descansos', (r) => r.recursos.descansos.toFixed(1))}
                 {fila('Pociones gastadas', (r) => r.recursos.pociones.toFixed(2))}
+                {fila('Tesoro hallado (media)', (r) => mo(r.oro.prom))}
+                {fila('Sesiones de mesa', (r) => `${r.sesiones.prom.toFixed(1)} (${r.sesiones.p10.toFixed(1)}–${r.sesiones.p90.toFixed(1)})`)}
                 {fila('Conjuros perdidos', (r) => r.recursos.conjurosPerdidos.toFixed(2))}
               </tbody>
             </table>
@@ -224,6 +279,8 @@ export default function SimSesion({ escenarios, bestiario, grupo, pjs, opts, tar
             <li>El grupo supera toda la sesión: <b>{pct(res.completas)}</b> · sin ninguna baja: <b>{pct(res.sinBajas)}</b> · encuentros superados: <b>{res.superadosProm.toFixed(1)}</b> de {res.nombres.length}</li>
             {res.porEncuentro.map((e, i) => <li key={i}>{i + 1}. {res.nombres[i]}: llegan {pct(e.llega)}, lo superan {pct(e.gana)}{e.descansa > 0 ? `, descansan después ${pct(e.descansa)}` : ''}</li>)}
             <li>Tiempo de juego: {hhmm(res.horasProm)} · {res.rondasProm.toFixed(0)} rondas de combate</li>
+            <li>Rinde unas <b>{res.sesiones.prom.toFixed(1)} sesiones</b> de {res.sesiones.minSesion} min (entre {res.sesiones.p10.toFixed(1)} y {res.sesiones.p90.toFixed(1)}): {Math.round(res.sesiones.minutosReales)} min de mesa, con {res.sesiones.minPorRonda} min por ronda de combate más la exploración</li>
+            {res.oro.prom > 0 && <li>Tesoro hallado: <b>{mo(res.oro.prom)}</b> de media (entre {mo(res.oro.p10)} y {mo(res.oro.p90)}), {res.recursos.magicos.toFixed(1)} objetos mágicos</li>}
             <li>Recursos (media): {res.recursos.antorchas.toFixed(1)} antorchas (incluye 3 por fogata de descanso), {res.recursos.raciones.toFixed(1)} raciones, {res.recursos.pociones.toFixed(2)} pociones, {res.recursos.flechas.toFixed(1)} disparos, {res.recursos.conjurosPerdidos.toFixed(2)} conjuros perdidos</li>
           </ul>
           <div className="tablewrap">
