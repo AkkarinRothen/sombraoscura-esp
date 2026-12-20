@@ -19,6 +19,7 @@ import { deleteCloudCharacter, onRosterChange, saveCloudCharacter } from './user
 import { IconBellOff, IconBook, IconClover, IconD20, IconDownload, IconFolder, IconLink, IconPrint, IconSave, IconSkull, IconSparkles, IconUndo, IconUpload, IconVibrate } from './Icons'
 import { characterSpellDeck } from './cardDeck'
 import ItemCardsModal from './ItemCardsModal'
+import { normalizarPj, REGLAS_DEF, reglasDe, pgCalcular, pgNivel, pgHistorial, habilidadesPj, validarEquipo, caConfiguraciones, furtivoPorArma, lanzamiento, validarPersonaje, primeraFrase } from './pjReglas'
 
 const clases = getAllClases()
 const allArmas = getAllArmas()
@@ -134,17 +135,8 @@ function completarSegunStats(pjActual, nivel = 1, suppsOrCs1 = false, allowedCla
   // PG exactos (CON solo en Nv. 1)
   const dv = dadoVida[clase]
   const enano = linaje === 'enano'
-  let pg = enano ? 2 : 0
-  const pgHist = []
-  const log = []
-  for (let n = 1; n <= nivel; n++) {
-    const a = d(dv), b = enano ? d(dv) : null
-    const base = enano ? Math.max(a, b) : a
-    const g = n === 1 ? Math.max(1, base + m.con) : base
-    pg += g
-    pgHist.push(g)
-    log.push(`N${n}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`}${n === 1 ? ` ${sgn(m.con)}` : ''} = ${g}`)
-  }
+  const pgRes = pgCalcular({ nivel, dv, enano, conMod: m.con, reglas: reglasDe(pjActual) })
+  const { pg, hist: pgHist } = pgRes
 
   // Talentos
   const nTal = Math.ceil(nivel / 2) + (linaje === 'humano' ? 1 : 0)
@@ -229,7 +221,8 @@ function completarSegunStats(pjActual, nivel = 1, suppsOrCs1 = false, allowedCla
     tirados: true,
     linaje, clase, nombre, trasfondo, alineamiento, deidad,
     patron, bendiciones, familiar, montura, monturaCaracter, donesLoto,
-    nivel, pg, pgHist, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${pg}`,
+    nivel, pg, pgHist, pgDet: pgRes.det, pgLog: pgRes.log,
+    reglas: reglasDe(pjActual),
     talentos, maestria: maestrias[0] || '', maestrias, audacia, agudeza,
     idiomas, oro0: 500, items, conjuros,
   }
@@ -351,17 +344,8 @@ function generarAzar(nivel = 1, suppsOrCs1 = false, allowedClasses = null) {
   // PG por nivel: CON solo en Nv. 1; Nv. 2+ solo dado de clase (enano: ventaja + 2 inicial)
   const dv = dadoVida[clase]
   const enano = linaje === 'enano'
-  let pg = enano ? 2 : 0
-  const pgHist = []
-  const log = []
-  for (let n = 1; n <= nivel; n++) {
-    const a = d(dv), b = enano ? d(dv) : null
-    const base = enano ? Math.max(a, b) : a
-    const g = n === 1 ? Math.max(1, base + m.con) : base
-    pg += g
-    pgHist.push(g)
-    log.push(`N${n}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`}${n === 1 ? ` ${sgn(m.con)}` : ''} = ${g}`)
-  }
+  const pgRes = pgCalcular({ nivel, dv, enano, conMod: m.con, reglas: REGLAS_DEF })
+  const { pg, hist: pgHist } = pgRes
 
   // Talentos 2d6
   const nTal = Math.ceil(nivel / 2) + (linaje === 'humano' ? 1 : 0)
@@ -437,7 +421,7 @@ function generarAzar(nivel = 1, suppsOrCs1 = false, allowedClasses = null) {
     stats, tirados: true,
     linaje, clase, nombre, trasfondo, alineamiento, deidad,
     patron, bendiciones, familiar, montura, monturaCaracter, donesLoto,
-    nivel, pg, pgHist, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${pg}`,
+    nivel, pg, pgHist, pgDet: pgRes.det, pgLog: pgRes.log,
     talentos, maestria, maestrias, audacia, agudeza, idiomas, oro0: 500, items, conjuros,
   }
 }
@@ -449,7 +433,7 @@ const nuevo = () => ({
   linaje: '', clase: '', trasfondo: '', alineamiento: '', deidad: '',
   patron: '', bendiciones: [], familiar: '', familiarNombre: '', montura: '', monturaCaracter: '', donesLoto: [],
   idiomas: [], talentos: [], maestria: '', maestrias: [], audacia: '', agudeza: '', bonos: { atq: 0, ca: 0, conj: 0 },
-  pg: 0, pgHist: [], pgLog: '', notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
+  pg: 0, pgHist: [], pgDet: [], pgLog: '', reglas: { ...REGLAS_DEF }, notas: '', oro0: null, items: [], nivel: 1, conjuros: [],
 })
 
 function encodePj(pj) {
@@ -661,7 +645,7 @@ export default function Creator() {
   }
 
   const ascenderNivel1 = () => {
-    set({ nivel: 1, paso: 2, pg: 0, pgHist: [], pgLog: '' })
+    set({ nivel: 1, paso: 2, pg: 0, pgHist: [], pgDet: [], pgLog: '' })
     flash('⚔ ¡Sobreviviste al embudo! Elegí tu clase para ascender a Nivel 1')
   }
 
@@ -670,12 +654,12 @@ export default function Creator() {
     const nextN = D.nivel + 1
     const dv = dadoVida[pj.clase]
     const enano = pj.linaje === 'enano'
-    const a = d(dv), b = enano ? d(dv) : null
-    const base = enano ? Math.max(a, b) : a
-    const gain = base // En Shadowdark, CON solo se suma en Nivel 1
+    const r = pgNivel({ n: nextN, dv, enano, conMod: D.m.con, reglas: reglasDe(pj) }) // CON solo en Nivel 1
+    const gain = r.g
     const newPg = (pj.pg || 0) + gain
     const hist = Array.isArray(pj.pgHist) && pj.pgHist.length === D.nivel ? [...pj.pgHist, gain] : [...(pj.pgHist || []), gain]
-    const entry = `N${nextN}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`} = +${gain}`
+    const pgDet = [...(Array.isArray(pj.pgDet) && pj.pgDet.length === D.nivel ? pj.pgDet : []), { n: nextN, g: gain, texto: r.texto }]
+    const entry = r.texto
     const newLog = pj.pgLog ? `${pj.pgLog} · ${entry} → ${newPg}` : `${entry} → ${newPg}`
     const ganaTalento = nextN % 2 === 1
     let nuevosConj = 0
@@ -687,7 +671,7 @@ export default function Creator() {
     const nuevoTit = pj.alineamiento ? tituloDe(pj.clase, pj.alineamiento, nextN) : ''
     const eraCaster = !!D.atributoConj
     const seraCaster = pj.clase === 'mago' || pj.clase === 'sacerdote' || pj.clase === 'bruja' || pj.clase === 'vidente' || (pj.clase === 'caballero-san-ydris' && nextN >= 3)
-    const patch = { nivel: nextN, pg: newPg, pgHist: hist, pgLog: newLog }
+    const patch = { nivel: nextN, pg: newPg, pgHist: hist, pgDet: pgDet.length === hist.length ? pgDet : [], pgLog: newLog }
     if (!eraCaster && seraCaster && pj.paso >= 6) patch.paso = pj.paso + 1
     set(patch)
     setLvlUpInfo({ tipo: 'up', nivel: nextN, gain, entry, ganaTalento, nuevosConj, titulo: nuevoTit })
@@ -710,6 +694,7 @@ export default function Creator() {
       nivel: nextN,
       pg: newPg,
       pgHist: hist.slice(0, nextN),
+      pgDet: (pj.pgDet || []).slice(0, nextN),
       pgLog: lost ? `Bajado a N${nextN} (−${lost} PG) → ${newPg}` : '',
       talentos,
       conjuros,
@@ -769,7 +754,7 @@ export default function Creator() {
       try {
         const parsed = JSON.parse(reader.result)
         if (!parsed || typeof parsed !== 'object' || !parsed.stats) throw new Error('Archivo inválido')
-        setPj({ ...nuevo(), ...parsed, uid: parsed.uid || uid() })
+        setPj({ ...nuevo(), ...normalizarPj(parsed), uid: parsed.uid || uid() })
         flash(`✓ Importado: ${parsed.nombre || 'Personaje'}`)
       } catch {
         flash('⚠ El archivo JSON no parece un personaje de Sombraoscura')
@@ -1010,7 +995,7 @@ function Linaje({ pj, set, rec }) {
     const eraEnano = pj.linaje === 'enano'
     const esEnano = id === 'enano'
     let pg = pj.pg
-    if (pg > 0 && eraEnano !== esEnano) pg = Math.max(1, pg + (esEnano ? 2 : -2))
+    if (pg > 0 && eraEnano !== esEnano && reglasDe(pj).enanoBono) pg = Math.max(1, pg + (esEnano ? 2 : -2))
     set({
       linaje: id,
       idiomas: [],
@@ -1247,21 +1232,12 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
     })
     set({ talentos: [...pj.talentos, { tirada: r, texto: fila[1] }] })
   }
+  const reglas = reglasDe(pj)
+  const hPG = pgHistorial(pj)
+  const setRegla = (patch) => set({ reglas: { ...reglas, ...patch } })
   const tirarPG = () => {
-    const dv = dadoVida[pj.clase]
-    const enano = pj.linaje === 'enano'
-    let total = enano ? 2 : 0
-    const pgHist = []
-    const log = []
-    for (let n = 1; n <= D.nivel; n++) {
-      const a = d(dv), b = enano ? d(dv) : null
-      const base = enano ? Math.max(a, b) : a
-      const g = n === 1 ? Math.max(1, base + D.m.con) : base
-      total += g
-      pgHist.push(g)
-      log.push(`N${n}: d${dv}${enano ? ` ventaja (${a},${b})` : ` (${a})`}${n === 1 ? ` ${sgn(D.m.con)}` : ''} = ${g}`)
-    }
-    set({ pg: total, pgHist, pgLog: `${log.join(' · ')}${enano ? ' · +2 enano' : ''} → ${total}` })
+    const r = pgCalcular({ nivel: D.nivel, dv: dadoVida[pj.clase], enano: pj.linaje === 'enano', conMod: D.m.con, reglas: reglasDe(pj) })
+    set({ pg: r.pg, pgHist: r.hist, pgDet: r.det, pgLog: r.log })
   }
   const cambiaNivel = (n) => {
     const nT = Math.ceil(n / 2) + (pj.linaje === 'humano' ? 1 : 0)
@@ -1280,9 +1256,11 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
     let pg = pj.pg
     let pgHist = Array.isArray(pj.pgHist) ? [...pj.pgHist] : []
     let pgLog = pj.pgLog
+    let pgDet = Array.isArray(pj.pgDet) && pj.pgDet.length === D.nivel ? [...pj.pgDet] : []
     if (n < D.nivel && pgHist.length >= D.nivel) {
       const restar = pgHist.slice(n).reduce((s, x) => s + x, 0)
       pgHist = pgHist.slice(0, n)
+      pgDet = pgDet.slice(0, n)
       pg = Math.max(1, (pg || 1) - restar)
       pgLog = `Bajado a N${n} (−${restar} PG) → ${pg}`
     } else if (n > D.nivel && pg > 0) {
@@ -1290,15 +1268,15 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
       const enano = pj.linaje === 'enano'
       const adds = []
       for (let lv = D.nivel + 1; lv <= n; lv++) {
-        const a = d(dv), b = enano ? d(dv) : null
-        const g = enano ? Math.max(a, b) : a
-        pg += g
-        pgHist.push(g)
-        adds.push(`N${lv}: +${g}`)
+        const r = pgNivel({ n: lv, dv, enano, conMod: D.m.con, reglas: reglasDe(pj) })
+        pg += r.g
+        pgHist.push(r.g)
+        pgDet.push({ n: lv, g: r.g, texto: r.texto })
+        adds.push(r.texto)
       }
       pgLog = `${pgLog ? `${pgLog} · ` : ''}${adds.join(' · ')} → ${pg}`
     }
-    set({ nivel: n, pg, pgHist, pgLog, talentos: pj.talentos.slice(0, nT), conjuros: conj })
+    set({ nivel: n, pg, pgHist, pgDet: pgDet.length === pgHist.length ? pgDet : [], pgLog, talentos: pj.talentos.slice(0, nT), conjuros: conj })
   }
   return (
     <section className="panel">
@@ -1310,12 +1288,31 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
         <span className="hint">PX para subir: {D.nivel * 10} PX · Talentos en niveles impares (1, 3, 5, 7, 9){D.titulo && ` · Título: ${D.titulo}`}</span></p>
 
       <h3>Puntos de golpe</h3>
-      <p>{cl.nombre}: Nivel 1 = 1d{dadoVida[pj.clase]} + mod. CON ({sgn(D.m.con)}, mín. 1){D.nivel > 1 ? ` · Niveles 2–${D.nivel} = 1d${dadoVida[pj.clase]} por nivel` : ''}{pj.linaje === 'enano' ? ' · Enano: ventaja en cada dado y +2 PG iniciales' : ''}.</p>
+      <p>{cl.nombre}: Nivel 1 = {reglas.pgMaxN1 ? `PG máximos (${dadoVida[pj.clase]})` : `1d${dadoVida[pj.clase]}`}{reglas.conN1 ? ` + mod. CON (${sgn(D.m.con)}, mín. 1)` : ''}{D.nivel > 1 ? ` · Niveles 2–${D.nivel} = 1d${dadoVida[pj.clase]} por nivel` : ''}{pj.linaje === 'enano' ? `${reglas.enanoVentaja ? ' · Enano: ventaja en cada dado' : ''}${reglas.enanoBono ? ' · +2 PG iniciales de enano' : ''}` : ''}.</p>
+      <details className="pg-reglas noprint">
+        <summary>Reglas de PG de la mesa</summary>
+        <div className="row" style={{ gap: 14, flexWrap: 'wrap', margin: '8px 0' }}>
+          <label><input type="checkbox" checked={reglas.pgMaxN1} onChange={(e) => setRegla({ pgMaxN1: e.target.checked })} /> PG máximos en Nivel 1 (regla de mesa)</label>
+          <label><input type="checkbox" checked={reglas.conN1} onChange={(e) => setRegla({ conN1: e.target.checked })} /> Sumar mod. CON en Nivel 1</label>
+          <label><input type="checkbox" checked={reglas.enanoVentaja} onChange={(e) => setRegla({ enanoVentaja: e.target.checked })} /> Enano: ventaja en tiradas de PG</label>
+          <label><input type="checkbox" checked={reglas.enanoBono} onChange={(e) => setRegla({ enanoBono: e.target.checked })} /> Enano: +2 PG iniciales</label>
+        </div>
+        <p className="hint">Al cambiar una regla, pulsá «Tirar PG» para recalcular con la nueva configuración.</p>
+      </details>
       <p className="row">
         <button className="btn" onClick={tirarPG}>🎲 Tirar PG{D.nivel > 1 ? ` (niveles 1-${D.nivel})` : ''}</button>
         <input type="number" min="1" value={pj.pg || ''} onChange={(e) => set({ pg: +e.target.value || 0, pgLog: '' })} placeholder="PG" style={{ width: 90 }} />
-        <span className="hint">{pj.pgLog}</span>
       </p>
+      {hPG.tieneHist && (
+        <div className="pg-historial">
+          <h4 style={{ margin: '6px 0' }}>Historial de PG</h4>
+          <ul>
+            {hPG.bono > 0 && <li>Enano: +{hPG.bono} PG iniciales</li>}
+            {hPG.filas.map((f) => <li key={f.n}>{f.texto}</li>)}
+          </ul>
+          <p><b>PG máximos: {hPG.suma}</b> {hPG.coincide ? '✓ verificado' : <span style={{ color: '#f2b86b' }}>⚠ el valor actual ({hPG.pg}) no coincide con el historial (¿editado a mano?)</span>}</p>
+        </div>
+      )}
 
       <h3>Talentos ({pj.talentos.length}/{D.nTal})</h3>
       <p>Tira 2d6 en la tabla de talentos del {cl.nombre.toLowerCase()}{pj.linaje === 'humano' ? ' (el humano tiene una tirada adicional)' : ''}.{pj.clase === 'brujo' ? ' Como Brujo, también puedes tirar en la tabla de Bendiciones de tu Patrón.' : ''} Si el resultado pide elegir (arma, característica…), anótalo en la hoja.</p>
@@ -1547,7 +1544,13 @@ function Talentos({ pj, set, D, subirNivel, bajarNivel }) {
               const patch = { stats: { ...pj.stats, [k]: nextVal } }
               if (k === 'con' && pj.pg > 0) {
                 const diff = mod(nextVal) - mod(pj.stats.con)
-                if (diff > 0) patch.pg = pj.pg + diff
+                if (diff > 0) {
+                  patch.pg = pj.pg + diff
+                  if (Array.isArray(pj.pgHist) && pj.pgHist.length && reglasDe(pj).conN1) {
+                    patch.pgHist = [pj.pgHist[0] + diff, ...pj.pgHist.slice(1)]
+                    patch.pgDet = [{ ...(pj.pgDet?.[0] || { n: 1 }), g: pj.pgHist[0] + diff, texto: `N1: ${pj.pgHist[0] + diff} PG (CON subió ${sgn(diff)})` }, ...(pj.pgDet || []).slice(1)]
+                  }
+                }
               }
               set(patch)
             }}
@@ -1630,6 +1633,17 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
   }
   for (let m = 0; m < D.espMonedas; m++) equipoSlots.push('Monedas extra (100+)')
   const retratoUrl = resolverRetrato(pj.imagen, D.cl?.imagen || D.lin?.imagen)
+  const ctxVal = { armas: allArmas, armaduras: allArmaduras, armasPermitidas, armadurasPermitidas, itemInfo }
+  const habs = habilidadesPj(pj, D)
+  const avisosEq = validarEquipo(pj, D, ctxVal)
+  const caCfg = caConfiguraciones(pj, D, ctxVal)
+  const armasEq = armasEquipo(pj, D)
+  const furtivo = furtivoPorArma(armasEq, D.dadosFurtivo)
+  const furtivoDe = (nombre) => furtivo.find((f) => f.nombre === nombre)
+  const lanz = lanzamiento(pj, D)
+  const checks = validarPersonaje(pj, D, ctxVal)
+  const hayErrores = checks.some((c) => c.estado === 'error')
+  const hayRevisar = checks.some((c) => c.estado !== 'ok')
   const conjBonus = D.atributoConj ? D.m[D.atributoConj] + (D.agudezaEf === 'conjuros' ? 1 : 0) + (D.bonos.conj || 0) : 0
   const magicosPj = (pj.items || []).filter((it) => it.k === 'magico').map((it) => todosMagicos().find((m) => m.id === it.id)).filter(Boolean)
   const printData = {
@@ -1645,22 +1659,14 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     pg: pj.pg || '',
     ca: D.ca,
     ataques: [
-      ...armasEquipo(pj, D).map((a) => `${a.nombre}${a.maestra ? ' ★' : ''}, ${a.atq}, ${a.dado}${a.dmg}`),
-      ...(D.dadosFurtivo ? [`Ataque furtivo: +${D.dadosFurtivo} ${D.dadosFurtivo === 1 ? 'dado' : 'dados'} de arma`] : []),
+      ...armasEq.map((a) => `${a.nombre}${a.maestra ? ' ★' : ''}, ${a.atq}, ${a.dado}${a.dmg}${furtivoDe(a.nombre) ? ` (furtivo ${furtivoDe(a.nombre).furtivo})` : ''}`),
       ...(D.posesionBonus > 0 ? [`Posesión Demoníaca (3/día): +${D.posesionBonus} daño (3 rondas)`] : []),
     ],
     talentos: [
-      D.lin && `${D.lin.rasgo[0]}${pj.linaje === 'elfo' ? ` (+1 ${D.agudezaEf})` : ''}. ${D.lin.rasgo[1]}`,
-      D.maesArma && `Maestría en armas (${D.maesArma}). +${D.maesBonus} a ataque y daño.`,
-      pj.clase === 'guerrero' && pj.audacia && `Audacia (${pj.audacia}). Ventaja contra oposición física.`,
-      D.posesionBonus > 0 && `Posesión Demoníaca (3/día). +${D.posesionBonus} daño durante 3 rondas.`,
-      D.patronObj && `Patrón (${D.patronObj.nombre}). ${D.patronObj.epiteto}.`,
-      ...(pj.bendiciones || []).map((b) => `Bendición Patronal. ${b.texto}`),
-      D.familiarObj && `Familiar (${D.familiarObj.nombre}${pj.familiarNombre ? ` «${pj.familiarNombre}»` : ''}). Habla Común y origina conjuros.`,
-      pj.clase === 'jinete-desierto' && pj.montura && `Montura (${pj.montura}${pj.monturaCaracter ? `, ${pj.monturaCaracter}` : ''}). +${D.monturaBonusCA} CA al montar.`,
-      ...(pj.donesLoto || []).map((b) => `Don del Loto Negro. ${b.texto}`),
-      ...(D.cl?.habilidades || []).map(([k, v]) => `${k}. ${v.split('.')[0]}.`),
-      ...pj.talentos.map((t) => `Talento. ${t.texto}`),
+      ...habs.linaje.map((h) => `Linaje · ${h.nombre}. ${primeraFrase(h.texto)}`),
+      ...habs.clase.map((h) => `${h.nombre}. ${primeraFrase(h.texto)}`),
+      ...habs.tiradas.map((h) => `${h.nombre}. ${h.texto}`),
+      ...(lanz ? [`Lanzamiento: ${lanz.atributo} ${sgn(lanz.car)}${lanz.talento ? ` ${sgn(lanz.talento)} talento` : ''} = ${sgn(lanz.total)}`] : []),
       ...(D.atributoConj ? [`Conjuros (d20 ${sgn(conjBonus)}): ${conjurosDe(pj).map((s) => s.nombre).join(', ') || '—'}`] : []),
       idiomas.length ? `Idiomas. ${idiomas.join(', ')}.` : '',
       pj.notas ? `Notas. ${pj.notas}` : '',
@@ -1670,6 +1676,11 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     espaciosMax: D.espacios,
     oro: oroRest == null ? {} : { mo: Math.floor(oroRest / 100), mp: Math.floor((oroRest % 100) / 10) || '', mc: (oroRest % 10) || '' },
     imagen: retratoUrl,
+    habilidadesCompletas: [
+      { cat: 'Talentos de linaje', items: habs.linaje },
+      { cat: 'Habilidades de clase', items: habs.clase },
+      { cat: 'Talentos obtenidos por tiradas', items: habs.tiradas },
+    ].filter((g) => g.items.length),
     conjurosDetalle: [
       ...(D.atributoConj ? conjurosDe(pj).map((s) => ({ nombre: s.nombre, meta: `${s.circulo}º · ${s.alcance} · ${s.duracion}`, desc: s.desc })) : []),
       ...magicosPj.map((m) => ({ nombre: `✨ ${m.nombre}`, meta: 'Objeto mágico', desc: [m.desc, ...m.rasgos].filter(Boolean).join('\n') })),
@@ -1916,7 +1927,7 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
     <>
       <section className="sheet noprint-sheet">
         <div className="noprint sheet-actions">
-          <button className="btn" onClick={() => printConTitulo(tituloPersonaje(pj))}><IconPrint size={15} /> Imprimir / guardar PDF</button>
+          <button className="btn" onClick={() => { if (hayErrores) flash('⚠ El validador detectó errores: revisalos antes de compartir la ficha.'); printConTitulo(tituloPersonaje(pj)) }}><IconPrint size={15} /> Imprimir / guardar PDF</button>
           {charSpellDeck.length > 0 && (
             <button
               type="button"
@@ -2129,21 +2140,43 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
             {D.avisoEscudo2M.length > 0 && <>🛡 Llevás escudo equipado, pero {D.avisoEscudo2M.length === 1 ? 'tu única arma requiere' : 'todas tus armas requieren'} dos manos ({D.avisoEscudo2M.join(', ')}) — no podés usarlos a la vez.</>}
           </p>
         )}
+        {(avisosEq.length > 0 || caCfg.length > 1) && (
+          <div className="noprint chk-panel">
+            {caCfg.length > 1 && (
+              <details>
+                <summary><b>CA dinámica</b> · {caCfg.length} configuraciones</summary>
+                <ul>{caCfg.map((c) => <li key={c.det}><b>CA {c.ca}</b> — {c.det}</li>)}</ul>
+              </details>
+            )}
+            {avisosEq.length > 0 && <ul className="chk-warn">{avisosEq.map((a, i) => <li key={i}>{a.nivel === 'error' ? '⛔' : '⚠'} {a.txt}</li>)}</ul>}
+          </div>
+        )}
+        <details className="noprint chk-panel" open={hayRevisar}>
+          <summary><b>Validación del personaje</b> · {hayErrores ? '⛔ hay errores' : hayRevisar ? '⚠ revisar' : '✓ todo correcto'}</summary>
+          <ul className="chk-list">
+            {checks.map((c) => (
+              <li key={c.id} className={`chk-${c.estado}`}>
+                <span>{c.estado === 'ok' ? '✓' : c.estado === 'error' ? '⛔' : '⚠'} {c.label}</span>
+                <b>{c.estado === 'ok' ? 'Correcto' : c.estado === 'error' ? 'Error' : 'Revisar'}</b>
+                {c.detalle && <small>{c.detalle}</small>}
+              </li>
+            ))}
+          </ul>
+        </details>
         <div className="cols">
           <div>
-            <h3>{D.lin?.nombre}</h3>
-            <p><b>{D.lin?.rasgo[0]}.</b> {D.lin?.rasgo[1]}</p>
+            <h3>Talentos de linaje · {D.lin?.nombre}</h3>
+            {habs.linaje.map((h) => <p key={h.nombre}><b>{h.nombre}.</b> {h.texto}</p>)}
             <h3>Clase: {D.cl?.nombre}</h3>
             <dl>{D.cl?.stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-            {D.cl?.habilidades.map(([k, v]) => <p key={k}><b>{k}.</b> {v}</p>)}
+            <h3>Habilidades de clase</h3>
+            {habs.clase.map((h, i) => <p key={`${h.nombre}-${i}`}><b>{h.nombre}.</b> {h.texto}</p>)}
           </div>
           <div>
-            <h3>Talentos</h3>
+            <h3>Talentos obtenidos por tiradas</h3>
             <ul>
-              {(pj.bendiciones || []).map((b, i) => <li key={`b-${i}`}><b>Bendición ({D.patronObj?.nombre || 'Patrón'}):</b> {b.texto}</li>)}
-              {(pj.donesLoto || []).map((b, i) => <li key={`l-${i}`}><b>Loto Negro:</b> {b.texto}</li>)}
-              {pj.talentos.map((t, i) => <li key={i}>{t.texto}</li>)}
-              {!pj.talentos.length && !(pj.bendiciones || []).length && !(pj.donesLoto || []).length && <li>—</li>}
+              {habs.tiradas.map((h, i) => <li key={i}>{h.texto}</li>)}
+              {!habs.tiradas.length && <li>—</li>}
             </ul>
             <h3>Idiomas</h3>
             <p>{idiomas.join(', ')}</p>
@@ -2256,10 +2289,26 @@ function Hoja({ pj, set, D, subirNivel, bajarNivel, ascenderNivel1, copiarEnlace
                   )
                 ))}
               </div>
-              {D.dadosFurtivo > 0 && <p className="hint"><b>Ataque furtivo (Nv. {D.nivel}):</b> +{D.dadosFurtivo} {D.dadosFurtivo === 1 ? 'dado' : 'dados'} de daño de arma contra criaturas desprevenidas.</p>}
+              {D.dadosFurtivo > 0 && <>
+                <p className="hint"><b>Ataque furtivo (Nv. {D.nivel}):</b> +{D.dadosFurtivo} {D.dadosFurtivo === 1 ? 'dado' : 'dados'} de daño de arma contra criaturas desprevenidas.</p>
+                {furtivo.length > 0 && (
+                  <div className="tablewrap">
+                    <table>
+                      <thead><tr><th>Arma</th><th>Daño normal</th><th>Daño furtivo</th><th>Usa</th></tr></thead>
+                      <tbody>{furtivo.map((f) => <tr key={f.nombre}><td>{f.nombre}</td><td>{f.normal}</td><td><b>{f.furtivo}</b></td><td>{f.usa}</td></tr>)}</tbody>
+                    </table>
+                  </div>
+                )}
+              </>}
             </>}
             {D.atributoConj && <><h3>Conjuros {gastados.length > 0 && <button type="button" className="btn ghost sm noprint" style={{ marginLeft: 8 }} onClick={() => setGastados([])}>🏕 Recuperar todos</button>}</h3>
-              <p>Prueba de lanzamiento: d20 {sgn(conjBonus)} ({D.atributoConj.toUpperCase()}{D.agudezaEf === 'conjuros' ? ', +1 elfo' : ''}{D.bonos.conj ? `, +${D.bonos.conj} talentos` : ''}) · CD 10 + círculo</p>
+              <div className="tablewrap">
+                <table>
+                  <thead><tr><th>Lanzamiento</th><th>Característica</th><th>Talento</th><th>Total</th></tr></thead>
+                  <tbody><tr><td>d20</td><td>{lanz.atributo} {sgn(lanz.car)}</td><td>{lanz.talento ? sgn(lanz.talento) : '—'}</td><td><b>{sgn(lanz.total)}</b></td></tr></tbody>
+                </table>
+              </div>
+              <p className="hint">CD 10 + círculo del conjuro.</p>
               {conjurosDe(pj).map((sp) => {
                 const lost = gastados.includes(sp.nombre)
                 return (
@@ -2432,6 +2481,10 @@ function Equipo({ pj, set, D, supps }) {
     <section className="panel shop-panel">
       <h2>Equipo</h2>
       <p>Los personajes de nivel 1 empiezan con 2d6 × 5 monedas de oro{D.esNv0 ? ' (en Nivel 0 empezás con 1d4 objetos aleatorios)' : ''}. Usa solo el equipo permitido para tu clase ({D.cl?.nombre || 'Nivel 0: cualquier armadura'}).</p>
+      {(() => {
+        const av = validarEquipo(pj, D, { armas: allArmas, armaduras: allArmaduras, armasPermitidas, armadurasPermitidas, itemInfo })
+        return av.length > 0 ? <ul className="chk-warn noprint">{av.map((x, i) => <li key={i}>{x.nivel === 'error' ? '⛔' : '⚠'} {x.txt}</li>)}</ul> : null
+      })()}
       <div className="row" style={{ marginBottom: 10 }}>
         <button className="btn" onClick={tirarOro}><IconD20 size={15} /> Tirar oro (2d6×5)</button>
         <button className="btn ghost" onClick={rapido}>Equipo rápido (kit + arma + armadura, 5 mo)</button>
