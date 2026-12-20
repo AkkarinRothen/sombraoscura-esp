@@ -1,3 +1,28 @@
+import { useEffect, useRef, useState } from 'react'
+
+// Ajusta el tamaño de letra de los elementos [data-fit] para que el texto
+// entre en su recuadro (solo mide cuando la hoja está visible, es decir al imprimir).
+function desborda(el) {
+  const box = el.closest('.sd-box')
+  return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 || (!!box && box.scrollHeight > box.clientHeight + 1)
+}
+function ajustarTextos(root) {
+  if (!root) return
+  root.querySelectorAll('[data-fit]').forEach((el) => {
+    el.style.fontSize = ''
+    el.classList.remove('fit-wrap')
+    if (!el.clientWidth) return
+    const base = parseFloat(getComputedStyle(el).fontSize)
+    const min = base * 0.62
+    let f = base
+    while (desborda(el) && f > min) {
+      f -= 0.5
+      el.style.fontSize = `${f}px`
+    }
+    if (el.dataset.fit === 'line' && desborda(el)) el.classList.add('fit-wrap') // último recurso: dos líneas, nunca cortar
+  })
+}
+
 export default function PrintSheet({ data }) {
   const {
     nombre = '',
@@ -20,6 +45,7 @@ export default function PrintSheet({ data }) {
     imagen = '',
     conjurosDetalle = [],
     historia = '',
+    habilidadesCompletas = [],
     notas = '',
   } = data
 
@@ -27,7 +53,7 @@ export default function PrintSheet({ data }) {
   const maxSlots = Math.max(10, Math.min(20, parseInt(espaciosMax, 10) || 10))
   const slots = Array.from({ length: 20 }, (_, i) => {
     if (i < equipo.length) return { n: i + 1, txt: equipo[i], locked: false }
-    if (i >= maxSlots) return { n: i + 1, txt: '—', locked: true }
+    if (i >= maxSlots) return { n: i + 1, txt: '', locked: true }
     return { n: i + 1, txt: '', locked: false }
   })
 
@@ -47,10 +73,19 @@ export default function PrintSheet({ data }) {
     )
   }
 
+  const rootRef = useRef(null)
+  const [land, setLand] = useState(false)
+  useEffect(() => {
+    const run = () => ajustarTextos(rootRef.current)
+    window.addEventListener('beforeprint', run)
+    return () => window.removeEventListener('beforeprint', run)
+  }, [])
+  const hayAbilTexto = habilidadesCompletas.some((g) => g.items.some((h) => (h.texto || '').trim().length > 0))
+
   const tieneReversoTexto = conjurosDetalle.length > 0 || !!historia || !!notas
 
   return (
-    <div className="sd-print-doc" aria-hidden="true">
+    <div className="sd-print-doc" aria-hidden="true" ref={rootRef}>
     <div className="sd-print">
       {/* COLUMNA IZQUIERDA: Logo + Stats + PG/CA + Ataques */}
       <div className="sd-col-left">
@@ -78,7 +113,7 @@ export default function PrintSheet({ data }) {
 
         <div className="sd-box sd-dark-box sd-attacks">
           <div className="sd-bar">ATAQUES</div>
-          <div className={`sd-box-body sd-atq-body${ataques.length > 5 ? ' compact' : ''}`}>
+          <div data-fit="box" className={`sd-box-body sd-atq-body${ataques.length > 5 ? ' compact' : ''}`}>
             {ataques.map((a, i) => <p key={i}>{a}</p>)}
           </div>
         </div>
@@ -134,7 +169,7 @@ export default function PrintSheet({ data }) {
       <div className="sd-col-right">
         <div className="sd-box sd-dark-box sd-talents">
           <div className="sd-bar">TALENTOS / CONJUROS</div>
-          <div className={`sd-box-body sd-tal-body${talentos.filter(Boolean).length > 8 ? ' dense' : talentos.filter(Boolean).length > 4 ? ' med' : ''}`}>
+          <div data-fit="box" className={`sd-box-body sd-tal-body${talentos.filter(Boolean).length > 8 ? ' dense' : talentos.filter(Boolean).length > 4 ? ' med' : ''}`}>
             {talentos.filter(Boolean).map((t, i) => <p key={i}>{t}</p>)}
           </div>
         </div>
@@ -152,20 +187,20 @@ export default function PrintSheet({ data }) {
             <ol className="sd-gear-col">
               {slots.slice(0, 10).map((s) => (
                 <li key={s.n} className={s.locked ? 'locked' : ''}>
-                  <span>{s.n}.</span><div>{s.txt}</div>
+                  <span>{s.n}.</span><div data-fit="line" title={s.txt}>{s.txt}</div>
                 </li>
               ))}
             </ol>
             <ol className="sd-gear-col" start={11}>
               {slots.slice(10, 20).map((s) => (
                 <li key={s.n} className={s.locked ? 'locked' : ''}>
-                  <span>{s.n}.</span><div>{s.txt}</div>
+                  <span>{s.n}.</span><div data-fit="line" title={s.txt}>{s.txt}</div>
                 </li>
               ))}
             </ol>
             <div className="sd-free">
               <div className="sd-free-bar">SIN ESPACIO</div>
-              <div className="sd-free-body">
+              <div className="sd-free-body" data-fit="box">
                 {gratis.map((g, i) => <p key={i}>{g}</p>)}
               </div>
             </div>
@@ -175,9 +210,9 @@ export default function PrintSheet({ data }) {
     </div>
 
     {imagen && (
-      <div className={`sd-print-p2${tieneReversoTexto ? ' split' : ' full'}`}>
+      <div className={`sd-print-p2${tieneReversoTexto ? ' split' : ' full'}${land ? ' land' : ''}`}>
         <div className="sd-p2-art">
-          <img src={imagen} alt={nombre} />
+          <img src={imagen} alt={nombre} onLoad={(e) => setLand(e.target.naturalWidth > e.target.naturalHeight * 1.15)} />
           <div className="sd-p2-cap">
             <b>{nombre}</b>
             <span>{[linaje, clase, nivel && `Nivel ${nivel}`].filter(Boolean).join(' · ')}</span>
@@ -199,6 +234,21 @@ export default function PrintSheet({ data }) {
             </div>
           </div>
         )}
+      </div>
+    )}
+    {hayAbilTexto && (
+      <div className="sd-print-p3">
+        <div className="sd-box sd-dark-box">
+          <div className="sd-bar">HABILIDADES Y TALENTOS</div>
+          <div className="sd-p3-body">
+            {habilidadesCompletas.map((g) => (
+              <section key={g.cat}>
+                <h4>{g.cat}</h4>
+                {g.items.map((h, i) => <p key={i}><b>{h.nombre}.</b> {h.texto}</p>)}
+              </section>
+            ))}
+          </div>
+        </div>
       </div>
     )}
     </div>
